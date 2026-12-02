@@ -1,7 +1,7 @@
 {
   "schemaVersion": 5,
   "root": "/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote",
-  "generatedAt": 1796219272630,
+  "generatedAt": 1796220080702,
   "files": [
     {
       "path": "build.mjs",
@@ -802,7 +802,7 @@
     {
       "path": "client.js",
       "lang": "javascript",
-      "mtimeMs": 1796219272403.1187,
+      "mtimeMs": 1796220080468.7322,
       "symbols": [
         {
           "name": "factory",
@@ -10464,6 +10464,184 @@
       }
     },
     {
+      "path": "host/key-router.ts",
+      "lang": "typescript",
+      "mtimeMs": 1796219426918.1008,
+      "symbols": [
+        {
+          "name": "RoutedEvent",
+          "kind": "type",
+          "line": 15,
+          "endLine": 18,
+          "exported": true,
+          "signature": "RoutedEvent",
+          "file": "host/key-router.ts",
+          "id": "sym:v1:host%2Fkey-router.ts#owner:RoutedEvent@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "KeyRouter",
+          "kind": "class",
+          "line": 26,
+          "endLine": 55,
+          "exported": true,
+          "signature": "KeyRouter",
+          "file": "host/key-router.ts",
+          "id": "sym:v1:host%2Fkey-router.ts#class:KeyRouter@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "held",
+          "kind": "field",
+          "line": 27,
+          "endLine": 27,
+          "exported": false,
+          "signature": "private",
+          "file": "host/key-router.ts",
+          "id": "sym:v1:host%2Fkey-router.ts#class:KeyRouter@1/owner:held@1",
+          "scope": [
+            {
+              "kind": "class",
+              "name": "KeyRouter",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "accept",
+          "kind": "method",
+          "line": 34,
+          "endLine": 39,
+          "exported": false,
+          "signature": "accept(data: Uint8Array)",
+          "file": "host/key-router.ts",
+          "id": "sym:v1:host%2Fkey-router.ts#class:KeyRouter@1/method:accept@1",
+          "scope": [
+            {
+              "kind": "class",
+              "name": "KeyRouter",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "heldKeys",
+          "kind": "method",
+          "line": 42,
+          "endLine": 44,
+          "exported": false,
+          "signature": "heldKeys()",
+          "file": "host/key-router.ts",
+          "id": "sym:v1:host%2Fkey-router.ts#class:KeyRouter@1/method:heldKeys@1",
+          "scope": [
+            {
+              "kind": "class",
+              "name": "KeyRouter",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "reset",
+          "kind": "method",
+          "line": 52,
+          "endLine": 54,
+          "exported": false,
+          "signature": "reset()",
+          "file": "host/key-router.ts",
+          "id": "sym:v1:host%2Fkey-router.ts#class:KeyRouter@1/method:reset@1",
+          "scope": [
+            {
+              "kind": "class",
+              "name": "KeyRouter",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        }
+      ],
+      "imports": [
+        "./keys.ts"
+      ],
+      "importDetails": [
+        {
+          "specifier": "./keys.ts",
+          "line": 12,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "edgesOf",
+              "local": "edgesOf",
+              "kind": "named"
+            },
+            {
+              "imported": "keysOf",
+              "local": "keysOf",
+              "kind": "named"
+            },
+            {
+              "imported": "KeyEdge",
+              "local": "KeyEdge",
+              "kind": "named"
+            },
+            {
+              "imported": "RemoteKey",
+              "local": "RemoteKey",
+              "kind": "named"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "name": "Set",
+          "line": 27,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "keysOf",
+          "line": 35,
+          "from": "accept",
+          "fromId": "sym:v1:host%2Fkey-router.ts#class:KeyRouter@1/method:accept@1",
+          "qualifier": null
+        },
+        {
+          "name": "edgesOf",
+          "line": 36,
+          "from": "accept",
+          "fromId": "sym:v1:host%2Fkey-router.ts#class:KeyRouter@1/method:accept@1",
+          "qualifier": null
+        },
+        {
+          "name": "map",
+          "line": 38,
+          "from": "accept",
+          "fromId": "sym:v1:host%2Fkey-router.ts#class:KeyRouter@1/method:accept@1",
+          "qualifier": "edges"
+        },
+        {
+          "name": "Set",
+          "line": 53,
+          "from": "reset",
+          "fromId": "sym:v1:host%2Fkey-router.ts#class:KeyRouter@1/method:reset@1",
+          "qualifier": null
+        }
+      ],
+      "diagnostic": {
+        "status": "parsed",
+        "errorCount": 0,
+        "missingCount": 0,
+        "issues": []
+      }
+    },
+    {
       "path": "host/keys.ts",
       "lang": "typescript",
       "mtimeMs": 1796218035742.831,
@@ -19129,6 +19307,174 @@
           "from": "captureFromRemote",
           "fromId": "sym:v1:src%2Fremote-capture.ts#function:captureFromRemote@1",
           "qualifier": "response"
+        }
+      ],
+      "diagnostic": {
+        "status": "parsed",
+        "errorCount": 0,
+        "missingCount": 0,
+        "issues": []
+      }
+    },
+    {
+      "path": "src/remote-keys.ts",
+      "lang": "typescript",
+      "mtimeMs": 1796219454077.6575,
+      "symbols": [
+        {
+          "name": "KEY_EVENTS_URL",
+          "kind": "variable",
+          "line": 10,
+          "endLine": 10,
+          "exported": true,
+          "signature": "KEY_EVENTS_URL",
+          "file": "src/remote-keys.ts",
+          "id": "sym:v1:src%2Fremote-keys.ts#owner:KEY_EVENTS_URL@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "RETRY_MS",
+          "kind": "variable",
+          "line": 13,
+          "endLine": 13,
+          "exported": false,
+          "signature": "RETRY_MS",
+          "file": "src/remote-keys.ts",
+          "id": "sym:v1:src%2Fremote-keys.ts#owner:RETRY_MS@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "HostEvent",
+          "kind": "type",
+          "line": 16,
+          "endLine": 19,
+          "exported": true,
+          "signature": "HostEvent",
+          "file": "src/remote-keys.ts",
+          "id": "sym:v1:src%2Fremote-keys.ts#owner:HostEvent@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "parseEvent",
+          "kind": "function",
+          "line": 26,
+          "endLine": 41,
+          "exported": true,
+          "signature": "parseEvent(line: string)",
+          "file": "src/remote-keys.ts",
+          "id": "sym:v1:src%2Fremote-keys.ts#function:parseEvent@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "watchRemoteKeys",
+          "kind": "function",
+          "line": 49,
+          "endLine": 90,
+          "exported": true,
+          "signature": "watchRemoteKeys(onEvent: (event: HostEvent) => void, onStatus: (connected: bo...",
+          "file": "src/remote-keys.ts",
+          "id": "sym:v1:src%2Fremote-keys.ts#function:watchRemoteKeys@1",
+          "scope": [],
+          "ordinal": 1
+        }
+      ],
+      "imports": [],
+      "importDetails": [],
+      "calls": [
+        {
+          "name": "parse",
+          "line": 29,
+          "from": "parseEvent",
+          "fromId": "sym:v1:src%2Fremote-keys.ts#function:parseEvent@1",
+          "qualifier": "JSON"
+        },
+        {
+          "name": "EventSource",
+          "line": 60,
+          "from": "connect",
+          "fromId": "sym:v1:src%2Fremote-keys.ts#function:watchRemoteKeys@1",
+          "qualifier": null
+        },
+        {
+          "name": "onStatus",
+          "line": 62,
+          "from": "connect",
+          "fromId": "sym:v1:src%2Fremote-keys.ts#function:watchRemoteKeys@1",
+          "qualifier": null
+        },
+        {
+          "name": "onStatus",
+          "line": 65,
+          "from": "",
+          "fromId": "sym:v1:src%2Fremote-keys.ts#function:watchRemoteKeys@1",
+          "qualifier": null
+        },
+        {
+          "name": "parseEvent",
+          "line": 67,
+          "from": "",
+          "fromId": "sym:v1:src%2Fremote-keys.ts#function:watchRemoteKeys@1",
+          "qualifier": null
+        },
+        {
+          "name": "onEvent",
+          "line": 68,
+          "from": "",
+          "fromId": "sym:v1:src%2Fremote-keys.ts#function:watchRemoteKeys@1",
+          "qualifier": null
+        },
+        {
+          "name": "onStatus",
+          "line": 71,
+          "from": "",
+          "fromId": "sym:v1:src%2Fremote-keys.ts#function:watchRemoteKeys@1",
+          "qualifier": null
+        },
+        {
+          "name": "close",
+          "line": 75,
+          "from": "",
+          "fromId": "sym:v1:src%2Fremote-keys.ts#function:watchRemoteKeys@1",
+          "qualifier": "source"
+        },
+        {
+          "name": "clearTimeout",
+          "line": 78,
+          "from": "",
+          "fromId": "sym:v1:src%2Fremote-keys.ts#function:watchRemoteKeys@1",
+          "qualifier": null
+        },
+        {
+          "name": "setTimeout",
+          "line": 79,
+          "from": "",
+          "fromId": "sym:v1:src%2Fremote-keys.ts#function:watchRemoteKeys@1",
+          "qualifier": null
+        },
+        {
+          "name": "connect",
+          "line": 83,
+          "from": "watchRemoteKeys",
+          "fromId": "sym:v1:src%2Fremote-keys.ts#function:watchRemoteKeys@1",
+          "qualifier": null
+        },
+        {
+          "name": "clearTimeout",
+          "line": 86,
+          "from": "",
+          "fromId": "sym:v1:src%2Fremote-keys.ts#function:watchRemoteKeys@1",
+          "qualifier": null
+        },
+        {
+          "name": "close",
+          "line": 87,
+          "from": "",
+          "fromId": "sym:v1:src%2Fremote-keys.ts#function:watchRemoteKeys@1",
+          "qualifier": "source"
         }
       ],
       "diagnostic": {
@@ -30194,6 +30540,365 @@
       }
     },
     {
+      "path": "tests/key-router.test.mjs",
+      "lang": "javascript",
+      "mtimeMs": 1796219426925.417,
+      "symbols": [
+        {
+          "name": "report",
+          "kind": "variable",
+          "line": 7,
+          "endLine": 7,
+          "exported": false,
+          "signature": "report",
+          "file": "tests/key-router.test.mjs",
+          "id": "sym:v1:tests%2Fkey-router.test.mjs#owner:report@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "router",
+          "kind": "variable",
+          "line": 9,
+          "endLine": 9,
+          "exported": false,
+          "signature": "router",
+          "file": "tests/key-router.test.mjs",
+          "id": "sym:v1:tests%2Fkey-router.test.mjs#owner:router@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "both",
+          "kind": "variable",
+          "line": 23,
+          "endLine": 23,
+          "exported": false,
+          "signature": "both",
+          "file": "tests/key-router.test.mjs",
+          "id": "sym:v1:tests%2Fkey-router.test.mjs#owner:both@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "fresh",
+          "kind": "variable",
+          "line": 40,
+          "endLine": 40,
+          "exported": false,
+          "signature": "fresh",
+          "file": "tests/key-router.test.mjs",
+          "id": "sym:v1:tests%2Fkey-router.test.mjs#owner:fresh@1",
+          "scope": [],
+          "ordinal": 1
+        }
+      ],
+      "imports": [
+        "node:assert/strict",
+        "../host/key-router.ts"
+      ],
+      "importDetails": [
+        {
+          "specifier": "node:assert/strict",
+          "line": 4,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "default",
+              "local": "assert",
+              "kind": "default"
+            }
+          ]
+        },
+        {
+          "specifier": "../host/key-router.ts",
+          "line": 5,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "KeyRouter",
+              "local": "KeyRouter",
+              "kind": "named"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "name": "from",
+          "line": 7,
+          "from": "report",
+          "fromId": "sym:v1:tests%2Fkey-router.test.mjs#owner:report@1",
+          "qualifier": "Uint8Array"
+        },
+        {
+          "name": "KeyRouter",
+          "line": 9,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "accept",
+          "line": 10,
+          "from": "",
+          "fromId": null,
+          "qualifier": "router"
+        },
+        {
+          "name": "deepEqual",
+          "line": 10,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "report",
+          "line": 10,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "log",
+          "line": 11,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "accept",
+          "line": 14,
+          "from": "",
+          "fromId": null,
+          "qualifier": "router"
+        },
+        {
+          "name": "deepEqual",
+          "line": 14,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "report",
+          "line": 14,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "log",
+          "line": 15,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "accept",
+          "line": 17,
+          "from": "",
+          "fromId": null,
+          "qualifier": "router"
+        },
+        {
+          "name": "deepEqual",
+          "line": 17,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "report",
+          "line": 17,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "accept",
+          "line": 18,
+          "from": "",
+          "fromId": null,
+          "qualifier": "router"
+        },
+        {
+          "name": "deepEqual",
+          "line": 18,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "report",
+          "line": 18,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "log",
+          "line": 19,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "accept",
+          "line": 22,
+          "from": "",
+          "fromId": null,
+          "qualifier": "router"
+        },
+        {
+          "name": "report",
+          "line": 22,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "accept",
+          "line": 23,
+          "from": "",
+          "fromId": null,
+          "qualifier": "router"
+        },
+        {
+          "name": "report",
+          "line": 23,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "deepEqual",
+          "line": 24,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "log",
+          "line": 28,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "deepEqual",
+          "line": 30,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "log",
+          "line": 31,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "reset",
+          "line": 34,
+          "from": "",
+          "fromId": null,
+          "qualifier": "router"
+        },
+        {
+          "name": "deepEqual",
+          "line": 35,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "accept",
+          "line": 36,
+          "from": "",
+          "fromId": null,
+          "qualifier": "router"
+        },
+        {
+          "name": "deepEqual",
+          "line": 36,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "report",
+          "line": 36,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "log",
+          "line": 37,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "KeyRouter",
+          "line": 40,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "accept",
+          "line": 41,
+          "from": "",
+          "fromId": null,
+          "qualifier": "fresh"
+        },
+        {
+          "name": "deepEqual",
+          "line": 41,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "report",
+          "line": 41,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "deepEqual",
+          "line": 42,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "log",
+          "line": 43,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "log",
+          "line": 45,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        }
+      ],
+      "diagnostic": {
+        "status": "parsed",
+        "errorCount": 0,
+        "missingCount": 0,
+        "issues": []
+      }
+    },
+    {
       "path": "tests/keys.test.mjs",
       "lang": "javascript",
       "mtimeMs": 1796218299268.423,
@@ -32702,6 +33407,197 @@
         {
           "name": "log",
           "line": 65,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        }
+      ],
+      "diagnostic": {
+        "status": "parsed",
+        "errorCount": 0,
+        "missingCount": 0,
+        "issues": []
+      }
+    },
+    {
+      "path": "tests/remote-keys.test.mjs",
+      "lang": "javascript",
+      "mtimeMs": 1796219454087.525,
+      "symbols": [],
+      "imports": [
+        "node:assert/strict",
+        "../src/remote-keys.ts"
+      ],
+      "importDetails": [
+        {
+          "specifier": "node:assert/strict",
+          "line": 4,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "default",
+              "local": "assert",
+              "kind": "default"
+            }
+          ]
+        },
+        {
+          "specifier": "../src/remote-keys.ts",
+          "line": 5,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "parseEvent",
+              "local": "parseEvent",
+              "kind": "named"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "name": "deepEqual",
+          "line": 7,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "parseEvent",
+          "line": 7,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "log",
+          "line": 8,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "deepEqual",
+          "line": 10,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "parseEvent",
+          "line": 10,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "log",
+          "line": 12,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "deepEqual",
+          "line": 14,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "parseEvent",
+          "line": 14,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "log",
+          "line": 16,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "equal",
+          "line": 18,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "parseEvent",
+          "line": 18,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 19,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "parseEvent",
+          "line": 19,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 20,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "parseEvent",
+          "line": 20,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 21,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "parseEvent",
+          "line": 21,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 22,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "parseEvent",
+          "line": 22,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "log",
+          "line": 23,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "log",
+          "line": 25,
           "from": "",
           "fromId": null,
           "qualifier": "console"

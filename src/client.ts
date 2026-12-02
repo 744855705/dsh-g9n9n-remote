@@ -19,6 +19,11 @@ import { readBaseline, readBootSignals, writeBaseline } from './official-baselin
 import { setVerdict } from './stale.ts'
 import { createFace } from './face.ts'
 import { FloatingMic } from './floating/view.ts'
+import type { InsertionSpan } from './insertion.ts'
+import { recordRemoteEvent } from './remote-status.ts'
+import { runRemoteDictation } from './remote-trigger.ts'
+import { classify } from './targets.ts'
+import { findSurface } from './surfaces.ts'
 import voiceCss from './vendor/voice-input/VoiceInput.module.css'
 import { DICTS, NAMESPACE } from './locales.ts'
 import { createRecorder } from './recording.ts'
@@ -161,6 +166,59 @@ export function apply(ctx: any): void {
         stop()
         window.removeEventListener('storage', refreshTriggers)
         window.removeEventListener('g9n9n-remote:triggers', refreshTriggers)
+      }
+    })
+    // The remote's voice key never reaches the browser, so it cannot be a
+    // keyboard trigger. The host owns the microphone; this only decides when to
+    // ask, and where the words go.
+    ctx.effect(() => {
+      const controller = new AbortController()
+      let running = false
+      let cancel: (() => void) | null = null
+
+      const start = (): void => {
+        if (running) return
+        running = true
+        const own = new AbortController()
+        cancel = () => { own.abort() }
+        const spanNow = (): InsertionSpan | null => {
+          const surface = findSurface()
+          if (surface !== null) return { element: surface.field, kind: surface.fieldKind }
+          const focused = classify(document.activeElement)
+          return focused === null ? null : { element: focused.element, kind: focused.kind }
+        }
+        void runRemoteDictation({
+          speech: () => ({
+            transcribe: async (request: { audioBase64: string }, signal: AbortSignal) => {
+              const result = await speech.transcribe(request, signal)
+              // The Remote answers with an envelope; the caller wants the value.
+              if (result !== null && typeof result === 'object' && 'ok' in result) {
+                if ((result as { ok: boolean }).ok !== true) throw new Error('speech refused')
+                return (result as { value: { text: string } }).value
+              }
+              return result as { text: string }
+            },
+          }),
+          span: spanNow,
+          notify: (level, key) => {
+            recordRemoteEvent(level, key)
+            note({ remoteNotice: key })
+          },
+          say: key => t(key),
+        }, own.signal).finally(() => { running = false; cancel = null })
+      }
+
+      const onKey = (event: Event): void => {
+        const detail = (event as CustomEvent<{ key?: string }>).detail
+        if (detail?.key !== 'voice') return
+        start()
+      }
+      // The host forwards a key press here; nothing else in the page can see it.
+      window.addEventListener('g9n9n-remote:key', onKey)
+      return () => {
+        cancel?.()
+        controller.abort()
+        window.removeEventListener('g9n9n-remote:key', onKey)
       }
     })
 

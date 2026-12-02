@@ -9,9 +9,10 @@ import { createElement as h, useEffect, useState } from 'react'
 import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
 import { setCapturing as setGlobalCapturing } from '../capture-state.ts'
 import { currentConfig } from '../config.ts'
-import { closePage, loadSubmitText, loadTriggerText, saveSubmitText, saveTriggerText } from '../storage.ts'
+import { closePage, loadSubmitText, loadTriggerText, loadVoiceMode, saveSubmitText, saveTriggerText, saveVoiceMode } from '../storage.ts'
 import { expressionOf } from '../trigger/expression.ts'
 import { Notice } from '../components/notice.ts'
+import { RemoteBlock } from './remote-block.ts'
 import { versionRows } from './version-rows.ts'
 import { staleNotice } from './stale-notice.ts'
 import { STYLE } from './styles.ts'
@@ -64,6 +65,7 @@ export function SettingsSection(props: any) {
   const [submit, setSubmit] = useState<string[]>(() => loadSubmitText(currentConfig().submit))
   const [capturing, setCapturing] = useState<Column | null>(null)
   const [message, setMessage] = useState('')
+  const [mode, setMode] = useState<'hold' | 'toggle'>(() => loadVoiceMode())
 
   useEffect(() => {
     if (capturing === null) return undefined
@@ -133,6 +135,12 @@ export function SettingsSection(props: any) {
       h('span', { style: STYLE.hint }, row.label),
       h('code', null, row.value)))),
     h('p', { style: STYLE.hint }, t('settings.hint')),
+    h(RemoteBlock, {
+      t,
+      connected: true,
+      mode,
+      onMode: (next: 'hold' | 'toggle') => { setMode(next); saveVoiceMode(next) },
+    }),
     h(TriggerColumn, {
       t,
       title: t('settings.voice'),

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 5,
   "root": "/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote",
-  "generatedAt": 1796219060903,
+  "generatedAt": 1796219272630,
   "files": [
     {
       "path": "build.mjs",
@@ -802,13 +802,13 @@
     {
       "path": "client.js",
       "lang": "javascript",
-      "mtimeMs": 1796219060673.8916,
+      "mtimeMs": 1796219272403.1187,
       "symbols": [
         {
           "name": "factory",
           "kind": "method",
           "line": 3,
-          "endLine": 4591,
+          "endLine": 4951,
           "exported": false,
           "signature": "factory(require)",
           "file": "client.js",
@@ -2203,10 +2203,154 @@
           "ordinal": 1
         },
         {
+          "name": "remoteEvents",
+          "kind": "function",
+          "line": 2100,
+          "endLine": 2102,
+          "exported": false,
+          "signature": "remoteEvents()",
+          "file": "client.js",
+          "id": "sym:v1:client.js#method:factory@1/function:remoteEvents@1",
+          "scope": [
+            {
+              "kind": "method",
+              "name": "factory",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "onRemoteEvent",
+          "kind": "function",
+          "line": 2108,
+          "endLine": 2113,
+          "exported": false,
+          "signature": "onRemoteEvent(listener)",
+          "file": "client.js",
+          "id": "sym:v1:client.js#method:factory@1/function:onRemoteEvent@1",
+          "scope": [
+            {
+              "kind": "method",
+              "name": "factory",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "recordRemoteEvent",
+          "kind": "function",
+          "line": 2119,
+          "endLine": 2128,
+          "exported": false,
+          "signature": "recordRemoteEvent(level, key)",
+          "file": "client.js",
+          "id": "sym:v1:client.js#method:factory@1/function:recordRemoteEvent@1",
+          "scope": [
+            {
+              "kind": "method",
+              "name": "factory",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "captureFromRemote",
+          "kind": "function",
+          "line": 2146,
+          "endLine": 2175,
+          "exported": false,
+          "signature": "captureFromRemote(signal)",
+          "file": "client.js",
+          "id": "sym:v1:client.js#method:factory@1/function:captureFromRemote@1",
+          "scope": [
+            {
+              "kind": "method",
+              "name": "factory",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "isCapture",
+          "kind": "function",
+          "line": 2181,
+          "endLine": 2183,
+          "exported": false,
+          "signature": "isCapture(value)",
+          "file": "client.js",
+          "id": "sym:v1:client.js#method:factory@1/function:isCapture@1",
+          "scope": [
+            {
+              "kind": "method",
+              "name": "factory",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "dictateFromRemote",
+          "kind": "function",
+          "line": 2199,
+          "endLine": 2214,
+          "exported": false,
+          "signature": "dictateFromRemote(speech, signal)",
+          "file": "client.js",
+          "id": "sym:v1:client.js#method:factory@1/function:dictateFromRemote@1",
+          "scope": [
+            {
+              "kind": "method",
+              "name": "factory",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "describeFailure",
+          "kind": "function",
+          "line": 2220,
+          "endLine": 2229,
+          "exported": false,
+          "signature": "describeFailure(failure)",
+          "file": "client.js",
+          "id": "sym:v1:client.js#method:factory@1/function:describeFailure@1",
+          "scope": [
+            {
+              "kind": "method",
+              "name": "factory",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "runRemoteDictation",
+          "kind": "function",
+          "line": 2249,
+          "endLine": 2279,
+          "exported": false,
+          "signature": "runRemoteDictation(hooks, signal)",
+          "file": "client.js",
+          "id": "sym:v1:client.js#method:factory@1/function:runRemoteDictation@1",
+          "scope": [
+            {
+              "kind": "method",
+              "name": "factory",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
           "name": "format",
           "kind": "function",
-          "line": 3336,
-          "endLine": 3338,
+          "line": 3558,
+          "endLine": 3560,
           "exported": false,
           "signature": "format(template, values)",
           "file": "client.js",
@@ -2223,8 +2367,8 @@
         {
           "name": "createRecorder",
           "kind": "function",
-          "line": 3394,
-          "endLine": 3429,
+          "line": 3616,
+          "endLine": 3651,
           "exported": false,
           "signature": "createRecorder()",
           "file": "client.js",
@@ -2241,8 +2385,8 @@
         {
           "name": "closedKey",
           "kind": "function",
-          "line": 3449,
-          "endLine": 3451,
+          "line": 3671,
+          "endLine": 3673,
           "exported": false,
           "signature": "closedKey(profile)",
           "file": "client.js",
@@ -2259,8 +2403,8 @@
         {
           "name": "parseStored",
           "kind": "function",
-          "line": 3458,
-          "endLine": 3463,
+          "line": 3680,
+          "endLine": 3685,
           "exported": false,
           "signature": "parseStored(raw)",
           "file": "client.js",
@@ -2277,8 +2421,8 @@
         {
           "name": "listStore",
           "kind": "function",
-          "line": 3469,
-          "endLine": 3487,
+          "line": 3691,
+          "endLine": 3709,
           "exported": false,
           "signature": "listStore(key)",
           "file": "client.js",
@@ -2295,8 +2439,8 @@
         {
           "name": "load",
           "kind": "method",
-          "line": 3471,
-          "endLine": 3477,
+          "line": 3693,
+          "endLine": 3699,
           "exported": false,
           "signature": "load(fallback)",
           "file": "client.js",
@@ -2318,8 +2462,8 @@
         {
           "name": "save",
           "kind": "method",
-          "line": 3478,
-          "endLine": 3485,
+          "line": 3700,
+          "endLine": 3707,
           "exported": false,
           "signature": "save(values)",
           "file": "client.js",
@@ -2339,10 +2483,46 @@
           "ordinal": 1
         },
         {
+          "name": "loadVoiceMode",
+          "kind": "function",
+          "line": 3726,
+          "endLine": 3732,
+          "exported": false,
+          "signature": "loadVoiceMode()",
+          "file": "client.js",
+          "id": "sym:v1:client.js#method:factory@1/function:loadVoiceMode@1",
+          "scope": [
+            {
+              "kind": "method",
+              "name": "factory",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "saveVoiceMode",
+          "kind": "function",
+          "line": 3737,
+          "endLine": 3741,
+          "exported": false,
+          "signature": "saveVoiceMode(mode)",
+          "file": "client.js",
+          "id": "sym:v1:client.js#method:factory@1/function:saveVoiceMode@1",
+          "scope": [
+            {
+              "kind": "method",
+              "name": "factory",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
           "name": "isPageClosed",
           "kind": "function",
-          "line": 3503,
-          "endLine": 3509,
+          "line": 3747,
+          "endLine": 3753,
           "exported": false,
           "signature": "isPageClosed(revision, profile)",
           "file": "client.js",
@@ -2359,8 +2539,8 @@
         {
           "name": "closePage",
           "kind": "function",
-          "line": 3515,
-          "endLine": 3519,
+          "line": 3759,
+          "endLine": 3763,
           "exported": false,
           "signature": "closePage(revision, profile)",
           "file": "client.js",
@@ -2377,8 +2557,8 @@
         {
           "name": "codeOf",
           "kind": "function",
-          "line": 3590,
-          "endLine": 3600,
+          "line": 3834,
+          "endLine": 3844,
           "exported": false,
           "signature": "codeOf(token)",
           "file": "client.js",
@@ -2395,8 +2575,8 @@
         {
           "name": "parseTrigger",
           "kind": "function",
-          "line": 3606,
-          "endLine": 3639,
+          "line": 3850,
+          "endLine": 3883,
           "exported": false,
           "signature": "parseTrigger(text)",
           "file": "client.js",
@@ -2413,8 +2593,8 @@
         {
           "name": "parseTriggers",
           "kind": "function",
-          "line": 3645,
-          "endLine": 3652,
+          "line": 3889,
+          "endLine": 3896,
           "exported": false,
           "signature": "parseTriggers(values)",
           "file": "client.js",
@@ -2431,8 +2611,8 @@
         {
           "name": "matchesKey",
           "kind": "function",
-          "line": 3659,
-          "endLine": 3664,
+          "line": 3903,
+          "endLine": 3908,
           "exported": false,
           "signature": "matchesKey(trigger, event)",
           "file": "client.js",
@@ -2449,8 +2629,8 @@
         {
           "name": "matchesMouse",
           "kind": "function",
-          "line": 3671,
-          "endLine": 3673,
+          "line": 3915,
+          "endLine": 3917,
           "exported": false,
           "signature": "matchesMouse(trigger, event)",
           "file": "client.js",
@@ -2467,8 +2647,8 @@
         {
           "name": "expressionOf",
           "kind": "function",
-          "line": 3690,
-          "endLine": 3708,
+          "line": 3934,
+          "endLine": 3952,
           "exported": false,
           "signature": "expressionOf(event)",
           "file": "client.js",
@@ -2485,8 +2665,8 @@
         {
           "name": "Notice",
           "kind": "function",
-          "line": 3734,
-          "endLine": 3748,
+          "line": 3978,
+          "endLine": 3992,
           "exported": false,
           "signature": "Notice(props)",
           "file": "client.js",
@@ -2501,10 +2681,28 @@
           "ordinal": 1
         },
         {
+          "name": "RemoteBlock",
+          "kind": "function",
+          "line": 4044,
+          "endLine": 4081,
+          "exported": false,
+          "signature": "RemoteBlock(props)",
+          "file": "client.js",
+          "id": "sym:v1:client.js#method:factory@1/function:RemoteBlock@1",
+          "scope": [
+            {
+              "kind": "method",
+              "name": "factory",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
           "name": "evaluateVersion",
           "kind": "function",
-          "line": 3758,
-          "endLine": 3779,
+          "line": 4091,
+          "endLine": 4112,
           "exported": false,
           "signature": "evaluateVersion(basis, plugin, running)",
           "file": "client.js",
@@ -2521,8 +2719,8 @@
         {
           "name": "versionRows",
           "kind": "function",
-          "line": 3793,
-          "endLine": 3817,
+          "line": 4126,
+          "endLine": 4150,
           "exported": false,
           "signature": "versionRows(t)",
           "file": "client.js",
@@ -2539,8 +2737,8 @@
         {
           "name": "staleNotice",
           "kind": "function",
-          "line": 3825,
-          "endLine": 3843,
+          "line": 4158,
+          "endLine": 4176,
           "exported": false,
           "signature": "staleNotice(t)",
           "file": "client.js",
@@ -2557,8 +2755,8 @@
         {
           "name": "announceChange",
           "kind": "function",
-          "line": 3894,
-          "endLine": 3898,
+          "line": 4191,
+          "endLine": 4195,
           "exported": false,
           "signature": "announceChange()",
           "file": "client.js",
@@ -2575,8 +2773,8 @@
         {
           "name": "TriggerColumn",
           "kind": "function",
-          "line": 3904,
-          "endLine": 3916,
+          "line": 4201,
+          "endLine": 4213,
           "exported": false,
           "signature": "TriggerColumn(props)",
           "file": "client.js",
@@ -2593,8 +2791,8 @@
         {
           "name": "SettingsSection",
           "kind": "function",
-          "line": 3922,
-          "endLine": 4013,
+          "line": 4219,
+          "endLine": 4319,
           "exported": false,
           "signature": "SettingsSection(props)",
           "file": "client.js",
@@ -2611,8 +2809,8 @@
         {
           "name": "catalogOf",
           "kind": "function",
-          "line": 4035,
-          "endLine": 4041,
+          "line": 4341,
+          "endLine": 4347,
           "exported": false,
           "signature": "catalogOf(raw)",
           "file": "client.js",
@@ -2629,8 +2827,8 @@
         {
           "name": "reasonOf",
           "kind": "function",
-          "line": 4047,
-          "endLine": 4050,
+          "line": 4353,
+          "endLine": 4356,
           "exported": false,
           "signature": "reasonOf(result)",
           "file": "client.js",
@@ -2647,8 +2845,8 @@
         {
           "name": "createSpeech",
           "kind": "function",
-          "line": 4056,
-          "endLine": 4208,
+          "line": 4362,
+          "endLine": 4514,
           "exported": false,
           "signature": "createSpeech(ctx)",
           "file": "client.js",
@@ -2665,8 +2863,8 @@
         {
           "name": "registerShortcut",
           "kind": "function",
-          "line": 4238,
-          "endLine": 4266,
+          "line": 4544,
+          "endLine": 4572,
           "exported": false,
           "signature": "registerShortcut(ctx, t, report)",
           "file": "client.js",
@@ -2683,8 +2881,8 @@
         {
           "name": "startTriggers",
           "kind": "function",
-          "line": 4281,
-          "endLine": 4340,
+          "line": 4587,
+          "endLine": 4646,
           "exported": false,
           "signature": "startTriggers(bindings)",
           "file": "client.js",
@@ -2701,8 +2899,8 @@
         {
           "name": "submitTarget",
           "kind": "function",
-          "line": 4367,
-          "endLine": 4379,
+          "line": 4673,
+          "endLine": 4685,
           "exported": false,
           "signature": "submitTarget()",
           "file": "client.js",
@@ -2719,8 +2917,8 @@
         {
           "name": "composerEditable",
           "kind": "function",
-          "line": 4389,
-          "endLine": 4395,
+          "line": 4695,
+          "endLine": 4701,
           "exported": false,
           "signature": "composerEditable(card)",
           "file": "client.js",
@@ -2737,8 +2935,8 @@
         {
           "name": "dispatchEnter",
           "kind": "function",
-          "line": 4400,
-          "endLine": 4407,
+          "line": 4706,
+          "endLine": 4713,
           "exported": false,
           "signature": "dispatchEnter(element)",
           "file": "client.js",
@@ -2755,8 +2953,8 @@
         {
           "name": "planSubmit",
           "kind": "function",
-          "line": 4413,
-          "endLine": 4421,
+          "line": 4719,
+          "endLine": 4727,
           "exported": false,
           "signature": "planSubmit()",
           "file": "client.js",
@@ -2773,8 +2971,8 @@
         {
           "name": "fail",
           "kind": "function",
-          "line": 4460,
-          "endLine": 4462,
+          "line": 4766,
+          "endLine": 4768,
           "exported": false,
           "signature": "fail(kind, error)",
           "file": "client.js",
@@ -2791,8 +2989,8 @@
         {
           "name": "apply",
           "kind": "function",
-          "line": 4467,
-          "endLine": 4585,
+          "line": 4773,
+          "endLine": 4945,
           "exported": false,
           "signature": "apply(ctx)",
           "file": "client.js",
@@ -3046,7 +3244,7 @@
           "line": 161,
           "from": "report",
           "fromId": "sym:v1:client.js#method:factory@1/function:report@1",
-          "qualifier": "events"
+          "qualifier": "events$1"
         },
         {
           "name": "Date",
@@ -3067,7 +3265,7 @@
           "line": 166,
           "from": "report",
           "fromId": "sym:v1:client.js#method:factory@1/function:report@1",
-          "qualifier": "events"
+          "qualifier": "events$1"
         },
         {
           "name": "publish",
@@ -6465,2101 +6663,2563 @@
           "qualifier": null
         },
         {
+          "name": "Set",
+          "line": 2095,
+          "from": "factory",
+          "fromId": "sym:v1:client.js#method:factory@1",
+          "qualifier": null
+        },
+        {
+          "name": "slice",
+          "line": 2101,
+          "from": "remoteEvents",
+          "fromId": "sym:v1:client.js#method:factory@1/function:remoteEvents@1",
+          "qualifier": "events"
+        },
+        {
+          "name": "add",
+          "line": 2109,
+          "from": "onRemoteEvent",
+          "fromId": "sym:v1:client.js#method:factory@1/function:onRemoteEvent@1",
+          "qualifier": "listeners"
+        },
+        {
+          "name": "delete",
+          "line": 2111,
+          "from": "",
+          "fromId": "sym:v1:client.js#method:factory@1/function:onRemoteEvent@1",
+          "qualifier": "listeners"
+        },
+        {
+          "name": "now",
+          "line": 2121,
+          "from": "recordRemoteEvent",
+          "fromId": "sym:v1:client.js#method:factory@1/function:recordRemoteEvent@1",
+          "qualifier": "Date"
+        },
+        {
+          "name": "slice",
+          "line": 2124,
+          "from": "recordRemoteEvent",
+          "fromId": "sym:v1:client.js#method:factory@1/function:recordRemoteEvent@1",
+          "qualifier": "[{ at: Date.now(), level, key }, ...events]"
+        },
+        {
+          "name": "listener",
+          "line": 2126,
+          "from": "recordRemoteEvent",
+          "fromId": "sym:v1:client.js#method:factory@1/function:recordRemoteEvent@1",
+          "qualifier": null
+        },
+        {
+          "name": "fetch",
+          "line": 2149,
+          "from": "captureFromRemote",
+          "fromId": "sym:v1:client.js#method:factory@1/function:captureFromRemote@1",
+          "qualifier": null
+        },
+        {
+          "name": "json",
+          "line": 2159,
+          "from": "captureFromRemote",
+          "fromId": "sym:v1:client.js#method:factory@1/function:captureFromRemote@1",
+          "qualifier": "response"
+        },
+        {
+          "name": "captureFromRemote",
+          "line": 2201,
+          "from": "dictateFromRemote",
+          "fromId": "sym:v1:client.js#method:factory@1/function:dictateFromRemote@1",
+          "qualifier": null
+        },
+        {
+          "name": "isCapture",
+          "line": 2202,
+          "from": "dictateFromRemote",
+          "fromId": "sym:v1:client.js#method:factory@1/function:dictateFromRemote@1",
+          "qualifier": null
+        },
+        {
+          "name": "transcribe",
+          "line": 2204,
+          "from": "dictateFromRemote",
+          "fromId": "sym:v1:client.js#method:factory@1/function:dictateFromRemote@1",
+          "qualifier": "speech"
+        },
+        {
+          "name": "trim",
+          "line": 2204,
+          "from": "dictateFromRemote",
+          "fromId": "sym:v1:client.js#method:factory@1/function:dictateFromRemote@1",
+          "qualifier": "(await speech.transcribe({ audioBase64: capture.audioBase64 }, signal)).text"
+        },
+        {
+          "name": "span",
+          "line": 2250,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:client.js#method:factory@1/function:runRemoteDictation@1",
+          "qualifier": "hooks"
+        },
+        {
+          "name": "note",
+          "line": 2251,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:client.js#method:factory@1/function:runRemoteDictation@1",
+          "qualifier": null
+        },
+        {
+          "name": "dictateFromRemote",
+          "line": 2253,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:client.js#method:factory@1/function:runRemoteDictation@1",
+          "qualifier": null
+        },
+        {
+          "name": "speech",
+          "line": 2253,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:client.js#method:factory@1/function:runRemoteDictation@1",
+          "qualifier": "hooks"
+        },
+        {
+          "name": "note",
+          "line": 2255,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:client.js#method:factory@1/function:runRemoteDictation@1",
+          "qualifier": null
+        },
+        {
+          "name": "describeFailure",
+          "line": 2256,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:client.js#method:factory@1/function:runRemoteDictation@1",
+          "qualifier": null
+        },
+        {
+          "name": "notify",
+          "line": 2256,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:client.js#method:factory@1/function:runRemoteDictation@1",
+          "qualifier": "hooks"
+        },
+        {
+          "name": "say",
+          "line": 2256,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:client.js#method:factory@1/function:runRemoteDictation@1",
+          "qualifier": "hooks"
+        },
+        {
+          "name": "insertTranscript",
+          "line": 2261,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:client.js#method:factory@1/function:runRemoteDictation@1",
+          "qualifier": null
+        },
+        {
+          "name": "report",
+          "line": 2263,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:client.js#method:factory@1/function:runRemoteDictation@1",
+          "qualifier": null
+        },
+        {
+          "name": "notify",
+          "line": 2266,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:client.js#method:factory@1/function:runRemoteDictation@1",
+          "qualifier": "hooks"
+        },
+        {
+          "name": "say",
+          "line": 2266,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:client.js#method:factory@1/function:runRemoteDictation@1",
+          "qualifier": "hooks"
+        },
+        {
+          "name": "notify",
+          "line": 2269,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:client.js#method:factory@1/function:runRemoteDictation@1",
+          "qualifier": "hooks"
+        },
+        {
+          "name": "say",
+          "line": 2269,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:client.js#method:factory@1/function:runRemoteDictation@1",
+          "qualifier": "hooks"
+        },
+        {
+          "name": "note",
+          "line": 2270,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:client.js#method:factory@1/function:runRemoteDictation@1",
+          "qualifier": null
+        },
+        {
+          "name": "report",
+          "line": 2276,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:client.js#method:factory@1/function:runRemoteDictation@1",
+          "qualifier": null
+        },
+        {
+          "name": "notify",
+          "line": 2277,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:client.js#method:factory@1/function:runRemoteDictation@1",
+          "qualifier": "hooks"
+        },
+        {
+          "name": "say",
+          "line": 2277,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:client.js#method:factory@1/function:runRemoteDictation@1",
+          "qualifier": "hooks"
+        },
+        {
           "name": "replace",
-          "line": 3337,
+          "line": 3559,
           "from": "format",
           "fromId": "sym:v1:client.js#method:factory@1/function:format@1",
           "qualifier": "template"
         },
         {
           "name": "createMicrophoneDeviceStore",
-          "line": 3395,
+          "line": 3617,
           "from": "createRecorder",
           "fromId": "sym:v1:client.js#method:factory@1/function:createRecorder@1",
           "qualifier": null
         },
         {
           "name": "Set",
-          "line": 3396,
+          "line": 3618,
           "from": "createRecorder",
           "fromId": "sym:v1:client.js#method:factory@1/function:createRecorder@1",
           "qualifier": null
         },
         {
           "name": "getItem",
-          "line": 3404,
+          "line": 3626,
           "from": "currentDeviceId",
           "fromId": "sym:v1:client.js#method:factory@1/function:createRecorder@1",
           "qualifier": "localStorage"
         },
         {
           "name": "parse",
-          "line": 3404,
+          "line": 3626,
           "from": "currentDeviceId",
           "fromId": "sym:v1:client.js#method:factory@1/function:createRecorder@1",
           "qualifier": "JSON"
         },
         {
           "name": "getSnapshot",
-          "line": 3410,
+          "line": 3632,
           "from": "currentDeviceId",
           "fromId": "sym:v1:client.js#method:factory@1/function:createRecorder@1",
           "qualifier": "devices"
         },
         {
           "name": "Recording",
-          "line": 3417,
+          "line": 3639,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:createRecorder@1",
           "qualifier": null
         },
         {
           "name": "delete",
-          "line": 3418,
+          "line": 3640,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:createRecorder@1",
           "qualifier": "live"
         },
         {
           "name": "currentDeviceId",
-          "line": 3419,
+          "line": 3641,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:createRecorder@1",
           "qualifier": null
         },
         {
           "name": "add",
-          "line": 3420,
+          "line": 3642,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:createRecorder@1",
           "qualifier": "live"
         },
         {
           "name": "dispose",
-          "line": 3425,
+          "line": 3647,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:createRecorder@1",
           "qualifier": "recording"
         },
         {
           "name": "clear",
-          "line": 3426,
+          "line": 3648,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:createRecorder@1",
           "qualifier": "live"
         },
         {
           "name": "parse",
-          "line": 3460,
+          "line": 3682,
           "from": "parseStored",
           "fromId": "sym:v1:client.js#method:factory@1/function:parseStored@1",
           "qualifier": "JSON"
         },
         {
           "name": "isArray",
-          "line": 3461,
+          "line": 3683,
           "from": "parseStored",
           "fromId": "sym:v1:client.js#method:factory@1/function:parseStored@1",
           "qualifier": "Array"
         },
         {
           "name": "filter",
-          "line": 3462,
+          "line": 3684,
           "from": "parseStored",
           "fromId": "sym:v1:client.js#method:factory@1/function:parseStored@1",
           "qualifier": "list"
         },
         {
           "name": "getItem",
-          "line": 3473,
+          "line": 3695,
           "from": "load",
           "fromId": "sym:v1:client.js#method:factory@1/function:listStore@1/method:load@1",
           "qualifier": "localStorage"
         },
         {
           "name": "parseStored",
-          "line": 3473,
+          "line": 3695,
           "from": "load",
           "fromId": "sym:v1:client.js#method:factory@1/function:listStore@1/method:load@1",
           "qualifier": null
         },
         {
           "name": "setItem",
-          "line": 3480,
+          "line": 3702,
           "from": "save",
           "fromId": "sym:v1:client.js#method:factory@1/function:listStore@1/method:save@1",
           "qualifier": "localStorage"
         },
         {
           "name": "stringify",
-          "line": 3480,
+          "line": 3702,
           "from": "save",
           "fromId": "sym:v1:client.js#method:factory@1/function:listStore@1/method:save@1",
           "qualifier": "JSON"
         },
         {
           "name": "listStore",
-          "line": 3488,
+          "line": 3710,
           "from": "factory",
           "fromId": "sym:v1:client.js#method:factory@1",
           "qualifier": null
         },
         {
           "name": "listStore",
-          "line": 3489,
+          "line": 3711,
           "from": "factory",
           "fromId": "sym:v1:client.js#method:factory@1",
           "qualifier": null
         },
         {
+          "name": "getItem",
+          "line": 3728,
+          "from": "loadVoiceMode",
+          "fromId": "sym:v1:client.js#method:factory@1/function:loadVoiceMode@1",
+          "qualifier": "localStorage"
+        },
+        {
+          "name": "setItem",
+          "line": 3739,
+          "from": "saveVoiceMode",
+          "fromId": "sym:v1:client.js#method:factory@1/function:saveVoiceMode@1",
+          "qualifier": "localStorage"
+        },
+        {
           "name": "closedKey",
-          "line": 3505,
+          "line": 3749,
           "from": "isPageClosed",
           "fromId": "sym:v1:client.js#method:factory@1/function:isPageClosed@1",
           "qualifier": null
         },
         {
           "name": "getItem",
-          "line": 3505,
+          "line": 3749,
           "from": "isPageClosed",
           "fromId": "sym:v1:client.js#method:factory@1/function:isPageClosed@1",
           "qualifier": "localStorage"
         },
         {
           "name": "closedKey",
-          "line": 3517,
+          "line": 3761,
           "from": "closePage",
           "fromId": "sym:v1:client.js#method:factory@1/function:closePage@1",
           "qualifier": null
         },
         {
           "name": "setItem",
-          "line": 3517,
+          "line": 3761,
           "from": "closePage",
           "fromId": "sym:v1:client.js#method:factory@1/function:closePage@1",
           "qualifier": "localStorage"
         },
         {
           "name": "toLowerCase",
-          "line": 3591,
+          "line": 3835,
           "from": "codeOf",
           "fromId": "sym:v1:client.js#method:factory@1/function:codeOf@1",
           "qualifier": "token"
         },
         {
           "name": "test",
-          "line": 3594,
+          "line": 3838,
           "from": "codeOf",
           "fromId": "sym:v1:client.js#method:factory@1/function:codeOf@1",
           "qualifier": "/^f([1-9]|1[0-9]|2[0-4])$/u"
         },
         {
           "name": "toUpperCase",
-          "line": 3594,
+          "line": 3838,
           "from": "codeOf",
           "fromId": "sym:v1:client.js#method:factory@1/function:codeOf@1",
           "qualifier": "token"
         },
         {
           "name": "test",
-          "line": 3595,
+          "line": 3839,
           "from": "codeOf",
           "fromId": "sym:v1:client.js#method:factory@1/function:codeOf@1",
           "qualifier": "/^[a-z]$/u"
         },
         {
           "name": "toUpperCase",
-          "line": 3595,
+          "line": 3839,
           "from": "codeOf",
           "fromId": "sym:v1:client.js#method:factory@1/function:codeOf@1",
           "qualifier": "lower"
         },
         {
           "name": "test",
-          "line": 3596,
+          "line": 3840,
           "from": "codeOf",
           "fromId": "sym:v1:client.js#method:factory@1/function:codeOf@1",
           "qualifier": "/^numpad[a-z0-9]+$/u"
         },
         {
           "name": "test",
-          "line": 3597,
+          "line": 3841,
           "from": "codeOf",
           "fromId": "sym:v1:client.js#method:factory@1/function:codeOf@1",
           "qualifier": "/^[0-9]$/u"
         },
         {
           "name": "startsWith",
-          "line": 3598,
+          "line": 3842,
           "from": "codeOf",
           "fromId": "sym:v1:client.js#method:factory@1/function:codeOf@1",
           "qualifier": "lower"
         },
         {
           "name": "trim",
-          "line": 3607,
+          "line": 3851,
           "from": "parseTrigger",
           "fromId": "sym:v1:client.js#method:factory@1/function:parseTrigger@1",
           "qualifier": "text"
         },
         {
           "name": "exec",
-          "line": 3609,
+          "line": 3853,
           "from": "parseTrigger",
           "fromId": "sym:v1:client.js#method:factory@1/function:parseTrigger@1",
           "qualifier": "/^mouse:(.+)$/iu"
         },
         {
           "name": "toLowerCase",
-          "line": 3611,
+          "line": 3855,
           "from": "parseTrigger",
           "fromId": "sym:v1:client.js#method:factory@1/function:parseTrigger@1",
           "qualifier": "mouse[1].trim()"
         },
         {
           "name": "trim",
-          "line": 3611,
+          "line": 3855,
           "from": "parseTrigger",
           "fromId": "sym:v1:client.js#method:factory@1/function:parseTrigger@1",
           "qualifier": "mouse[1]"
         },
         {
           "name": "filter",
-          "line": 3617,
+          "line": 3861,
           "from": "parseTrigger",
           "fromId": "sym:v1:client.js#method:factory@1/function:parseTrigger@1",
           "qualifier": "trimmed.split(\"+\").map((part) => part.trim())"
         },
         {
           "name": "map",
-          "line": 3617,
+          "line": 3861,
           "from": "parseTrigger",
           "fromId": "sym:v1:client.js#method:factory@1/function:parseTrigger@1",
           "qualifier": "trimmed.split(\"+\")"
         },
         {
           "name": "split",
-          "line": 3617,
+          "line": 3861,
           "from": "parseTrigger",
           "fromId": "sym:v1:client.js#method:factory@1/function:parseTrigger@1",
           "qualifier": "trimmed"
         },
         {
           "name": "trim",
-          "line": 3617,
+          "line": 3861,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:parseTrigger@1",
           "qualifier": "part"
         },
         {
           "name": "codeOf",
-          "line": 3620,
+          "line": 3864,
           "from": "parseTrigger",
           "fromId": "sym:v1:client.js#method:factory@1/function:parseTrigger@1",
           "qualifier": null
         },
         {
           "name": "slice",
-          "line": 3628,
+          "line": 3872,
           "from": "parseTrigger",
           "fromId": "sym:v1:client.js#method:factory@1/function:parseTrigger@1",
           "qualifier": "parts"
         },
         {
           "name": "toLowerCase",
-          "line": 3629,
+          "line": 3873,
           "from": "parseTrigger",
           "fromId": "sym:v1:client.js#method:factory@1/function:parseTrigger@1",
           "qualifier": "part"
         },
         {
           "name": "test",
-          "line": 3633,
+          "line": 3877,
           "from": "parseTrigger",
           "fromId": "sym:v1:client.js#method:factory@1/function:parseTrigger@1",
           "qualifier": "/^(Media|F\\d)/iu"
         },
         {
           "name": "parseTrigger",
-          "line": 3648,
+          "line": 3892,
           "from": "parseTriggers",
           "fromId": "sym:v1:client.js#method:factory@1/function:parseTriggers@1",
           "qualifier": null
         },
         {
           "name": "push",
-          "line": 3649,
+          "line": 3893,
           "from": "parseTriggers",
           "fromId": "sym:v1:client.js#method:factory@1/function:parseTriggers@1",
           "qualifier": "parsed"
         },
         {
           "name": "Set",
-          "line": 3675,
+          "line": 3919,
           "from": "factory",
           "fromId": "sym:v1:client.js#method:factory@1",
           "qualifier": null
         },
         {
           "name": "has",
-          "line": 3696,
+          "line": 3940,
           "from": "expressionOf",
           "fromId": "sym:v1:client.js#method:factory@1/function:expressionOf@1",
           "qualifier": "MODIFIER_CODES"
         },
         {
           "name": "push",
-          "line": 3698,
+          "line": 3942,
           "from": "expressionOf",
           "fromId": "sym:v1:client.js#method:factory@1/function:expressionOf@1",
           "qualifier": "tokens"
         },
         {
           "name": "push",
-          "line": 3699,
+          "line": 3943,
           "from": "expressionOf",
           "fromId": "sym:v1:client.js#method:factory@1/function:expressionOf@1",
           "qualifier": "tokens"
         },
         {
           "name": "push",
-          "line": 3700,
+          "line": 3944,
           "from": "expressionOf",
           "fromId": "sym:v1:client.js#method:factory@1/function:expressionOf@1",
           "qualifier": "tokens"
         },
         {
           "name": "push",
-          "line": 3701,
+          "line": 3945,
           "from": "expressionOf",
           "fromId": "sym:v1:client.js#method:factory@1/function:expressionOf@1",
           "qualifier": "tokens"
         },
         {
           "name": "slice",
-          "line": 3704,
+          "line": 3948,
           "from": "expressionOf",
           "fromId": "sym:v1:client.js#method:factory@1/function:expressionOf@1",
           "qualifier": "code"
         },
         {
           "name": "startsWith",
-          "line": 3704,
+          "line": 3948,
           "from": "expressionOf",
           "fromId": "sym:v1:client.js#method:factory@1/function:expressionOf@1",
           "qualifier": "code"
         },
         {
           "name": "push",
-          "line": 3705,
+          "line": 3949,
           "from": "expressionOf",
           "fromId": "sym:v1:client.js#method:factory@1/function:expressionOf@1",
           "qualifier": "tokens"
         },
         {
           "name": "join",
-          "line": 3706,
+          "line": 3950,
           "from": "expressionOf",
           "fromId": "sym:v1:client.js#method:factory@1/function:expressionOf@1",
           "qualifier": "tokens"
         },
         {
           "name": "parseTrigger",
-          "line": 3707,
+          "line": 3951,
           "from": "expressionOf",
           "fromId": "sym:v1:client.js#method:factory@1/function:expressionOf@1",
           "qualifier": null
         },
         {
+          "name": "remoteEvents",
+          "line": 4046,
+          "from": "",
+          "fromId": "sym:v1:client.js#method:factory@1/function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "onRemoteEvent",
+          "line": 4048,
+          "from": "",
+          "fromId": "sym:v1:client.js#method:factory@1/function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "remoteEvents",
+          "line": 4049,
+          "from": "",
+          "fromId": "sym:v1:client.js#method:factory@1/function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "setEvents",
+          "line": 4049,
+          "from": "",
+          "fromId": "sym:v1:client.js#method:factory@1/function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "stop",
+          "line": 4052,
+          "from": "",
+          "fromId": "sym:v1:client.js#method:factory@1/function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "onMode",
+          "line": 4058,
+          "from": "",
+          "fromId": "sym:v1:client.js#method:factory@1/function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "t",
+          "line": 4071,
+          "from": "RemoteBlock",
+          "fromId": "sym:v1:client.js#method:factory@1/function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "map",
+          "line": 4074,
+          "from": "RemoteBlock",
+          "fromId": "sym:v1:client.js#method:factory@1/function:RemoteBlock@1",
+          "qualifier": "events"
+        },
+        {
+          "name": "modeButton",
+          "line": 4074,
+          "from": "RemoteBlock",
+          "fromId": "sym:v1:client.js#method:factory@1/function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "t",
+          "line": 4074,
+          "from": "RemoteBlock",
+          "fromId": "sym:v1:client.js#method:factory@1/function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "String",
+          "line": 4075,
+          "from": "",
+          "fromId": "sym:v1:client.js#method:factory@1/function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "t",
+          "line": 4080,
+          "from": "",
+          "fromId": "sym:v1:client.js#method:factory@1/function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
           "name": "readBootSignals",
-          "line": 3794,
+          "line": 4127,
           "from": "versionRows",
           "fromId": "sym:v1:client.js#method:factory@1/function:versionRows@1",
           "qualifier": null
         },
         {
           "name": "t",
-          "line": 3797,
+          "line": 4130,
           "from": "versionRows",
           "fromId": "sym:v1:client.js#method:factory@1/function:versionRows@1",
           "qualifier": null
         },
         {
           "name": "evaluateVersion",
-          "line": 3798,
+          "line": 4131,
           "from": "versionRows",
           "fromId": "sym:v1:client.js#method:factory@1/function:versionRows@1",
           "qualifier": null
         },
         {
           "name": "t",
-          "line": 3802,
+          "line": 4135,
           "from": "versionRows",
           "fromId": "sym:v1:client.js#method:factory@1/function:versionRows@1",
           "qualifier": null
         },
         {
           "name": "t",
-          "line": 3805,
+          "line": 4138,
           "from": "versionRows",
           "fromId": "sym:v1:client.js#method:factory@1/function:versionRows@1",
           "qualifier": null
         },
         {
           "name": "t",
-          "line": 3809,
+          "line": 4142,
           "from": "versionRows",
           "fromId": "sym:v1:client.js#method:factory@1/function:versionRows@1",
           "qualifier": null
         },
         {
           "name": "t",
-          "line": 3813,
+          "line": 4146,
           "from": "versionRows",
           "fromId": "sym:v1:client.js#method:factory@1/function:versionRows@1",
           "qualifier": null
         },
         {
           "name": "isBlocked",
-          "line": 3826,
+          "line": 4159,
           "from": "staleNotice",
           "fromId": "sym:v1:client.js#method:factory@1/function:staleNotice@1",
           "qualifier": null
         },
         {
           "name": "t",
-          "line": 3828,
+          "line": 4161,
           "from": "staleNotice",
           "fromId": "sym:v1:client.js#method:factory@1/function:staleNotice@1",
           "qualifier": null
         },
         {
           "name": "verdictOf",
-          "line": 3830,
+          "line": 4163,
           "from": "staleNotice",
           "fromId": "sym:v1:client.js#method:factory@1/function:staleNotice@1",
           "qualifier": null
         },
         {
           "name": "format",
-          "line": 3834,
+          "line": 4167,
           "from": "staleNotice",
           "fromId": "sym:v1:client.js#method:factory@1/function:staleNotice@1",
           "qualifier": null
         },
         {
           "name": "t",
-          "line": 3834,
+          "line": 4167,
           "from": "staleNotice",
           "fromId": "sym:v1:client.js#method:factory@1/function:staleNotice@1",
           "qualifier": null
         },
         {
           "name": "format",
-          "line": 3838,
+          "line": 4171,
           "from": "staleNotice",
           "fromId": "sym:v1:client.js#method:factory@1/function:staleNotice@1",
           "qualifier": null
         },
         {
           "name": "t",
-          "line": 3838,
+          "line": 4171,
           "from": "staleNotice",
           "fromId": "sym:v1:client.js#method:factory@1/function:staleNotice@1",
           "qualifier": null
         },
         {
           "name": "slice",
-          "line": 3839,
+          "line": 4172,
           "from": "staleNotice",
           "fromId": "sym:v1:client.js#method:factory@1/function:staleNotice@1",
           "qualifier": "verdict.baselineRev"
         },
         {
           "name": "slice",
-          "line": 3840,
+          "line": 4173,
           "from": "staleNotice",
           "fromId": "sym:v1:client.js#method:factory@1/function:staleNotice@1",
           "qualifier": "verdict.rev"
         },
         {
           "name": "dispatchEvent",
-          "line": 3896,
+          "line": 4193,
           "from": "announceChange",
           "fromId": "sym:v1:client.js#method:factory@1/function:announceChange@1",
           "qualifier": "window"
         },
         {
           "name": "Event",
-          "line": 3896,
+          "line": 4193,
           "from": "announceChange",
           "fromId": "sym:v1:client.js#method:factory@1/function:announceChange@1",
           "qualifier": null
         },
         {
           "name": "map",
-          "line": 3909,
+          "line": 4206,
           "from": "TriggerColumn",
           "fromId": "sym:v1:client.js#method:factory@1/function:TriggerColumn@1",
           "qualifier": "values"
         },
         {
           "name": "t",
-          "line": 3909,
+          "line": 4206,
           "from": "TriggerColumn",
           "fromId": "sym:v1:client.js#method:factory@1/function:TriggerColumn@1",
           "qualifier": null
         },
         {
           "name": "onRemove",
-          "line": 3914,
+          "line": 4211,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:TriggerColumn@1",
           "qualifier": null
         },
         {
           "name": "t",
-          "line": 3915,
+          "line": 4212,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:TriggerColumn@1",
           "qualifier": null
         },
         {
           "name": "currentConfig",
-          "line": 3924,
+          "line": 4221,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "loadTriggerText",
-          "line": 3924,
+          "line": 4221,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "currentConfig",
-          "line": 3925,
+          "line": 4222,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "loadSubmitText",
-          "line": 3925,
+          "line": 4222,
+          "from": "",
+          "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
+          "qualifier": null
+        },
+        {
+          "name": "loadVoiceMode",
+          "line": 4225,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "setCapturing",
-          "line": 3930,
+          "line": 4228,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "expressionOf",
-          "line": 3932,
+          "line": 4230,
           "from": "capture",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "setMessage",
-          "line": 3935,
+          "line": 4233,
           "from": "capture",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "t",
-          "line": 3935,
+          "line": 4233,
           "from": "capture",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "preventDefault",
-          "line": 3938,
+          "line": 4236,
           "from": "capture",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": "event"
         },
         {
           "name": "stopPropagation",
-          "line": 3939,
+          "line": 4237,
           "from": "capture",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": "event"
         },
         {
           "name": "filter",
-          "line": 3941,
+          "line": 4239,
           "from": "capture",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": "voice"
         },
         {
           "name": "setVoice",
-          "line": 3942,
+          "line": 4240,
           "from": "capture",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "saveTriggerText",
-          "line": 3943,
+          "line": 4241,
           "from": "capture",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "announceChange",
-          "line": 3944,
+          "line": 4242,
           "from": "capture",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "filter",
-          "line": 3946,
+          "line": 4244,
           "from": "capture",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": "submit"
         },
         {
           "name": "setSubmit",
-          "line": 3947,
+          "line": 4245,
           "from": "capture",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "saveSubmitText",
-          "line": 3948,
+          "line": 4246,
           "from": "capture",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "announceChange",
-          "line": 3949,
+          "line": 4247,
           "from": "capture",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "setMessage",
-          "line": 3951,
+          "line": 4249,
           "from": "capture",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "t",
-          "line": 3951,
+          "line": 4249,
           "from": "capture",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "setCapturing$1",
-          "line": 3952,
+          "line": 4250,
           "from": "capture",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "addEventListener",
-          "line": 3954,
+          "line": 4252,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": "window"
         },
         {
           "name": "addEventListener",
-          "line": 3955,
+          "line": 4253,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": "window"
         },
         {
           "name": "removeEventListener",
-          "line": 3957,
+          "line": 4255,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": "window"
         },
         {
           "name": "removeEventListener",
-          "line": 3958,
+          "line": 4256,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": "window"
         },
         {
           "name": "setCapturing",
-          "line": 3959,
+          "line": 4257,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "filter",
-          "line": 3969,
+          "line": 4267,
           "from": "remove",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": "voice"
         },
         {
           "name": "setVoice",
-          "line": 3970,
+          "line": 4268,
           "from": "remove",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "saveTriggerText",
-          "line": 3971,
+          "line": 4269,
           "from": "remove",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "announceChange",
-          "line": 3972,
+          "line": 4270,
           "from": "remove",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "filter",
-          "line": 3974,
+          "line": 4272,
           "from": "remove",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": "submit"
         },
         {
           "name": "setSubmit",
-          "line": 3975,
+          "line": 4273,
           "from": "remove",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "saveSubmitText",
-          "line": 3976,
+          "line": 4274,
           "from": "remove",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "announceChange",
-          "line": 3977,
+          "line": 4275,
           "from": "remove",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "setMessage",
-          "line": 3981,
+          "line": 4279,
           "from": "toggle",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "setCapturing$1",
-          "line": 3982,
+          "line": 4280,
           "from": "toggle",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "currentConfig",
-          "line": 3985,
+          "line": 4283,
           "from": "close",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "closePage",
-          "line": 3986,
+          "line": 4284,
           "from": "close",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "onClose",
-          "line": 3987,
+          "line": 4285,
           "from": "close",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "staleNotice",
-          "line": 3989,
+          "line": 4287,
           "from": "SettingsSection",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "map",
-          "line": 3990,
+          "line": 4288,
           "from": "SettingsSection",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": "versionRows(t)"
         },
         {
           "name": "versionRows",
-          "line": 3990,
+          "line": 4288,
           "from": "SettingsSection",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "t",
-          "line": 3993,
+          "line": 4291,
+          "from": "SettingsSection",
+          "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
+          "qualifier": null
+        },
+        {
+          "name": "setMode",
+          "line": 4296,
+          "from": "",
+          "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
+          "qualifier": null
+        },
+        {
+          "name": "saveVoiceMode",
+          "line": 4297,
+          "from": "",
+          "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
+          "qualifier": null
+        },
+        {
+          "name": "t",
+          "line": 4301,
           "from": "SettingsSection",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "t",
-          "line": 3995,
-          "from": "SettingsSection",
-          "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
-          "qualifier": null
-        },
-        {
-          "name": "t",
-          "line": 3996,
+          "line": 4302,
           "from": "SettingsSection",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "toggle",
-          "line": 3999,
+          "line": 4305,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "remove",
-          "line": 4000,
+          "line": 4306,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "t",
-          "line": 4003,
+          "line": 4309,
           "from": "SettingsSection",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "t",
-          "line": 4004,
+          "line": 4310,
           "from": "SettingsSection",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "toggle",
-          "line": 4007,
+          "line": 4313,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "remove",
-          "line": 4008,
+          "line": 4314,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "t",
-          "line": 4012,
+          "line": 4318,
           "from": "SettingsSection",
           "fromId": "sym:v1:client.js#method:factory@1/function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "isArray",
-          "line": 4040,
+          "line": 4346,
           "from": "catalogOf",
           "fromId": "sym:v1:client.js#method:factory@1/function:catalogOf@1",
           "qualifier": "Array"
         },
         {
           "name": "get",
-          "line": 4064,
+          "line": 4370,
           "from": "service",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": "ctx"
         },
         {
           "name": "service",
-          "line": 4070,
+          "line": 4376,
           "from": "requireService",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "Error",
-          "line": 4071,
+          "line": 4377,
           "from": "requireService",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "set",
-          "line": 4080,
+          "line": 4386,
           "from": "publish",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": "store"
         },
         {
           "name": "note",
-          "line": 4081,
+          "line": 4387,
           "from": "publish",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "service",
-          "line": 4093,
+          "line": 4399,
           "from": "refresh",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "publish",
-          "line": 4095,
+          "line": 4401,
           "from": "refresh",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "catalog",
-          "line": 4103,
+          "line": 4409,
           "from": "refresh",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": "speech"
         },
         {
           "name": "catalogOf",
-          "line": 4104,
+          "line": 4410,
           "from": "refresh",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "publish",
-          "line": 4106,
+          "line": 4412,
           "from": "refresh",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "publish",
-          "line": 4113,
+          "line": 4419,
           "from": "refresh",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "getSnapshot",
-          "line": 4114,
+          "line": 4420,
           "from": "refresh",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": "store"
         },
         {
           "name": "reasonOf",
-          "line": 4116,
+          "line": 4422,
           "from": "refresh",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "publish",
-          "line": 4119,
+          "line": 4425,
           "from": "refresh",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "getSnapshot",
-          "line": 4120,
+          "line": 4426,
           "from": "refresh",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": "store"
         },
         {
           "name": "String",
-          "line": 4122,
+          "line": 4428,
           "from": "refresh",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "Set",
-          "line": 4127,
+          "line": 4433,
           "from": "createSpeech",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "setTimeout",
-          "line": 4138,
+          "line": 4444,
           "from": "poll",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "delete",
-          "line": 4139,
+          "line": 4445,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": "timers"
         },
         {
           "name": "poll",
-          "line": 4140,
+          "line": 4446,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "refresh",
-          "line": 4140,
+          "line": 4446,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "then",
-          "line": 4140,
+          "line": 4446,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": "refresh()"
         },
         {
           "name": "add",
-          "line": 4142,
+          "line": 4448,
           "from": "poll",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": "timers"
         },
         {
           "name": "refresh",
-          "line": 4152,
+          "line": 4458,
           "from": "observe",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "service",
-          "line": 4153,
+          "line": 4459,
           "from": "observe",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "poll",
-          "line": 4156,
+          "line": 4462,
           "from": "observe",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "AbortController",
-          "line": 4159,
+          "line": 4465,
           "from": "observe",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "follow",
-          "line": 4161,
+          "line": 4467,
           "from": "observe",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": "speech"
         },
         {
           "name": "abort",
-          "line": 4163,
+          "line": 4469,
           "from": "observe",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": "controller"
         },
         {
           "name": "catalogOf",
-          "line": 4166,
+          "line": 4472,
           "from": "observe",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "publish",
-          "line": 4168,
+          "line": 4474,
           "from": "observe",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "accept",
-          "line": 4173,
+          "line": 4479,
           "from": "observe",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": "item"
         },
         {
           "name": "note",
-          "line": 4177,
+          "line": 4483,
           "from": "observe",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "String",
-          "line": 4177,
+          "line": 4483,
           "from": "observe",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "poll",
-          "line": 4179,
+          "line": 4485,
           "from": "observe",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "clearTimeout",
-          "line": 4186,
+          "line": 4492,
           "from": "dispose",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "clear",
-          "line": 4187,
+          "line": 4493,
           "from": "dispose",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": "timers"
         },
         {
           "name": "requireService",
-          "line": 4194,
+          "line": 4500,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "transcribe",
-          "line": 4194,
+          "line": 4500,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": "requireService()"
         },
         {
           "name": "configure",
-          "line": 4196,
+          "line": 4502,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": "requireService()"
         },
         {
           "name": "requireService",
-          "line": 4196,
+          "line": 4502,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "prepare",
-          "line": 4200,
+          "line": 4506,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": "requireService()"
         },
         {
           "name": "requireService",
-          "line": 4200,
+          "line": 4506,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "cancelPreparation",
-          "line": 4204,
+          "line": 4510,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": "requireService()"
         },
         {
           "name": "requireService",
-          "line": 4204,
+          "line": 4510,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:createSpeech@1",
           "qualifier": null
         },
         {
           "name": "t",
-          "line": 4241,
+          "line": 4547,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:registerShortcut@1",
           "qualifier": null
         },
         {
           "name": "planActivation",
-          "line": 4253,
+          "line": 4559,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:registerShortcut@1",
           "qualifier": null
         },
         {
           "name": "register",
-          "line": 4261,
+          "line": 4567,
           "from": "registerShortcut",
           "fromId": "sym:v1:client.js#method:factory@1/function:registerShortcut@1",
           "qualifier": "ctx.shortcuts"
         },
         {
           "name": "report",
-          "line": 4263,
+          "line": 4569,
           "from": "registerShortcut",
           "fromId": "sym:v1:client.js#method:factory@1/function:registerShortcut@1",
           "qualifier": null
         },
         {
           "name": "note",
-          "line": 4293,
+          "line": 4599,
           "from": "observeSideButton",
           "fromId": "sym:v1:client.js#method:factory@1/function:startTriggers@1",
           "qualifier": null
         },
         {
           "name": "triggers",
-          "line": 4305,
+          "line": 4611,
           "from": "dispatch",
           "fromId": "sym:v1:client.js#method:factory@1/function:startTriggers@1",
           "qualifier": "binding"
         },
         {
           "name": "matches",
-          "line": 4306,
+          "line": 4612,
           "from": "dispatch",
           "fromId": "sym:v1:client.js#method:factory@1/function:startTriggers@1",
           "qualifier": null
         },
         {
           "name": "preventDefault",
-          "line": 4307,
+          "line": 4613,
           "from": "dispatch",
           "fromId": "sym:v1:client.js#method:factory@1/function:startTriggers@1",
           "qualifier": "event"
         },
         {
           "name": "stopPropagation",
-          "line": 4308,
+          "line": 4614,
           "from": "dispatch",
           "fromId": "sym:v1:client.js#method:factory@1/function:startTriggers@1",
           "qualifier": "event"
         },
         {
           "name": "fire",
-          "line": 4309,
+          "line": 4615,
           "from": "dispatch",
           "fromId": "sym:v1:client.js#method:factory@1/function:startTriggers@1",
           "qualifier": "binding"
         },
         {
           "name": "getModifierState",
-          "line": 4316,
+          "line": 4622,
           "from": "onKeyDown",
           "fromId": "sym:v1:client.js#method:factory@1/function:startTriggers@1",
           "qualifier": "event"
         },
         {
           "name": "dispatch",
-          "line": 4317,
+          "line": 4623,
           "from": "onKeyDown",
           "fromId": "sym:v1:client.js#method:factory@1/function:startTriggers@1",
           "qualifier": null
         },
         {
           "name": "matchesKey",
-          "line": 4317,
+          "line": 4623,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:startTriggers@1",
           "qualifier": null
         },
         {
           "name": "observeSideButton",
-          "line": 4320,
+          "line": 4626,
           "from": "onMouseDown",
           "fromId": "sym:v1:client.js#method:factory@1/function:startTriggers@1",
           "qualifier": null
         },
         {
           "name": "dispatch",
-          "line": 4321,
+          "line": 4627,
           "from": "onMouseDown",
           "fromId": "sym:v1:client.js#method:factory@1/function:startTriggers@1",
           "qualifier": null
         },
         {
           "name": "matchesMouse",
-          "line": 4321,
+          "line": 4627,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:startTriggers@1",
           "qualifier": null
         },
         {
           "name": "observeSideButton",
-          "line": 4324,
+          "line": 4630,
           "from": "onAuxClick",
           "fromId": "sym:v1:client.js#method:factory@1/function:startTriggers@1",
           "qualifier": null
         },
         {
           "name": "matchesMouse",
-          "line": 4326,
+          "line": 4632,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:startTriggers@1",
           "qualifier": null
         },
         {
           "name": "some",
-          "line": 4326,
+          "line": 4632,
           "from": "onAuxClick",
           "fromId": "sym:v1:client.js#method:factory@1/function:startTriggers@1",
           "qualifier": "binding.triggers()"
         },
         {
           "name": "triggers",
-          "line": 4326,
+          "line": 4632,
           "from": "onAuxClick",
           "fromId": "sym:v1:client.js#method:factory@1/function:startTriggers@1",
           "qualifier": "binding"
         },
         {
           "name": "preventDefault",
-          "line": 4327,
+          "line": 4633,
           "from": "onAuxClick",
           "fromId": "sym:v1:client.js#method:factory@1/function:startTriggers@1",
           "qualifier": "event"
         },
         {
           "name": "stopPropagation",
-          "line": 4328,
+          "line": 4634,
           "from": "onAuxClick",
           "fromId": "sym:v1:client.js#method:factory@1/function:startTriggers@1",
           "qualifier": "event"
         },
         {
           "name": "addEventListener",
-          "line": 4332,
+          "line": 4638,
           "from": "startTriggers",
           "fromId": "sym:v1:client.js#method:factory@1/function:startTriggers@1",
           "qualifier": "window"
         },
         {
           "name": "addEventListener",
-          "line": 4333,
+          "line": 4639,
           "from": "startTriggers",
           "fromId": "sym:v1:client.js#method:factory@1/function:startTriggers@1",
           "qualifier": "window"
         },
         {
           "name": "addEventListener",
-          "line": 4334,
+          "line": 4640,
           "from": "startTriggers",
           "fromId": "sym:v1:client.js#method:factory@1/function:startTriggers@1",
           "qualifier": "window"
         },
         {
           "name": "removeEventListener",
-          "line": 4336,
+          "line": 4642,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:startTriggers@1",
           "qualifier": "window"
         },
         {
           "name": "removeEventListener",
-          "line": 4337,
+          "line": 4643,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:startTriggers@1",
           "qualifier": "window"
         },
         {
           "name": "removeEventListener",
-          "line": 4338,
+          "line": 4644,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:startTriggers@1",
           "qualifier": "window"
         },
         {
           "name": "classify",
-          "line": 4368,
+          "line": 4674,
           "from": "submitTarget",
           "fromId": "sym:v1:client.js#method:factory@1/function:submitTarget@1",
           "qualifier": null
         },
         {
           "name": "closest",
-          "line": 4371,
+          "line": 4677,
           "from": "submitTarget",
           "fromId": "sym:v1:client.js#method:factory@1/function:submitTarget@1",
           "qualifier": "active"
         },
         {
           "name": "closest",
-          "line": 4372,
+          "line": 4678,
           "from": "submitTarget",
           "fromId": "sym:v1:client.js#method:factory@1/function:submitTarget@1",
           "qualifier": "active"
         },
         {
           "name": "composerEditable",
-          "line": 4372,
+          "line": 4678,
           "from": "submitTarget",
           "fromId": "sym:v1:client.js#method:factory@1/function:submitTarget@1",
           "qualifier": null
         },
         {
           "name": "findSurface",
-          "line": 4375,
+          "line": 4681,
           "from": "submitTarget",
           "fromId": "sym:v1:client.js#method:factory@1/function:submitTarget@1",
           "qualifier": null
         },
         {
           "name": "querySelector",
-          "line": 4377,
+          "line": 4683,
           "from": "submitTarget",
           "fromId": "sym:v1:client.js#method:factory@1/function:submitTarget@1",
           "qualifier": "document"
         },
         {
           "name": "composerEditable",
-          "line": 4378,
+          "line": 4684,
           "from": "submitTarget",
           "fromId": "sym:v1:client.js#method:factory@1/function:submitTarget@1",
           "qualifier": null
         },
         {
           "name": "querySelector",
-          "line": 4378,
+          "line": 4684,
           "from": "submitTarget",
           "fromId": "sym:v1:client.js#method:factory@1/function:submitTarget@1",
           "qualifier": "document"
         },
         {
           "name": "querySelector",
-          "line": 4391,
+          "line": 4697,
           "from": "composerEditable",
           "fromId": "sym:v1:client.js#method:factory@1/function:composerEditable@1",
           "qualifier": "card"
         },
         {
           "name": "querySelector",
-          "line": 4393,
+          "line": 4699,
           "from": "composerEditable",
           "fromId": "sym:v1:client.js#method:factory@1/function:composerEditable@1",
           "qualifier": "card"
         },
         {
           "name": "KeyboardEvent",
-          "line": 4402,
+          "line": 4708,
           "from": "dispatchEnter",
           "fromId": "sym:v1:client.js#method:factory@1/function:dispatchEnter@1",
           "qualifier": null
         },
         {
           "name": "defineProperty",
-          "line": 4403,
+          "line": 4709,
           "from": "dispatchEnter",
           "fromId": "sym:v1:client.js#method:factory@1/function:dispatchEnter@1",
           "qualifier": "Object"
         },
         {
           "name": "defineProperty",
-          "line": 4404,
+          "line": 4710,
           "from": "dispatchEnter",
           "fromId": "sym:v1:client.js#method:factory@1/function:dispatchEnter@1",
           "qualifier": "Object"
         },
         {
           "name": "dispatchEvent",
-          "line": 4405,
+          "line": 4711,
           "from": "dispatchEnter",
           "fromId": "sym:v1:client.js#method:factory@1/function:dispatchEnter@1",
           "qualifier": "element"
         },
         {
           "name": "state",
-          "line": 4414,
+          "line": 4720,
           "from": "planSubmit",
           "fromId": "sym:v1:client.js#method:factory@1/function:planSubmit@1",
           "qualifier": "composerControl"
         },
         {
           "name": "submitTarget",
-          "line": 4415,
+          "line": 4721,
           "from": "planSubmit",
           "fromId": "sym:v1:client.js#method:factory@1/function:planSubmit@1",
           "qualifier": null
         },
         {
           "name": "note",
-          "line": 4416,
+          "line": 4722,
           "from": "planSubmit",
           "fromId": "sym:v1:client.js#method:factory@1/function:planSubmit@1",
           "qualifier": null
         },
         {
           "name": "closest",
-          "line": 4417,
+          "line": 4723,
           "from": "planSubmit",
           "fromId": "sym:v1:client.js#method:factory@1/function:planSubmit@1",
           "qualifier": "target"
         },
         {
           "name": "state",
-          "line": 4418,
+          "line": 4724,
           "from": "planSubmit",
           "fromId": "sym:v1:client.js#method:factory@1/function:planSubmit@1",
           "qualifier": "composerControl"
         },
         {
           "name": "dispatchEnter",
-          "line": 4420,
+          "line": 4726,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:planSubmit@1",
           "qualifier": null
         },
         {
           "name": "join",
-          "line": 4442,
+          "line": 4748,
           "from": "factory",
           "fromId": "sym:v1:client.js#method:factory@1",
           "qualifier": "[`[data-g9n9n-remote-root] .${VoiceInput_module_default.trigger}`, `[data-g9n9n-remote-root] .${VoiceInput_module_default.roundButton}`]"
         },
         {
           "name": "report",
-          "line": 4461,
+          "line": 4767,
           "from": "fail",
           "fromId": "sym:v1:client.js#method:factory@1/function:fail@1",
           "qualifier": null
         },
         {
           "name": "installDiagnostics",
-          "line": 4468,
+          "line": 4774,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "readBootSignals",
-          "line": 4469,
+          "line": 4775,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "evaluateOfficial",
-          "line": 4470,
+          "line": 4776,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "readBaseline",
-          "line": 4474,
+          "line": 4780,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "setVerdict",
-          "line": 4476,
+          "line": 4782,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "writeBaseline",
-          "line": 4477,
+          "line": 4783,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "slice",
-          "line": 4481,
+          "line": 4787,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "official.baselineRev"
         },
         {
           "name": "warn",
-          "line": 4481,
+          "line": 4787,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "console"
         },
         {
           "name": "note",
-          "line": 4482,
+          "line": 4788,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "bind",
-          "line": 4484,
+          "line": 4790,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "ctx.locale"
         },
         {
           "name": "effect",
-          "line": 4485,
+          "line": 4791,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "ctx"
         },
         {
           "name": "register",
-          "line": 4485,
+          "line": 4791,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "ctx.locale"
         },
         {
           "name": "effect",
-          "line": 4486,
+          "line": 4792,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "ctx"
         },
         {
           "name": "createElement",
-          "line": 4487,
+          "line": 4793,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "document"
         },
         {
           "name": "setAttribute",
-          "line": 4488,
+          "line": 4794,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "style"
         },
         {
           "name": "appendChild",
-          "line": 4490,
+          "line": 4796,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "document.head"
         },
         {
           "name": "remove",
-          "line": 4492,
+          "line": 4798,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "style"
         },
         {
           "name": "createSpeech",
-          "line": 4495,
+          "line": 4801,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "createRecorder",
-          "line": 4496,
+          "line": 4802,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "effect",
-          "line": 4497,
+          "line": 4803,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "ctx"
         },
         {
           "name": "inject",
-          "line": 4499,
+          "line": 4805,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "ctx"
         },
         {
           "name": "set",
-          "line": 4500,
+          "line": 4806,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "navigation"
         },
         {
           "name": "effect",
-          "line": 4501,
+          "line": 4807,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "scope"
         },
         {
           "name": "set",
-          "line": 4502,
+          "line": 4808,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "navigation"
         },
         {
           "name": "inject",
-          "line": 4506,
+          "line": 4812,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "ctx"
         },
         {
           "name": "set",
-          "line": 4507,
+          "line": 4813,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "signIn"
         },
         {
           "name": "effect",
-          "line": 4508,
+          "line": 4814,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "scope"
         },
         {
           "name": "set",
-          "line": 4509,
+          "line": 4815,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "signIn"
         },
         {
           "name": "createFace",
-          "line": 4512,
+          "line": 4818,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "inject",
-          "line": 4519,
+          "line": 4825,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "ctx.slots"
         },
         {
           "name": "register",
-          "line": 4519,
+          "line": 4825,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "ctx.slots"
         },
         {
           "name": "effect",
-          "line": 4525,
+          "line": 4831,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "ctx"
         },
         {
           "name": "registerShortcut",
-          "line": 4525,
+          "line": 4831,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "effect",
-          "line": 4526,
+          "line": 4832,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "ctx"
         },
         {
           "name": "observe",
-          "line": 4527,
+          "line": 4833,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "speech"
         },
         {
           "name": "dispose",
-          "line": 4528,
+          "line": 4834,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "speech"
         },
         {
           "name": "currentConfig",
-          "line": 4530,
+          "line": 4836,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "loadTriggerText",
-          "line": 4530,
+          "line": 4836,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "parseTriggers",
-          "line": 4530,
+          "line": 4836,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "currentConfig",
-          "line": 4531,
+          "line": 4837,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "loadSubmitText",
-          "line": 4531,
+          "line": 4837,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "parseTriggers",
-          "line": 4531,
+          "line": 4837,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "currentConfig",
-          "line": 4533,
+          "line": 4839,
           "from": "refreshTriggers",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "loadTriggerText",
-          "line": 4533,
+          "line": 4839,
           "from": "refreshTriggers",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "parseTriggers",
-          "line": 4533,
+          "line": 4839,
           "from": "refreshTriggers",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "currentConfig",
-          "line": 4534,
+          "line": 4840,
           "from": "refreshTriggers",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "loadSubmitText",
-          "line": 4534,
+          "line": 4840,
           "from": "refreshTriggers",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "parseTriggers",
-          "line": 4534,
+          "line": 4840,
           "from": "refreshTriggers",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "addEventListener",
-          "line": 4536,
+          "line": 4842,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "window"
         },
         {
           "name": "addEventListener",
-          "line": 4537,
+          "line": 4843,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "window"
         },
         {
           "name": "effect",
-          "line": 4538,
+          "line": 4844,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "ctx"
         },
         {
           "name": "startTriggers",
-          "line": 4539,
+          "line": 4845,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "isCapturing",
-          "line": 4540,
+          "line": 4846,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "planActivation",
-          "line": 4542,
+          "line": 4848,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "isCapturing",
-          "line": 4545,
+          "line": 4851,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "planSubmit",
-          "line": 4547,
+          "line": 4853,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "stop",
-          "line": 4551,
+          "line": 4857,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "removeEventListener",
-          "line": 4552,
+          "line": 4858,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "window"
         },
         {
           "name": "removeEventListener",
-          "line": 4553,
+          "line": 4859,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "window"
         },
         {
           "name": "effect",
-          "line": 4556,
+          "line": 4862,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": "ctx"
         },
         {
-          "name": "loadConfig",
-          "line": 4559,
+          "name": "AbortController",
+          "line": 4863,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
-          "name": "then",
-          "line": 4559,
-          "from": "",
+          "name": "AbortController",
+          "line": 4869,
+          "from": "start",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
-          "qualifier": "loadConfig()"
+          "qualifier": null
         },
         {
-          "name": "isPageClosed",
-          "line": 4560,
+          "name": "abort",
+          "line": 4871,
+          "from": "",
+          "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
+          "qualifier": "own"
+        },
+        {
+          "name": "findSurface",
+          "line": 4874,
+          "from": "spanNow",
+          "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "classify",
+          "line": 4879,
+          "from": "spanNow",
+          "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "runRemoteDictation",
+          "line": 4885,
+          "from": "start",
+          "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "transcribe",
+          "line": 4887,
+          "from": "",
+          "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
+          "qualifier": "speech"
+        },
+        {
+          "name": "Error",
+          "line": 4889,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
-          "name": "inject",
-          "line": 4561,
-          "from": "",
-          "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
-          "qualifier": "ctx.slots"
-        },
-        {
-          "name": "register",
-          "line": 4561,
-          "from": "",
-          "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
-          "qualifier": "ctx.slots"
-        },
-        {
-          "name": "t",
-          "line": 4566,
-          "from": "",
-          "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
-          "qualifier": null
-        },
-        {
-          "name": "section",
-          "line": 4571,
+          "name": "recordRemoteEvent",
+          "line": 4896,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "note",
-          "line": 4575,
+          "line": 4897,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
-          "name": "catch",
-          "line": 4576,
+          "name": "t",
+          "line": 4899,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
-          "qualifier": "loadConfig().then((config) => { if (cancelled || !config.settingsPage || isPageClosed(config.revision, config.profile)) return; section = ctx.slots.inject(\"settings.section\", () => ctx.slots.register({ name: \"settings.section\", id: \"g9n9n-remote\", order: 70, locale: NAMESPACE, label: () => t(\"settings.label\") }, () => (0, react.createElement)(SettingsSection, { t, profile: config.profile, onClose: () => { section?.(); section = null; } }))); note({ section: \"registered\" }); })"
+          "qualifier": null
         },
         {
-          "name": "fail",
-          "line": 4576,
+          "name": "finally",
+          "line": 4900,
+          "from": "start",
+          "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
+          "qualifier": "runRemoteDictation({ speech: () => ({ transcribe: async (request, signal) => { const result = await speech.transcribe(request, signal); if (result !== null && typeof result === \"object\" && \"ok\" in result) { if (result.ok !== true) throw new Error(\"speech refused\"); return result.value; } return result; } }), span: spanNow, notify: (level, key) => { recordRemoteEvent(level, key); note({ remoteNotice: key }); }, say: (key) => t(key) }, own.signal)"
+        },
+        {
+          "name": "start",
+          "line": 4907,
+          "from": "onKey",
+          "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "addEventListener",
+          "line": 4909,
+          "from": "",
+          "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
+          "qualifier": "window"
+        },
+        {
+          "name": "cancel",
+          "line": 4911,
+          "from": "",
+          "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "abort",
+          "line": 4912,
+          "from": "",
+          "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
+          "qualifier": "controller"
+        },
+        {
+          "name": "removeEventListener",
+          "line": 4913,
+          "from": "",
+          "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
+          "qualifier": "window"
+        },
+        {
+          "name": "effect",
+          "line": 4916,
+          "from": "apply",
+          "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
+          "qualifier": "ctx"
+        },
+        {
+          "name": "loadConfig",
+          "line": 4919,
+          "from": "",
+          "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "then",
+          "line": 4919,
+          "from": "",
+          "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
+          "qualifier": "loadConfig()"
+        },
+        {
+          "name": "isPageClosed",
+          "line": 4920,
+          "from": "",
+          "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "inject",
+          "line": 4921,
+          "from": "",
+          "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
+          "qualifier": "ctx.slots"
+        },
+        {
+          "name": "register",
+          "line": 4921,
+          "from": "",
+          "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
+          "qualifier": "ctx.slots"
+        },
+        {
+          "name": "t",
+          "line": 4926,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "section",
-          "line": 4579,
+          "line": 4931,
+          "from": "",
+          "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "note",
+          "line": 4935,
+          "from": "",
+          "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "catch",
+          "line": 4936,
+          "from": "",
+          "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
+          "qualifier": "loadConfig().then((config) => { if (cancelled || !config.settingsPage || isPageClosed(config.revision, config.profile)) return; section = ctx.slots.inject(\"settings.section\", () => ctx.slots.register({ name: \"settings.section\", id: \"g9n9n-remote\", order: 70, locale: NAMESPACE, label: () => t(\"settings.label\") }, () => (0, react.createElement)(SettingsSection, { t, profile: config.profile, onClose: () => { section?.(); section = null; } }))); note({ section: \"registered\" }); })"
+        },
+        {
+          "name": "fail",
+          "line": 4936,
+          "from": "",
+          "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "section",
+          "line": 4939,
           "from": "",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
         },
         {
           "name": "fail",
-          "line": 4583,
+          "line": 4943,
           "from": "apply",
           "fromId": "sym:v1:client.js#method:factory@1/function:apply@1",
           "qualifier": null
@@ -13890,13 +14550,13 @@
     {
       "path": "src/client.ts",
       "lang": "typescript",
-      "mtimeMs": 1796214247646.5725,
+      "mtimeMs": 1796219263847.335,
       "symbols": [
         {
           "name": "PORTAL_CSS",
           "kind": "variable",
-          "line": 45,
-          "endLine": 48,
+          "line": 50,
+          "endLine": 53,
           "exported": false,
           "signature": "PORTAL_CSS",
           "file": "src/client.ts",
@@ -13907,8 +14567,8 @@
         {
           "name": "EXTRA_CSS",
           "kind": "variable",
-          "line": 51,
-          "endLine": 55,
+          "line": 56,
+          "endLine": 60,
           "exported": false,
           "signature": "EXTRA_CSS",
           "file": "src/client.ts",
@@ -13919,8 +14579,8 @@
         {
           "name": "inject",
           "kind": "variable",
-          "line": 58,
-          "endLine": 58,
+          "line": 63,
+          "endLine": 63,
           "exported": true,
           "signature": "inject",
           "file": "src/client.ts",
@@ -13931,8 +14591,8 @@
         {
           "name": "fail",
           "kind": "function",
-          "line": 65,
-          "endLine": 67,
+          "line": 70,
+          "endLine": 72,
           "exported": false,
           "signature": "fail(kind: string, error: unknown)",
           "file": "src/client.ts",
@@ -13943,8 +14603,8 @@
         {
           "name": "apply",
           "kind": "function",
-          "line": 73,
-          "endLine": 191,
+          "line": 78,
+          "endLine": 249,
           "exported": true,
           "signature": "apply(ctx: any)",
           "file": "src/client.ts",
@@ -13966,6 +14626,11 @@
         "./stale.ts",
         "./face.ts",
         "./floating/view.ts",
+        "./insertion.ts",
+        "./remote-status.ts",
+        "./remote-trigger.ts",
+        "./targets.ts",
+        "./surfaces.ts",
         "./vendor/voice-input/VoiceInput.module.css",
         "./locales.ts",
         "./recording.ts",
@@ -14148,8 +14813,68 @@
           ]
         },
         {
-          "specifier": "./vendor/voice-input/VoiceInput.module.css",
+          "specifier": "./insertion.ts",
           "line": 22,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "InsertionSpan",
+              "local": "InsertionSpan",
+              "kind": "named"
+            }
+          ]
+        },
+        {
+          "specifier": "./remote-status.ts",
+          "line": 23,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "recordRemoteEvent",
+              "local": "recordRemoteEvent",
+              "kind": "named"
+            }
+          ]
+        },
+        {
+          "specifier": "./remote-trigger.ts",
+          "line": 24,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "runRemoteDictation",
+              "local": "runRemoteDictation",
+              "kind": "named"
+            }
+          ]
+        },
+        {
+          "specifier": "./targets.ts",
+          "line": 25,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "classify",
+              "local": "classify",
+              "kind": "named"
+            }
+          ]
+        },
+        {
+          "specifier": "./surfaces.ts",
+          "line": 26,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "findSurface",
+              "local": "findSurface",
+              "kind": "named"
+            }
+          ]
+        },
+        {
+          "specifier": "./vendor/voice-input/VoiceInput.module.css",
+          "line": 27,
           "kind": "import",
           "bindings": [
             {
@@ -14161,7 +14886,7 @@
         },
         {
           "specifier": "./locales.ts",
-          "line": 23,
+          "line": 28,
           "kind": "import",
           "bindings": [
             {
@@ -14178,7 +14903,7 @@
         },
         {
           "specifier": "./recording.ts",
-          "line": 24,
+          "line": 29,
           "kind": "import",
           "bindings": [
             {
@@ -14190,7 +14915,7 @@
         },
         {
           "specifier": "./settings/section.ts",
-          "line": 25,
+          "line": 30,
           "kind": "import",
           "bindings": [
             {
@@ -14202,7 +14927,7 @@
         },
         {
           "specifier": "./speech.ts",
-          "line": 26,
+          "line": 31,
           "kind": "import",
           "bindings": [
             {
@@ -14214,7 +14939,7 @@
         },
         {
           "specifier": "./shortcut.ts",
-          "line": 27,
+          "line": 32,
           "kind": "import",
           "bindings": [
             {
@@ -14226,7 +14951,7 @@
         },
         {
           "specifier": "./storage.ts",
-          "line": 28,
+          "line": 33,
           "kind": "import",
           "bindings": [
             {
@@ -14248,7 +14973,7 @@
         },
         {
           "specifier": "./trigger/expression.ts",
-          "line": 29,
+          "line": 34,
           "kind": "import",
           "bindings": [
             {
@@ -14260,7 +14985,7 @@
         },
         {
           "specifier": "./trigger/engine.ts",
-          "line": 30,
+          "line": 35,
           "kind": "import",
           "bindings": [
             {
@@ -14272,7 +14997,7 @@
         },
         {
           "specifier": "./submit.ts",
-          "line": 31,
+          "line": 36,
           "kind": "import",
           "bindings": [
             {
@@ -14286,539 +15011,665 @@
       "calls": [
         {
           "name": "join",
-          "line": 48,
+          "line": 53,
           "from": "",
           "fromId": null,
           "qualifier": "[ `[data-g9n9n-remote-root] .${voiceCss.trigger}`, `[data-g9n9n-remote-root] .${voiceCss.roundButton}`, ]"
         },
         {
           "name": "report",
-          "line": 66,
+          "line": 71,
           "from": "fail",
           "fromId": "sym:v1:src%2Fclient.ts#function:fail@1",
           "qualifier": null
         },
         {
           "name": "installDiagnostics",
-          "line": 74,
-          "from": "apply",
-          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
-          "qualifier": null
-        },
-        {
-          "name": "readBootSignals",
-          "line": 78,
-          "from": "apply",
-          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
-          "qualifier": null
-        },
-        {
-          "name": "evaluateOfficial",
           "line": 79,
           "from": "apply",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
         },
         {
-          "name": "readBaseline",
+          "name": "readBootSignals",
           "line": 83,
           "from": "apply",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
         },
         {
+          "name": "evaluateOfficial",
+          "line": 84,
+          "from": "apply",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "readBaseline",
+          "line": 88,
+          "from": "apply",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": null
+        },
+        {
           "name": "setVerdict",
-          "line": 85,
-          "from": "apply",
-          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
-          "qualifier": null
-        },
-        {
-          "name": "writeBaseline",
-          "line": 86,
-          "from": "apply",
-          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
-          "qualifier": null
-        },
-        {
-          "name": "slice",
-          "line": 88,
-          "from": "apply",
-          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
-          "qualifier": "official.baselineRev"
-        },
-        {
-          "name": "warn",
-          "line": 88,
-          "from": "apply",
-          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
-          "qualifier": "console"
-        },
-        {
-          "name": "note",
           "line": 90,
           "from": "apply",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
         },
         {
-          "name": "bind",
+          "name": "writeBaseline",
+          "line": 91,
+          "from": "apply",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "slice",
           "line": 93,
+          "from": "apply",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": "official.baselineRev"
+        },
+        {
+          "name": "warn",
+          "line": 93,
+          "from": "apply",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": "console"
+        },
+        {
+          "name": "note",
+          "line": 95,
+          "from": "apply",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "bind",
+          "line": 98,
           "from": "apply",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "ctx.locale"
         },
         {
           "name": "effect",
-          "line": 94,
+          "line": 99,
           "from": "apply",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "ctx"
         },
         {
           "name": "register",
-          "line": 94,
+          "line": 99,
           "from": "",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "ctx.locale"
         },
         {
           "name": "effect",
-          "line": 98,
+          "line": 103,
           "from": "apply",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "ctx"
         },
         {
           "name": "createElement",
-          "line": 99,
+          "line": 104,
           "from": "",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "document"
         },
         {
           "name": "setAttribute",
-          "line": 100,
+          "line": 105,
           "from": "",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "style"
         },
         {
           "name": "appendChild",
-          "line": 102,
+          "line": 107,
           "from": "",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "document.head"
         },
         {
           "name": "remove",
-          "line": 103,
+          "line": 108,
           "from": "",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "style"
         },
         {
           "name": "createSpeech",
-          "line": 106,
+          "line": 111,
           "from": "apply",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
         },
         {
           "name": "createRecorder",
-          "line": 107,
-          "from": "apply",
-          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
-          "qualifier": null
-        },
-        {
-          "name": "effect",
-          "line": 108,
-          "from": "apply",
-          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
-          "qualifier": "ctx"
-        },
-        {
-          "name": "createSnapshotStore",
           "line": 112,
           "from": "apply",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
         },
         {
-          "name": "inject",
+          "name": "effect",
           "line": 113,
           "from": "apply",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "ctx"
         },
         {
+          "name": "createSnapshotStore",
+          "line": 117,
+          "from": "apply",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "inject",
+          "line": 118,
+          "from": "apply",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": "ctx"
+        },
+        {
           "name": "set",
-          "line": 114,
+          "line": 119,
           "from": "",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "navigation"
         },
         {
           "name": "effect",
-          "line": 115,
+          "line": 120,
           "from": "",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "scope"
         },
         {
           "name": "set",
-          "line": 115,
+          "line": 120,
           "from": "",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "navigation"
         },
         {
           "name": "createSnapshotStore",
-          "line": 119,
+          "line": 124,
           "from": "apply",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
         },
         {
           "name": "inject",
-          "line": 120,
+          "line": 125,
           "from": "apply",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "ctx"
         },
         {
           "name": "set",
-          "line": 121,
+          "line": 126,
           "from": "",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "signIn"
         },
         {
           "name": "effect",
-          "line": 122,
+          "line": 127,
           "from": "",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "scope"
         },
         {
           "name": "set",
-          "line": 122,
+          "line": 127,
           "from": "",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "signIn"
         },
         {
           "name": "createFace",
-          "line": 125,
+          "line": 130,
           "from": "apply",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
         },
         {
           "name": "inject",
-          "line": 127,
+          "line": 132,
           "from": "apply",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "ctx.slots"
         },
         {
           "name": "register",
-          "line": 127,
+          "line": 132,
           "from": "",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "ctx.slots"
         },
         {
           "name": "effect",
-          "line": 134,
+          "line": 139,
           "from": "apply",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "ctx"
         },
         {
           "name": "registerShortcut",
-          "line": 134,
+          "line": 139,
           "from": "",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
         },
         {
           "name": "effect",
-          "line": 138,
+          "line": 143,
           "from": "apply",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "ctx"
         },
         {
           "name": "observe",
-          "line": 139,
+          "line": 144,
           "from": "",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "speech"
         },
         {
           "name": "dispose",
-          "line": 140,
+          "line": 145,
           "from": "",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "speech"
         },
         {
           "name": "currentConfig",
-          "line": 145,
+          "line": 150,
           "from": "apply",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
         },
         {
           "name": "loadTriggerText",
-          "line": 145,
+          "line": 150,
           "from": "apply",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
         },
         {
           "name": "parseTriggers",
-          "line": 145,
+          "line": 150,
           "from": "apply",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
         },
         {
           "name": "currentConfig",
-          "line": 146,
+          "line": 151,
           "from": "apply",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
         },
         {
           "name": "loadSubmitText",
-          "line": 146,
+          "line": 151,
           "from": "apply",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
         },
         {
           "name": "parseTriggers",
-          "line": 146,
+          "line": 151,
           "from": "apply",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
         },
         {
           "name": "currentConfig",
-          "line": 148,
+          "line": 153,
           "from": "refreshTriggers",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
         },
         {
           "name": "loadTriggerText",
-          "line": 148,
+          "line": 153,
           "from": "refreshTriggers",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
         },
         {
           "name": "parseTriggers",
-          "line": 148,
+          "line": 153,
           "from": "refreshTriggers",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
         },
         {
           "name": "currentConfig",
-          "line": 149,
+          "line": 154,
           "from": "refreshTriggers",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
         },
         {
           "name": "loadSubmitText",
-          "line": 149,
+          "line": 154,
           "from": "refreshTriggers",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
         },
         {
           "name": "parseTriggers",
-          "line": 149,
+          "line": 154,
           "from": "refreshTriggers",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
         },
         {
           "name": "addEventListener",
-          "line": 153,
+          "line": 158,
           "from": "apply",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "window"
         },
         {
           "name": "addEventListener",
-          "line": 154,
+          "line": 159,
           "from": "apply",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "window"
         },
         {
           "name": "effect",
-          "line": 155,
+          "line": 160,
           "from": "apply",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "ctx"
         },
         {
           "name": "startTriggers",
-          "line": 156,
-          "from": "",
-          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
-          "qualifier": null
-        },
-        {
-          "name": "isCapturing",
-          "line": 157,
-          "from": "",
-          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
-          "qualifier": null
-        },
-        {
-          "name": "planActivation",
-          "line": 157,
-          "from": "",
-          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
-          "qualifier": null
-        },
-        {
-          "name": "isCapturing",
-          "line": 158,
-          "from": "",
-          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
-          "qualifier": null
-        },
-        {
-          "name": "planSubmit",
-          "line": 158,
-          "from": "",
-          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
-          "qualifier": null
-        },
-        {
-          "name": "stop",
           "line": 161,
           "from": "",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
         },
         {
-          "name": "removeEventListener",
+          "name": "isCapturing",
           "line": 162,
+          "from": "",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "planActivation",
+          "line": 162,
+          "from": "",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "isCapturing",
+          "line": 163,
+          "from": "",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "planSubmit",
+          "line": 163,
+          "from": "",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "stop",
+          "line": 166,
+          "from": "",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "removeEventListener",
+          "line": 167,
           "from": "",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "window"
         },
         {
           "name": "removeEventListener",
-          "line": 163,
+          "line": 168,
           "from": "",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "window"
         },
         {
           "name": "effect",
-          "line": 169,
+          "line": 174,
           "from": "apply",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": "ctx"
         },
         {
-          "name": "loadConfig",
-          "line": 172,
+          "name": "AbortController",
+          "line": 175,
           "from": "",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
         },
         {
-          "name": "then",
-          "line": 172,
-          "from": "",
+          "name": "AbortController",
+          "line": 182,
+          "from": "start",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
-          "qualifier": "loadConfig()"
+          "qualifier": null
         },
         {
-          "name": "isPageClosed",
-          "line": 176,
+          "name": "abort",
+          "line": 183,
+          "from": "",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": "own"
+        },
+        {
+          "name": "findSurface",
+          "line": 185,
+          "from": "spanNow",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "classify",
+          "line": 187,
+          "from": "spanNow",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "runRemoteDictation",
+          "line": 190,
+          "from": "start",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "transcribe",
+          "line": 193,
+          "from": "",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": "speech"
+        },
+        {
+          "name": "Error",
+          "line": 196,
           "from": "",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
         },
         {
-          "name": "inject",
-          "line": 179,
-          "from": "",
-          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
-          "qualifier": "ctx.slots"
-        },
-        {
-          "name": "register",
-          "line": 179,
-          "from": "",
-          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
-          "qualifier": "ctx.slots"
-        },
-        {
-          "name": "t",
-          "line": 180,
-          "from": "",
-          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
-          "qualifier": null
-        },
-        {
-          "name": "h",
-          "line": 181,
-          "from": "",
-          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
-          "qualifier": null
-        },
-        {
-          "name": "section",
-          "line": 181,
+          "name": "recordRemoteEvent",
+          "line": 204,
           "from": "",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
         },
         {
           "name": "note",
-          "line": 183,
+          "line": 205,
           "from": "",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
         },
         {
-          "name": "catch",
-          "line": 184,
+          "name": "t",
+          "line": 207,
           "from": "",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
-          "qualifier": "loadConfig().then(config => { // The file decides whether the page exists; closing it from inside only // silences this exact revision. if (cancelled || !config.settingsPage || isPageClosed(config.revision, config.profile)) return // `settings.section` is declared by the settings plugin, so injection is // the contract: it waits for the slot and re-registers if it is rebuilt. section = ctx.slots.inject('settings.section', () => ctx.slots.register( { name: 'settings.section', id: 'g9n9n-remote', order: 70, locale: NAMESPACE, label: () => t('settings.label') }, () => h(SettingsSection, { t, profile: config.profile, onClose: () => { section?.(); section = null } }), )) note({ section: 'registered' }) })"
+          "qualifier": null
         },
         {
-          "name": "fail",
-          "line": 184,
+          "name": "finally",
+          "line": 208,
+          "from": "start",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": "runRemoteDictation({ speech: () => ({ transcribe: async (request: { audioBase64: string }, signal: AbortSignal) => { const result = await speech.transcribe(request, signal) // The Remote answers with an envelope; the caller wants the value. if (result !== null && typeof result === 'object' && 'ok' in result) { if ((result as { ok: boolean }).ok !== true) throw new Error('speech refused') return (result as { value: { text: string } }).value } return result as { text: string } }, }), span: spanNow, notify: (level, key) => { recordRemoteEvent(level, key) note({ remoteNotice: key }) }, say: key => t(key), }, own.signal)"
+        },
+        {
+          "name": "start",
+          "line": 214,
+          "from": "onKey",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "addEventListener",
+          "line": 217,
+          "from": "",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": "window"
+        },
+        {
+          "name": "cancel",
+          "line": 219,
+          "from": "",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "abort",
+          "line": 220,
+          "from": "",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": "controller"
+        },
+        {
+          "name": "removeEventListener",
+          "line": 221,
+          "from": "",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": "window"
+        },
+        {
+          "name": "effect",
+          "line": 227,
+          "from": "apply",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": "ctx"
+        },
+        {
+          "name": "loadConfig",
+          "line": 230,
+          "from": "",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "then",
+          "line": 230,
+          "from": "",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": "loadConfig()"
+        },
+        {
+          "name": "isPageClosed",
+          "line": 234,
+          "from": "",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "inject",
+          "line": 237,
+          "from": "",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": "ctx.slots"
+        },
+        {
+          "name": "register",
+          "line": 237,
+          "from": "",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": "ctx.slots"
+        },
+        {
+          "name": "t",
+          "line": 238,
+          "from": "",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "h",
+          "line": 239,
           "from": "",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
         },
         {
           "name": "section",
-          "line": 185,
+          "line": 239,
+          "from": "",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "note",
+          "line": 241,
+          "from": "",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "catch",
+          "line": 242,
+          "from": "",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": "loadConfig().then(config => { // The file decides whether the page exists; closing it from inside only // silences this exact revision. if (cancelled || !config.settingsPage || isPageClosed(config.revision, config.profile)) return // `settings.section` is declared by the settings plugin, so injection is // the contract: it waits for the slot and re-registers if it is rebuilt. section = ctx.slots.inject('settings.section', () => ctx.slots.register( { name: 'settings.section', id: 'g9n9n-remote', order: 70, locale: NAMESPACE, label: () => t('settings.label') }, () => h(SettingsSection, { t, profile: config.profile, onClose: () => { section?.(); section = null } }), )) note({ section: 'registered' }) })"
+        },
+        {
+          "name": "fail",
+          "line": 242,
+          "from": "",
+          "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "section",
+          "line": 243,
           "from": "",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
         },
         {
           "name": "fail",
-          "line": 189,
+          "line": 247,
           "from": "apply",
           "fromId": "sym:v1:src%2Fclient.ts#function:apply@1",
           "qualifier": null
@@ -17100,7 +17951,7 @@
     {
       "path": "src/locales.ts",
       "lang": "typescript",
-      "mtimeMs": 1796215192800.1184,
+      "mtimeMs": 1796219195973.706,
       "symbols": [
         {
           "name": "NAMESPACE",
@@ -17130,7 +17981,7 @@
           "name": "SETTINGS_TEXT",
           "kind": "variable",
           "line": 25,
-          "endLine": 80,
+          "endLine": 112,
           "exported": false,
           "signature": "SETTINGS_TEXT",
           "file": "src/locales.ts",
@@ -17141,8 +17992,8 @@
         {
           "name": "format",
           "kind": "function",
-          "line": 88,
-          "endLine": 90,
+          "line": 120,
+          "endLine": 122,
           "exported": true,
           "signature": "format(template: string, values: Record<string, string>)",
           "file": "src/locales.ts",
@@ -17153,8 +18004,8 @@
         {
           "name": "DICTS",
           "kind": "variable",
-          "line": 93,
-          "endLine": 102,
+          "line": 125,
+          "endLine": 134,
           "exported": true,
           "signature": "DICTS",
           "file": "src/locales.ts",
@@ -17218,7 +18069,7 @@
       "calls": [
         {
           "name": "replace",
-          "line": 89,
+          "line": 121,
           "from": "format",
           "fromId": "sym:v1:src%2Flocales.ts#function:format@1",
           "qualifier": "template"
@@ -18288,6 +19139,175 @@
       }
     },
     {
+      "path": "src/remote-status.ts",
+      "lang": "typescript",
+      "mtimeMs": 1796219184726.6108,
+      "symbols": [
+        {
+          "name": "RemoteEvent",
+          "kind": "interface",
+          "line": 10,
+          "endLine": 15,
+          "exported": true,
+          "signature": "RemoteEvent",
+          "file": "src/remote-status.ts",
+          "id": "sym:v1:src%2Fremote-status.ts#interface:RemoteEvent@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "LIMIT",
+          "kind": "variable",
+          "line": 18,
+          "endLine": 18,
+          "exported": false,
+          "signature": "LIMIT",
+          "file": "src/remote-status.ts",
+          "id": "sym:v1:src%2Fremote-status.ts#owner:LIMIT@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "events",
+          "kind": "variable",
+          "line": 20,
+          "endLine": 20,
+          "exported": false,
+          "signature": "events",
+          "file": "src/remote-status.ts",
+          "id": "sym:v1:src%2Fremote-status.ts#owner:events@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "listeners",
+          "kind": "variable",
+          "line": 21,
+          "endLine": 21,
+          "exported": false,
+          "signature": "listeners",
+          "file": "src/remote-status.ts",
+          "id": "sym:v1:src%2Fremote-status.ts#owner:listeners@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "remoteEvents",
+          "kind": "function",
+          "line": 27,
+          "endLine": 29,
+          "exported": true,
+          "signature": "remoteEvents()",
+          "file": "src/remote-status.ts",
+          "id": "sym:v1:src%2Fremote-status.ts#function:remoteEvents@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "onRemoteEvent",
+          "kind": "function",
+          "line": 36,
+          "endLine": 39,
+          "exported": true,
+          "signature": "onRemoteEvent(listener: () => void)",
+          "file": "src/remote-status.ts",
+          "id": "sym:v1:src%2Fremote-status.ts#function:onRemoteEvent@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "recordRemoteEvent",
+          "kind": "function",
+          "line": 46,
+          "endLine": 51,
+          "exported": true,
+          "signature": "recordRemoteEvent(level: 'info' | 'error', key: string)",
+          "file": "src/remote-status.ts",
+          "id": "sym:v1:src%2Fremote-status.ts#function:recordRemoteEvent@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "resetRemoteStatus",
+          "kind": "function",
+          "line": 54,
+          "endLine": 57,
+          "exported": true,
+          "signature": "resetRemoteStatus()",
+          "file": "src/remote-status.ts",
+          "id": "sym:v1:src%2Fremote-status.ts#function:resetRemoteStatus@1",
+          "scope": [],
+          "ordinal": 1
+        }
+      ],
+      "imports": [],
+      "importDetails": [],
+      "calls": [
+        {
+          "name": "Set",
+          "line": 21,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "slice",
+          "line": 28,
+          "from": "remoteEvents",
+          "fromId": "sym:v1:src%2Fremote-status.ts#function:remoteEvents@1",
+          "qualifier": "events"
+        },
+        {
+          "name": "add",
+          "line": 37,
+          "from": "onRemoteEvent",
+          "fromId": "sym:v1:src%2Fremote-status.ts#function:onRemoteEvent@1",
+          "qualifier": "listeners"
+        },
+        {
+          "name": "delete",
+          "line": 38,
+          "from": "",
+          "fromId": "sym:v1:src%2Fremote-status.ts#function:onRemoteEvent@1",
+          "qualifier": "listeners"
+        },
+        {
+          "name": "now",
+          "line": 47,
+          "from": "recordRemoteEvent",
+          "fromId": "sym:v1:src%2Fremote-status.ts#function:recordRemoteEvent@1",
+          "qualifier": "Date"
+        },
+        {
+          "name": "slice",
+          "line": 47,
+          "from": "recordRemoteEvent",
+          "fromId": "sym:v1:src%2Fremote-status.ts#function:recordRemoteEvent@1",
+          "qualifier": "[{ at: Date.now(), level, key }, ...events]"
+        },
+        {
+          "name": "listener",
+          "line": 49,
+          "from": "recordRemoteEvent",
+          "fromId": "sym:v1:src%2Fremote-status.ts#function:recordRemoteEvent@1",
+          "qualifier": null
+        },
+        {
+          "name": "clear",
+          "line": 56,
+          "from": "resetRemoteStatus",
+          "fromId": "sym:v1:src%2Fremote-status.ts#function:resetRemoteStatus@1",
+          "qualifier": "listeners"
+        }
+      ],
+      "diagnostic": {
+        "status": "parsed",
+        "errorCount": 0,
+        "missingCount": 0,
+        "issues": []
+      }
+    },
+    {
       "path": "src/remote-trigger.ts",
       "lang": "typescript",
       "mtimeMs": 1796219011812.6077,
@@ -18693,15 +19713,348 @@
       }
     },
     {
+      "path": "src/settings/remote-block.ts",
+      "lang": "typescript",
+      "mtimeMs": 1796219208957.2917,
+      "symbols": [
+        {
+          "name": "RemoteBlockProps",
+          "kind": "interface",
+          "line": 14,
+          "endLine": 20,
+          "exported": true,
+          "signature": "RemoteBlockProps",
+          "file": "src/settings/remote-block.ts",
+          "id": "sym:v1:src%2Fsettings%2Fremote-block.ts#interface:RemoteBlockProps@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "RemoteBlock",
+          "kind": "function",
+          "line": 27,
+          "endLine": 68,
+          "exported": true,
+          "signature": "RemoteBlock(props: RemoteBlockProps)",
+          "file": "src/settings/remote-block.ts",
+          "id": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "scope": [],
+          "ordinal": 1
+        }
+      ],
+      "imports": [
+        "react",
+        "../remote-status.ts",
+        "./styles.ts"
+      ],
+      "importDetails": [
+        {
+          "specifier": "react",
+          "line": 9,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "createElement",
+              "local": "h",
+              "kind": "named"
+            },
+            {
+              "imported": "useEffect",
+              "local": "useEffect",
+              "kind": "named"
+            },
+            {
+              "imported": "useState",
+              "local": "useState",
+              "kind": "named"
+            }
+          ]
+        },
+        {
+          "specifier": "../remote-status.ts",
+          "line": 10,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "onRemoteEvent",
+              "local": "onRemoteEvent",
+              "kind": "named"
+            },
+            {
+              "imported": "remoteEvents",
+              "local": "remoteEvents",
+              "kind": "named"
+            },
+            {
+              "imported": "RemoteEvent",
+              "local": "RemoteEvent",
+              "kind": "named"
+            }
+          ]
+        },
+        {
+          "specifier": "./styles.ts",
+          "line": 11,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "STYLE",
+              "local": "STYLE",
+              "kind": "named"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "name": "remoteEvents",
+          "line": 29,
+          "from": "",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "useState",
+          "line": 29,
+          "from": "RemoteBlock",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "useEffect",
+          "line": 30,
+          "from": "RemoteBlock",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "onRemoteEvent",
+          "line": 31,
+          "from": "",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "remoteEvents",
+          "line": 31,
+          "from": "",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "setEvents",
+          "line": 31,
+          "from": "",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "stop",
+          "line": 32,
+          "from": "",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "h",
+          "line": 35,
+          "from": "modeButton",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "onMode",
+          "line": 37,
+          "from": "",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "h",
+          "line": 50,
+          "from": "RemoteBlock",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "h",
+          "line": 51,
+          "from": "RemoteBlock",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "h",
+          "line": 52,
+          "from": "RemoteBlock",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "t",
+          "line": 52,
+          "from": "RemoteBlock",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "h",
+          "line": 53,
+          "from": "RemoteBlock",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "h",
+          "line": 54,
+          "from": "RemoteBlock",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "t",
+          "line": 54,
+          "from": "RemoteBlock",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "h",
+          "line": 55,
+          "from": "RemoteBlock",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "h",
+          "line": 56,
+          "from": "RemoteBlock",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "t",
+          "line": 56,
+          "from": "RemoteBlock",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "h",
+          "line": 57,
+          "from": "RemoteBlock",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "modeButton",
+          "line": 58,
+          "from": "RemoteBlock",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "t",
+          "line": 58,
+          "from": "RemoteBlock",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "modeButton",
+          "line": 59,
+          "from": "RemoteBlock",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "t",
+          "line": 59,
+          "from": "RemoteBlock",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "h",
+          "line": 60,
+          "from": "RemoteBlock",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "t",
+          "line": 60,
+          "from": "RemoteBlock",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "h",
+          "line": 62,
+          "from": "RemoteBlock",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "t",
+          "line": 62,
+          "from": "RemoteBlock",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "h",
+          "line": 63,
+          "from": "RemoteBlock",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "h",
+          "line": 63,
+          "from": "",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "map",
+          "line": 63,
+          "from": "RemoteBlock",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": "events"
+        },
+        {
+          "name": "String",
+          "line": 64,
+          "from": "",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        },
+        {
+          "name": "t",
+          "line": 66,
+          "from": "",
+          "fromId": "sym:v1:src%2Fsettings%2Fremote-block.ts#function:RemoteBlock@1",
+          "qualifier": null
+        }
+      ],
+      "diagnostic": {
+        "status": "parsed",
+        "errorCount": 0,
+        "missingCount": 0,
+        "issues": []
+      }
+    },
+    {
       "path": "src/settings/section.ts",
       "lang": "typescript",
-      "mtimeMs": 1796215224536.057,
+      "mtimeMs": 1796219231338.8809,
       "symbols": [
         {
           "name": "Column",
           "kind": "type",
-          "line": 20,
-          "endLine": 20,
+          "line": 21,
+          "endLine": 21,
           "exported": false,
           "signature": "Column",
           "file": "src/settings/section.ts",
@@ -18712,8 +20065,8 @@
         {
           "name": "TRIGGERS_CHANGED",
           "kind": "variable",
-          "line": 23,
-          "endLine": 23,
+          "line": 24,
+          "endLine": 24,
           "exported": false,
           "signature": "TRIGGERS_CHANGED",
           "file": "src/settings/section.ts",
@@ -18724,8 +20077,8 @@
         {
           "name": "announceChange",
           "kind": "function",
-          "line": 28,
-          "endLine": 34,
+          "line": 29,
+          "endLine": 35,
           "exported": false,
           "signature": "announceChange()",
           "file": "src/settings/section.ts",
@@ -18736,8 +20089,8 @@
         {
           "name": "TriggerColumn",
           "kind": "function",
-          "line": 41,
-          "endLine": 54,
+          "line": 42,
+          "endLine": 55,
           "exported": false,
           "signature": "TriggerColumn(props: any)",
           "file": "src/settings/section.ts",
@@ -18748,8 +20101,8 @@
         {
           "name": "SettingsSection",
           "kind": "function",
-          "line": 61,
-          "endLine": 157,
+          "line": 62,
+          "endLine": 165,
           "exported": true,
           "signature": "SettingsSection(props: any)",
           "file": "src/settings/section.ts",
@@ -18766,6 +20119,7 @@
         "../storage.ts",
         "../trigger/expression.ts",
         "../components/notice.ts",
+        "./remote-block.ts",
         "./version-rows.ts",
         "./stale-notice.ts",
         "./styles.ts"
@@ -18850,6 +20204,11 @@
               "kind": "named"
             },
             {
+              "imported": "loadVoiceMode",
+              "local": "loadVoiceMode",
+              "kind": "named"
+            },
+            {
               "imported": "saveSubmitText",
               "local": "saveSubmitText",
               "kind": "named"
@@ -18857,6 +20216,11 @@
             {
               "imported": "saveTriggerText",
               "local": "saveTriggerText",
+              "kind": "named"
+            },
+            {
+              "imported": "saveVoiceMode",
+              "local": "saveVoiceMode",
               "kind": "named"
             }
           ]
@@ -18886,8 +20250,20 @@
           ]
         },
         {
-          "specifier": "./version-rows.ts",
+          "specifier": "./remote-block.ts",
           "line": 15,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "RemoteBlock",
+              "local": "RemoteBlock",
+              "kind": "named"
+            }
+          ]
+        },
+        {
+          "specifier": "./version-rows.ts",
+          "line": 16,
           "kind": "import",
           "bindings": [
             {
@@ -18899,7 +20275,7 @@
         },
         {
           "specifier": "./stale-notice.ts",
-          "line": 16,
+          "line": 17,
           "kind": "import",
           "bindings": [
             {
@@ -18911,7 +20287,7 @@
         },
         {
           "specifier": "./styles.ts",
-          "line": 17,
+          "line": 18,
           "kind": "import",
           "bindings": [
             {
@@ -18925,23 +20301,16 @@
       "calls": [
         {
           "name": "dispatchEvent",
-          "line": 30,
+          "line": 31,
           "from": "announceChange",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:announceChange@1",
           "qualifier": "window"
         },
         {
           "name": "Event",
-          "line": 30,
+          "line": 31,
           "from": "announceChange",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:announceChange@1",
-          "qualifier": null
-        },
-        {
-          "name": "h",
-          "line": 43,
-          "from": "TriggerColumn",
-          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:TriggerColumn@1",
           "qualifier": null
         },
         {
@@ -18966,14 +20335,14 @@
           "qualifier": null
         },
         {
-          "name": "t",
+          "name": "h",
           "line": 47,
           "from": "TriggerColumn",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:TriggerColumn@1",
           "qualifier": null
         },
         {
-          "name": "h",
+          "name": "t",
           "line": 48,
           "from": "TriggerColumn",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:TriggerColumn@1",
@@ -18981,20 +20350,20 @@
         },
         {
           "name": "h",
-          "line": 50,
+          "line": 49,
+          "from": "TriggerColumn",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:TriggerColumn@1",
+          "qualifier": null
+        },
+        {
+          "name": "h",
+          "line": 51,
           "from": "TriggerColumn",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:TriggerColumn@1",
           "qualifier": null
         },
         {
           "name": "t",
-          "line": 50,
-          "from": "TriggerColumn",
-          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:TriggerColumn@1",
-          "qualifier": null
-        },
-        {
-          "name": "h",
           "line": 51,
           "from": "TriggerColumn",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:TriggerColumn@1",
@@ -19002,17 +20371,10 @@
         },
         {
           "name": "h",
-          "line": 51,
-          "from": "",
-          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:TriggerColumn@1",
-          "qualifier": null
-        },
-        {
-          "name": "map",
-          "line": 51,
+          "line": 52,
           "from": "TriggerColumn",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:TriggerColumn@1",
-          "qualifier": "values"
+          "qualifier": null
         },
         {
           "name": "h",
@@ -19022,6 +20384,13 @@
           "qualifier": null
         },
         {
+          "name": "map",
+          "line": 52,
+          "from": "TriggerColumn",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:TriggerColumn@1",
+          "qualifier": "values"
+        },
+        {
           "name": "h",
           "line": 53,
           "from": "",
@@ -19029,58 +20398,58 @@
           "qualifier": null
         },
         {
+          "name": "h",
+          "line": 54,
+          "from": "",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:TriggerColumn@1",
+          "qualifier": null
+        },
+        {
           "name": "onRemove",
-          "line": 53,
+          "line": 54,
           "from": "",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:TriggerColumn@1",
           "qualifier": null
         },
         {
           "name": "t",
-          "line": 53,
+          "line": 54,
           "from": "",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:TriggerColumn@1",
           "qualifier": null
         },
         {
           "name": "currentConfig",
-          "line": 63,
+          "line": 64,
           "from": "",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "loadTriggerText",
-          "line": 63,
+          "line": 64,
           "from": "",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "useState",
-          "line": 63,
+          "line": 64,
           "from": "SettingsSection",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "currentConfig",
-          "line": 64,
+          "line": 65,
           "from": "",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "loadSubmitText",
-          "line": 64,
+          "line": 65,
           "from": "",
-          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
-          "qualifier": null
-        },
-        {
-          "name": "useState",
-          "line": 64,
-          "from": "SettingsSection",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
@@ -19099,147 +20468,161 @@
           "qualifier": null
         },
         {
-          "name": "useEffect",
+          "name": "useState",
+          "line": 67,
+          "from": "SettingsSection",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
+          "qualifier": null
+        },
+        {
+          "name": "loadVoiceMode",
+          "line": 68,
+          "from": "",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
+          "qualifier": null
+        },
+        {
+          "name": "useState",
           "line": 68,
           "from": "SettingsSection",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
+          "name": "useEffect",
+          "line": 70,
+          "from": "SettingsSection",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
+          "qualifier": null
+        },
+        {
           "name": "setGlobalCapturing",
-          "line": 72,
+          "line": 74,
           "from": "",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "expressionOf",
-          "line": 74,
+          "line": 76,
           "from": "capture",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "setMessage",
-          "line": 77,
+          "line": 79,
           "from": "capture",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "t",
-          "line": 77,
+          "line": 79,
           "from": "capture",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "preventDefault",
-          "line": 80,
+          "line": 82,
           "from": "capture",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": "event"
         },
         {
           "name": "stopPropagation",
-          "line": 81,
+          "line": 83,
           "from": "capture",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": "event"
         },
         {
           "name": "filter",
-          "line": 83,
+          "line": 85,
           "from": "capture",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": "voice"
         },
         {
           "name": "setVoice",
-          "line": 84,
-          "from": "capture",
-          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
-          "qualifier": null
-        },
-        {
-          "name": "saveTriggerText",
-          "line": 85,
-          "from": "capture",
-          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
-          "qualifier": null
-        },
-        {
-          "name": "announceChange",
           "line": 86,
           "from": "capture",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
-          "name": "filter",
-          "line": 88,
-          "from": "capture",
-          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
-          "qualifier": "submit"
-        },
-        {
-          "name": "setSubmit",
-          "line": 89,
-          "from": "capture",
-          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
-          "qualifier": null
-        },
-        {
-          "name": "saveSubmitText",
-          "line": 90,
+          "name": "saveTriggerText",
+          "line": 87,
           "from": "capture",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "announceChange",
+          "line": 88,
+          "from": "capture",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
+          "qualifier": null
+        },
+        {
+          "name": "filter",
+          "line": 90,
+          "from": "capture",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
+          "qualifier": "submit"
+        },
+        {
+          "name": "setSubmit",
           "line": 91,
           "from": "capture",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
-          "name": "setMessage",
+          "name": "saveSubmitText",
+          "line": 92,
+          "from": "capture",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
+          "qualifier": null
+        },
+        {
+          "name": "announceChange",
           "line": 93,
+          "from": "capture",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
+          "qualifier": null
+        },
+        {
+          "name": "setMessage",
+          "line": 95,
           "from": "capture",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "t",
-          "line": 93,
+          "line": 95,
           "from": "capture",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "setCapturing",
-          "line": 94,
+          "line": 96,
           "from": "capture",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "addEventListener",
-          "line": 96,
+          "line": 98,
           "from": "",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": "window"
         },
         {
           "name": "addEventListener",
-          "line": 97,
-          "from": "",
-          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
-          "qualifier": "window"
-        },
-        {
-          "name": "removeEventListener",
           "line": 99,
           "from": "",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
@@ -19247,118 +20630,118 @@
         },
         {
           "name": "removeEventListener",
-          "line": 100,
+          "line": 101,
+          "from": "",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
+          "qualifier": "window"
+        },
+        {
+          "name": "removeEventListener",
+          "line": 102,
           "from": "",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": "window"
         },
         {
           "name": "setGlobalCapturing",
-          "line": 101,
+          "line": 103,
           "from": "",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "filter",
-          "line": 107,
+          "line": 109,
           "from": "remove",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": "voice"
         },
         {
           "name": "setVoice",
-          "line": 108,
-          "from": "remove",
-          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
-          "qualifier": null
-        },
-        {
-          "name": "saveTriggerText",
-          "line": 109,
-          "from": "remove",
-          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
-          "qualifier": null
-        },
-        {
-          "name": "announceChange",
           "line": 110,
           "from": "remove",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
-          "name": "filter",
-          "line": 112,
-          "from": "remove",
-          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
-          "qualifier": "submit"
-        },
-        {
-          "name": "setSubmit",
-          "line": 113,
-          "from": "remove",
-          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
-          "qualifier": null
-        },
-        {
-          "name": "saveSubmitText",
-          "line": 114,
+          "name": "saveTriggerText",
+          "line": 111,
           "from": "remove",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "announceChange",
+          "line": 112,
+          "from": "remove",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
+          "qualifier": null
+        },
+        {
+          "name": "filter",
+          "line": 114,
+          "from": "remove",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
+          "qualifier": "submit"
+        },
+        {
+          "name": "setSubmit",
           "line": 115,
           "from": "remove",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
+          "name": "saveSubmitText",
+          "line": 116,
+          "from": "remove",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
+          "qualifier": null
+        },
+        {
+          "name": "announceChange",
+          "line": 117,
+          "from": "remove",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
+          "qualifier": null
+        },
+        {
           "name": "setMessage",
-          "line": 119,
+          "line": 121,
           "from": "toggle",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "setCapturing",
-          "line": 120,
+          "line": 122,
           "from": "toggle",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "currentConfig",
-          "line": 123,
-          "from": "close",
-          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
-          "qualifier": null
-        },
-        {
-          "name": "closePage",
-          "line": 124,
-          "from": "close",
-          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
-          "qualifier": null
-        },
-        {
-          "name": "onClose",
           "line": 125,
           "from": "close",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
-          "name": "staleNotice",
-          "line": 128,
-          "from": "SettingsSection",
+          "name": "closePage",
+          "line": 126,
+          "from": "close",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
-          "name": "h",
+          "name": "onClose",
+          "line": 127,
+          "from": "close",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
+          "qualifier": null
+        },
+        {
+          "name": "staleNotice",
           "line": 130,
           "from": "SettingsSection",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
@@ -19366,34 +20749,6 @@
         },
         {
           "name": "h",
-          "line": 131,
-          "from": "SettingsSection",
-          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
-          "qualifier": null
-        },
-        {
-          "name": "h",
-          "line": 132,
-          "from": "SettingsSection",
-          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
-          "qualifier": null
-        },
-        {
-          "name": "h",
-          "line": 132,
-          "from": "",
-          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
-          "qualifier": null
-        },
-        {
-          "name": "map",
-          "line": 132,
-          "from": "SettingsSection",
-          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
-          "qualifier": "versionRows(t)"
-        },
-        {
-          "name": "versionRows",
           "line": 132,
           "from": "SettingsSection",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
@@ -19402,7 +20757,14 @@
         {
           "name": "h",
           "line": 133,
-          "from": "",
+          "from": "SettingsSection",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
+          "qualifier": null
+        },
+        {
+          "name": "h",
+          "line": 134,
+          "from": "SettingsSection",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
@@ -19414,57 +20776,78 @@
           "qualifier": null
         },
         {
-          "name": "h",
-          "line": 135,
+          "name": "map",
+          "line": 134,
+          "from": "SettingsSection",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
+          "qualifier": "versionRows(t)"
+        },
+        {
+          "name": "versionRows",
+          "line": 134,
           "from": "SettingsSection",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
-          "name": "t",
+          "name": "h",
           "line": 135,
-          "from": "SettingsSection",
+          "from": "",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "h",
           "line": 136,
-          "from": "SettingsSection",
-          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
-          "qualifier": null
-        },
-        {
-          "name": "t",
-          "line": 138,
-          "from": "SettingsSection",
-          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
-          "qualifier": null
-        },
-        {
-          "name": "t",
-          "line": 139,
-          "from": "SettingsSection",
-          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
-          "qualifier": null
-        },
-        {
-          "name": "toggle",
-          "line": 142,
-          "from": "",
-          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
-          "qualifier": null
-        },
-        {
-          "name": "remove",
-          "line": 143,
           "from": "",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "h",
-          "line": 145,
+          "line": 137,
+          "from": "SettingsSection",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
+          "qualifier": null
+        },
+        {
+          "name": "t",
+          "line": 137,
+          "from": "SettingsSection",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
+          "qualifier": null
+        },
+        {
+          "name": "h",
+          "line": 138,
+          "from": "SettingsSection",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
+          "qualifier": null
+        },
+        {
+          "name": "saveVoiceMode",
+          "line": 142,
+          "from": "",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
+          "qualifier": null
+        },
+        {
+          "name": "setMode",
+          "line": 142,
+          "from": "",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
+          "qualifier": null
+        },
+        {
+          "name": "h",
+          "line": 144,
+          "from": "SettingsSection",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
+          "qualifier": null
+        },
+        {
+          "name": "t",
+          "line": 146,
           "from": "SettingsSection",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
@@ -19477,36 +20860,22 @@
           "qualifier": null
         },
         {
-          "name": "t",
-          "line": 148,
-          "from": "SettingsSection",
-          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
-          "qualifier": null
-        },
-        {
           "name": "toggle",
-          "line": 151,
+          "line": 150,
           "from": "",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "remove",
-          "line": 152,
+          "line": 151,
           "from": "",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
         },
         {
           "name": "h",
-          "line": 154,
-          "from": "SettingsSection",
-          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
-          "qualifier": null
-        },
-        {
-          "name": "h",
-          "line": 155,
+          "line": 153,
           "from": "SettingsSection",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
@@ -19519,8 +20888,50 @@
           "qualifier": null
         },
         {
-          "name": "h",
+          "name": "t",
           "line": 156,
+          "from": "SettingsSection",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
+          "qualifier": null
+        },
+        {
+          "name": "toggle",
+          "line": 159,
+          "from": "",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
+          "qualifier": null
+        },
+        {
+          "name": "remove",
+          "line": 160,
+          "from": "",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
+          "qualifier": null
+        },
+        {
+          "name": "h",
+          "line": 162,
+          "from": "SettingsSection",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
+          "qualifier": null
+        },
+        {
+          "name": "h",
+          "line": 163,
+          "from": "SettingsSection",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
+          "qualifier": null
+        },
+        {
+          "name": "t",
+          "line": 163,
+          "from": "SettingsSection",
+          "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
+          "qualifier": null
+        },
+        {
+          "name": "h",
+          "line": 164,
           "from": "SettingsSection",
           "fromId": "sym:v1:src%2Fsettings%2Fsection.ts#function:SettingsSection@1",
           "qualifier": null
@@ -20485,7 +21896,7 @@
     {
       "path": "src/storage.ts",
       "lang": "typescript",
-      "mtimeMs": 1796214247649.843,
+      "mtimeMs": 1796219231309.799,
       "symbols": [
         {
           "name": "TRIGGERS_KEY",
@@ -20704,10 +22115,46 @@
           "ordinal": 1
         },
         {
+          "name": "MODE_KEY",
+          "kind": "variable",
+          "line": 91,
+          "endLine": 91,
+          "exported": false,
+          "signature": "MODE_KEY",
+          "file": "src/storage.ts",
+          "id": "sym:v1:src%2Fstorage.ts#owner:MODE_KEY@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "loadVoiceMode",
+          "kind": "function",
+          "line": 97,
+          "endLine": 103,
+          "exported": true,
+          "signature": "loadVoiceMode()",
+          "file": "src/storage.ts",
+          "id": "sym:v1:src%2Fstorage.ts#function:loadVoiceMode@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "saveVoiceMode",
+          "kind": "function",
+          "line": 109,
+          "endLine": 111,
+          "exported": true,
+          "signature": "saveVoiceMode(mode: 'hold' | 'toggle')",
+          "file": "src/storage.ts",
+          "id": "sym:v1:src%2Fstorage.ts#function:saveVoiceMode@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
           "name": "isPageClosed",
           "kind": "function",
-          "line": 95,
-          "endLine": 101,
+          "line": 118,
+          "endLine": 124,
           "exported": true,
           "signature": "isPageClosed(revision: string, profile: string)",
           "file": "src/storage.ts",
@@ -20718,8 +22165,8 @@
         {
           "name": "closePage",
           "kind": "function",
-          "line": 108,
-          "endLine": 114,
+          "line": 131,
+          "endLine": 137,
           "exported": true,
           "signature": "closePage(revision: string, profile: string)",
           "file": "src/storage.ts",
@@ -20802,29 +22249,43 @@
           "qualifier": null
         },
         {
+          "name": "getItem",
+          "line": 99,
+          "from": "loadVoiceMode",
+          "fromId": "sym:v1:src%2Fstorage.ts#function:loadVoiceMode@1",
+          "qualifier": "localStorage"
+        },
+        {
+          "name": "setItem",
+          "line": 110,
+          "from": "saveVoiceMode",
+          "fromId": "sym:v1:src%2Fstorage.ts#function:saveVoiceMode@1",
+          "qualifier": "localStorage"
+        },
+        {
           "name": "closedKey",
-          "line": 97,
+          "line": 120,
           "from": "isPageClosed",
           "fromId": "sym:v1:src%2Fstorage.ts#function:isPageClosed@1",
           "qualifier": null
         },
         {
           "name": "getItem",
-          "line": 97,
+          "line": 120,
           "from": "isPageClosed",
           "fromId": "sym:v1:src%2Fstorage.ts#function:isPageClosed@1",
           "qualifier": "localStorage"
         },
         {
           "name": "closedKey",
-          "line": 110,
+          "line": 133,
           "from": "closePage",
           "fromId": "sym:v1:src%2Fstorage.ts#function:closePage@1",
           "qualifier": null
         },
         {
           "name": "setItem",
-          "line": 110,
+          "line": 133,
           "from": "closePage",
           "fromId": "sym:v1:src%2Fstorage.ts#function:closePage@1",
           "qualifier": "localStorage"

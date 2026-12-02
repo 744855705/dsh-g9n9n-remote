@@ -15,14 +15,14 @@ let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-
 var _g9n9n_remote_build_default = {
 	"official": "0.2.3-alpha.3",
 	"officialHash": "5003e07f8ca6cdc92cb1647f0841173a7f491fb110071cf26a5e3bbfadca0884",
-	"builtAt": "2026-12-02T13:44:20.641Z",
+	"builtAt": "2026-12-02T13:47:52.372Z",
 	"engines": null,
 	"plugin": "0.2.3-alpha.3.0.2",
 	"basis": {
 		"version": "0.2.3-alpha.3",
 		"commit": "841f76d"
 	},
-	"srcHash": "555abe60f55c7155"
+	"srcHash": "6d19e8989bb990d1"
 };
 //#endregion
 //#region src/controls.ts
@@ -132,13 +132,13 @@ function isBlocked() {
 */
 const MAX_EVENTS = 50;
 let facts = {};
-let events = [];
+let events$1 = [];
 /** Publish the current snapshot, ignoring a window that cannot hold it. */
 function publish() {
 	try {
 		window.__g9n9nRemote = withStale({
 			...facts,
-			events: [...events]
+			events: [...events$1]
 		});
 	} catch {}
 }
@@ -148,7 +148,7 @@ function publish() {
 */
 function installDiagnostics(initial) {
 	facts = { ...initial };
-	events = [];
+	events$1 = [];
 	publish();
 }
 /**
@@ -158,12 +158,12 @@ function installDiagnostics(initial) {
 */
 function report(kind, error) {
 	const message = error instanceof Error ? error.message : String(error);
-	events.push({
+	events$1.push({
 		kind,
 		message,
 		at: (/* @__PURE__ */ new Date()).toISOString()
 	});
-	if (events.length > MAX_EVENTS) events.shift();
+	if (events$1.length > MAX_EVENTS) events$1.shift();
 	publish();
 	console.warn(`[g9n9n-remote] ${kind}: ${message}`);
 }
@@ -1163,37 +1163,37 @@ function voiceGuidance(catalog, connected) {
 //#endregion
 //#region \0g9n9n-remote-css:/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
 var VoiceInput_module_default = {
-	"billing": "UOoSYW_billing",
-	"deviceMeter": "UOoSYW_deviceMeter",
-	"stepBody": "UOoSYW_stepBody",
-	"progress": "UOoSYW_progress",
-	"triggerAnchor": "UOoSYW_triggerAnchor",
-	"stepProgress": "UOoSYW_stepProgress",
-	"preferences": "UOoSYW_preferences",
-	"settingsCard": "UOoSYW_settingsCard",
-	"steps": "UOoSYW_steps",
-	"deviceError": "UOoSYW_deviceError",
-	"trigger": "UOoSYW_trigger",
-	"sourceChoice": "UOoSYW_sourceChoice",
+	"selectionHint": "UOoSYW_selectionHint",
 	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
-	"link": "UOoSYW_link",
-	"activityMessage": "UOoSYW_activityMessage",
-	"preparation": "UOoSYW_preparation",
+	"stepBody": "UOoSYW_stepBody",
 	"preparationError": "UOoSYW_preparationError",
-	"deviceRow": "UOoSYW_deviceRow",
-	"metric": "UOoSYW_metric",
+	"summaryRow": "UOoSYW_summaryRow",
+	"settingsCard": "UOoSYW_settingsCard",
 	"inlineAction": "UOoSYW_inlineAction",
-	"downloadFailure": "UOoSYW_downloadFailure",
-	"inputLevel": "UOoSYW_inputLevel",
+	"preferences": "UOoSYW_preferences",
+	"stepProgress": "UOoSYW_stepProgress",
+	"setupEstimate": "UOoSYW_setupEstimate",
+	"trigger": "UOoSYW_trigger",
+	"summaryTitle": "UOoSYW_summaryTitle",
+	"deviceRow": "UOoSYW_deviceRow",
 	"captureRow": "UOoSYW_captureRow",
 	"waveform": "UOoSYW_waveform",
-	"summaryTitle": "UOoSYW_summaryTitle",
-	"setupEstimate": "UOoSYW_setupEstimate",
-	"preparationActions": "UOoSYW_preparationActions",
+	"billing": "UOoSYW_billing",
+	"metric": "UOoSYW_metric",
+	"deviceMeter": "UOoSYW_deviceMeter",
 	"deviceField": "UOoSYW_deviceField",
+	"sourceChoice": "UOoSYW_sourceChoice",
+	"link": "UOoSYW_link",
+	"activityMessage": "UOoSYW_activityMessage",
+	"progress": "UOoSYW_progress",
+	"deviceError": "UOoSYW_deviceError",
+	"preparationActions": "UOoSYW_preparationActions",
+	"preparation": "UOoSYW_preparation",
+	"inputLevel": "UOoSYW_inputLevel",
+	"downloadFailure": "UOoSYW_downloadFailure",
 	"roundButton": "UOoSYW_roundButton",
-	"selectionHint": "UOoSYW_selectionHint",
-	"summaryRow": "UOoSYW_summaryRow"
+	"steps": "UOoSYW_steps",
+	"triggerAnchor": "UOoSYW_triggerAnchor"
 };
 //#endregion
 //#region src/vendor/voice-input/Waveform.tsx
@@ -2086,6 +2086,196 @@ function FloatingMic(props) {
 		signIn,
 		t
 	}))), badge])), document.body);
+}
+//#endregion
+//#region src/remote-status.ts
+/** How many events are kept; older ones say nothing new. */
+const LIMIT = 8;
+let events = [];
+const listeners = /* @__PURE__ */ new Set();
+/**
+* Read the current events, newest first.
+* @returns a copy the caller may render.
+*/
+function remoteEvents() {
+	return events.slice();
+}
+/**
+* Subscribe to changes.
+* @param listener - called after every recorded event.
+* @returns the removal function.
+*/
+function onRemoteEvent(listener) {
+	listeners.add(listener);
+	return () => {
+		listeners.delete(listener);
+	};
+}
+/**
+* Record one event.
+* @param level - severity the page renders.
+* @param key - locale key describing what happened.
+*/
+function recordRemoteEvent(level, key) {
+	events = [{
+		at: Date.now(),
+		level,
+		key
+	}, ...events].slice(0, LIMIT);
+	for (const listener of listeners) try {
+		listener();
+	} catch {}
+}
+//#endregion
+//#region src/remote-capture.ts
+/**
+* Asking the host for one recording from the remote.
+*
+* The remote's microphone is a vendor GATT characteristic, unreachable from a
+* page. The host armed it and returns canonical WAV; this turns that into the
+* same shape the speech service already accepts, so both microphones share
+* one transcription path.
+*/
+/** Where the host serves the capture route. */
+const CAPTURE_URL = "/g9n9n-remote/capture";
+/**
+* Ask the host to arm the remote and wait for one utterance.
+* @param signal - cancellation from the caller.
+* @returns the recording, or why there is none.
+*/
+async function captureFromRemote(signal) {
+	let response;
+	try {
+		response = await fetch(CAPTURE_URL, {
+			method: "POST",
+			signal
+		});
+	} catch (error) {
+		return signal.aborted ? "timeout" : "unavailable";
+	}
+	if (!response.ok) return "unavailable";
+	let reply;
+	try {
+		reply = await response.json();
+	} catch {
+		return "unavailable";
+	}
+	if (reply.ok !== true) {
+		const reason = reply.reason;
+		return reason === "busy" || reason === "timeout" || reason === "unavailable" ? reason : "empty";
+	}
+	const audioBase64 = reply.audioBase64 ?? "";
+	const seconds = reply.seconds ?? 0;
+	if (audioBase64 === "" || seconds <= 0) return "empty";
+	return {
+		audioBase64,
+		seconds,
+		reason: reply.reason ?? "remote"
+	};
+}
+/**
+* Tell the difference between a recording and a reason.
+* @param value - result of {@link captureFromRemote}.
+* @returns whether a recording came back.
+*/
+function isCapture(value) {
+	return typeof value === "object";
+}
+//#endregion
+//#region src/remote-voice.ts
+/**
+* One dictation taken from the remote's microphone.
+*
+* The browser cannot record it, so this asks the host, then hands the audio to
+* the same speech service the official button uses. Nothing about the
+* recognizer changes between microphones: only where the bytes came from.
+*/
+/**
+* Record from the remote and transcribe the result.
+* @param speech - the official speech face, or null when it is not mounted.
+* @param signal - cancellation from the caller.
+* @returns the transcript, or why there is none.
+*/
+async function dictateFromRemote(speech, signal) {
+	if (speech === null) return "not-ready";
+	const capture = await captureFromRemote(signal);
+	if (!isCapture(capture)) return capture;
+	try {
+		const text = (await speech.transcribe({ audioBase64: capture.audioBase64 }, signal)).text.trim();
+		if (text === "") return "empty";
+		return {
+			text,
+			seconds: capture.seconds,
+			stopReason: capture.reason
+		};
+	} catch {
+		return "speech-failed";
+	}
+}
+/**
+* Say what a failure means, in the plugin's own words.
+* @param failure - the reason a dictation produced nothing.
+* @returns a message suitable for the feedback row.
+*/
+function describeFailure(failure) {
+	switch (failure) {
+		case "busy": return "remote_mic_busy";
+		case "unavailable": return "remote_mic_unavailable";
+		case "timeout": return "remote_mic_timeout";
+		case "empty": return "remote_mic_empty";
+		case "not-ready": return "speech_not_ready";
+		case "speech-failed": return "speech_failed";
+	}
+}
+//#endregion
+//#region src/remote-trigger.ts
+/**
+* The remote's voice key, as a trigger.
+*
+* The browser never sees this key. Its only job here is to ask the host for a
+* recording at the right moment and to route the result the way the keyboard
+* trigger already routes: into whichever field currently takes dictation.
+*
+* Hold-to-talk is the default because the hardware reports press and release as
+* separate HID reports; a click-to-toggle mode would have to invent a stop edge
+* that the remote does not send when its own key is released mid-silence.
+*/
+/**
+* Run one remote dictation and insert what it produced.
+* @param hooks - the page face above.
+* @param signal - cancellation from the page.
+* @returns after the transcript was inserted or the failure was reported.
+*/
+async function runRemoteDictation(hooks, signal) {
+	const span = hooks.span();
+	note({ remoteDictation: { started: true } });
+	try {
+		const result = await dictateFromRemote(hooks.speech(), signal);
+		if (typeof result === "string") {
+			note({ remoteDictation: { failure: result } });
+			hooks.notify(result === "empty" ? "info" : "error", hooks.say(describeFailure(result)));
+			return;
+		}
+		let inserted = false;
+		try {
+			inserted = insertTranscript(result.text, span);
+		} catch (error) {
+			report("remote-dictation:insert", error);
+		}
+		if (!inserted) {
+			hooks.notify("error", hooks.say("remote_insert_failed"));
+			return;
+		}
+		if (result.stopReason === "silence") hooks.notify("info", hooks.say("remote_stopped_silently"));
+		note({ remoteDictation: {
+			inserted: result.text.length,
+			seconds: result.seconds,
+			stop: result.stopReason
+		} });
+	} catch (error) {
+		report("remote-dictation", error);
+		hooks.notify("error", hooks.say("remote_dictation_failed"));
+	}
 }
 //#endregion
 //#region src/vendor/voice-input/locales.ts
@@ -3289,6 +3479,22 @@ const SETTINGS_TEXT = {
 		"settings.stale": "官方语音组件已更新（基线 {baseline} → 当前 {current}），当前仍在使用旧副本，建议更新插件。",
 		"settings.staleUnknown": "无法确认官方语音组件是否同步（{reason}），当前按原样运行。",
 		"settings.staleBroken": "官方组件与当前副本不兼容，浮动麦克风已停用，请更新插件。",
+		"settings.remote": "遥控器",
+		"settings.remoteHint": "语音键使用遥控器自己的麦克风；键盘快捷键和浮动按钮使用系统麦克风。",
+		"settings.remoteMode": "语音键",
+		"settings.remoteHold": "按住说话",
+		"settings.remoteToggle": "点按切换",
+		"settings.remoteRecent": "最近活动",
+		"settings.remoteNone": "还没有触发记录。",
+		"remote_mic_busy": "遥控器麦克风正被占用，请稍后再试。",
+		"remote_mic_unavailable": "无法连接遥控器麦克风，请确认设备已连接。",
+		"remote_mic_timeout": "没有收到声音。",
+		"remote_mic_empty": "没有识别到语音。",
+		"remote_stopped_silently": "遥控器在约 60 秒处停止发送音频（该批次固件限制），请补上后面的内容。",
+		"remote_insert_failed": "已经识别，但没有可写入的输入框。",
+		"remote_dictation_failed": "遥控器语音输入失败。",
+		"speech_not_ready": "语音识别服务尚未就绪。",
+		"speech_failed": "语音识别失败。",
 		"settings.version": "插件版本",
 		"settings.versionBuilt": "构建基准",
 		"settings.versionRunning": "当前 DSH",
@@ -3316,6 +3522,22 @@ const SETTINGS_TEXT = {
 		"settings.stale": "The official voice UI changed ({baseline} -> {current}). This copy still runs; update the plugin when you can.",
 		"settings.staleUnknown": "Could not confirm the official voice UI is in sync ({reason}); running this copy as-is.",
 		"settings.staleBroken": "The official UI and this copy disagree; the floating microphone is disabled. Please update the plugin.",
+		"settings.remote": "Remote",
+		"settings.remoteHint": "The voice key records from the remote microphone; shortcuts and the floating button use the system microphone.",
+		"settings.remoteMode": "Voice key",
+		"settings.remoteHold": "Hold to talk",
+		"settings.remoteToggle": "Tap to toggle",
+		"settings.remoteRecent": "Recent activity",
+		"settings.remoteNone": "Nothing triggered yet.",
+		"remote_mic_busy": "The remote microphone is busy; try again shortly.",
+		"remote_mic_unavailable": "Cannot reach the remote microphone; check that the device is connected.",
+		"remote_mic_timeout": "No audio arrived.",
+		"remote_mic_empty": "No speech was recognised.",
+		"remote_stopped_silently": "The remote stopped sending audio after about a minute (a firmware limit of this batch); add the rest of your message.",
+		"remote_insert_failed": "Recognised, but there was no field to write into.",
+		"remote_dictation_failed": "Remote dictation failed.",
+		"speech_not_ready": "Speech recognition is not ready yet.",
+		"speech_failed": "Speech recognition failed.",
 		"settings.version": "Plugin version",
 		"settings.versionBuilt": "Built against",
 		"settings.versionRunning": "Current DSH",
@@ -3495,6 +3717,28 @@ const saveTriggerText = triggers.save;
 const loadSubmitText = submits.load;
 /** Persist the submit triggers. */
 const saveSubmitText = submits.save;
+/** How the remote's voice key behaves, stored per browser like the triggers. */
+const MODE_KEY = "dsh.g9n9n-remote.voice-mode";
+/**
+* Read the voice-key mode.
+* @returns the stored mode, or `hold` — the behaviour the hardware already has.
+*/
+function loadVoiceMode() {
+	try {
+		return localStorage.getItem(MODE_KEY) === "toggle" ? "toggle" : "hold";
+	} catch {
+		return "hold";
+	}
+}
+/**
+* Persist the voice-key mode.
+* @param mode - the mode the page selected.
+*/
+function saveVoiceMode(mode) {
+	try {
+		localStorage.setItem(MODE_KEY, mode);
+	} catch {}
+}
 /**
 * Whether the page was closed from inside for this exact configuration version.
 * @param revision - host revision of the file.
@@ -3747,6 +3991,95 @@ function Notice(props) {
 	}, props.text);
 }
 //#endregion
+//#region src/settings/styles.ts
+/**
+* Inline spacing for the settings page.
+*
+* The component describes behaviour; the numbers live here so the layout can be
+* read (and changed) without scanning the render tree.
+*/
+const STYLE = {
+	page: {
+		display: "flex",
+		flexDirection: "column",
+		gap: "14px",
+		padding: "4px 0"
+	},
+	hint: {
+		margin: 0,
+		opacity: .72
+	},
+	list: {
+		display: "flex",
+		flexDirection: "column",
+		gap: "8px"
+	},
+	row: {
+		display: "flex",
+		alignItems: "center",
+		justifyContent: "space-between",
+		gap: "12px"
+	},
+	actions: {
+		display: "flex",
+		gap: "8px",
+		flexWrap: "wrap"
+	}
+};
+//#endregion
+//#region src/settings/remote-block.ts
+/**
+* The remote's corner of the settings page.
+*
+* Two states, one page: with a remote the voice-key mode and the recent
+* activity matter, without one the keyboard triggers above are the whole
+* story. Both stay visible so the page never hides a control the user may
+* still need, but the hint says which one applies.
+*/
+/**
+* Render the remote section.
+* @param props - translator, connection state and the mode switch.
+* @returns the block.
+*/
+function RemoteBlock(props) {
+	const { t, connected, mode, onMode } = props;
+	const [events, setEvents] = (0, react.useState)(() => remoteEvents());
+	(0, react.useEffect)(() => {
+		const stop = onRemoteEvent(() => {
+			setEvents(remoteEvents());
+		});
+		return () => {
+			stop();
+		};
+	}, []);
+	const modeButton = (value, label) => (0, react.createElement)("button", {
+		type: "button",
+		onClick: () => {
+			onMode(value);
+		},
+		style: {
+			padding: "4px 10px",
+			borderRadius: "6px",
+			cursor: "pointer",
+			border: "1px solid " + (mode === value ? "currentColor" : "rgba(128,128,128,0.4)"),
+			background: mode === value ? "rgba(128,128,128,0.16)" : "transparent",
+			color: "inherit",
+			font: "inherit",
+			opacity: connected ? 1 : .5
+		}
+	}, label);
+	return (0, react.createElement)("section", { style: STYLE.list }, (0, react.createElement)("div", { style: STYLE.row }, (0, react.createElement)("strong", null, t("settings.remote")), (0, react.createElement)("span", { style: STYLE.hint }, connected ? "●" : "○")), (0, react.createElement)("p", { style: STYLE.hint }, t("settings.remoteHint")), (0, react.createElement)("div", { style: STYLE.row }, (0, react.createElement)("span", { style: STYLE.hint }, t("settings.remoteMode")), (0, react.createElement)("div", { style: {
+		display: "flex",
+		gap: "8px"
+	} }, modeButton("hold", t("settings.remoteHold")), modeButton("toggle", t("settings.remoteToggle")))), (0, react.createElement)("p", { style: STYLE.hint }, t("settings.remoteRecent")), events.length === 0 ? (0, react.createElement)("p", { style: STYLE.hint }, t("settings.remoteNone")) : (0, react.createElement)("div", { style: STYLE.list }, events.map((event, index) => (0, react.createElement)("div", {
+		key: String(event.at) + "-" + String(index),
+		style: {
+			...STYLE.hint,
+			color: event.level === "error" ? "#e5484d" : "inherit"
+		}
+	}, t(event.key)))));
+}
+//#endregion
 //#region src/version-status.ts
 /**
 * Compare this build's basis with the running host.
@@ -3842,42 +4175,6 @@ function staleNotice(t) {
 	};
 }
 //#endregion
-//#region src/settings/styles.ts
-/**
-* Inline spacing for the settings page.
-*
-* The component describes behaviour; the numbers live here so the layout can be
-* read (and changed) without scanning the render tree.
-*/
-const STYLE = {
-	page: {
-		display: "flex",
-		flexDirection: "column",
-		gap: "14px",
-		padding: "4px 0"
-	},
-	hint: {
-		margin: 0,
-		opacity: .72
-	},
-	list: {
-		display: "flex",
-		flexDirection: "column",
-		gap: "8px"
-	},
-	row: {
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "space-between",
-		gap: "12px"
-	},
-	actions: {
-		display: "flex",
-		gap: "8px",
-		flexWrap: "wrap"
-	}
-};
-//#endregion
 //#region src/settings/section.ts
 /**
 * The plugin's own settings page.
@@ -3925,6 +4222,7 @@ function SettingsSection(props) {
 	const [submit, setSubmit] = (0, react.useState)(() => loadSubmitText(currentConfig().submit));
 	const [capturing, setCapturing$1] = (0, react.useState)(null);
 	const [message, setMessage] = (0, react.useState)("");
+	const [mode, setMode] = (0, react.useState)(() => loadVoiceMode());
 	(0, react.useEffect)(() => {
 		if (capturing === null) return void 0;
 		setCapturing(true);
@@ -3990,7 +4288,15 @@ function SettingsSection(props) {
 	return (0, react.createElement)("div", { style: STYLE.page }, notice === null ? null : (0, react.createElement)(Notice, notice), (0, react.createElement)("div", { style: STYLE.list }, versionRows(t).map((row) => (0, react.createElement)("div", {
 		key: row.label,
 		style: STYLE.row
-	}, (0, react.createElement)("span", { style: STYLE.hint }, row.label), (0, react.createElement)("code", null, row.value)))), (0, react.createElement)("p", { style: STYLE.hint }, t("settings.hint")), (0, react.createElement)(TriggerColumn, {
+	}, (0, react.createElement)("span", { style: STYLE.hint }, row.label), (0, react.createElement)("code", null, row.value)))), (0, react.createElement)("p", { style: STYLE.hint }, t("settings.hint")), (0, react.createElement)(RemoteBlock, {
+		t,
+		connected: true,
+		mode,
+		onMode: (next) => {
+			setMode(next);
+			saveVoiceMode(next);
+		}
+	}), (0, react.createElement)(TriggerColumn, {
 		t,
 		title: t("settings.voice"),
 		hint: t("settings.voiceHint"),
@@ -4551,6 +4857,60 @@ function apply(ctx) {
 				stop();
 				window.removeEventListener("storage", refreshTriggers);
 				window.removeEventListener("g9n9n-remote:triggers", refreshTriggers);
+			};
+		});
+		ctx.effect(() => {
+			const controller = new AbortController();
+			let running = false;
+			let cancel = null;
+			const start = () => {
+				if (running) return;
+				running = true;
+				const own = new AbortController();
+				cancel = () => {
+					own.abort();
+				};
+				const spanNow = () => {
+					const surface = findSurface();
+					if (surface !== null) return {
+						element: surface.field,
+						kind: surface.fieldKind
+					};
+					const focused = classify(document.activeElement);
+					return focused === null ? null : {
+						element: focused.element,
+						kind: focused.kind
+					};
+				};
+				runRemoteDictation({
+					speech: () => ({ transcribe: async (request, signal) => {
+						const result = await speech.transcribe(request, signal);
+						if (result !== null && typeof result === "object" && "ok" in result) {
+							if (result.ok !== true) throw new Error("speech refused");
+							return result.value;
+						}
+						return result;
+					} }),
+					span: spanNow,
+					notify: (level, key) => {
+						recordRemoteEvent(level, key);
+						note({ remoteNotice: key });
+					},
+					say: (key) => t(key)
+				}, own.signal).finally(() => {
+					running = false;
+					cancel = null;
+				});
+			};
+			const onKey = (event) => {
+				if (event.detail?.key !== "voice") return;
+				start();
+			};
+			window.addEventListener("g9n9n-remote:key", onKey);
+			return () => {
+				cancel?.();
+				controller.abort();
+				window.removeEventListener("g9n9n-remote:key", onKey);
 			};
 		});
 		ctx.effect(() => {

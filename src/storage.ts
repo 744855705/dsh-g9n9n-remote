@@ -87,6 +87,29 @@ export const loadSubmitText = submits.load
 /** Persist the submit triggers. */
 export const saveSubmitText = submits.save
 
+/** How the remote's voice key behaves, stored per browser like the triggers. */
+const MODE_KEY = 'dsh.g9n9n-remote.voice-mode'
+
+/**
+ * Read the voice-key mode.
+ * @returns the stored mode, or `hold` — the behaviour the hardware already has.
+ */
+export function loadVoiceMode(): 'hold' | 'toggle' {
+  try {
+    return localStorage.getItem(MODE_KEY) === 'toggle' ? 'toggle' : 'hold'
+  } catch {
+    return 'hold'
+  }
+}
+
+/**
+ * Persist the voice-key mode.
+ * @param mode - the mode the page selected.
+ */
+export function saveVoiceMode(mode: 'hold' | 'toggle'): void {
+  try { localStorage.setItem(MODE_KEY, mode) } catch { /* a private window keeps the default */ }
+}
+
 /**
  * Whether the page was closed from inside for this exact configuration version.
  * @param revision - host revision of the file.

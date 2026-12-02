@@ -3,3 +3,6 @@ node_modules/
 *.log
 .DS_Store
 *.tgz
+
+# playwright-cli run artifacts
+.playwright-cli/

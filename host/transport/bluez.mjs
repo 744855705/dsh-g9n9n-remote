@@ -78,30 +78,15 @@ ctl = dbus.Interface(bus.get_object('org.bluez', chars[CTL]), 'org.bluez.GattCha
 def emit(kind, data):
     print(json.dumps({'event': kind, 'data': ''.join('%02x' % b for b in data)}), flush=True)
 
-FIRST = {'audio': None, 'control': None}
-
-def route(value):
-    """
-    Sort one notification into audio or control.
-
-    Opcodes are not enough: audio payload bytes can start with any value, so the
-    first frame with opcode 0 within the session decides which handle is which,
-    and everything that handle sends afterwards keeps that role.
-    """
-    data = bytes(value)
-    if not data:
-        return
-    # A capability or control frame announces itself; audio never starts with
-    # one of these opcodes and has no length it could fake them at.
-    if data[0] in (0x0b, 0x0c, 0x0d, 0x0e, 0x04, 0x00):
-        emit('control', data)
-    else:
-        emit('audio', data)
-
-def on_props(_iface, changed, _invalid):
+# Every notification is forwarded untouched. Audio and control arrive on the
+# same object and audio payloads start with arbitrary bytes, so classification
+# belongs where it can be tested: the JavaScript side decides by frame size.
+def on_props(_iface, changed, _invalid, path=None):
     if 'Value' not in changed:
         return
-    route(changed['Value'])
+    data = bytes(changed['Value'])
+    if data:
+        emit('frame', data)
 
 # Notifications arrive as PropertiesChanged on the object BlueZ actually sends
 # from, which need not be the path the characteristic was addressed by: this
@@ -149,7 +134,7 @@ loop.run()
  * @param handlers - callbacks for control and audio frames.
  * @returns the session, or an error describing why it could not open.
  */
-export async function openAtvv(address, { onControl, onAudio } = {}) {
+export async function openAtvv(address, { onFrame } = {}) {
   const child = spawn('python3', ['-c', DRIVER, address], { stdio: ['pipe', 'pipe', 'pipe'] })
   let buffer = ''
   let ready = false
@@ -187,9 +172,7 @@ export async function openAtvv(address, { onControl, onAudio } = {}) {
         try { frame = JSON.parse(line) } catch { continue }
         if (frame.event === 'ready') { if (!ready) { ready = true; resolve(session) } continue }
         if (frame.event === 'error') { settle(new Error(frame.reason ?? 'transport error')); continue }
-        const data = new Uint8Array(Buffer.from(frame.data ?? '', 'hex'))
-        if (frame.event === 'control') onControl?.(data)
-        else if (frame.event === 'audio') onAudio?.(data)
+        if (frame.event === 'frame') onFrame?.(new Uint8Array(Buffer.from(frame.data ?? '', 'hex')))
       }
     })
     child.stderr.setEncoding('utf8')

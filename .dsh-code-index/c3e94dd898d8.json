@@ -1,7 +1,7 @@
 {
   "schemaVersion": 5,
   "root": "/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote",
-  "generatedAt": 1796218153166,
+  "generatedAt": 1796218481323,
   "files": [
     {
       "path": "build.mjs",
@@ -802,7 +802,7 @@
     {
       "path": "client.js",
       "lang": "javascript",
-      "mtimeMs": 1796217802283.3794,
+      "mtimeMs": 1796218481090.503,
       "symbols": [
         {
           "name": "factory",
@@ -9411,6 +9411,66 @@
       }
     },
     {
+      "path": "host/frame-classifier.ts",
+      "lang": "typescript",
+      "mtimeMs": 1796218451851.122,
+      "symbols": [
+        {
+          "name": "MAX_CONTROL_BYTES",
+          "kind": "variable",
+          "line": 13,
+          "endLine": 13,
+          "exported": true,
+          "signature": "MAX_CONTROL_BYTES",
+          "file": "host/frame-classifier.ts",
+          "id": "sym:v1:host%2Fframe-classifier.ts#owner:MAX_CONTROL_BYTES@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "FrameKind",
+          "kind": "type",
+          "line": 16,
+          "endLine": 16,
+          "exported": true,
+          "signature": "FrameKind",
+          "file": "host/frame-classifier.ts",
+          "id": "sym:v1:host%2Fframe-classifier.ts#owner:FrameKind@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "classifyFrame",
+          "kind": "function",
+          "line": 24,
+          "endLine": 31,
+          "exported": true,
+          "signature": "classifyFrame(data: Uint8Array, frameSize: number | null)",
+          "file": "host/frame-classifier.ts",
+          "id": "sym:v1:host%2Fframe-classifier.ts#function:classifyFrame@1",
+          "scope": [],
+          "ordinal": 1
+        }
+      ],
+      "imports": [],
+      "importDetails": [],
+      "calls": [
+        {
+          "name": "min",
+          "line": 29,
+          "from": "classifyFrame",
+          "fromId": "sym:v1:host%2Fframe-classifier.ts#function:classifyFrame@1",
+          "qualifier": "Math"
+        }
+      ],
+      "diagnostic": {
+        "status": "parsed",
+        "errorCount": 0,
+        "missingCount": 0,
+        "issues": []
+      }
+    },
+    {
       "path": "host/keys.ts",
       "lang": "typescript",
       "mtimeMs": 1796218035742.831,
@@ -9549,9 +9609,504 @@
       }
     },
     {
+      "path": "host/remote.ts",
+      "lang": "typescript",
+      "mtimeMs": 1796218463686.077,
+      "symbols": [
+        {
+          "name": "OPEN_TIMEOUT_MS",
+          "kind": "variable",
+          "line": 27,
+          "endLine": 27,
+          "exported": false,
+          "signature": "OPEN_TIMEOUT_MS",
+          "file": "host/remote.ts",
+          "id": "sym:v1:host%2Fremote.ts#owner:OPEN_TIMEOUT_MS@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "SILENCE_MS",
+          "kind": "variable",
+          "line": 30,
+          "endLine": 30,
+          "exported": false,
+          "signature": "SILENCE_MS",
+          "file": "host/remote.ts",
+          "id": "sym:v1:host%2Fremote.ts#owner:SILENCE_MS@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "StopReason",
+          "kind": "type",
+          "line": 33,
+          "endLine": 33,
+          "exported": true,
+          "signature": "StopReason",
+          "file": "host/remote.ts",
+          "id": "sym:v1:host%2Fremote.ts#owner:StopReason@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "Capture",
+          "kind": "interface",
+          "line": 36,
+          "endLine": 43,
+          "exported": true,
+          "signature": "Capture",
+          "file": "host/remote.ts",
+          "id": "sym:v1:host%2Fremote.ts#interface:Capture@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "RemoteTransport",
+          "kind": "interface",
+          "line": 46,
+          "endLine": 49,
+          "exported": true,
+          "signature": "RemoteTransport",
+          "file": "host/remote.ts",
+          "id": "sym:v1:host%2Fremote.ts#interface:RemoteTransport@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "CaptureHandlers",
+          "kind": "interface",
+          "line": 52,
+          "endLine": 55,
+          "exported": true,
+          "signature": "CaptureHandlers",
+          "file": "host/remote.ts",
+          "id": "sym:v1:host%2Fremote.ts#interface:CaptureHandlers@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "CaptureSession",
+          "kind": "interface",
+          "line": 58,
+          "endLine": 67,
+          "exported": true,
+          "signature": "CaptureSession",
+          "file": "host/remote.ts",
+          "id": "sym:v1:host%2Fremote.ts#interface:CaptureSession@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "startCapture",
+          "kind": "function",
+          "line": 78,
+          "endLine": 175,
+          "exported": true,
+          "signature": "startCapture(open: (handlers: CaptureHandlers) => Promise<RemoteTransport>)",
+          "file": "host/remote.ts",
+          "id": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "stop",
+          "kind": "method",
+          "line": 168,
+          "endLine": 173,
+          "exported": false,
+          "signature": "stop()",
+          "file": "host/remote.ts",
+          "id": "sym:v1:host%2Fremote.ts#function:startCapture@1/method:stop@1",
+          "scope": [
+            {
+              "kind": "function",
+              "name": "startCapture",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        }
+      ],
+      "imports": [
+        "./adpcm.ts",
+        "./frame-classifier.ts",
+        "./atvv.ts",
+        "./wav.ts"
+      ],
+      "importDetails": [
+        {
+          "specifier": "./adpcm.ts",
+          "line": 14,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "AdpcmDecoder",
+              "local": "AdpcmDecoder",
+              "kind": "named"
+            },
+            {
+              "imported": "FrameAccumulator",
+              "local": "FrameAccumulator",
+              "kind": "named"
+            }
+          ]
+        },
+        {
+          "specifier": "./frame-classifier.ts",
+          "line": 15,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "classifyFrame",
+              "local": "classifyFrame",
+              "kind": "named"
+            }
+          ]
+        },
+        {
+          "specifier": "./atvv.ts",
+          "line": 16,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "getCapabilitiesFrame",
+              "local": "getCapabilitiesFrame",
+              "kind": "named"
+            },
+            {
+              "imported": "microphoneCloseFrame",
+              "local": "microphoneCloseFrame",
+              "kind": "named"
+            },
+            {
+              "imported": "microphoneOpenFrame",
+              "local": "microphoneOpenFrame",
+              "kind": "named"
+            },
+            {
+              "imported": "parseCapabilities",
+              "local": "parseCapabilities",
+              "kind": "named"
+            },
+            {
+              "imported": "parseControl",
+              "local": "parseControl",
+              "kind": "named"
+            },
+            {
+              "imported": "Capabilities",
+              "local": "Capabilities",
+              "kind": "named"
+            }
+          ]
+        },
+        {
+          "specifier": "./wav.ts",
+          "line": 24,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "encodeWav",
+              "local": "encodeWav",
+              "kind": "named"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "name": "AdpcmDecoder",
+          "line": 85,
+          "from": "startCapture",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": null
+        },
+        {
+          "name": "FrameAccumulator",
+          "line": 86,
+          "from": "startCapture",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": null
+        },
+        {
+          "name": "Promise",
+          "line": 91,
+          "from": "startCapture",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": null
+        },
+        {
+          "name": "clearTimeout",
+          "line": 96,
+          "from": "finish",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": null
+        },
+        {
+          "name": "clearTimeout",
+          "line": 97,
+          "from": "finish",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": null
+        },
+        {
+          "name": "close",
+          "line": 98,
+          "from": "finish",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": "transport"
+        },
+        {
+          "name": "Int16Array",
+          "line": 100,
+          "from": "finish",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": null
+        },
+        {
+          "name": "set",
+          "line": 102,
+          "from": "finish",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": "merged"
+        },
+        {
+          "name": "encodeWav",
+          "line": 103,
+          "from": "finish",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": null
+        },
+        {
+          "name": "settle",
+          "line": 103,
+          "from": "finish",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": null
+        },
+        {
+          "name": "clearTimeout",
+          "line": 111,
+          "from": "armSilence",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": null
+        },
+        {
+          "name": "finish",
+          "line": 112,
+          "from": "",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": null
+        },
+        {
+          "name": "setTimeout",
+          "line": 112,
+          "from": "armSilence",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": null
+        },
+        {
+          "name": "clearTimeout",
+          "line": 117,
+          "from": "sendOpen",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": null
+        },
+        {
+          "name": "microphoneOpenFrame",
+          "line": 118,
+          "from": "sendOpen",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": null
+        },
+        {
+          "name": "write",
+          "line": 118,
+          "from": "sendOpen",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": "transport"
+        },
+        {
+          "name": "parseCapabilities",
+          "line": 124,
+          "from": "onControl",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": null
+        },
+        {
+          "name": "sendOpen",
+          "line": 127,
+          "from": "onControl",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": null
+        },
+        {
+          "name": "parseControl",
+          "line": 131,
+          "from": "onControl",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": null
+        },
+        {
+          "name": "armSilence",
+          "line": 132,
+          "from": "onControl",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": null
+        },
+        {
+          "name": "finish",
+          "line": 133,
+          "from": "onControl",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": null
+        },
+        {
+          "name": "reset",
+          "line": 134,
+          "from": "onControl",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": "decoder"
+        },
+        {
+          "name": "armSilence",
+          "line": 139,
+          "from": "onAudio",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": null
+        },
+        {
+          "name": "append",
+          "line": 140,
+          "from": "onAudio",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": "frames"
+        },
+        {
+          "name": "decode",
+          "line": 141,
+          "from": "onAudio",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": "decoder"
+        },
+        {
+          "name": "push",
+          "line": 142,
+          "from": "onAudio",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": "chunks"
+        },
+        {
+          "name": "classifyFrame",
+          "line": 153,
+          "from": "onFrame",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": null
+        },
+        {
+          "name": "onAudio",
+          "line": 153,
+          "from": "onFrame",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": null
+        },
+        {
+          "name": "onControl",
+          "line": 154,
+          "from": "onFrame",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": null
+        },
+        {
+          "name": "open",
+          "line": 157,
+          "from": "startCapture",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": null
+        },
+        {
+          "name": "then",
+          "line": 157,
+          "from": "startCapture",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": "open({ onFrame })"
+        },
+        {
+          "name": "getCapabilitiesFrame",
+          "line": 159,
+          "from": "",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": null
+        },
+        {
+          "name": "write",
+          "line": 159,
+          "from": "",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": "session"
+        },
+        {
+          "name": "finish",
+          "line": 161,
+          "from": "",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": null
+        },
+        {
+          "name": "setTimeout",
+          "line": 161,
+          "from": "",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": null
+        },
+        {
+          "name": "catch",
+          "line": 162,
+          "from": "startCapture",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": "open({ onFrame }).then((session) => { transport = session session.write(getCapabilitiesFrame()) // A remote that never answers is a failure, not an endless wait. openTimer = setTimeout(() => { if (capabilities === null) finish('timeout') }, OPEN_TIMEOUT_MS) })"
+        },
+        {
+          "name": "finish",
+          "line": 162,
+          "from": "",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1",
+          "qualifier": null
+        },
+        {
+          "name": "microphoneCloseFrame",
+          "line": 170,
+          "from": "stop",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1/method:stop@1",
+          "qualifier": null
+        },
+        {
+          "name": "write",
+          "line": 170,
+          "from": "stop",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1/method:stop@1",
+          "qualifier": "transport"
+        },
+        {
+          "name": "finish",
+          "line": 172,
+          "from": "stop",
+          "fromId": "sym:v1:host%2Fremote.ts#function:startCapture@1/method:stop@1",
+          "qualifier": null
+        }
+      ],
+      "diagnostic": {
+        "status": "parsed",
+        "errorCount": 0,
+        "missingCount": 0,
+        "issues": []
+      }
+    },
+    {
       "path": "host/transport/bluez.mjs",
       "lang": "javascript",
-      "mtimeMs": 1796218152971.5442,
+      "mtimeMs": 1796218463677.6917,
       "symbols": [
         {
           "name": "ATVV_SERVICE",
@@ -9605,7 +10160,7 @@
           "name": "DRIVER",
           "kind": "variable",
           "line": 36,
-          "endLine": 137,
+          "endLine": 122,
           "exported": false,
           "signature": "DRIVER",
           "file": "host/transport/bluez.mjs",
@@ -9616,10 +10171,10 @@
         {
           "name": "openAtvv",
           "kind": "function",
-          "line": 152,
-          "endLine": 200,
+          "line": 137,
+          "endLine": 183,
           "exported": true,
-          "signature": "openAtvv(address, { onControl, onAudio } = {})",
+          "signature": "openAtvv(address, { onFrame } = {})",
           "file": "host/transport/bluez.mjs",
           "id": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
           "scope": [],
@@ -9628,8 +10183,8 @@
         {
           "name": "write",
           "kind": "method",
-          "line": 159,
-          "endLine": 163,
+          "line": 144,
+          "endLine": 148,
           "exported": false,
           "signature": "write(data)",
           "file": "host/transport/bluez.mjs",
@@ -9646,8 +10201,8 @@
         {
           "name": "close",
           "kind": "method",
-          "line": 164,
-          "endLine": 167,
+          "line": 149,
+          "endLine": 152,
           "exported": false,
           "signature": "close()",
           "file": "host/transport/bluez.mjs",
@@ -9689,231 +10244,224 @@
         },
         {
           "name": "spawn",
-          "line": 153,
+          "line": 138,
           "from": "openAtvv",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
           "qualifier": null
         },
         {
           "name": "Error",
-          "line": 156,
+          "line": 141,
           "from": "openAtvv",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
           "qualifier": null
         },
         {
           "name": "from",
-          "line": 161,
+          "line": 146,
           "from": "write",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1/method:write@1",
           "qualifier": "Buffer"
         },
         {
           "name": "toString",
-          "line": 161,
+          "line": 146,
           "from": "write",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1/method:write@1",
           "qualifier": "Buffer.from(data)"
         },
         {
           "name": "write",
-          "line": 161,
+          "line": 146,
           "from": "write",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1/method:write@1",
           "qualifier": "child.stdin"
         },
         {
           "name": "write",
-          "line": 165,
+          "line": 150,
           "from": "close",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1/method:close@1",
           "qualifier": "child.stdin"
         },
         {
           "name": "kill",
-          "line": 166,
+          "line": 151,
           "from": "close",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1/method:close@1",
           "qualifier": "child"
         },
         {
           "name": "Promise",
-          "line": 170,
+          "line": 155,
           "from": "openAtvv",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
           "qualifier": null
         },
         {
           "name": "kill",
-          "line": 174,
+          "line": 159,
           "from": "settle",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
           "qualifier": "child"
         },
         {
           "name": "reject",
-          "line": 175,
+          "line": 160,
           "from": "settle",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
           "qualifier": null
         },
         {
           "name": "setEncoding",
-          "line": 177,
+          "line": 162,
           "from": "",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
           "qualifier": "child.stdout"
         },
         {
           "name": "on",
-          "line": 178,
+          "line": 163,
           "from": "",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
           "qualifier": "child.stdout"
         },
         {
           "name": "indexOf",
-          "line": 180,
+          "line": 165,
           "from": "",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
           "qualifier": "buffer"
         },
         {
           "name": "slice",
-          "line": 182,
+          "line": 167,
           "from": "",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
           "qualifier": "buffer"
         },
         {
           "name": "slice",
-          "line": 183,
+          "line": 168,
           "from": "",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
           "qualifier": "buffer"
         },
         {
           "name": "indexOf",
-          "line": 184,
+          "line": 169,
           "from": "",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
           "qualifier": "buffer"
         },
         {
           "name": "trim",
-          "line": 185,
+          "line": 170,
           "from": "",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
           "qualifier": "line"
         },
         {
           "name": "parse",
-          "line": 187,
+          "line": 172,
           "from": "",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
           "qualifier": "JSON"
         },
         {
           "name": "resolve",
-          "line": 188,
+          "line": 173,
           "from": "",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
           "qualifier": null
         },
         {
           "name": "Error",
-          "line": 189,
+          "line": 174,
           "from": "",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
           "qualifier": null
         },
         {
           "name": "settle",
-          "line": 189,
+          "line": 174,
           "from": "",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
           "qualifier": null
         },
         {
           "name": "from",
-          "line": 190,
+          "line": 175,
           "from": "",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
           "qualifier": "Buffer"
         },
         {
+          "name": "onFrame",
+          "line": 175,
+          "from": "",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": null
+        },
+        {
           "name": "Uint8Array",
-          "line": 190,
-          "from": "",
-          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
-          "qualifier": null
-        },
-        {
-          "name": "onControl",
-          "line": 191,
-          "from": "",
-          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
-          "qualifier": null
-        },
-        {
-          "name": "onAudio",
-          "line": 192,
+          "line": 175,
           "from": "",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
           "qualifier": null
         },
         {
           "name": "setEncoding",
-          "line": 195,
+          "line": 178,
           "from": "",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
           "qualifier": "child.stderr"
         },
         {
           "name": "on",
-          "line": 196,
+          "line": 179,
           "from": "",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
           "qualifier": "child.stderr"
         },
         {
           "name": "split",
-          "line": 196,
+          "line": 179,
           "from": "",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
           "qualifier": "text.trim()"
         },
         {
           "name": "trim",
-          "line": 196,
+          "line": 179,
           "from": "",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
           "qualifier": "text"
         },
         {
           "name": "on",
-          "line": 197,
+          "line": 180,
           "from": "",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
           "qualifier": "child"
         },
         {
           "name": "settle",
-          "line": 197,
+          "line": 180,
           "from": "",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
           "qualifier": null
         },
         {
           "name": "on",
-          "line": 198,
+          "line": 181,
           "from": "",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
           "qualifier": "child"
         },
         {
           "name": "settle",
-          "line": 198,
+          "line": 181,
           "from": "",
           "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
           "qualifier": null
@@ -21116,6 +21664,795 @@
       }
     },
     {
+      "path": "tests/atvv.test.mjs",
+      "lang": "javascript",
+      "mtimeMs": 1796218272413.2625,
+      "symbols": [
+        {
+          "name": "REPLY",
+          "kind": "variable",
+          "line": 16,
+          "endLine": 16,
+          "exported": false,
+          "signature": "REPLY",
+          "file": "tests/atvv.test.mjs",
+          "id": "sym:v1:tests%2Fatvv.test.mjs#owner:REPLY@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "caps",
+          "kind": "variable",
+          "line": 18,
+          "endLine": 18,
+          "exported": false,
+          "signature": "caps",
+          "file": "tests/atvv.test.mjs",
+          "id": "sym:v1:tests%2Fatvv.test.mjs#owner:caps@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "one",
+          "kind": "variable",
+          "line": 39,
+          "endLine": 39,
+          "exported": false,
+          "signature": "one",
+          "file": "tests/atvv.test.mjs",
+          "id": "sym:v1:tests%2Fatvv.test.mjs#owner:one@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "whole",
+          "kind": "variable",
+          "line": 40,
+          "endLine": 40,
+          "exported": false,
+          "signature": "whole",
+          "file": "tests/atvv.test.mjs",
+          "id": "sym:v1:tests%2Fatvv.test.mjs#owner:whole@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "twoA",
+          "kind": "variable",
+          "line": 41,
+          "endLine": 41,
+          "exported": false,
+          "signature": "twoA",
+          "file": "tests/atvv.test.mjs",
+          "id": "sym:v1:tests%2Fatvv.test.mjs#owner:twoA@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "first",
+          "kind": "variable",
+          "line": 42,
+          "endLine": 42,
+          "exported": false,
+          "signature": "first",
+          "file": "tests/atvv.test.mjs",
+          "id": "sym:v1:tests%2Fatvv.test.mjs#owner:first@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "second",
+          "kind": "variable",
+          "line": 43,
+          "endLine": 43,
+          "exported": false,
+          "signature": "second",
+          "file": "tests/atvv.test.mjs",
+          "id": "sym:v1:tests%2Fatvv.test.mjs#owner:second@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "frames",
+          "kind": "variable",
+          "line": 53,
+          "endLine": 53,
+          "exported": false,
+          "signature": "frames",
+          "file": "tests/atvv.test.mjs",
+          "id": "sym:v1:tests%2Fatvv.test.mjs#owner:frames@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "done",
+          "kind": "variable",
+          "line": 56,
+          "endLine": 56,
+          "exported": false,
+          "signature": "done",
+          "file": "tests/atvv.test.mjs",
+          "id": "sym:v1:tests%2Fatvv.test.mjs#owner:done@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "tail",
+          "kind": "variable",
+          "line": 60,
+          "endLine": 60,
+          "exported": false,
+          "signature": "tail",
+          "file": "tests/atvv.test.mjs",
+          "id": "sym:v1:tests%2Fatvv.test.mjs#owner:tail@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "samples",
+          "kind": "variable",
+          "line": 67,
+          "endLine": 67,
+          "exported": false,
+          "signature": "samples",
+          "file": "tests/atvv.test.mjs",
+          "id": "sym:v1:tests%2Fatvv.test.mjs#owner:samples@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "file",
+          "kind": "variable",
+          "line": 68,
+          "endLine": 68,
+          "exported": false,
+          "signature": "file",
+          "file": "tests/atvv.test.mjs",
+          "id": "sym:v1:tests%2Fatvv.test.mjs#owner:file@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "read",
+          "kind": "variable",
+          "line": 69,
+          "endLine": 69,
+          "exported": false,
+          "signature": "read",
+          "file": "tests/atvv.test.mjs",
+          "id": "sym:v1:tests%2Fatvv.test.mjs#owner:read@1",
+          "scope": [],
+          "ordinal": 1
+        }
+      ],
+      "imports": [
+        "node:assert/strict",
+        "../host/atvv.ts",
+        "../host/adpcm.ts",
+        "../host/wav.ts"
+      ],
+      "importDetails": [
+        {
+          "specifier": "node:assert/strict",
+          "line": 4,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "default",
+              "local": "assert",
+              "kind": "default"
+            }
+          ]
+        },
+        {
+          "specifier": "../host/atvv.ts",
+          "line": 5,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "getCapabilitiesFrame",
+              "local": "getCapabilitiesFrame",
+              "kind": "named"
+            },
+            {
+              "imported": "microphoneCloseFrame",
+              "local": "microphoneCloseFrame",
+              "kind": "named"
+            },
+            {
+              "imported": "microphoneOpenFrame",
+              "local": "microphoneOpenFrame",
+              "kind": "named"
+            },
+            {
+              "imported": "parseCapabilities",
+              "local": "parseCapabilities",
+              "kind": "named"
+            },
+            {
+              "imported": "parseControl",
+              "local": "parseControl",
+              "kind": "named"
+            }
+          ]
+        },
+        {
+          "specifier": "../host/adpcm.ts",
+          "line": 12,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "AdpcmDecoder",
+              "local": "AdpcmDecoder",
+              "kind": "named"
+            },
+            {
+              "imported": "FrameAccumulator",
+              "local": "FrameAccumulator",
+              "kind": "named"
+            }
+          ]
+        },
+        {
+          "specifier": "../host/wav.ts",
+          "line": 13,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "decodeWav",
+              "local": "decodeWav",
+              "kind": "named"
+            },
+            {
+              "imported": "encodeWav",
+              "local": "encodeWav",
+              "kind": "named"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "name": "from",
+          "line": 16,
+          "from": "",
+          "fromId": null,
+          "qualifier": "Uint8Array"
+        },
+        {
+          "name": "parseCapabilities",
+          "line": 18,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "deepEqual",
+          "line": 19,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "log",
+          "line": 20,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "equal",
+          "line": 22,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "from",
+          "line": 22,
+          "from": "",
+          "fromId": null,
+          "qualifier": "Uint8Array"
+        },
+        {
+          "name": "parseCapabilities",
+          "line": 22,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 23,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "from",
+          "line": 23,
+          "from": "",
+          "fromId": null,
+          "qualifier": "Uint8Array"
+        },
+        {
+          "name": "parseCapabilities",
+          "line": 23,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "log",
+          "line": 25,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "deepEqual",
+          "line": 27,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "from",
+          "line": 27,
+          "from": "",
+          "fromId": null,
+          "qualifier": "Array"
+        },
+        {
+          "name": "getCapabilitiesFrame",
+          "line": 27,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "deepEqual",
+          "line": 28,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "from",
+          "line": 28,
+          "from": "",
+          "fromId": null,
+          "qualifier": "Array"
+        },
+        {
+          "name": "microphoneOpenFrame",
+          "line": 28,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "deepEqual",
+          "line": 29,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "from",
+          "line": 29,
+          "from": "",
+          "fromId": null,
+          "qualifier": "Array"
+        },
+        {
+          "name": "microphoneCloseFrame",
+          "line": 29,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "log",
+          "line": 30,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "deepEqual",
+          "line": 32,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "from",
+          "line": 32,
+          "from": "",
+          "fromId": null,
+          "qualifier": "Uint8Array"
+        },
+        {
+          "name": "parseControl",
+          "line": 32,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "deepEqual",
+          "line": 33,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "from",
+          "line": 33,
+          "from": "",
+          "fromId": null,
+          "qualifier": "Uint8Array"
+        },
+        {
+          "name": "parseControl",
+          "line": 33,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 34,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "from",
+          "line": 34,
+          "from": "",
+          "fromId": null,
+          "qualifier": "Uint8Array"
+        },
+        {
+          "name": "parseControl",
+          "line": 34,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "log",
+          "line": 35,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "AdpcmDecoder",
+          "line": 39,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "decode",
+          "line": 40,
+          "from": "",
+          "fromId": null,
+          "qualifier": "one"
+        },
+        {
+          "name": "from",
+          "line": 40,
+          "from": "",
+          "fromId": null,
+          "qualifier": "Uint8Array"
+        },
+        {
+          "name": "AdpcmDecoder",
+          "line": 41,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "decode",
+          "line": 42,
+          "from": "",
+          "fromId": null,
+          "qualifier": "twoA"
+        },
+        {
+          "name": "from",
+          "line": 42,
+          "from": "",
+          "fromId": null,
+          "qualifier": "Uint8Array"
+        },
+        {
+          "name": "decode",
+          "line": 43,
+          "from": "",
+          "fromId": null,
+          "qualifier": "twoA"
+        },
+        {
+          "name": "from",
+          "line": 43,
+          "from": "",
+          "fromId": null,
+          "qualifier": "Uint8Array"
+        },
+        {
+          "name": "deepEqual",
+          "line": 44,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "from",
+          "line": 44,
+          "from": "",
+          "fromId": null,
+          "qualifier": "Array"
+        },
+        {
+          "name": "log",
+          "line": 45,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "reset",
+          "line": 48,
+          "from": "",
+          "fromId": null,
+          "qualifier": "twoA"
+        },
+        {
+          "name": "decode",
+          "line": 49,
+          "from": "",
+          "fromId": null,
+          "qualifier": "twoA"
+        },
+        {
+          "name": "deepEqual",
+          "line": 49,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "from",
+          "line": 49,
+          "from": "",
+          "fromId": null,
+          "qualifier": "Array"
+        },
+        {
+          "name": "log",
+          "line": 50,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "FrameAccumulator",
+          "line": 53,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "append",
+          "line": 54,
+          "from": "",
+          "fromId": null,
+          "qualifier": "frames"
+        },
+        {
+          "name": "equal",
+          "line": 54,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "from",
+          "line": 54,
+          "from": "",
+          "fromId": null,
+          "qualifier": "Uint8Array"
+        },
+        {
+          "name": "equal",
+          "line": 55,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "append",
+          "line": 56,
+          "from": "",
+          "fromId": null,
+          "qualifier": "frames"
+        },
+        {
+          "name": "from",
+          "line": 56,
+          "from": "",
+          "fromId": null,
+          "qualifier": "Uint8Array"
+        },
+        {
+          "name": "deepEqual",
+          "line": 57,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "from",
+          "line": 57,
+          "from": "",
+          "fromId": null,
+          "qualifier": "Array"
+        },
+        {
+          "name": "map",
+          "line": 57,
+          "from": "",
+          "fromId": null,
+          "qualifier": "done"
+        },
+        {
+          "name": "equal",
+          "line": 59,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "append",
+          "line": 60,
+          "from": "",
+          "fromId": null,
+          "qualifier": "frames"
+        },
+        {
+          "name": "from",
+          "line": 60,
+          "from": "",
+          "fromId": null,
+          "qualifier": "Uint8Array"
+        },
+        {
+          "name": "equal",
+          "line": 61,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "equal",
+          "line": 62,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "reset",
+          "line": 63,
+          "from": "",
+          "fromId": null,
+          "qualifier": "frames"
+        },
+        {
+          "name": "equal",
+          "line": 64,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "log",
+          "line": 65,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "from",
+          "line": 67,
+          "from": "",
+          "fromId": null,
+          "qualifier": "Int16Array"
+        },
+        {
+          "name": "encodeWav",
+          "line": 68,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "decodeWav",
+          "line": 69,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 70,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "deepEqual",
+          "line": 71,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "from",
+          "line": 71,
+          "from": "",
+          "fromId": null,
+          "qualifier": "Array"
+        },
+        {
+          "name": "equal",
+          "line": 72,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "fromCharCode",
+          "line": 72,
+          "from": "",
+          "fromId": null,
+          "qualifier": "String"
+        },
+        {
+          "name": "subarray",
+          "line": 72,
+          "from": "",
+          "fromId": null,
+          "qualifier": "file"
+        },
+        {
+          "name": "log",
+          "line": 73,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "log",
+          "line": 75,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        }
+      ],
+      "diagnostic": {
+        "status": "parsed",
+        "errorCount": 0,
+        "missingCount": 0,
+        "issues": []
+      }
+    },
+    {
       "path": "tests/boundary.test.mjs",
       "lang": "javascript",
       "mtimeMs": 1795737629917.0325,
@@ -23087,6 +24424,332 @@
         {
           "name": "log",
           "line": 110,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        }
+      ],
+      "diagnostic": {
+        "status": "parsed",
+        "errorCount": 0,
+        "missingCount": 0,
+        "issues": []
+      }
+    },
+    {
+      "path": "tests/frame-classifier.test.mjs",
+      "lang": "javascript",
+      "mtimeMs": 1796218451858.2231,
+      "symbols": [
+        {
+          "name": "bytes",
+          "kind": "variable",
+          "line": 7,
+          "endLine": 7,
+          "exported": false,
+          "signature": "bytes",
+          "file": "tests/frame-classifier.test.mjs",
+          "id": "sym:v1:tests%2Fframe-classifier.test.mjs#owner:bytes@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "audio",
+          "kind": "variable",
+          "line": 19,
+          "endLine": 19,
+          "exported": false,
+          "signature": "audio",
+          "file": "tests/frame-classifier.test.mjs",
+          "id": "sym:v1:tests%2Fframe-classifier.test.mjs#owner:audio@1",
+          "scope": [],
+          "ordinal": 1
+        }
+      ],
+      "imports": [
+        "node:assert/strict",
+        "../host/frame-classifier.ts"
+      ],
+      "importDetails": [
+        {
+          "specifier": "node:assert/strict",
+          "line": 4,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "default",
+              "local": "assert",
+              "kind": "default"
+            }
+          ]
+        },
+        {
+          "specifier": "../host/frame-classifier.ts",
+          "line": 5,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "classifyFrame",
+              "local": "classifyFrame",
+              "kind": "named"
+            },
+            {
+              "imported": "MAX_CONTROL_BYTES",
+              "local": "MAX_CONTROL_BYTES",
+              "kind": "named"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "name": "from",
+          "line": 7,
+          "from": "bytes",
+          "fromId": "sym:v1:tests%2Fframe-classifier.test.mjs#owner:bytes@1",
+          "qualifier": "Uint8Array"
+        },
+        {
+          "name": "classifyFrame",
+          "line": 10,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 10,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "from",
+          "line": 10,
+          "from": "",
+          "fromId": null,
+          "qualifier": "Uint8Array"
+        },
+        {
+          "name": "log",
+          "line": 11,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "classifyFrame",
+          "line": 13,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 13,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "from",
+          "line": 13,
+          "from": "",
+          "fromId": null,
+          "qualifier": "Uint8Array"
+        },
+        {
+          "name": "classifyFrame",
+          "line": 14,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 14,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "from",
+          "line": 14,
+          "from": "",
+          "fromId": null,
+          "qualifier": "Uint8Array"
+        },
+        {
+          "name": "log",
+          "line": 15,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "bytes",
+          "line": 19,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 20,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "classifyFrame",
+          "line": 21,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 21,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "log",
+          "line": 22,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "bytes",
+          "line": 24,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "classifyFrame",
+          "line": 24,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 24,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "bytes",
+          "line": 25,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "classifyFrame",
+          "line": 25,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 25,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "log",
+          "line": 26,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "classifyFrame",
+          "line": 29,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 29,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "from",
+          "line": 29,
+          "from": "",
+          "fromId": null,
+          "qualifier": "Uint8Array"
+        },
+        {
+          "name": "bytes",
+          "line": 30,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "classifyFrame",
+          "line": 30,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 30,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "log",
+          "line": 31,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "bytes",
+          "line": 33,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "classifyFrame",
+          "line": 33,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 33,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "log",
+          "line": 34,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "log",
+          "line": 36,
           "from": "",
           "fromId": null,
           "qualifier": "console"
@@ -25532,6 +27195,462 @@
         {
           "name": "log",
           "line": 66,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        }
+      ],
+      "diagnostic": {
+        "status": "parsed",
+        "errorCount": 0,
+        "missingCount": 0,
+        "issues": []
+      }
+    },
+    {
+      "path": "tests/keys.test.mjs",
+      "lang": "javascript",
+      "mtimeMs": 1796218299268.423,
+      "symbols": [
+        {
+          "name": "report",
+          "kind": "variable",
+          "line": 7,
+          "endLine": 7,
+          "exported": false,
+          "signature": "report",
+          "file": "tests/keys.test.mjs",
+          "id": "sym:v1:tests%2Fkeys.test.mjs#owner:report@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "none",
+          "kind": "variable",
+          "line": 28,
+          "endLine": 28,
+          "exported": false,
+          "signature": "none",
+          "file": "tests/keys.test.mjs",
+          "id": "sym:v1:tests%2Fkeys.test.mjs#owner:none@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "up",
+          "kind": "variable",
+          "line": 29,
+          "endLine": 29,
+          "exported": false,
+          "signature": "up",
+          "file": "tests/keys.test.mjs",
+          "id": "sym:v1:tests%2Fkeys.test.mjs#owner:up@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "held",
+          "kind": "variable",
+          "line": 36,
+          "endLine": 36,
+          "exported": false,
+          "signature": "held",
+          "file": "tests/keys.test.mjs",
+          "id": "sym:v1:tests%2Fkeys.test.mjs#owner:held@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "next",
+          "kind": "variable",
+          "line": 37,
+          "endLine": 37,
+          "exported": false,
+          "signature": "next",
+          "file": "tests/keys.test.mjs",
+          "id": "sym:v1:tests%2Fkeys.test.mjs#owner:next@1",
+          "scope": [],
+          "ordinal": 1
+        }
+      ],
+      "imports": [
+        "node:assert/strict",
+        "../host/keys.ts"
+      ],
+      "importDetails": [
+        {
+          "specifier": "node:assert/strict",
+          "line": 4,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "default",
+              "local": "assert",
+              "kind": "default"
+            }
+          ]
+        },
+        {
+          "specifier": "../host/keys.ts",
+          "line": 5,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "edgesOf",
+              "local": "edgesOf",
+              "kind": "named"
+            },
+            {
+              "imported": "keysOf",
+              "local": "keysOf",
+              "kind": "named"
+            },
+            {
+              "imported": "KEYS",
+              "local": "KEYS",
+              "kind": "named"
+            },
+            {
+              "imported": "USAGE",
+              "local": "USAGE",
+              "kind": "named"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "name": "from",
+          "line": 7,
+          "from": "report",
+          "fromId": "sym:v1:tests%2Fkeys.test.mjs#owner:report@1",
+          "qualifier": "Uint8Array"
+        },
+        {
+          "name": "equal",
+          "line": 9,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "equal",
+          "line": 10,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "Set",
+          "line": 10,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "values",
+          "line": 10,
+          "from": "",
+          "fromId": null,
+          "qualifier": "Object"
+        },
+        {
+          "name": "log",
+          "line": 11,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "deepEqual",
+          "line": 13,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "keysOf",
+          "line": 13,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "report",
+          "line": 13,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "deepEqual",
+          "line": 14,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "keysOf",
+          "line": 14,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "report",
+          "line": 14,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "deepEqual",
+          "line": 15,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "keysOf",
+          "line": 15,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "report",
+          "line": 15,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "deepEqual",
+          "line": 16,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "keysOf",
+          "line": 16,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "report",
+          "line": 16,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "log",
+          "line": 17,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "equal",
+          "line": 19,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "keysOf",
+          "line": 19,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "report",
+          "line": 19,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 20,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "keysOf",
+          "line": 20,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "report",
+          "line": 20,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "log",
+          "line": 21,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "deepEqual",
+          "line": 24,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "keysOf",
+          "line": 24,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "report",
+          "line": 24,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "deepEqual",
+          "line": 25,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "keysOf",
+          "line": 25,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "report",
+          "line": 25,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "log",
+          "line": 26,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "Set",
+          "line": 28,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "Set",
+          "line": 29,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "deepEqual",
+          "line": 30,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "edgesOf",
+          "line": 30,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "deepEqual",
+          "line": 31,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "edgesOf",
+          "line": 31,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "deepEqual",
+          "line": 32,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "edgesOf",
+          "line": 32,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "log",
+          "line": 33,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "Set",
+          "line": 36,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "Set",
+          "line": 37,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "deepEqual",
+          "line": 38,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "edgesOf",
+          "line": 38,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "log",
+          "line": 42,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "log",
+          "line": 44,
           "from": "",
           "fromId": null,
           "qualifier": "console"
@@ -32958,7 +35077,7 @@
       },
       {
         "path": "tsconfig.json",
-        "mtimeMs": 1795737437280.4695
+        "mtimeMs": 1796218229253.7986
       }
     ],
     "tsConfigs": [],

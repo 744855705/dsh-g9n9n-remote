@@ -15,6 +15,6 @@
     "types": [],
     "lib": ["ES2022", "DOM", "DOM.Iterable"]
   },
-  "include": ["src", "types"],
+  "include": ["src", "types", "host"],
   "exclude": ["src/vendor/voice-input"]
 }

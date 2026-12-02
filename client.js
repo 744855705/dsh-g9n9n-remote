@@ -15,14 +15,14 @@ let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-
 var _g9n9n_remote_build_default = {
 	"official": "0.2.3-alpha.3",
 	"officialHash": "5003e07f8ca6cdc92cb1647f0841173a7f491fb110071cf26a5e3bbfadca0884",
-	"builtAt": "2026-12-02T12:40:29.504Z",
+	"builtAt": "2026-12-02T13:22:22.226Z",
 	"engines": null,
 	"plugin": "0.2.3-alpha.3.0.1",
 	"basis": {
 		"version": "0.2.3-alpha.3",
 		"commit": "841f76d"
 	},
-	"srcHash": "193dd1d25ddd5b21"
+	"srcHash": "89f0e89ac813f2ab"
 };
 //#endregion
 //#region src/controls.ts
@@ -88,6 +88,13 @@ function controlOver(find) {
 const composerControl = controlOver(() => document.querySelector(COMPOSER_CONTAINER));
 /** The microphone this plugin floats next to the focused field. */
 const floatingControl = controlOver(() => document.querySelector(FLOATING_ROOT));
+/**
+* Read the floating control's own phase.
+* @returns `none` while it is not rendered, otherwise its row phase.
+*/
+function floatingPhase() {
+	return stateOf(document.querySelector(FLOATING_ROOT));
+}
 //#endregion
 //#region src/stale.ts
 let verdict = null;
@@ -1156,37 +1163,37 @@ function voiceGuidance(catalog, connected) {
 //#endregion
 //#region \0g9n9n-remote-css:/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
 var VoiceInput_module_default = {
-	"stepProgress": "UOoSYW_stepProgress",
-	"triggerAnchor": "UOoSYW_triggerAnchor",
-	"roundButton": "UOoSYW_roundButton",
-	"preparation": "UOoSYW_preparation",
-	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
-	"downloadFailure": "UOoSYW_downloadFailure",
-	"summaryTitle": "UOoSYW_summaryTitle",
-	"setupEstimate": "UOoSYW_setupEstimate",
-	"waveform": "UOoSYW_waveform",
-	"preparationError": "UOoSYW_preparationError",
-	"summaryRow": "UOoSYW_summaryRow",
-	"progress": "UOoSYW_progress",
-	"deviceRow": "UOoSYW_deviceRow",
-	"inputLevel": "UOoSYW_inputLevel",
-	"deviceError": "UOoSYW_deviceError",
-	"activityMessage": "UOoSYW_activityMessage",
-	"deviceMeter": "UOoSYW_deviceMeter",
-	"preparationActions": "UOoSYW_preparationActions",
-	"metric": "UOoSYW_metric",
-	"trigger": "UOoSYW_trigger",
-	"sourceChoice": "UOoSYW_sourceChoice",
-	"deviceField": "UOoSYW_deviceField",
-	"captureRow": "UOoSYW_captureRow",
-	"selectionHint": "UOoSYW_selectionHint",
-	"preferences": "UOoSYW_preferences",
-	"steps": "UOoSYW_steps",
-	"stepBody": "UOoSYW_stepBody",
-	"link": "UOoSYW_link",
-	"settingsCard": "UOoSYW_settingsCard",
 	"billing": "UOoSYW_billing",
-	"inlineAction": "UOoSYW_inlineAction"
+	"triggerAnchor": "UOoSYW_triggerAnchor",
+	"selectionHint": "UOoSYW_selectionHint",
+	"preparationActions": "UOoSYW_preparationActions",
+	"downloadFailure": "UOoSYW_downloadFailure",
+	"steps": "UOoSYW_steps",
+	"stepProgress": "UOoSYW_stepProgress",
+	"sourceChoice": "UOoSYW_sourceChoice",
+	"preparation": "UOoSYW_preparation",
+	"inlineAction": "UOoSYW_inlineAction",
+	"link": "UOoSYW_link",
+	"deviceMeter": "UOoSYW_deviceMeter",
+	"summaryTitle": "UOoSYW_summaryTitle",
+	"settingsCard": "UOoSYW_settingsCard",
+	"setupEstimate": "UOoSYW_setupEstimate",
+	"trigger": "UOoSYW_trigger",
+	"roundButton": "UOoSYW_roundButton",
+	"preparationError": "UOoSYW_preparationError",
+	"waveform": "UOoSYW_waveform",
+	"deviceField": "UOoSYW_deviceField",
+	"preferences": "UOoSYW_preferences",
+	"captureRow": "UOoSYW_captureRow",
+	"inputLevel": "UOoSYW_inputLevel",
+	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
+	"deviceError": "UOoSYW_deviceError",
+	"progress": "UOoSYW_progress",
+	"activityMessage": "UOoSYW_activityMessage",
+	"metric": "UOoSYW_metric",
+	"deviceRow": "UOoSYW_deviceRow",
+	"stepBody": "UOoSYW_stepBody",
+	"summaryRow": "UOoSYW_summaryRow"
 };
 //#endregion
 //#region src/vendor/voice-input/Waveform.tsx
@@ -1843,6 +1850,17 @@ function dockProbe(host) {
 	};
 }
 //#endregion
+//#region src/floating/surface-lifecycle.ts
+/**
+* Decide whether the control drops its target on this sweep.
+* @param liveness - the surface facts gathered by the sweep.
+* @returns true when the control must stop rendering or move to the new surface.
+*/
+function shouldReleaseSurface(liveness) {
+	if (liveness.expanded && liveness.ownRecording) return false;
+	return !liveness.hasSurface || !liveness.elementConnected;
+}
+//#endregion
 //#region src/floating/use-surface-control.ts
 /**
 * The control's state: which editable it serves, where it sits, and whether the
@@ -1909,11 +1927,20 @@ function useSurfaceControl(refreshReadiness) {
 					}
 				} });
 			}
-			if (next !== null && !next.element.isConnected && !expandedRef.current) {
+			const ownRecording = expandedRef.current && floatingPhase() === "recording";
+			if (next !== null && !next.element.isConnected) {
 				next = null;
 				placement = null;
 			}
-			if (expandedRef.current && (next === null || placement === null)) return;
+			if (shouldReleaseSurface({
+				expanded: expandedRef.current,
+				ownRecording,
+				hasSurface: next !== null && placement !== null,
+				elementConnected: next?.element.isConnected ?? false
+			})) {
+				next = null;
+				placement = null;
+			}
 			const key = next === null || placement === null ? "" : `${resolvedMode}|${placement.left}|${placement.top}|${placement.width}|${identityOf(next.element)}`;
 			if (key !== signature.current) {
 				signature.current = key;

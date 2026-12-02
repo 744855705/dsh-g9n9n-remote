@@ -102,3 +102,11 @@ export const composerControl: VoiceControl = controlOver(() => document.querySel
 
 /** The microphone this plugin floats next to the focused field. */
 export const floatingControl: VoiceControl = controlOver(() => document.querySelector<HTMLElement>(FLOATING_ROOT))
+
+/**
+ * Read the floating control's own phase.
+ * @returns `none` while it is not rendered, otherwise its row phase.
+ */
+export function floatingPhase(): ControlState {
+  return stateOf(document.querySelector<HTMLElement>(FLOATING_ROOT))
+}

@@ -7,10 +7,11 @@
  * without a renderer.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { hasForeignRecording } from '../controls.ts'
+import { floatingPhase, hasForeignRecording } from '../controls.ts'
 import { note } from '../diagnostics.ts'
 import { dockProbe, placementFor, type Placement } from '../placement.ts'
 import { findSurface } from '../surfaces.ts'
+import { shouldReleaseSurface } from './surface-lifecycle.ts'
 import type { EditableKind } from '../targets.ts'
 
 /** How often the surface is re-resolved when no event fires. */
@@ -85,12 +86,25 @@ export function useSurfaceControl(refreshReadiness: () => void): SurfaceControl 
       }
 
       // A field that vanished takes the control with it — except while a capture
-      // is running: unmounting then would cancel the recording in progress.
-      if (next !== null && !next.element.isConnected && !expandedRef.current) {
+      // is still running: unmounting then would cancel the recording. A finished
+      // capture is not protected: its feedback row describes a field that may be
+      // gone, and leaving it behind let the trigger reopen it from nowhere.
+      const ownRecording = expandedRef.current && floatingPhase() === 'recording'
+      if (next !== null && !next.element.isConnected) {
+        // The surface is stale; report it instead of the resolution that still
+        // points at a detached element.
         next = null
         placement = null
       }
-      if (expandedRef.current && (next === null || placement === null)) return
+      if (shouldReleaseSurface({
+        expanded: expandedRef.current,
+        ownRecording,
+        hasSurface: next !== null && placement !== null,
+        elementConnected: next?.element.isConnected ?? false,
+      })) {
+        next = null
+        placement = null
+      }
 
       // Element identity belongs in the signature: two fields with the same box
       // must still move the insertion target.

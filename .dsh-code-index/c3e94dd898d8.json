@@ -1,7 +1,7 @@
 {
   "schemaVersion": 5,
   "root": "/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote",
-  "generatedAt": 1796218730965,
+  "generatedAt": 1796218870755,
   "files": [
     {
       "path": "build.mjs",
@@ -802,7 +802,7 @@
     {
       "path": "client.js",
       "lang": "javascript",
-      "mtimeMs": 1796218623072.3389,
+      "mtimeMs": 1796218870524.786,
       "symbols": [
         {
           "name": "factory",
@@ -18185,6 +18185,234 @@
       }
     },
     {
+      "path": "src/remote-capture.ts",
+      "lang": "typescript",
+      "mtimeMs": 1796218846368.645,
+      "symbols": [
+        {
+          "name": "CAPTURE_URL",
+          "kind": "variable",
+          "line": 11,
+          "endLine": 11,
+          "exported": true,
+          "signature": "CAPTURE_URL",
+          "file": "src/remote-capture.ts",
+          "id": "sym:v1:src%2Fremote-capture.ts#owner:CAPTURE_URL@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "CaptureReply",
+          "kind": "interface",
+          "line": 14,
+          "endLine": 20,
+          "exported": false,
+          "signature": "CaptureReply",
+          "file": "src/remote-capture.ts",
+          "id": "sym:v1:src%2Fremote-capture.ts#interface:CaptureReply@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "RemoteCaptureFailure",
+          "kind": "type",
+          "line": 23,
+          "endLine": 23,
+          "exported": true,
+          "signature": "RemoteCaptureFailure",
+          "file": "src/remote-capture.ts",
+          "id": "sym:v1:src%2Fremote-capture.ts#owner:RemoteCaptureFailure@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "RemoteCapture",
+          "kind": "interface",
+          "line": 26,
+          "endLine": 31,
+          "exported": true,
+          "signature": "RemoteCapture",
+          "file": "src/remote-capture.ts",
+          "id": "sym:v1:src%2Fremote-capture.ts#interface:RemoteCapture@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "captureFromRemote",
+          "kind": "function",
+          "line": 38,
+          "endLine": 64,
+          "exported": true,
+          "signature": "captureFromRemote(signal: AbortSignal)",
+          "file": "src/remote-capture.ts",
+          "id": "sym:v1:src%2Fremote-capture.ts#function:captureFromRemote@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "isCapture",
+          "kind": "function",
+          "line": 71,
+          "endLine": 73,
+          "exported": true,
+          "signature": "isCapture(value: RemoteCapture | RemoteCaptureFailure)",
+          "file": "src/remote-capture.ts",
+          "id": "sym:v1:src%2Fremote-capture.ts#function:isCapture@1",
+          "scope": [],
+          "ordinal": 1
+        }
+      ],
+      "imports": [],
+      "importDetails": [],
+      "calls": [
+        {
+          "name": "fetch",
+          "line": 41,
+          "from": "captureFromRemote",
+          "fromId": "sym:v1:src%2Fremote-capture.ts#function:captureFromRemote@1",
+          "qualifier": null
+        },
+        {
+          "name": "json",
+          "line": 50,
+          "from": "captureFromRemote",
+          "fromId": "sym:v1:src%2Fremote-capture.ts#function:captureFromRemote@1",
+          "qualifier": "response"
+        }
+      ],
+      "diagnostic": {
+        "status": "parsed",
+        "errorCount": 0,
+        "missingCount": 0,
+        "issues": []
+      }
+    },
+    {
+      "path": "src/remote-voice.ts",
+      "lang": "typescript",
+      "mtimeMs": 1796218862615.7397,
+      "symbols": [
+        {
+          "name": "SpeechFace",
+          "kind": "interface",
+          "line": 11,
+          "endLine": 13,
+          "exported": true,
+          "signature": "SpeechFace",
+          "file": "src/remote-voice.ts",
+          "id": "sym:v1:src%2Fremote-voice.ts#interface:SpeechFace@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "RemoteVoiceFailure",
+          "kind": "type",
+          "line": 16,
+          "endLine": 22,
+          "exported": true,
+          "signature": "RemoteVoiceFailure",
+          "file": "src/remote-voice.ts",
+          "id": "sym:v1:src%2Fremote-voice.ts#owner:RemoteVoiceFailure@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "Dictation",
+          "kind": "interface",
+          "line": 25,
+          "endLine": 30,
+          "exported": true,
+          "signature": "Dictation",
+          "file": "src/remote-voice.ts",
+          "id": "sym:v1:src%2Fremote-voice.ts#interface:Dictation@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "dictateFromRemote",
+          "kind": "function",
+          "line": 38,
+          "endLine": 55,
+          "exported": true,
+          "signature": "dictateFromRemote(speech: SpeechFace | null, signal: AbortSignal)",
+          "file": "src/remote-voice.ts",
+          "id": "sym:v1:src%2Fremote-voice.ts#function:dictateFromRemote@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "describeFailure",
+          "kind": "function",
+          "line": 62,
+          "endLine": 71,
+          "exported": true,
+          "signature": "describeFailure(failure: RemoteVoiceFailure)",
+          "file": "src/remote-voice.ts",
+          "id": "sym:v1:src%2Fremote-voice.ts#function:describeFailure@1",
+          "scope": [],
+          "ordinal": 1
+        }
+      ],
+      "imports": [
+        "./remote-capture.ts"
+      ],
+      "importDetails": [
+        {
+          "specifier": "./remote-capture.ts",
+          "line": 8,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "captureFromRemote",
+              "local": "captureFromRemote",
+              "kind": "named"
+            },
+            {
+              "imported": "isCapture",
+              "local": "isCapture",
+              "kind": "named"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "name": "captureFromRemote",
+          "line": 43,
+          "from": "dictateFromRemote",
+          "fromId": "sym:v1:src%2Fremote-voice.ts#function:dictateFromRemote@1",
+          "qualifier": null
+        },
+        {
+          "name": "isCapture",
+          "line": 44,
+          "from": "dictateFromRemote",
+          "fromId": "sym:v1:src%2Fremote-voice.ts#function:dictateFromRemote@1",
+          "qualifier": null
+        },
+        {
+          "name": "transcribe",
+          "line": 46,
+          "from": "dictateFromRemote",
+          "fromId": "sym:v1:src%2Fremote-voice.ts#function:dictateFromRemote@1",
+          "qualifier": "speech"
+        },
+        {
+          "name": "trim",
+          "line": 47,
+          "from": "dictateFromRemote",
+          "fromId": "sym:v1:src%2Fremote-voice.ts#function:dictateFromRemote@1",
+          "qualifier": "transcript.text"
+        }
+      ],
+      "diagnostic": {
+        "status": "parsed",
+        "errorCount": 0,
+        "missingCount": 0,
+        "issues": []
+      }
+    },
+    {
       "path": "src/selectors.ts",
       "lang": "typescript",
       "mtimeMs": 1795728724919.8428,
@@ -22129,6 +22357,58 @@
           "signature": "evaluateVersion(basis: BuildBasis, plugin: string, running: string | null)",
           "file": "src/version-status.ts",
           "id": "sym:v1:src%2Fversion-status.ts#function:evaluateVersion@1",
+          "scope": [],
+          "ordinal": 1
+        }
+      ],
+      "imports": [],
+      "importDetails": [],
+      "calls": [],
+      "diagnostic": {
+        "status": "parsed",
+        "errorCount": 0,
+        "missingCount": 0,
+        "issues": []
+      }
+    },
+    {
+      "path": "src/voice-source.ts",
+      "lang": "typescript",
+      "mtimeMs": 1796218833765.7126,
+      "symbols": [
+        {
+          "name": "VoiceSource",
+          "kind": "type",
+          "line": 11,
+          "endLine": 11,
+          "exported": true,
+          "signature": "VoiceSource",
+          "file": "src/voice-source.ts",
+          "id": "sym:v1:src%2Fvoice-source.ts#owner:VoiceSource@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "SourceTrigger",
+          "kind": "type",
+          "line": 14,
+          "endLine": 14,
+          "exported": true,
+          "signature": "SourceTrigger",
+          "file": "src/voice-source.ts",
+          "id": "sym:v1:src%2Fvoice-source.ts#owner:SourceTrigger@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "sourceFor",
+          "kind": "function",
+          "line": 27,
+          "endLine": 32,
+          "exported": true,
+          "signature": "sourceFor(trigger: SourceTrigger, remoteReady: boolean)",
+          "file": "src/voice-source.ts",
+          "id": "sym:v1:src%2Fvoice-source.ts#function:sourceFor@1",
           "scope": [],
           "ordinal": 1
         }
@@ -30722,6 +31002,384 @@
       }
     },
     {
+      "path": "tests/remote-voice.test.mjs",
+      "lang": "javascript",
+      "mtimeMs": 1796218862624.7397,
+      "symbols": [
+        {
+          "name": "signal",
+          "kind": "variable",
+          "line": 7,
+          "endLine": 7,
+          "exported": false,
+          "signature": "signal",
+          "file": "tests/remote-voice.test.mjs",
+          "id": "sym:v1:tests%2Fremote-voice.test.mjs#owner:signal@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "withFetch",
+          "kind": "function",
+          "line": 10,
+          "endLine": 17,
+          "exported": false,
+          "signature": "withFetch(reply, run)",
+          "file": "tests/remote-voice.test.mjs",
+          "id": "sym:v1:tests%2Fremote-voice.test.mjs#function:withFetch@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "speech",
+          "kind": "variable",
+          "line": 19,
+          "endLine": 26,
+          "exported": false,
+          "signature": "speech",
+          "file": "tests/remote-voice.test.mjs",
+          "id": "sym:v1:tests%2Fremote-voice.test.mjs#owner:speech@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "transcribe",
+          "kind": "method",
+          "line": 21,
+          "endLine": 25,
+          "exported": false,
+          "signature": "transcribe(request)",
+          "file": "tests/remote-voice.test.mjs",
+          "id": "sym:v1:tests%2Fremote-voice.test.mjs#owner:speech@1/method:transcribe@1",
+          "scope": [
+            {
+              "kind": "owner",
+              "name": "speech",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "ok",
+          "kind": "variable",
+          "line": 29,
+          "endLine": 30,
+          "exported": false,
+          "signature": "ok",
+          "file": "tests/remote-voice.test.mjs",
+          "id": "sym:v1:tests%2Fremote-voice.test.mjs#owner:ok@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "transcribe",
+          "kind": "method",
+          "line": 35,
+          "endLine": 35,
+          "exported": false,
+          "signature": "transcribe()",
+          "file": "tests/remote-voice.test.mjs",
+          "id": "sym:v1:tests%2Fremote-voice.test.mjs#owner:blank@1/method:transcribe@1",
+          "scope": [
+            {
+              "kind": "owner",
+              "name": "blank",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "blank",
+          "kind": "variable",
+          "line": 35,
+          "endLine": 35,
+          "exported": false,
+          "signature": "blank",
+          "file": "tests/remote-voice.test.mjs",
+          "id": "sym:v1:tests%2Fremote-voice.test.mjs#owner:blank@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "empty",
+          "kind": "variable",
+          "line": 36,
+          "endLine": 37,
+          "exported": false,
+          "signature": "empty",
+          "file": "tests/remote-voice.test.mjs",
+          "id": "sym:v1:tests%2Fremote-voice.test.mjs#owner:empty@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "busy",
+          "kind": "variable",
+          "line": 46,
+          "endLine": 46,
+          "exported": false,
+          "signature": "busy",
+          "file": "tests/remote-voice.test.mjs",
+          "id": "sym:v1:tests%2Fremote-voice.test.mjs#owner:busy@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "original",
+          "kind": "variable",
+          "line": 51,
+          "endLine": 51,
+          "exported": false,
+          "signature": "original",
+          "file": "tests/remote-voice.test.mjs",
+          "id": "sym:v1:tests%2Fremote-voice.test.mjs#owner:original@1",
+          "scope": [],
+          "ordinal": 1
+        }
+      ],
+      "imports": [
+        "node:assert/strict",
+        "../src/remote-voice.ts"
+      ],
+      "importDetails": [
+        {
+          "specifier": "node:assert/strict",
+          "line": 4,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "default",
+              "local": "assert",
+              "kind": "default"
+            }
+          ]
+        },
+        {
+          "specifier": "../src/remote-voice.ts",
+          "line": 5,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "describeFailure",
+              "local": "describeFailure",
+              "kind": "named"
+            },
+            {
+              "imported": "dictateFromRemote",
+              "local": "dictateFromRemote",
+              "kind": "named"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "name": "AbortController",
+          "line": 7,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "run",
+          "line": 16,
+          "from": "withFetch",
+          "fromId": "sym:v1:tests%2Fremote-voice.test.mjs#function:withFetch@1",
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 23,
+          "from": "transcribe",
+          "fromId": "sym:v1:tests%2Fremote-voice.test.mjs#owner:speech@1/method:transcribe@1",
+          "qualifier": "assert"
+        },
+        {
+          "name": "withFetch",
+          "line": 29,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "dictateFromRemote",
+          "line": 30,
+          "from": "",
+          "fromId": "sym:v1:tests%2Fremote-voice.test.mjs#owner:ok@1",
+          "qualifier": null
+        },
+        {
+          "name": "deepEqual",
+          "line": 31,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "log",
+          "line": 32,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "withFetch",
+          "line": 36,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "dictateFromRemote",
+          "line": 37,
+          "from": "",
+          "fromId": "sym:v1:tests%2Fremote-voice.test.mjs#owner:empty@1",
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 38,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "log",
+          "line": 39,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "dictateFromRemote",
+          "line": 42,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 42,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "log",
+          "line": 43,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "dictateFromRemote",
+          "line": 46,
+          "from": "",
+          "fromId": "sym:v1:tests%2Fremote-voice.test.mjs#owner:busy@1",
+          "qualifier": null
+        },
+        {
+          "name": "withFetch",
+          "line": 46,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 47,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "log",
+          "line": 48,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "Error",
+          "line": 52,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "dictateFromRemote",
+          "line": 54,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 54,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "log",
+          "line": 56,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "describeFailure",
+          "line": 58,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 58,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "describeFailure",
+          "line": 59,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 59,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "log",
+          "line": 60,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "log",
+          "line": 62,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        }
+      ],
+      "diagnostic": {
+        "status": "parsed",
+        "errorCount": 0,
+        "missingCount": 0,
+        "issues": []
+      }
+    },
+    {
       "path": "tests/storage.test.mjs",
       "lang": "javascript",
       "mtimeMs": 1796214247651.4546,
@@ -34215,6 +34873,148 @@
         {
           "name": "log",
           "line": 37,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        }
+      ],
+      "diagnostic": {
+        "status": "parsed",
+        "errorCount": 0,
+        "missingCount": 0,
+        "issues": []
+      }
+    },
+    {
+      "path": "tests/voice-source.test.mjs",
+      "lang": "javascript",
+      "mtimeMs": 1796218846378.645,
+      "symbols": [],
+      "imports": [
+        "node:assert/strict",
+        "../src/voice-source.ts"
+      ],
+      "importDetails": [
+        {
+          "specifier": "node:assert/strict",
+          "line": 4,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "default",
+              "local": "assert",
+              "kind": "default"
+            }
+          ]
+        },
+        {
+          "specifier": "../src/voice-source.ts",
+          "line": 5,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "sourceFor",
+              "local": "sourceFor",
+              "kind": "named"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "name": "equal",
+          "line": 7,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "sourceFor",
+          "line": 7,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "log",
+          "line": 8,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "equal",
+          "line": 10,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "sourceFor",
+          "line": 10,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 11,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "sourceFor",
+          "line": 11,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 12,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "sourceFor",
+          "line": 12,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "log",
+          "line": 13,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "equal",
+          "line": 15,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "sourceFor",
+          "line": 15,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "log",
+          "line": 16,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "log",
+          "line": 18,
           "from": "",
           "fromId": null,
           "qualifier": "console"

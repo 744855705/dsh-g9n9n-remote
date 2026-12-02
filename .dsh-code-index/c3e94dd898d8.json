@@ -1,7 +1,7 @@
 {
   "schemaVersion": 5,
   "root": "/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote",
-  "generatedAt": 1796218481323,
+  "generatedAt": 1796218623302,
   "files": [
     {
       "path": "build.mjs",
@@ -802,7 +802,7 @@
     {
       "path": "client.js",
       "lang": "javascript",
-      "mtimeMs": 1796218481090.503,
+      "mtimeMs": 1796218623072.3389,
       "symbols": [
         {
           "name": "factory",
@@ -9058,6 +9058,270 @@
       }
     },
     {
+      "path": "host/capture-service.ts",
+      "lang": "typescript",
+      "mtimeMs": 1796218570457.158,
+      "symbols": [
+        {
+          "name": "ARM_TIMEOUT_MS",
+          "kind": "variable",
+          "line": 13,
+          "endLine": 13,
+          "exported": false,
+          "signature": "ARM_TIMEOUT_MS",
+          "file": "host/capture-service.ts",
+          "id": "sym:v1:host%2Fcapture-service.ts#owner:ARM_TIMEOUT_MS@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "TransportFactory",
+          "kind": "type",
+          "line": 16,
+          "endLine": 16,
+          "exported": true,
+          "signature": "TransportFactory",
+          "file": "host/capture-service.ts",
+          "id": "sym:v1:host%2Fcapture-service.ts#owner:TransportFactory@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "CaptureResult",
+          "kind": "interface",
+          "line": 19,
+          "endLine": 25,
+          "exported": true,
+          "signature": "CaptureResult",
+          "file": "host/capture-service.ts",
+          "id": "sym:v1:host%2Fcapture-service.ts#interface:CaptureResult@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "CaptureFailure",
+          "kind": "interface",
+          "line": 28,
+          "endLine": 32,
+          "exported": true,
+          "signature": "CaptureFailure",
+          "file": "host/capture-service.ts",
+          "id": "sym:v1:host%2Fcapture-service.ts#interface:CaptureFailure@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "CaptureService",
+          "kind": "class",
+          "line": 41,
+          "endLine": 96,
+          "exported": true,
+          "signature": "CaptureService",
+          "file": "host/capture-service.ts",
+          "id": "sym:v1:host%2Fcapture-service.ts#class:CaptureService@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "running",
+          "kind": "field",
+          "line": 42,
+          "endLine": 42,
+          "exported": false,
+          "signature": "private",
+          "file": "host/capture-service.ts",
+          "id": "sym:v1:host%2Fcapture-service.ts#class:CaptureService@1/owner:running@1",
+          "scope": [
+            {
+              "kind": "class",
+              "name": "CaptureService",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "open",
+          "kind": "field",
+          "line": 43,
+          "endLine": 43,
+          "exported": false,
+          "signature": "private",
+          "file": "host/capture-service.ts",
+          "id": "sym:v1:host%2Fcapture-service.ts#class:CaptureService@1/owner:open@1",
+          "scope": [
+            {
+              "kind": "class",
+              "name": "CaptureService",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "constructor",
+          "kind": "method",
+          "line": 48,
+          "endLine": 50,
+          "exported": false,
+          "signature": "constructor(open: TransportFactory)",
+          "file": "host/capture-service.ts",
+          "id": "sym:v1:host%2Fcapture-service.ts#class:CaptureService@1/method:constructor@1",
+          "scope": [
+            {
+              "kind": "class",
+              "name": "CaptureService",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "capture",
+          "kind": "method",
+          "line": 56,
+          "endLine": 64,
+          "exported": false,
+          "signature": "capture()",
+          "file": "host/capture-service.ts",
+          "id": "sym:v1:host%2Fcapture-service.ts#class:CaptureService@1/method:capture@1",
+          "scope": [
+            {
+              "kind": "class",
+              "name": "CaptureService",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "armed",
+          "kind": "method",
+          "line": 67,
+          "endLine": 69,
+          "exported": false,
+          "signature": "armed()",
+          "file": "host/capture-service.ts",
+          "id": "sym:v1:host%2Fcapture-service.ts#class:CaptureService@1/method:armed@1",
+          "scope": [
+            {
+              "kind": "class",
+              "name": "CaptureService",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "run",
+          "kind": "method",
+          "line": 75,
+          "endLine": 95,
+          "exported": false,
+          "signature": "run()",
+          "file": "host/capture-service.ts",
+          "id": "sym:v1:host%2Fcapture-service.ts#class:CaptureService@1/method:run@1",
+          "scope": [
+            {
+              "kind": "class",
+              "name": "CaptureService",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        }
+      ],
+      "imports": [
+        "./remote.ts"
+      ],
+      "importDetails": [
+        {
+          "specifier": "./remote.ts",
+          "line": 10,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "startCapture",
+              "local": "startCapture",
+              "kind": "named"
+            },
+            {
+              "imported": "Capture",
+              "local": "Capture",
+              "kind": "named"
+            },
+            {
+              "imported": "CaptureHandlers",
+              "local": "CaptureHandlers",
+              "kind": "named"
+            },
+            {
+              "imported": "RemoteTransport",
+              "local": "RemoteTransport",
+              "kind": "named"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "name": "run",
+          "line": 58,
+          "from": "capture",
+          "fromId": "sym:v1:host%2Fcapture-service.ts#class:CaptureService@1/method:capture@1",
+          "qualifier": "this"
+        },
+        {
+          "name": "startCapture",
+          "line": 76,
+          "from": "run",
+          "fromId": "sym:v1:host%2Fcapture-service.ts#class:CaptureService@1/method:run@1",
+          "qualifier": null
+        },
+        {
+          "name": "setTimeout",
+          "line": 79,
+          "from": "run",
+          "fromId": "sym:v1:host%2Fcapture-service.ts#class:CaptureService@1/method:run@1",
+          "qualifier": null
+        },
+        {
+          "name": "stop",
+          "line": 79,
+          "from": "",
+          "fromId": "sym:v1:host%2Fcapture-service.ts#class:CaptureService@1/method:run@1",
+          "qualifier": "session"
+        },
+        {
+          "name": "from",
+          "line": 88,
+          "from": "run",
+          "fromId": "sym:v1:host%2Fcapture-service.ts#class:CaptureService@1/method:run@1",
+          "qualifier": "Buffer"
+        },
+        {
+          "name": "toString",
+          "line": 88,
+          "from": "run",
+          "fromId": "sym:v1:host%2Fcapture-service.ts#class:CaptureService@1/method:run@1",
+          "qualifier": "Buffer.from(capture.wav)"
+        },
+        {
+          "name": "clearTimeout",
+          "line": 93,
+          "from": "run",
+          "fromId": "sym:v1:host%2Fcapture-service.ts#class:CaptureService@1/method:run@1",
+          "qualifier": null
+        }
+      ],
+      "diagnostic": {
+        "status": "parsed",
+        "errorCount": 0,
+        "missingCount": 0,
+        "issues": []
+      }
+    },
+    {
       "path": "host/config.mjs",
       "lang": "javascript",
       "mtimeMs": 1796214247644.303,
@@ -9401,6 +9665,75 @@
           "from": "readConfigPayload",
           "fromId": "sym:v1:host%2Fconfig.mjs#function:readConfigPayload@1",
           "qualifier": "JSON"
+        }
+      ],
+      "diagnostic": {
+        "status": "parsed",
+        "errorCount": 0,
+        "missingCount": 0,
+        "issues": []
+      }
+    },
+    {
+      "path": "host/device.ts",
+      "lang": "typescript",
+      "mtimeMs": 1796218543886.4504,
+      "symbols": [
+        {
+          "name": "DEFAULT_ADDRESS",
+          "kind": "variable",
+          "line": 10,
+          "endLine": 10,
+          "exported": true,
+          "signature": "DEFAULT_ADDRESS",
+          "file": "host/device.ts",
+          "id": "sym:v1:host%2Fdevice.ts#owner:DEFAULT_ADDRESS@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "normalizeAddress",
+          "kind": "function",
+          "line": 17,
+          "endLine": 22,
+          "exported": true,
+          "signature": "normalizeAddress(raw: string | null | undefined)",
+          "file": "host/device.ts",
+          "id": "sym:v1:host%2Fdevice.ts#function:normalizeAddress@1",
+          "scope": [],
+          "ordinal": 1
+        }
+      ],
+      "imports": [],
+      "importDetails": [],
+      "calls": [
+        {
+          "name": "replace",
+          "line": 19,
+          "from": "normalizeAddress",
+          "fromId": "sym:v1:host%2Fdevice.ts#function:normalizeAddress@1",
+          "qualifier": "raw"
+        },
+        {
+          "name": "toUpperCase",
+          "line": 19,
+          "from": "normalizeAddress",
+          "fromId": "sym:v1:host%2Fdevice.ts#function:normalizeAddress@1",
+          "qualifier": "raw.replace(/[^0-9a-fA-F]/gu, '')"
+        },
+        {
+          "name": "join",
+          "line": 21,
+          "from": "normalizeAddress",
+          "fromId": "sym:v1:host%2Fdevice.ts#function:normalizeAddress@1",
+          "qualifier": "hex.match(/.{2}/gu)"
+        },
+        {
+          "name": "match",
+          "line": 21,
+          "from": "normalizeAddress",
+          "fromId": "sym:v1:host%2Fdevice.ts#function:normalizeAddress@1",
+          "qualifier": "hex"
         }
       ],
       "diagnostic": {
@@ -10726,13 +11059,13 @@
     {
       "path": "index.js",
       "lang": "javascript",
-      "mtimeMs": 1796214247655.1042,
+      "mtimeMs": 1796218554897.771,
       "symbols": [
         {
           "name": "name",
           "kind": "variable",
-          "line": 10,
-          "endLine": 10,
+          "line": 13,
+          "endLine": 13,
           "exported": true,
           "signature": "name",
           "file": "index.js",
@@ -10743,8 +11076,8 @@
         {
           "name": "inject",
           "kind": "variable",
-          "line": 13,
-          "endLine": 13,
+          "line": 16,
+          "endLine": 16,
           "exported": true,
           "signature": "inject",
           "file": "index.js",
@@ -10755,8 +11088,8 @@
         {
           "name": "ROUTE",
           "kind": "variable",
-          "line": 16,
-          "endLine": 16,
+          "line": 19,
+          "endLine": 19,
           "exported": false,
           "signature": "ROUTE",
           "file": "index.js",
@@ -10765,10 +11098,22 @@
           "ordinal": 1
         },
         {
+          "name": "CAPTURE_ROUTE",
+          "kind": "variable",
+          "line": 22,
+          "endLine": 22,
+          "exported": false,
+          "signature": "CAPTURE_ROUTE",
+          "file": "index.js",
+          "id": "sym:v1:index.js#owner:CAPTURE_ROUTE@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
           "name": "apply",
           "kind": "function",
-          "line": 22,
-          "endLine": 45,
+          "line": 28,
+          "endLine": 77,
           "exported": true,
           "signature": "apply(ctx)",
           "file": "index.js",
@@ -10778,7 +11123,10 @@
         }
       ],
       "imports": [
-        "./host/config.mjs"
+        "./host/config.mjs",
+        "./host/capture-service.ts",
+        "./host/device.ts",
+        "./host/transport/bluez.mjs"
       ],
       "importDetails": [
         {
@@ -10802,38 +11150,58 @@
               "kind": "named"
             }
           ]
+        },
+        {
+          "specifier": "./host/capture-service.ts",
+          "line": 9,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "CaptureService",
+              "local": "CaptureService",
+              "kind": "named"
+            }
+          ]
+        },
+        {
+          "specifier": "./host/device.ts",
+          "line": 10,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "DEFAULT_ADDRESS",
+              "local": "DEFAULT_ADDRESS",
+              "kind": "named"
+            },
+            {
+              "imported": "normalizeAddress",
+              "local": "normalizeAddress",
+              "kind": "named"
+            }
+          ]
+        },
+        {
+          "specifier": "./host/transport/bluez.mjs",
+          "line": 11,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "openAtvv",
+              "local": "openAtvv",
+              "kind": "named"
+            }
+          ]
         }
       ],
       "calls": [
         {
           "name": "profileDirOf",
-          "line": 23,
-          "from": "apply",
-          "fromId": "sym:v1:index.js#function:apply@1",
-          "qualifier": null
-        },
-        {
-          "name": "warn",
-          "line": 25,
-          "from": "apply",
-          "fromId": "sym:v1:index.js#function:apply@1",
-          "qualifier": "console"
-        },
-        {
-          "name": "ensureConfigFile",
           "line": 29,
           "from": "apply",
           "fromId": "sym:v1:index.js#function:apply@1",
           "qualifier": null
         },
         {
-          "name": "String",
-          "line": 31,
-          "from": "apply",
-          "fromId": "sym:v1:index.js#function:apply@1",
-          "qualifier": null
-        },
-        {
           "name": "warn",
           "line": 31,
           "from": "apply",
@@ -10841,32 +11209,144 @@
           "qualifier": "console"
         },
         {
-          "name": "effect",
+          "name": "ensureConfigFile",
+          "line": 35,
+          "from": "apply",
+          "fromId": "sym:v1:index.js#function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "String",
           "line": 37,
+          "from": "apply",
+          "fromId": "sym:v1:index.js#function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "warn",
+          "line": 37,
+          "from": "apply",
+          "fromId": "sym:v1:index.js#function:apply@1",
+          "qualifier": "console"
+        },
+        {
+          "name": "effect",
+          "line": 43,
           "from": "apply",
           "fromId": "sym:v1:index.js#function:apply@1",
           "qualifier": "ctx"
         },
         {
           "name": "register",
-          "line": 37,
+          "line": 43,
           "from": "",
           "fromId": "sym:v1:index.js#function:apply@1",
           "qualifier": "ctx.webServer"
         },
         {
           "name": "readConfigPayload",
-          "line": 41,
+          "line": 47,
           "from": "",
           "fromId": "sym:v1:index.js#function:apply@1",
           "qualifier": null
         },
         {
           "name": "Response",
-          "line": 41,
+          "line": 47,
           "from": "",
           "fromId": "sym:v1:index.js#function:apply@1",
           "qualifier": null
+        },
+        {
+          "name": "normalizeAddress",
+          "line": 52,
+          "from": "apply",
+          "fromId": "sym:v1:index.js#function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "CaptureService",
+          "line": 53,
+          "from": "apply",
+          "fromId": "sym:v1:index.js#function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "Error",
+          "line": 54,
+          "from": "",
+          "fromId": "sym:v1:index.js#function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "openAtvv",
+          "line": 55,
+          "from": "",
+          "fromId": "sym:v1:index.js#function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "effect",
+          "line": 61,
+          "from": "apply",
+          "fromId": "sym:v1:index.js#function:apply@1",
+          "qualifier": "ctx"
+        },
+        {
+          "name": "register",
+          "line": 61,
+          "from": "",
+          "fromId": "sym:v1:index.js#function:apply@1",
+          "qualifier": "ctx.webServer"
+        },
+        {
+          "name": "end",
+          "line": 66,
+          "from": "",
+          "fromId": "sym:v1:index.js#function:apply@1",
+          "qualifier": "res.writeHead(405)"
+        },
+        {
+          "name": "writeHead",
+          "line": 66,
+          "from": "",
+          "fromId": "sym:v1:index.js#function:apply@1",
+          "qualifier": "res"
+        },
+        {
+          "name": "capture",
+          "line": 69,
+          "from": "",
+          "fromId": "sym:v1:index.js#function:apply@1",
+          "qualifier": "captures"
+        },
+        {
+          "name": "String",
+          "line": 71,
+          "from": "",
+          "fromId": "sym:v1:index.js#function:apply@1",
+          "qualifier": null
+        },
+        {
+          "name": "writeHead",
+          "line": 73,
+          "from": "",
+          "fromId": "sym:v1:index.js#function:apply@1",
+          "qualifier": "res"
+        },
+        {
+          "name": "end",
+          "line": 74,
+          "from": "",
+          "fromId": "sym:v1:index.js#function:apply@1",
+          "qualifier": "res"
+        },
+        {
+          "name": "stringify",
+          "line": 74,
+          "from": "",
+          "fromId": "sym:v1:index.js#function:apply@1",
+          "qualifier": "JSON"
         }
       ],
       "diagnostic": {
@@ -22671,6 +23151,512 @@
         {
           "name": "log",
           "line": 34,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        }
+      ],
+      "diagnostic": {
+        "status": "parsed",
+        "errorCount": 0,
+        "missingCount": 0,
+        "issues": []
+      }
+    },
+    {
+      "path": "tests/capture-service.test.mjs",
+      "lang": "javascript",
+      "mtimeMs": 1796218584802.177,
+      "symbols": [
+        {
+          "name": "CAPABILITIES",
+          "kind": "variable",
+          "line": 12,
+          "endLine": 12,
+          "exported": false,
+          "signature": "CAPABILITIES",
+          "file": "tests/capture-service.test.mjs",
+          "id": "sym:v1:tests%2Fcapture-service.test.mjs#owner:CAPABILITIES@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "stubFactory",
+          "kind": "function",
+          "line": 18,
+          "endLine": 31,
+          "exported": false,
+          "signature": "stubFactory(script = [])",
+          "file": "tests/capture-service.test.mjs",
+          "id": "sym:v1:tests%2Fcapture-service.test.mjs#function:stubFactory@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "write",
+          "kind": "method",
+          "line": 26,
+          "endLine": 26,
+          "exported": false,
+          "signature": "write(data)",
+          "file": "tests/capture-service.test.mjs",
+          "id": "sym:v1:tests%2Fcapture-service.test.mjs#function:stubFactory@1/method:write@1",
+          "scope": [
+            {
+              "kind": "function",
+              "name": "stubFactory",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "close",
+          "kind": "method",
+          "line": 27,
+          "endLine": 27,
+          "exported": false,
+          "signature": "close()",
+          "file": "tests/capture-service.test.mjs",
+          "id": "sym:v1:tests%2Fcapture-service.test.mjs#function:stubFactory@1/method:close@1",
+          "scope": [
+            {
+              "kind": "function",
+              "name": "stubFactory",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "stop",
+          "kind": "variable",
+          "line": 34,
+          "endLine": 34,
+          "exported": false,
+          "signature": "stop",
+          "file": "tests/capture-service.test.mjs",
+          "id": "sym:v1:tests%2Fcapture-service.test.mjs#owner:stop@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "service",
+          "kind": "variable",
+          "line": 35,
+          "endLine": 35,
+          "exported": false,
+          "signature": "service",
+          "file": "tests/capture-service.test.mjs",
+          "id": "sym:v1:tests%2Fcapture-service.test.mjs#owner:service@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "empty",
+          "kind": "variable",
+          "line": 36,
+          "endLine": 36,
+          "exported": false,
+          "signature": "empty",
+          "file": "tests/capture-service.test.mjs",
+          "id": "sym:v1:tests%2Fcapture-service.test.mjs#owner:empty@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "slow",
+          "kind": "variable",
+          "line": 47,
+          "endLine": 47,
+          "exported": false,
+          "signature": "slow",
+          "file": "tests/capture-service.test.mjs",
+          "id": "sym:v1:tests%2Fcapture-service.test.mjs#owner:slow@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "busy",
+          "kind": "variable",
+          "line": 48,
+          "endLine": 48,
+          "exported": false,
+          "signature": "busy",
+          "file": "tests/capture-service.test.mjs",
+          "id": "sym:v1:tests%2Fcapture-service.test.mjs#owner:busy@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "first",
+          "kind": "variable",
+          "line": 49,
+          "endLine": 49,
+          "exported": false,
+          "signature": "first",
+          "file": "tests/capture-service.test.mjs",
+          "id": "sym:v1:tests%2Fcapture-service.test.mjs#owner:first@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "second",
+          "kind": "variable",
+          "line": 50,
+          "endLine": 50,
+          "exported": false,
+          "signature": "second",
+          "file": "tests/capture-service.test.mjs",
+          "id": "sym:v1:tests%2Fcapture-service.test.mjs#owner:second@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "broken",
+          "kind": "variable",
+          "line": 57,
+          "endLine": 57,
+          "exported": false,
+          "signature": "broken",
+          "file": "tests/capture-service.test.mjs",
+          "id": "sym:v1:tests%2Fcapture-service.test.mjs#owner:broken@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "failed",
+          "kind": "variable",
+          "line": 58,
+          "endLine": 58,
+          "exported": false,
+          "signature": "failed",
+          "file": "tests/capture-service.test.mjs",
+          "id": "sym:v1:tests%2Fcapture-service.test.mjs#owner:failed@1",
+          "scope": [],
+          "ordinal": 1
+        }
+      ],
+      "imports": [
+        "node:assert/strict",
+        "../host/capture-service.ts",
+        "../host/device.ts"
+      ],
+      "importDetails": [
+        {
+          "specifier": "node:assert/strict",
+          "line": 8,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "default",
+              "local": "assert",
+              "kind": "default"
+            }
+          ]
+        },
+        {
+          "specifier": "../host/capture-service.ts",
+          "line": 9,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "CaptureService",
+              "local": "CaptureService",
+              "kind": "named"
+            }
+          ]
+        },
+        {
+          "specifier": "../host/device.ts",
+          "line": 10,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "normalizeAddress",
+              "local": "normalizeAddress",
+              "kind": "named"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "name": "from",
+          "line": 12,
+          "from": "",
+          "fromId": null,
+          "qualifier": "Uint8Array"
+        },
+        {
+          "name": "setTimeout",
+          "line": 21,
+          "from": "factory",
+          "fromId": "sym:v1:tests%2Fcapture-service.test.mjs#function:stubFactory@1",
+          "qualifier": null
+        },
+        {
+          "name": "onFrame",
+          "line": 22,
+          "from": "",
+          "fromId": "sym:v1:tests%2Fcapture-service.test.mjs#function:stubFactory@1",
+          "qualifier": "handlers"
+        },
+        {
+          "name": "onFrame",
+          "line": 23,
+          "from": "",
+          "fromId": "sym:v1:tests%2Fcapture-service.test.mjs#function:stubFactory@1",
+          "qualifier": "handlers"
+        },
+        {
+          "name": "from",
+          "line": 26,
+          "from": "write",
+          "fromId": "sym:v1:tests%2Fcapture-service.test.mjs#function:stubFactory@1/method:write@1",
+          "qualifier": "Array"
+        },
+        {
+          "name": "push",
+          "line": 26,
+          "from": "write",
+          "fromId": "sym:v1:tests%2Fcapture-service.test.mjs#function:stubFactory@1/method:write@1",
+          "qualifier": "writes"
+        },
+        {
+          "name": "from",
+          "line": 34,
+          "from": "",
+          "fromId": null,
+          "qualifier": "Uint8Array"
+        },
+        {
+          "name": "stubFactory",
+          "line": 34,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "CaptureService",
+          "line": 35,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "capture",
+          "line": 36,
+          "from": "",
+          "fromId": null,
+          "qualifier": "service"
+        },
+        {
+          "name": "equal",
+          "line": 37,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "equal",
+          "line": 38,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "log",
+          "line": 39,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "deepEqual",
+          "line": 42,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "deepEqual",
+          "line": 43,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "log",
+          "line": 44,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "stubFactory",
+          "line": 47,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "CaptureService",
+          "line": 48,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "capture",
+          "line": 49,
+          "from": "",
+          "fromId": null,
+          "qualifier": "busy"
+        },
+        {
+          "name": "capture",
+          "line": 50,
+          "from": "",
+          "fromId": null,
+          "qualifier": "busy"
+        },
+        {
+          "name": "equal",
+          "line": 51,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "equal",
+          "line": 52,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "equal",
+          "line": 53,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "log",
+          "line": 54,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "CaptureService",
+          "line": 57,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "Error",
+          "line": 57,
+          "from": "",
+          "fromId": "sym:v1:tests%2Fcapture-service.test.mjs#owner:broken@1",
+          "qualifier": null
+        },
+        {
+          "name": "capture",
+          "line": 58,
+          "from": "",
+          "fromId": null,
+          "qualifier": "broken"
+        },
+        {
+          "name": "equal",
+          "line": 59,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "equal",
+          "line": 60,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "log",
+          "line": 61,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "equal",
+          "line": 63,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "normalizeAddress",
+          "line": 63,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 64,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "normalizeAddress",
+          "line": 64,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 65,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "normalizeAddress",
+          "line": 65,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 66,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "normalizeAddress",
+          "line": 66,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "log",
+          "line": 67,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "log",
+          "line": 69,
           "from": "",
           "fromId": null,
           "qualifier": "console"

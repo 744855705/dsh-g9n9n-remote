@@ -111,6 +111,10 @@ async function main() {
     officialHash: provenance.hash,
     builtAt: new Date().toISOString(),
     engines: MANIFEST.engines?.dsh ?? null,
+    // Version scheme and basis: 0.2.3-alpha.3.0.1 is revision 1 for DSH
+    // 0.2.3-alpha.3; builtAgainst names the DSH release and commit.
+    plugin: MANIFEST.version,
+    basis: MANIFEST.dsh?.builtAgainst ?? null,
     // Hash of everything that can change behaviour. `npm run check-build`
     // recomputes it, so a source edit that was never rebuilt cannot ship.
     srcHash: sourceHash(HERE),

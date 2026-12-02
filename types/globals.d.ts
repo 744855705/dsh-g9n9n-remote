@@ -51,7 +51,17 @@ declare module '@deepseek-ai/dsh-client-ui-primitives' {
 }
 
 declare module 'g9n9n-remote:build' {
-  const build: { readonly official: string; readonly builtAt: string; readonly engines: string; readonly srcHash: string; readonly officialHash: string }
+  const build: {
+    readonly official: string
+    readonly builtAt: string
+    readonly engines: string
+    readonly srcHash: string
+    readonly officialHash: string
+    /** This package's version, which encodes the DSH release it targets. */
+    readonly plugin: string
+    /** DSH release and commit this build was compiled against. */
+    readonly basis: { readonly version: string; readonly commit: string } | null
+  }
   export default build
 }
 

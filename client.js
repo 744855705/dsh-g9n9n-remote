@@ -15,9 +15,14 @@ let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-
 var _g9n9n_remote_build_default = {
 	"official": "0.2.3-alpha.3",
 	"officialHash": "5003e07f8ca6cdc92cb1647f0841173a7f491fb110071cf26a5e3bbfadca0884",
-	"builtAt": "2026-12-02T12:24:26.294Z",
+	"builtAt": "2026-12-02T12:40:29.504Z",
 	"engines": null,
-	"srcHash": "80dc76bbfbcdaf9c"
+	"plugin": "0.2.3-alpha.3.0.1",
+	"basis": {
+		"version": "0.2.3-alpha.3",
+		"commit": "841f76d"
+	},
+	"srcHash": "193dd1d25ddd5b21"
 };
 //#endregion
 //#region src/controls.ts
@@ -1151,37 +1156,37 @@ function voiceGuidance(catalog, connected) {
 //#endregion
 //#region \0g9n9n-remote-css:/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
 var VoiceInput_module_default = {
-	"trigger": "UOoSYW_trigger",
-	"deviceError": "UOoSYW_deviceError",
-	"preparationError": "UOoSYW_preparationError",
-	"roundButton": "UOoSYW_roundButton",
-	"sourceChoice": "UOoSYW_sourceChoice",
-	"inputLevel": "UOoSYW_inputLevel",
-	"billing": "UOoSYW_billing",
-	"downloadFailure": "UOoSYW_downloadFailure",
-	"progress": "UOoSYW_progress",
-	"deviceField": "UOoSYW_deviceField",
-	"waveform": "UOoSYW_waveform",
-	"selectionHint": "UOoSYW_selectionHint",
-	"setupEstimate": "UOoSYW_setupEstimate",
-	"link": "UOoSYW_link",
-	"inlineAction": "UOoSYW_inlineAction",
-	"triggerAnchor": "UOoSYW_triggerAnchor",
-	"summaryTitle": "UOoSYW_summaryTitle",
 	"stepProgress": "UOoSYW_stepProgress",
-	"settingsCard": "UOoSYW_settingsCard",
-	"deviceMeter": "UOoSYW_deviceMeter",
-	"steps": "UOoSYW_steps",
-	"preferences": "UOoSYW_preferences",
+	"triggerAnchor": "UOoSYW_triggerAnchor",
+	"roundButton": "UOoSYW_roundButton",
 	"preparation": "UOoSYW_preparation",
-	"deviceRow": "UOoSYW_deviceRow",
-	"activityMessage": "UOoSYW_activityMessage",
-	"metric": "UOoSYW_metric",
 	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
-	"captureRow": "UOoSYW_captureRow",
+	"downloadFailure": "UOoSYW_downloadFailure",
+	"summaryTitle": "UOoSYW_summaryTitle",
+	"setupEstimate": "UOoSYW_setupEstimate",
+	"waveform": "UOoSYW_waveform",
+	"preparationError": "UOoSYW_preparationError",
 	"summaryRow": "UOoSYW_summaryRow",
+	"progress": "UOoSYW_progress",
+	"deviceRow": "UOoSYW_deviceRow",
+	"inputLevel": "UOoSYW_inputLevel",
+	"deviceError": "UOoSYW_deviceError",
+	"activityMessage": "UOoSYW_activityMessage",
+	"deviceMeter": "UOoSYW_deviceMeter",
 	"preparationActions": "UOoSYW_preparationActions",
-	"stepBody": "UOoSYW_stepBody"
+	"metric": "UOoSYW_metric",
+	"trigger": "UOoSYW_trigger",
+	"sourceChoice": "UOoSYW_sourceChoice",
+	"deviceField": "UOoSYW_deviceField",
+	"captureRow": "UOoSYW_captureRow",
+	"selectionHint": "UOoSYW_selectionHint",
+	"preferences": "UOoSYW_preferences",
+	"steps": "UOoSYW_steps",
+	"stepBody": "UOoSYW_stepBody",
+	"link": "UOoSYW_link",
+	"settingsCard": "UOoSYW_settingsCard",
+	"billing": "UOoSYW_billing",
+	"inlineAction": "UOoSYW_inlineAction"
 };
 //#endregion
 //#region src/vendor/voice-input/Waveform.tsx
@@ -3257,6 +3262,12 @@ const SETTINGS_TEXT = {
 		"settings.stale": "官方语音组件已更新（基线 {baseline} → 当前 {current}），当前仍在使用旧副本，建议更新插件。",
 		"settings.staleUnknown": "无法确认官方语音组件是否同步（{reason}），当前按原样运行。",
 		"settings.staleBroken": "官方组件与当前副本不兼容，浮动麦克风已停用，请更新插件。",
+		"settings.version": "插件版本",
+		"settings.versionBuilt": "构建基准",
+		"settings.versionRunning": "当前 DSH",
+		"settings.versionMatch": "一致",
+		"settings.versionDiffers": "不一致，插件通常仍可用",
+		"settings.versionUnknown": "无法读取当前 DSH 版本",
 		"badge.changed": "官方语音组件已更新，建议更新插件",
 		"badge.unknown": "无法核对官方语音组件版本",
 		"badge.broken": "官方组件与当前副本不兼容，浮动麦克风已停用"
@@ -3278,6 +3289,12 @@ const SETTINGS_TEXT = {
 		"settings.stale": "The official voice UI changed ({baseline} -> {current}). This copy still runs; update the plugin when you can.",
 		"settings.staleUnknown": "Could not confirm the official voice UI is in sync ({reason}); running this copy as-is.",
 		"settings.staleBroken": "The official UI and this copy disagree; the floating microphone is disabled. Please update the plugin.",
+		"settings.version": "Plugin version",
+		"settings.versionBuilt": "Built against",
+		"settings.versionRunning": "Current DSH",
+		"settings.versionMatch": "matches",
+		"settings.versionDiffers": "differs; the plugin usually still works",
+		"settings.versionUnknown": "cannot read the current DSH release",
 		"badge.changed": "The official voice UI changed; consider updating the plugin",
 		"badge.unknown": "Could not verify the official voice UI",
 		"badge.broken": "Incompatible with the official UI; the floating microphone is disabled"
@@ -3703,6 +3720,75 @@ function Notice(props) {
 	}, props.text);
 }
 //#endregion
+//#region src/version-status.ts
+/**
+* Compare this build's basis with the running host.
+* @param basis - the DSH release and commit recorded at build time.
+* @param plugin - this package's version.
+* @param running - the release the page reports, or null when it reports none.
+* @returns the verdict.
+*/
+function evaluateVersion(basis, plugin, running) {
+	const base = {
+		plugin,
+		built: basis.version,
+		builtCommit: basis.commit,
+		running
+	};
+	if (running === null || running === "") return {
+		...base,
+		state: "unknown",
+		reason: "host publishes no release"
+	};
+	return running === basis.version ? {
+		...base,
+		state: "match",
+		reason: null
+	} : {
+		...base,
+		state: "differs",
+		reason: `host ${running} != built ${basis.version}`
+	};
+}
+//#endregion
+//#region src/settings/version-rows.ts
+/**
+* The settings page's build-identity block.
+*
+* Three rows answer one question: is this build meant for the DSH I am
+* running? Rendering-free so the wording is testable apart from the page.
+*/
+/**
+* Build the three rows for the settings page.
+* @param t - translator bound to this plugin's namespace.
+* @returns the rows, in display order.
+*/
+function versionRows(t) {
+	const running = readBootSignals().releaseVersion;
+	const basis = _g9n9n_remote_build_default.basis;
+	const commit = basis?.commit === void 0 || basis?.commit === null ? "" : ` (${basis.commit})`;
+	const built = basis === null ? t("settings.versionUnknown") : `${basis.version}${commit}`;
+	const verdict = evaluateVersion({
+		version: basis?.version ?? "",
+		commit: basis?.commit ?? null
+	}, _g9n9n_remote_build_default.plugin, running);
+	const described = verdict.state === "match" ? t("settings.versionMatch") : verdict.state === "differs" ? t("settings.versionDiffers") : t("settings.versionUnknown");
+	return [
+		{
+			label: t("settings.version"),
+			value: _g9n9n_remote_build_default.plugin
+		},
+		{
+			label: t("settings.versionBuilt"),
+			value: built
+		},
+		{
+			label: t("settings.versionRunning"),
+			value: `${running ?? "?"} — ${described}`
+		}
+	];
+}
+//#endregion
 //#region src/settings/stale-notice.ts
 /**
 * Describe the official-code state, when it is worth mentioning.
@@ -3874,7 +3960,10 @@ function SettingsSection(props) {
 		onClose?.();
 	};
 	const notice = staleNotice(t);
-	return (0, react.createElement)("div", { style: STYLE.page }, notice === null ? null : (0, react.createElement)(Notice, notice), (0, react.createElement)("p", { style: STYLE.hint }, t("settings.hint")), (0, react.createElement)(TriggerColumn, {
+	return (0, react.createElement)("div", { style: STYLE.page }, notice === null ? null : (0, react.createElement)(Notice, notice), (0, react.createElement)("div", { style: STYLE.list }, versionRows(t).map((row) => (0, react.createElement)("div", {
+		key: row.label,
+		style: STYLE.row
+	}, (0, react.createElement)("span", { style: STYLE.hint }, row.label), (0, react.createElement)("code", null, row.value)))), (0, react.createElement)("p", { style: STYLE.hint }, t("settings.hint")), (0, react.createElement)(TriggerColumn, {
 		t,
 		title: t("settings.voice"),
 		hint: t("settings.voiceHint"),

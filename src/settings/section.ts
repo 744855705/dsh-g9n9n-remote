@@ -12,6 +12,7 @@ import { currentConfig } from '../config.ts'
 import { closePage, loadSubmitText, loadTriggerText, saveSubmitText, saveTriggerText } from '../storage.ts'
 import { expressionOf } from '../trigger/expression.ts'
 import { Notice } from '../components/notice.ts'
+import { versionRows } from './version-rows.ts'
 import { staleNotice } from './stale-notice.ts'
 import { STYLE } from './styles.ts'
 
@@ -128,6 +129,9 @@ export function SettingsSection(props: any) {
 
   return h('div', { style: STYLE.page },
     notice === null ? null : h(Notice, notice),
+    h('div', { style: STYLE.list }, versionRows(t).map(row => h('div', { key: row.label, style: STYLE.row },
+      h('span', { style: STYLE.hint }, row.label),
+      h('code', null, row.value)))),
     h('p', { style: STYLE.hint }, t('settings.hint')),
     h(TriggerColumn, {
       t,

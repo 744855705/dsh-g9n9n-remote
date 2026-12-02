@@ -1,40 +1,32 @@
 <!-- 兼容表：插件版本 ⇄ DSH 版本 ⇄ 构建提交 -->
 
-| 插件版本 | 构建基准 DSH | 构建提交 | 说明 |
-| --- | --- | --- | --- |
-| `0.2.3-alpha.3.0.2` | `0.2.3-alpha.3` | `841f76d` | 遥控器语音链路：ATVV 采集、ADPCM 解码、WAV 转写并插入输入框 |
-| `0.2.3-alpha.3.0.1` | `0.2.3-alpha.3` | `841f76d` | 全量吸收 dsh-voice-anywhere，未含遥控器代码 |
+| 插件版本 | 构建基准 DSH | 说明 |
+| --- | --- | --- |
+| `0.2.3-alpha.3.0.2` | `0.2.3-alpha.3` | 遥控器语音与 14 颗按键；平台层契约化重构 |
+| `0.2.3-alpha.3.0.1` | `0.2.3-alpha.3` | 全量吸收 dsh-voice-anywhere，未含遥控器代码 |
 
 > 版本号规则：`<DSH 版本>.<插件修订>`。DSH 版本变了，修订号归零回 `.1`。
-> 构建提交记在 `package.json` 的 `dsh.builtAgainst`，不写进版本号。
 > 插件**不拦截**版本不匹配：DSH 升级后通常仍可用，设置页会显示当前 DSH 与构建基准是否一致。
 
 # dsh-g9n9n-remote
 
-## 遥控器语音（P1）
+把 Google Chromecast 的 **G9N9N 蓝牙遥控器**当作 DSH 的输入设备：
+遥控器自己的麦克风做语音输入，14 颗按键做编辑与导航。
 
-按下遥控器语音键，用**遥控器自己的麦克风**说话，文字直接写进当前输入框，可以修改后再提交。
+> 🎯 **核心目标**：按遥控器语音键 → 走遥控器麦克风；按系统麦克风键 → 走系统麦克风。
+> 两条路径互不干扰，识别出的文字都落进同一个输入框。
 
-| 触发方式 | 麦克风 |
+**当前平台：仅 Linux。** Windows 与 macOS 的入口已留好，见 [扩展新平台](#扩展新平台)。
+
+## 功能
+
+| 能力 | 说明 |
 | --- | --- |
-| 遥控器语音键 | 遥控器（ATVV `ab5e0001`） |
-| 键盘快捷键 / 浮动按钮 / 官方按钮 | 系统麦克风 |
-
-实现要点：
-
-- 遥控器麦克风不是系统音频设备，只能经 BLE 厂商服务读取；宿主侧完成握手与解码。
-- 音频格式为 16 kHz 单声道 PCM16 WAV，与 DSH 语音服务要求一致。
-- **不分片、不做续流**：该批次固件约 60 秒静默断流且忽略保活，断流时立即结束并提示，已收到的内容照常转写。
-- **不自动提交**：文字只插入输入框，提交始终由你决定。
-
-已知限制：
-
-- 14 颗普通按键原始报告走 `/dev/hidraw*`，需要一条 udev 规则授予当前登录会话访问权（设置页会给出准确命令，无需 `input` 组、无需 root）；Windows 与 macOS 后端尚未实现。
-- macOS / Windows 的 BLE 与按键后端尚未实现，当前仅 Linux（BlueZ）可用。
-
-在 DSH 里把官方语音输入按钮搬到**任意自己声明的输入框**旁边。
-
-官方对话输入框始终由官方插件负责，本插件不接管、不修改、也无法关闭它——那是官方逻辑。
+| 遥控器麦克风听写 | 语音键按住说话，ATVV 传输，ADPCM 解码，WAV 转写后插入光标处 |
+| 14 颗按键映射 | 上下左右移动光标、OK 提交、返回删除，音量滚动 |
+| 弹窗导航 | 问答弹窗里上下换行、左右切按钮，OK 点击高亮项 |
+| 长按连发 | 上下左右与删除按住不放即连续执行 |
+| 多遥控器选择 | 同型号多只时按蓝牙地址区分，设置页下拉切换 |
 
 ## 安装
 
@@ -42,175 +34,206 @@
 dsh plugin install github:744855705/dsh-g9n9n-remote#master
 ```
 
-装好后刷新页面即可使用；「设置 → 语音输入」里可以直接录制触发键。
+装好后刷新页面。首次使用前需要两件事：
 
-## 哪些位置自动可用
+### 1. 配对遥控器
 
-| 位置 | 行为 |
-|---|---|
-| 提问卡片 | 停靠在页脚「跳过/提交」左侧，避开页码 |
-| 弹窗（如重命名会话） | 有底部按钮行时停靠在按钮行左侧、向左生长；没有则贴在字段旁 |
-| 快捷键参考页（`data-shortcut-modal="shortcuts"`） | 贴字段，录音时接管该字段宽度 |
-| 官方对话输入框 | **不接管**（官方自带麦克风） |
+在系统蓝牙设置里配对并连接 G9N9N。遥控器名称为 `Chromecast Remote`。
 
-其余位置**默认不出现**，必须显式注册（见下）。
+### 2. 授予按键读取权限
 
-设置面板（`data-shortcut-modal="settings"`）、账户/平台浮层（`platform`）以及设置面板打开期间出现的其它弹窗，一律不出现麦克风。
+按键走 `/dev/hidraw*` 原始报告，需要一条 udev 规则。进「设置 → G9N9N 遥控器」，
+「权限」一栏会显示当前状态与**可直接复制的命令**：
 
-## 注册方式一：属性标记（推荐）
-
-给输入框本身，或它的任意祖先，加上 `data-voice-input` 即可：
-
-```html
-<input data-voice-input placeholder="搜索会话" />
+```bash
+sudo tee /etc/udev/rules.d/99-g9n9n-remote.rules >/dev/null <<'RULE'
+SUBSYSTEM=="hidraw", ATTRS{id/vendor}=="18d1", ATTRS{id/product}=="9450", TAG+="uaccess"
+RULE
+sudo udevadm control --reload-rules
+sudo udevadm trigger --subsystem-match=hidraw
 ```
 
-```html
-<div data-voice-input>
-  <input placeholder="这个输入框也会获得麦克风" />
-</div>
-```
+这条规则只匹配这颗遥控器的厂商与产品 ID，用 `uaccess` 把设备授予当前登录会话，
+**不需要 root 常驻、不需要 `input` 组、不需要重新插拔**。
 
-属性标记与界面语言无关，重命名 DOM 也不受影响，是给其它插件用的首选方式。
+> 为什么不用系统键盘通道？这颗遥控器的固件声明的描述符与它实际发送的报文不匹配，
+> 内核解析出的设备**一个键码都没有**。必须直接读原始报告，这也是三个平台做法一致的原因。
 
-## 注册方式二：配置文件
+## 按键映射
 
-配置文件位于**当前 profile** 的工作目录，插件首次加载时自动创建：
+### 固定行为
+
+| 按键 | 行为 |
+| --- | --- |
+| 上 / 下 | 移动光标一行；有问答弹窗时切换选项行 |
+| 左 / 右 | 移动光标一个字符；弹窗按钮行内切换按钮 |
+| OK | 提交输入框；弹窗内点击高亮项 |
+| 返回 | 删除光标前一个字符（支持删换行） |
+| 音量 + / − | 有弹窗时由 DSH 处理（折叠 / 取消）；否则滚动页面 |
+
+**长按连发**：上、下、左、右、返回按住超过 400ms 后每 80ms 重复一次。
+OK 与音量键不连发——避免误触连续提交。
+
+### 自由绑定
+
+以下 6 颗键可以在设置页任意绑定成快捷键：
+
+**Home · 静音 · YouTube · Netflix · 输入源 · 电源**
+
+绑定方式是录制一个键盘组合，遥控器按下时派发同一组合。
+
+### 弹窗导航
+
+有问答弹窗时，上下键在**选项 → 自定义输入框 → 页码按钮 → 跳过/提交按钮**之间移动高亮
+（蓝色描边），两端循环。左右键在横排按钮内切换。OK 点击当前高亮项。
+
+这不是插件另起的一套规则：OK 在选项上就是 `.click()`，DSH 自己的单选前进、多选切换、
+空答案拒绝等逻辑原样生效。
+
+## 配置
+
+配置文件随 profile 走：
 
 ```
 ~/.dsh/profiles/<profile>/g9n9n-remote/config.json
 ```
 
-例如 Web 版本就是 `~/.dsh/profiles/web/g9n9n-remote/config.json`。
+Web 版本即 `~/.dsh/profiles/web/g9n9n-remote/config.json`。
 
-```json
-{
-  "allow": [
-    "input[aria-label='搜索会话']",
-    "#some-panel textarea",
-    "[data-some-card] input"
-  ],
-  "disable": ["dialog"]
-}
-```
+| 字段 | 作用 |
+| --- | --- |
+| `allow` | 额外允许出现浮动麦克风的 CSS 选择器列表 |
+| `disable` | 明确禁用的位置 |
+| `triggers` | 自定义触发键 |
+| `submit` | 提交触发键 |
+| `settingsPage` | 是否显示设置页 |
+| `remote` | 选定的遥控器蓝牙地址；只有一只时自动写入 |
 
-- `allow`：CSS 选择器列表。命中输入框本身**或它的任一祖先**即生效；写法错误的选择器会被忽略，不会影响其它输入框。
-- `disable`：关闭内置位置，可选值为 `question-card`、`dialog`、`shortcuts`。官方对话输入框不在可关闭范围内。
-- 修改文件后**刷新页面**即可生效，无需重新构建或重启。
-
-## 自定义触发键
-
-官方快捷键在部分环境里只放行很少的组合（例如当前 Web 客户端在 Linux 上只有 `Ctrl+/`、`Ctrl+Shift+,`、`Ctrl+Shift+.` 三组）。想要别的组合、鼠标侧键或媒体键，用配置文件里的 `triggers`：
-
-```json
-{
-  "triggers": ["Ctrl+Shift+Space", "Mouse:Back", "MediaPlayPause"],
-  "submit": ["Ctrl+Shift+Enter", "Mouse:Forward"]
-}
-```
-
-- `triggers`：开始/停止录音；
-- `submit`：**等同按回车**——向当前输入框派发一次 `Enter`，把内容提交出去（提问卡片、重命名、对话框、对话输入框都适用）；录音进行中不动作。
-
-两者都是**任意可捕获的键**：键盘组合、鼠标侧键、媒体键，遥控器编程后发出的键也能用。页面里点「录制按键」直接捕获即可。
-
-- 写法：`修饰键+键`（`Ctrl` / `Alt` / `Shift` / `Meta`）、`Mouse:Back` / `Mouse:Forward`、`MediaPlayPause` 这类媒体键名；
-- 单独的字母、数字会被忽略（否则打字就会触发）；`F1–F24` 与媒体键可以不带修饰键；
-- 与官方快捷键**并存**：录音中按下，两者都是"停止"。
-
-「设置」里默认有一页「语音输入」；把 `settingsPage` 写成 `false` 可以彻底不显示它。页面里点「录制按键」直接按键录入、删除已有触发键。页面里的改动保存在客户端本地存储，配置文件里的 `triggers` 只作为初始值。
-
-页面内点「关闭此设置页」会隐藏该页；**再次显示需要修改配置文件**（任意改动都会更新 revision），或清除客户端本地存储里的 `dsh.g9n9n-remote.settings-closed:<profile>`。
-
-注意：
-
-- 被运行环境先占用的组合（`Ctrl+T/W/N`、`Ctrl+Tab`、`F11`、`F12` 等）到不了页面，配了也不会触发；
-- 触发器命中时会 `preventDefault + stopPropagation`，意味着**该组合在页面内不再传给其它处理者**（终端、编辑器、官方快捷键）；这是有意为之，否则一次按键会同时触发两套逻辑；
-- 页面里删掉全部触发键后会保存一个空列表，配置文件里的 `triggers` 从此不再生效——想回到配置值，清除客户端本地存储里的 `dsh.g9n9n-remote.triggers`。
-
-## 定位规则
-
-插件按以下条件识别输入框，不使用 id 或类名：
-
-- `<input>` 且 `type` 为 `text`、`search`、`url`、`tel`、`email`；
-- `<textarea>`；
-- `contenteditable` 编辑器的根节点；
-- 排除 `disabled`、`readOnly`、隐藏或尺寸过小的元素；
-- 官方对话输入框内部一律排除。
-
-## 交互
-
-- 点击麦克风开始录音，再点停止键转写；
-- 文本**插入到光标处**，这正是用户正在输入的位置；若字段内容被整体选中，则先折叠到选区末尾再插入，因此不会覆盖已有内容；
-- 录音期间普通输入框的文字与占位符会暂时隐藏，停止后恢复；
-- 快捷键命令「任意输入框语音输入」默认不绑定键位，在「设置 → 快捷键」里自行设置；录音中按下它会停止录音。
-
-## 配置文件失效时
-
-文件缺失、不可解析、或宿主未提供配置路由时，`allow` 视为空：所有未标记的普通输入框都不出现麦克风，内置位置不受影响。
-
+文件缺失或不可解析时按空处理：只有内置位置生效，不会报错。
 ## 开发
 
 ```bash
 npm install          # 只装 devDependencies（typescript）
 npm run vendor       # 从本机官方包复制 UI 源码到 src/vendor（显式、可审、带哈希）
 npm run build        # 产出 client.js（不读官方包，只编译本仓库源码）
-npm run typecheck    # tsc --noEmit，0 错误
+npm run typecheck    # tsc --noEmit
 npm test             # 逐个跑 tests/*.test.mjs
 npm run check-vendor # 校验 vendored 代码与本机官方包是否一致
 npm run check-build  # 校验 client.js 与源码一致（防止改了没重建）
-npm run verify       # 以上几项串起来，CI 跑的就是它
+npm run verify       # 以上串起来，CI 跑的就是它
 ```
 
+改了 `src/` 或 `host/` 之后**必须** `npm run build` 再刷新页面，
+`check-build` 会在 `verify` 里拦住忘记重建的情况。
+
+改 `host/` 或 `index.js` 属于宿主侧代码，**需要重启 DSH 进程**才生效，刷新页面不够。
+
+## 项目结构
+
+两半，各跑在一个进程里，只通过 HTTP 与一条 SSE 通信：
+
+```
+index.js              宿主入口：注册路由、拉起两条链路
+client.js             浏览器入口（构建产物，勿手改）
+
+host/                 宿主侧（Node）
+├── core/             会话状态机（voice-session）与按键折边（key-source）
+├── devices/          协议与解码：atvv / adpcm / wav / frame-classifier / g9n9n
+├── platform/         ★ 平台扩展点
+│   ├── backend.ts      契约：Backend / AccessState / KeyTransport
+│   ├── index.ts        按目录名发现平台，不含任何平台名字
+│   └── linux/          Linux 实现
+├── config.mjs        profile 工作目录与配置读写
+├── events.ts         SSE 事件中心
+└── latest-capture.ts 最近一次采集的槽位
+
+shared/protocol.ts    两边共用的唯一契约：HostEvent 及其解析
+
+src/                  浏览器侧（React）
+├── core/             组合根与基础设施（client / config / locales / scope …）
+├── remote/           遥控器领域（听写、按键、绑定、连发、弹窗导航）
+├── input/            输入目标与插入（targets / insertion / selectors …）
+├── dsh/              DSH 适配（官方组件注入面、语音服务、快捷键）
+├── surface/          几何计算（placement）
+├── floating/         浮动麦克风控件
+├── settings/         设置页
+├── trigger/          触发器表达式与引擎
+├── components/       提示条与错误边界
+└── vendor/           官方 UI 的逐字复制件与来源清单，只读
+```
+
+### 三条设计约束
+
+重构时刻意维持的性质，改动时请一并维持：
+
+1. **平台契约由编译器强制。** `Backend` 在 `host/platform/backend.ts` 定义一次，
+   每个平台实现标注返回类型。签名漂移会编译失败，而不是在某个调用点才崩。
+
+2. **资源必须有主。** 拿到的每样东西（监听器、定时器、DOM 节点）都要能被收回，
+   重复收回不出错。徽标、卡片游标都按这条做——它们都曾因「显示过就再也关不掉」出过问题。
+
+3. **链路状态要能上报。** 传输层必须告诉上层「我结束了」。遥控器休眠会关闭设备节点，
+   这是常态不是错误；听不到这一点的代码会一直坐在死句柄上。
+
+## 扩展新平台
+
+平台层按**目录名自动发现**：`loadBackend()` 会去找 `host/platform/<platform>/index.ts`，
+导出 `create()` 即可。**不需要改动任何已有文件**——这是开闭原则在这里的落点。
+
+```
+host/platform/
+├── backend.ts     契约，所有平台共用
+├── index.ts       发现逻辑，无平台名字
+├── linux/         ✅ 已完成
+├── darwin/        ⬜ 待实现
+└── win32/         ⬜ 待实现
+```
+
+实现一个平台就是新建一个目录，提供四样东西：
+
+| 成员 | 职责 |
+| --- | --- |
+| `openVoice(address, { onFrame })` | ATVV 语音传输，音频帧与控制帧都要转发 |
+| `openKeys(address, { onReport })` | HID 原始报告，必须带 `ended` 信号 |
+| `access(address?)` | 权限探测，返回 `AccessState` |
+| `list()` / `choose()` | 设备发现与选择 |
+
+**详细的移植指引见 [docs/platform-support.md](docs/platform-support.md)**，
+里面有每个平台的坑：macOS 需要描述文件才能拿到短报文、Windows 用 HID API 通常无需提权，
+以及完成后的自检清单。
+
+分支约定：各平台在自己的分支上开发（`platform/linux`、`platform/win32`、`platform/darwin`），
+最终合回 `master`。
 ## 官方代码的复用
 
-界面来自官方语音插件，但**不再在构建时读取官方包**：`npm run vendor` 把用到的 13 个文件复制到 `src/vendor/voice-input/`，并把上游版本与每文件 sha256 写进 `PROVENANCE.json`。构建只编译本仓库源码，任何机器可复现。
+浮动麦克风界面来自官方语音插件，但**构建时不读官方包**：`npm run vendor` 把用到的
+13 个文件复制到 `src/vendor/voice-input/`，并把上游版本与每文件 sha256 写进 `src/vendor/voice-input/PROVENANCE.json`。
+构建只编译本仓库源码，任何机器可复现。
 
-判断「要不要更新插件」用**代码哈希**，不用版本号（DSH 一周一版，版本变了不代表这些文件变了）：
+判断「要不要更新」用**代码哈希**，不用版本号（DSH 一周一版，版本变了不代表这些文件变了）：
 
 | 状态 | 判据 | 表现 |
 |---|---|---|
 | match | 本机官方包哈希 == 构建时哈希 | 正常运行 |
-| mismatch | 两者不同 | **照常可用**，麦克风旁出现小圆点，设置页顶部黄色提示条，控制台一条 warn |
+| mismatch | 两者不同 | 照常可用，麦克风旁出现小圆点，设置页黄色提示条 |
 | unknown | 宿主读不到官方包 | 照常可用，设置页灰色提示 |
-| broken | 官方组件与当前副本不兼容，渲染抛错 | 浮动控件停用（错误边界接管），设置页红色提示 |
+| broken | 官方组件与当前副本不兼容 | 浮动控件停用，设置页红色提示 |
 
-遇到 mismatch 的更新流程：
+遇到 mismatch：
 
 ```bash
-npm run vendor        # 复制新代码，打印逐文件 diff
-npm run verify        # 含 check-vendor，不一致会红
-npm run build         # 重新产出 client.js
+npm run vendor   # 复制新代码，打印逐文件 diff
+npm run verify   # 含 check-vendor，不一致会红
+npm run build    # 重新产出 client.js
 ```
 
-### 结构
+## 已知限制
 
-| 路径 | 职责 |
-|---|---|
-| `index.js`、`host/config.mjs` | 宿主半边：profile 工作目录、配置路由、revision |
-| `src/client.ts` | 装配：locale、样式、槽位、快捷键、触发器、设置页 |
-| `src/face.ts` | 交给官方组件的注入面（录音、转写、导航） |
-| `src/locales.ts` | 命令名与设置页文案（扁平键） |
-| `src/diagnostics.ts` | `window.__g9n9nRemote` 的唯一写入点 |
-| `src/config.ts` | 配置类型、解析、拉取 |
-| `src/storage.ts` | 本地存储（带版本，迁移旧的裸数组） |
-| `src/policy.ts` | 谁可见 |
-| `src/surfaces.ts` | 表面识别与聚焦解析 |
-| `src/placement.ts` | 几何：停靠与字段布局 |
-| `src/activate.ts` | 唯一的“录音中=停 / 否则开录”决策 |
-| `src/floating/use-surface-control.ts` | 控件的状态与同步 |
-| `src/floating/view.ts` | 只负责渲染 portal |
-| `src/settings/section.ts`、`styles.ts` | 设置页的行为与排版 |
-| `src/vendor/` | 官方 UI 的逐字复制件与来源清单，只读 |
-| `src/guard.ts`、`src/stale.ts` | 官方代码一致性判定与共享状态 |
-| `src/components/` | 提示条与错误边界 |
-| `shared/` | 构建、宿主与校验脚本共用的哈希与文件清单 |
-| `src/trigger/expression.ts` | 触发器表达式的解析与匹配（纯函数） |
-| `src/trigger/engine.ts` | 捕获阶段的键盘/鼠标监听 |
-| `src/targets.ts`、`src/controls.ts`、`src/speech.ts`、`src/recording.ts` | 输入框识别与写入、控件状态契约、语音服务、录音 |
+- **仅 Linux**。Windows / macOS 后端未实现，但入口已留好。
+- **不分片、不做续流**：该批次固件约 60 秒静默断流且忽略保活，断流即结束并提示，已收到的内容照常转写。
+- **不自动提交**：文字只插入输入框，提交始终由你决定。
+- **语音键**（`0x00cd`）不进 usage 表：按下它时固件会顺带把之前按住的键标记为松开。
 
 ## 许可证
 
 本项目以 **Apache License 2.0** 授权，全文见 [LICENSE](LICENSE)。
-
-`src/vendor/voice-input/` 是 DSH 官方语音组件（`@deepseek-ai/dsh-experimental-client-ui-voice-input`）的逐字复制件，仍按上游的 **MIT** 许可使用；许可原文保留在 `src/vendor/voice-input/LICENSE`，归属说明见 [NOTICE](NOTICE)。

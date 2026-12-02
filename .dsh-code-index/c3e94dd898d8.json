@@ -1,7 +1,7 @@
 {
   "schemaVersion": 5,
   "root": "/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote",
-  "generatedAt": 1796218623302,
+  "generatedAt": 1796218730965,
   "files": [
     {
       "path": "build.mjs",
@@ -26494,7 +26494,7 @@
     {
       "path": "tests/host-apply.test.mjs",
       "lang": "javascript",
-      "mtimeMs": 1796214247651.0107,
+      "mtimeMs": 1796218730770.97,
       "symbols": [
         {
           "name": "{ apply, inject }",
@@ -26547,8 +26547,8 @@
         {
           "name": "skipped",
           "kind": "variable",
-          "line": 57,
-          "endLine": 57,
+          "line": 58,
+          "endLine": 58,
           "exported": false,
           "signature": "skipped",
           "file": "tests/host-apply.test.mjs",
@@ -26708,197 +26708,204 @@
           "qualifier": "assert"
         },
         {
-          "name": "ok",
+          "name": "equal",
           "line": 34,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "ok",
+          "line": 35,
           "from": "",
           "fromId": null,
           "qualifier": null
         },
         {
           "name": "join",
-          "line": 36,
+          "line": 37,
           "from": "",
           "fromId": null,
           "qualifier": null
         },
         {
           "name": "deepEqual",
-          "line": 37,
+          "line": 38,
           "from": "",
           "fromId": null,
           "qualifier": "assert"
         },
         {
           "name": "parse",
-          "line": 37,
+          "line": 38,
           "from": "",
           "fromId": null,
           "qualifier": "JSON"
         },
         {
           "name": "readFileSync",
-          "line": 37,
-          "from": "",
-          "fromId": null,
-          "qualifier": null
-        },
-        {
-          "name": "ok",
           "line": 38,
           "from": "",
           "fromId": null,
           "qualifier": null
         },
         {
+          "name": "ok",
+          "line": 39,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
           "name": "resource",
-          "line": 40,
+          "line": 41,
           "from": "",
           "fromId": null,
           "qualifier": "routes[0]"
         },
         {
           "name": "equal",
-          "line": 41,
+          "line": 42,
           "from": "",
           "fromId": null,
           "qualifier": "assert"
         },
         {
           "name": "get",
-          "line": 41,
+          "line": 42,
           "from": "",
           "fromId": null,
           "qualifier": "empty.headers"
         },
         {
           "name": "json",
-          "line": 42,
+          "line": 43,
           "from": "",
           "fromId": null,
           "qualifier": "empty"
         },
         {
           "name": "equal",
-          "line": 43,
-          "from": "",
-          "fromId": null,
-          "qualifier": "assert"
-        },
-        {
-          "name": "ok",
           "line": 44,
           "from": "",
           "fromId": null,
           "qualifier": "assert"
         },
         {
-          "name": "equal",
+          "name": "ok",
           "line": 45,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "equal",
+          "line": 46,
           "from": "",
           "fromId": null,
           "qualifier": "assert"
         },
         {
           "name": "pop",
-          "line": 45,
+          "line": 46,
           "from": "",
           "fromId": null,
           "qualifier": "root.split('/')"
         },
         {
           "name": "split",
-          "line": 45,
+          "line": 46,
           "from": "",
           "fromId": null,
           "qualifier": "root"
         },
         {
           "name": "ok",
-          "line": 46,
+          "line": 47,
           "from": "",
           "fromId": null,
           "qualifier": null
         },
         {
           "name": "writeFileSync",
-          "line": 48,
+          "line": 49,
           "from": "",
           "fromId": null,
           "qualifier": null
         },
         {
           "name": "json",
-          "line": 49,
+          "line": 50,
           "from": "",
           "fromId": null,
           "qualifier": "(await routes[0].resource())"
         },
         {
           "name": "resource",
-          "line": 49,
+          "line": 50,
           "from": "",
           "fromId": null,
           "qualifier": "routes[0]"
         },
         {
           "name": "equal",
-          "line": 50,
-          "from": "",
-          "fromId": null,
-          "qualifier": "assert"
-        },
-        {
-          "name": "notEqual",
           "line": 51,
           "from": "",
           "fromId": null,
           "qualifier": "assert"
         },
         {
-          "name": "ok",
+          "name": "notEqual",
           "line": 52,
-          "from": "",
-          "fromId": null,
-          "qualifier": null
-        },
-        {
-          "name": "rmSync",
-          "line": 54,
-          "from": "",
-          "fromId": null,
-          "qualifier": null
-        },
-        {
-          "name": "apply",
-          "line": 58,
-          "from": "",
-          "fromId": null,
-          "qualifier": null
-        },
-        {
-          "name": "push",
-          "line": 58,
-          "from": "",
-          "fromId": null,
-          "qualifier": "skipped"
-        },
-        {
-          "name": "equal",
-          "line": 59,
           "from": "",
           "fromId": null,
           "qualifier": "assert"
         },
         {
           "name": "ok",
+          "line": 53,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "rmSync",
+          "line": 55,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "apply",
+          "line": 59,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "push",
+          "line": 59,
+          "from": "",
+          "fromId": null,
+          "qualifier": "skipped"
+        },
+        {
+          "name": "equal",
           "line": 60,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "ok",
+          "line": 61,
           "from": "",
           "fromId": null,
           "qualifier": null
         },
         {
           "name": "log",
-          "line": 62,
+          "line": 63,
           "from": "",
           "fromId": null,
           "qualifier": "console"
@@ -36024,6 +36031,34 @@
           "signature": "zh",
           "file": "types/globals.d.ts",
           "id": "sym:v1:types%2Fglobals.d.ts#owner:zh@1",
+          "scope": [],
+          "ordinal": 1
+        }
+      ],
+      "imports": [],
+      "importDetails": [],
+      "calls": [],
+      "diagnostic": {
+        "status": "parsed",
+        "errorCount": 0,
+        "missingCount": 0,
+        "issues": []
+      }
+    },
+    {
+      "path": "types/node-globals.d.ts",
+      "lang": "typescript",
+      "mtimeMs": 1796218637082.3118,
+      "symbols": [
+        {
+          "name": "Buffer",
+          "kind": "class",
+          "line": 13,
+          "endLine": 16,
+          "exported": false,
+          "signature": "Buffer",
+          "file": "types/node-globals.d.ts",
+          "id": "sym:v1:types%2Fnode-globals.d.ts#class:Buffer@1",
           "scope": [],
           "ordinal": 1
         }

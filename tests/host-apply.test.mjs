@@ -27,11 +27,12 @@ try {
     webServer: { register: route => { routes.push(route); return () => {} } },
   }
   apply(ctx)
-  assert.equal(effects, 1)
-  assert.equal(routes.length, 1)
+  assert.equal(effects, 2, 'the configuration route and the capture route')
+  assert.equal(routes.length, 2)
   assert.equal(routes[0].kind, 'exact')
   assert.equal(routes[0].path, '/g9n9n-remote/config.json')
-  ok('apply registers one exact route through an effect')
+  assert.equal(routes[1].path, '/g9n9n-remote/capture')
+  ok('apply registers the configuration and capture routes through effects')
 
   const file = join(root, 'g9n9n-remote', 'config.json')
   assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), { allow: [], disable: [], triggers: [], submit: [] })

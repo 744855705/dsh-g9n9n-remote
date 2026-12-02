@@ -1,7 +1,7 @@
 {
   "schemaVersion": 5,
   "root": "/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote",
-  "generatedAt": 1796220080702,
+  "generatedAt": 1796220400474,
   "files": [
     {
       "path": "build.mjs",
@@ -802,7 +802,7 @@
     {
       "path": "client.js",
       "lang": "javascript",
-      "mtimeMs": 1796220080468.7322,
+      "mtimeMs": 1796220400242.0183,
       "symbols": [
         {
           "name": "factory",

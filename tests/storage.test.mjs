@@ -10,7 +10,7 @@ globalThis.localStorage = {
   setItem: (key, value) => { store.set(key, value) },
 }
 
-const { closePage, isPageClosed, loadTriggerText, saveTriggerText } = await import('../src/storage.ts')
+const { closePage, isPageClosed, loadTriggerText, saveTriggerText } = await import('../src/core/storage.ts')
 
 let passed = 0
 function ok(name) {

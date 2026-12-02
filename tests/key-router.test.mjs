@@ -2,7 +2,7 @@
  * Reports are snapshots; the router turns them into edges, once each.
  */
 import assert from 'node:assert/strict'
-import { KeyRouter } from '../host/key-router.ts'
+import { KeySource as KeyRouter } from '../host/core/key-source.ts'
 
 const report = (...bytes) => Uint8Array.from(bytes)
 
@@ -42,4 +42,26 @@ assert.deepEqual(fresh.accept(report(0xff, 0xff)), [])
 assert.deepEqual([...fresh.heldKeys], [])
 console.log('ok 7 - an unknown usage produces nothing')
 
-console.log('\n7 assertions passed')
+// The BlueZ transport hands over the report id with the payload; the decoder
+// strips it only when its length proves one, so both shapes must agree.
+{
+  const withId = new KeyRouter()
+  const withoutId = new KeyRouter()
+  assert.deepEqual(withId.accept(report(0x02, 0x42, 0x00)), [{ kind: 'key', key: 'up', edge: 'down' }])
+  assert.deepEqual(withoutId.accept(report(0x42, 0x00)), [{ kind: 'key', key: 'up', edge: 'down' }])
+  assert.deepEqual(withId.accept(report(0x02, 0x00, 0x00)), [{ kind: 'key', key: 'up', edge: 'up' }])
+  assert.deepEqual(withoutId.accept(report(0x00, 0x00)), [{ kind: 'key', key: 'up', edge: 'up' }])
+  console.log('ok 8 - a report with and without its id decodes the same')
+}
+
+// Two reports arriving in the same millisecond are two snapshots, not a
+// repeat: the second one carries a genuinely different state.
+{
+  const burst = new KeyRouter()
+  assert.deepEqual(burst.accept(report(0x45, 0x00)), [{ kind: 'key', key: 'right', edge: 'down' }])
+  assert.deepEqual(burst.accept(report(0x00, 0x00)), [{ kind: 'key', key: 'right', edge: 'up' }])
+  assert.deepEqual(burst.accept(report(0x00, 0x00)), [], 'an idle repeat stays silent')
+  console.log('ok 9 - a burst of snapshots folds to one press and one release')
+}
+
+console.log('\n9 assertions passed')

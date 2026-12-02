@@ -6,6 +6,9 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+// The host opens a Bluetooth listener on start; this file inspects the wiring,
+// so it must not spawn one it would then have to tear down.
+process.env.G9N9N_NO_LISTENER = '1'
 const { apply, inject } = await import('../index.js')
 
 let passed = 0
@@ -27,12 +30,30 @@ try {
     webServer: { register: route => { routes.push(route); return () => {} } },
   }
   apply(ctx)
-  assert.equal(effects, 2, 'the configuration route and the capture route')
-  assert.equal(routes.length, 2)
+  assert.equal(effects, 6, 'five routes plus the remote mount, which is off here')
+  assert.equal(routes.length, 5)
   assert.equal(routes[0].kind, 'exact')
   assert.equal(routes[0].path, '/g9n9n-remote/config.json')
   assert.equal(routes[1].path, '/g9n9n-remote/capture')
-  ok('apply registers the configuration and capture routes through effects')
+  assert.equal(routes[2].path, '/g9n9n-remote/access')
+  assert.equal(routes[3].path, '/g9n9n-remote/devices')
+  assert.equal(routes[4].path, '/g9n9n-remote/events')
+  ok('apply registers the configuration, capture, access, devices and event routes')
+
+  // The access route forwards the backend's declaration, nothing else.
+  const access = await (await routes[2].resource()).json()
+  assert.equal(access.platform, process.platform)
+  assert.equal(typeof access.state, 'string', 'the state is a string the page can branch on')
+  // The state is measured, not assumed: on a machine without the udev rule the
+  // honest answer is "needs", and with it the answer is "ready".
+  assert.ok(['ready', 'needs', 'unsupported', 'unknown'].includes(access.state),
+    'the state is one the page can branch on')
+  if (process.platform === 'linux' && access.state === 'needs') {
+    assert.ok(typeof access.detail === 'string', 'a needed permission explains itself')
+    assert.ok(Array.isArray(access.steps) && access.steps.length > 0, 'and offers a step')
+    assert.ok(access.steps[0].command.includes('udev'), 'the step is the udev rule')
+  }
+  ok('the access route reports the measured state and its remedy')
 
   const file = join(root, 'g9n9n-remote', 'config.json')
   assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), { allow: [], disable: [], triggers: [], submit: [] })

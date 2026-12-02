@@ -8,7 +8,7 @@
  */
 import { createHash } from 'node:crypto'
 import { basename } from 'node:path'
-import { closeSync, mkdirSync, openSync, readFileSync, writeSync } from 'node:fs'
+import { closeSync, mkdirSync, openSync, readFileSync, writeFileSync, writeSync } from 'node:fs'
 import { join } from 'node:path'
 
 /** Directory created inside the profile. */
@@ -71,6 +71,45 @@ export function ensureConfigFile(profileDir) {
     if (error?.code !== 'EEXIST') throw error
   }
   return file
+}
+
+/**
+ * Read the remote this profile uses.
+ *
+ * The address is kept beside the page allowlist because it is the same kind of
+ * fact: a choice this profile made and expects to keep.
+ * @param profileDir - the profile directory.
+ * @returns the stored address, or null when none was chosen.
+ */
+export function readRemoteAddress(profileDir) {
+  try {
+    const body = JSON.parse(readFileSync(configPath(profileDir), 'utf8'))
+    const value = body?.remote
+    return typeof value === 'string' && value.trim() !== '' ? value.trim().toUpperCase() : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Remember which remote this profile uses.
+ *
+ * Written back into the same file rather than a second one: one place decides
+ * what this profile has chosen, and a reader never has to look in two.
+ * @param profileDir - the profile directory.
+ * @param address - the Bluetooth address, or null to clear the choice.
+ */
+export function writeRemoteAddress(profileDir, address) {
+  const file = ensureConfigFile(profileDir)
+  let body = {}
+  try {
+    body = JSON.parse(readFileSync(file, 'utf8'))
+  } catch {
+    // A file that cannot be parsed is replaced by a minimal one below.
+  }
+  if (address === null || address === '') delete body.remote
+  else body.remote = address.toUpperCase()
+  writeFileSync(file, `${JSON.stringify(body, null, 2)}\n`)
 }
 
 /**

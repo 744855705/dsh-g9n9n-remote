@@ -1,0 +1,133 @@
+/**
+ * The remote's recording badge.
+ *
+ * The page cannot see the remote's microphone: its audio never enters the
+ * browser, so the official capture row — which is driven by a MediaRecorder —
+ * has nothing to show. This is the one piece of feedback that tells the user
+ * the remote is listening; it draws nothing and captures nothing, so it cannot
+ * touch the system microphone the other path owns.
+ *
+ * The badge is owned here rather than by each caller. A badge that a caller had
+ * to remember to remove would eventually be left behind by a caller that was
+ * itself torn down mid-recording, and a leftover node would then make every later
+ * attempt believe a recording was already showing.
+ */
+
+/** Where the badge is placed: fixed, bottom centre, above the composer. */
+const STYLE = [
+  'position:fixed',
+  'left:50%',
+  'bottom:96px',
+  'transform:translateX(-50%)',
+  'z-index:2147483000',
+  'display:flex',
+  'align-items:center',
+  'gap:8px',
+  'padding:8px 14px',
+  'border-radius:999px',
+  'background:rgba(24,24,27,0.92)',
+  'color:#fff',
+  'font:500 13px/1.2 system-ui,sans-serif',
+  'box-shadow:0 6px 20px rgba(0,0,0,0.28)',
+  'pointer-events:none',
+  'user-select:none',
+].join(';')
+
+/** The pulsing dot, keyed on its own animation so a second mount cannot stack. */
+const KEYFRAMES = 'g9n9n-remote-recording'
+
+/** The element id, which is also what makes a second mount findable. */
+const ID = 'g9n9n-remote-recording'
+
+/** Which phase the badge is describing. */
+export type BadgePhase = 'recording' | 'transcribing'
+
+/** Colour of the dot: red while listening, amber while recognising. */
+const DOT_COLOUR: Record<BadgePhase, string> = {
+  recording: '#ef4444',
+  transcribing: '#d29922',
+}
+
+/** The badge currently on screen, if any. */
+let mounted: { dot: HTMLElement; text: HTMLElement } | null = null
+
+/**
+ * Write the identity out once.
+ */
+function ensureStyle(): void {
+  if (document.getElementById('g9n9n-remote-recording-style') !== null) return
+  const style = document.createElement('style')
+  style.id = 'g9n9n-remote-recording-style'
+  style.textContent = `@keyframes ${KEYFRAMES}{0%,100%{opacity:1}50%{opacity:.25}}`
+  document.head.appendChild(style)
+}
+
+/**
+ * Show the badge, or update the one already showing.
+ *
+ * Calling this twice is not an error and does not stack: the second call changes
+ * the label and colour of the badge that exists, which is exactly what the
+ * transition from listening to recognising is. That idempotence is the point —
+ * the previous version returned a do-nothing remover when a badge was already
+ * mounted, so one that outlived its owner made the badge permanent.
+ * @param label - text to display, already translated.
+ * @param phase - whether the remote is still listening or the words are being
+ *   recognised; only the dot changes, so the two read as one continuous state.
+ * @returns a function that clears the badge; safe to call more than once.
+ */
+export function showRecording(label: string, phase: BadgePhase = 'recording'): () => void {
+  if (typeof document === 'undefined') return () => {}
+  ensureStyle()
+
+  if (mounted === null) {
+    const badge = document.createElement('div')
+    badge.id = ID
+    badge.setAttribute('role', 'status')
+    badge.setAttribute('aria-live', 'polite')
+    badge.setAttribute('style', STYLE)
+
+    const dot = document.createElement('span')
+    const text = document.createElement('span')
+    badge.append(dot, text)
+    document.body.appendChild(badge)
+    mounted = { dot, text }
+  }
+
+  const { dot, text } = mounted
+  dot.setAttribute('style', [
+    'width:8px',
+    'height:8px',
+    'border-radius:50%',
+    `background:${DOT_COLOUR[phase]}`,
+    `animation:${KEYFRAMES} 1.1s ease-in-out infinite`,
+  ].join(';'))
+  text.textContent = label
+
+  // Only this exact badge is removed. A remover handed out earlier must not tear
+  // down a badge that has since been re-shown, which is why the node is checked
+  // rather than a flag.
+  const own = mounted
+  let removed = false
+  return () => {
+    if (removed) return
+    removed = true
+    if (mounted !== own) return
+    mounted = null
+    // The badge is the dot's parent. Removing one level further would take the
+    // body with it, so the parent is named rather than walked to.
+    own.dot.parentElement?.remove()
+  }
+}
+
+/**
+ * Clear the badge without being handed a remover.
+ *
+ * Teardown paths need this: an effect being disposed knows a badge may be up but
+ * no longer holds the handle that was returned when it was shown.
+ */
+export function clearRecording(): void {
+  if (mounted === null) return
+  const own = mounted
+  mounted = null
+  own.dot.parentElement?.remove()
+}

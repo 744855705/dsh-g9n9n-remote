@@ -52,7 +52,7 @@ globalThis.Event = class {
 }
 globalThis.document = { activeElement: null, getSelection: () => null, createRange: () => ({}) }
 
-const { insertText } = await import('../src/targets.ts')
+const { insertText } = await import('../src/input/targets.ts')
 
 let passed = 0
 function ok(name) {

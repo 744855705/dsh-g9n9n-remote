@@ -2,7 +2,7 @@
  * Decoding the remote's report 2 and turning level snapshots into edges.
  */
 import assert from 'node:assert/strict'
-import { edgesOf, keysOf, KEYS, USAGE } from '../host/keys.ts'
+import { edgesOf, keysOf, KEYS, USAGE } from '../host/devices/g9n9n.ts'
 
 const report = (...bytes) => Uint8Array.from(bytes)
 

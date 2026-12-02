@@ -7,8 +7,8 @@ let settingsOpen = false
 globalThis.document = { querySelector: selector => (settingsOpen && selector.includes('settings') ? {} : null) }
 globalThis.HTMLElement = class {}
 
-const { isSurfaceVisible, POLICY_SELECTORS } = await import('../src/policy.ts')
-const { DEFAULT_CONFIG } = await import('../src/config.ts')
+const { isSurfaceVisible, POLICY_SELECTORS } = await import('../src/input/policy.ts')
+const { DEFAULT_CONFIG } = await import('../src/core/config.ts')
 
 let passed = 0
 function ok(name) {

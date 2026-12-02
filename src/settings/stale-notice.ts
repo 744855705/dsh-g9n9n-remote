@@ -5,8 +5,8 @@
  * the component that draws them should not own the wording.
  */
 import type { NoticeTone } from '../components/notice.ts'
-import { format } from '../locales.ts'
-import { isBlocked, verdictOf } from '../stale.ts'
+import { format } from '../core/locales.ts'
+import { isBlocked, verdictOf } from '../core/stale.ts'
 
 /**
  * Describe the official-code state, when it is worth mentioning.

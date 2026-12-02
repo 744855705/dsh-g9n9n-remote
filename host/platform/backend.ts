@@ -1,0 +1,148 @@
+/**
+ * The contract every platform implements.
+ *
+ * A platform is one directory under `platform/`, exporting a single `create()`
+ * that returns this interface. Nothing outside that directory knows which OS it
+ * is: the host asks for a backend, gets either one or null, and calls three
+ * methods. Adding a platform means adding a directory — no existing file is
+ * edited, which is the whole point of the shape.
+ *
+ * The type is not decoration. It is what makes the shape hold: an implementation
+ * that drifts from it fails to compile, which is how a transport for one OS can
+ * be added without anyone having to remember this file exists.
+ */
+
+/**
+ * What the user must do to make the remote reachable.
+ *
+ * The three platforms disagree about this in a way no shared code can paper
+ * over: Linux grants a udev rule, macOS grants Input Monitoring in System
+ * Settings, Windows usually grants nothing. So a platform states the answer and
+ * the settings page renders it verbatim.
+ */
+export interface AccessStep {
+  /** Sentence describing the step, shown above the command. */
+  readonly label: string
+  /**
+   * Shell command to run, when the fix is one.
+   *
+   * Absent when the fix is a switch in a settings window: inventing a command
+   * for a GUI toggle would send the user looking for something that does not
+   * exist.
+   */
+  readonly command?: string
+}
+
+/** What the settings page is told about this platform. */
+export interface AccessState {
+  /** `ready` when nothing stands in the way. */
+  readonly state: 'ready' | 'needs' | 'unsupported' | 'unknown'
+  /** Why it is not ready, in the platform's own terms. */
+  readonly detail?: string
+  /** The steps that make it ready, in order. */
+  readonly steps?: readonly AccessStep[]
+}
+
+/** One remote that the host has seen. */
+export interface Remote {
+  /** Bluetooth address, upper-case with colons. */
+  readonly address: string
+  /** The name the device reports, for a person to recognise. */
+  readonly name: string
+  /** The device node carrying its reports. */
+  readonly path: string
+}
+
+/** One open ATVV conversation. */
+export interface VoiceTransport {
+  /** Send one command frame to the remote. */
+  write(data: Uint8Array): boolean
+  /** Release the connection. */
+  close(): void
+}
+
+/**
+ * One open raw-report stream.
+ *
+ * `ended` is part of the contract rather than an implementation detail: a remote
+ * that sleeps closes its node, and a host that cannot hear that would read from a
+ * dead handle until it is restarted. Ending is normal here, so it is reported
+ * rather than thrown.
+ */
+export interface KeyTransport {
+  /** Where the reports come from, for diagnostics. */
+  readonly path: string
+  /** Resolves when the stream stops, for any reason. */
+  readonly ended: Promise<void>
+  /** Release the device. */
+  close(): void
+}
+
+/** What a platform must provide. */
+export interface Backend {
+  /** The OS this backend serves, as `process.platform` spells it. */
+  readonly platform: string
+  /**
+   * Open the audio transport.
+   * @param address - Bluetooth address of the remote.
+   * @param handlers - receives every notification, audio and control alike.
+   */
+  openVoice(
+    address: string,
+    handlers: { onFrame: (data: Uint8Array) => void },
+  ): Promise<VoiceTransport>
+  /**
+   * Open the key transport.
+   * @param address - Bluetooth address of the same remote.
+   * @param handlers - receives each raw report, report id included.
+   */
+  openKeys(
+    address: string,
+    handlers: { onReport: (data: Uint8Array) => void },
+  ): Promise<KeyTransport>
+  /**
+   * Report whether this account may reach the remote.
+   * @param address - the chosen remote, when one has been chosen.
+   */
+  access(address?: string | null): Promise<AccessState>
+  /** Every remote currently connected, for the settings page. */
+  list(): Remote[]
+  /**
+   * Which remote to use, given the last choice.
+   * @param chosen - the address last selected, if any.
+   * @returns the address to use, or null when a choice is needed.
+   */
+  choose(chosen: string | null | undefined): string | null
+}
+
+// ── Constructors a platform uses, so the vocabulary stays in one place ──────
+
+/** Nothing to do. */
+export const READY: AccessState = Object.freeze({ state: 'ready' })
+
+/**
+ * Build a state that asks the user to do something.
+ * @param detail - why it is not ready.
+ * @param steps - what makes it ready.
+ * @returns the state.
+ */
+export function needs(detail: string, steps: readonly AccessStep[]): AccessState {
+  return { state: 'needs', detail, steps }
+}
+
+/** Names a person recognises, so a platform does not have to spell its own. */
+const DISPLAY_NAME: Readonly<Record<string, string>> = Object.freeze({
+  darwin: 'macOS',
+  win32: 'Windows',
+  linux: 'Linux',
+})
+
+/**
+ * Describe a platform this build has no backend for.
+ * @param platform - the running platform.
+ * @returns the state the page renders.
+ */
+export function unsupported(platform: string): AccessState {
+  const name = DISPLAY_NAME[platform] ?? platform
+  return { state: 'unsupported', detail: `the ${name} backend is not implemented yet` }
+}

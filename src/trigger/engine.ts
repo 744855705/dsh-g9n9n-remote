@@ -2,7 +2,7 @@
  * The trigger engine: the one place that subscribes to keyboard and mouse
  * events, and hands a match to the shared activation.
  */
-import { note } from '../diagnostics.ts'
+import { note } from '../core/diagnostics.ts'
 import { matchesKey, matchesMouse, type Trigger } from './expression.ts'
 
 /** One set of triggers and the action a match runs. */
@@ -56,6 +56,10 @@ export function startTriggers(bindings: readonly TriggerBinding[]): () => void {
   }
   const onKeyDown = (event: KeyboardEvent): void => {
     if (event.repeat || event.isComposing) return
+    // The plugin's own synthetic keys must never match a binding: the page would
+    // be reacting to its own output, and a key bound to the combination it sends
+    // would start a capture that sends it again.
+    if ((event as KeyboardEvent & { g9n9nSynthetic?: boolean }).g9n9nSynthetic === true) return
     // AltGr reports ctrl+alt on Windows; it types a character, it is not a shortcut.
     if (event.getModifierState?.('AltGraph') === true) return
     dispatch(event as Event, trigger => matchesKey(trigger, event))

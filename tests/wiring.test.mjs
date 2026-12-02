@@ -133,7 +133,7 @@ ok('registers the floating microphone in shell.overlay')
 
 assert.equal(calls.shortcuts.length, 1)
 const command = calls.shortcuts[0]
-assert.equal(command.id, 'voice.anywhere.toggle')
+assert.equal(command.id, 'g9n9n.remote.toggle')
 assert.deepEqual([...command.regions], ['page', 'editable'])
 assert.ok(command.modals.includes('other') && command.modals.includes('sidebar'))
 assert.deepEqual(command.defaults, {}, 'the command must stay unbound')

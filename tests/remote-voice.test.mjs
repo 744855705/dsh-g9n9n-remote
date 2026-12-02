@@ -2,7 +2,7 @@
  * The remote dictation path: capture from the host, transcribe officially.
  */
 import assert from 'node:assert/strict'
-import { describeFailure, dictateFromRemote } from '../src/remote-voice.ts'
+import { describeFailure, dictateFromRemote } from '../src/remote/remote-voice.ts'
 
 const signal = new AbortController().signal
 

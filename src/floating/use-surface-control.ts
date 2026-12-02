@@ -7,12 +7,12 @@
  * without a renderer.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { floatingPhase, hasForeignRecording } from '../controls.ts'
-import { note } from '../diagnostics.ts'
-import { dockProbe, placementFor, type Placement } from '../placement.ts'
-import { findSurface } from '../surfaces.ts'
+import { floatingPhase, hasForeignRecording } from '../input/controls.ts'
+import { note } from '../core/diagnostics.ts'
+import { dockProbe, placementFor, type Placement } from '../surface/placement.ts'
+import { findSurface } from '../input/surfaces.ts'
 import { shouldReleaseSurface } from './surface-lifecycle.ts'
-import type { EditableKind } from '../targets.ts'
+import type { EditableKind } from '../input/targets.ts'
 
 /** How often the surface is re-resolved when no event fires. */
 const SYNC_MS = 300

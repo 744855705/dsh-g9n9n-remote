@@ -11,7 +11,7 @@ import assert from 'node:assert/strict'
 globalThis.window = { innerWidth: 1219, innerHeight: 800 }
 globalThis.HTMLElement = class {}
 
-const { dockBox, fieldBox, placementFor } = await import('../src/placement.ts')
+const { dockBox, fieldBox, placementFor } = await import('../src/surface/placement.ts')
 
 let passed = 0
 function ok(name) {

@@ -2,7 +2,7 @@
  * The official-code guard: a revision comparison, never a version comparison.
  */
 import assert from 'node:assert/strict'
-import { evaluateOfficial } from '../src/guard.ts'
+import { evaluateOfficial } from '../src/core/guard.ts'
 
 const BUILT = '0.2.3-alpha.2'
 

@@ -2,8 +2,8 @@
  * The state line the settings page shows: tone and text for every verdict.
  */
 import assert from 'node:assert/strict'
-import { format } from '../src/locales.ts'
-import { markBlocked, setVerdict } from '../src/stale.ts'
+import { format } from '../src/core/locales.ts'
+import { markBlocked, setVerdict } from '../src/core/stale.ts'
 import { staleNotice } from '../src/settings/stale-notice.ts'
 
 const t = key => ({

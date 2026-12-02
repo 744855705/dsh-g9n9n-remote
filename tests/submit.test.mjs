@@ -23,7 +23,7 @@ globalThis.KeyboardEvent = class {
 }
 globalThis.document = { activeElement: null, querySelector: () => null, querySelectorAll: () => [] }
 
-const { dispatchEnter, planSubmit, submitTarget } = await import('../src/submit.ts')
+const { dispatchEnter, planSubmit, submitTarget } = await import('../src/input/submit.ts')
 
 let passed = 0
 function ok(name) {

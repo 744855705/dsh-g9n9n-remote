@@ -1,18 +1,22 @@
 /**
  * The plugin's own settings page.
  *
- * It exists to record triggers, nothing else: the configuration file stays the
- * single place that decides where dictation may happen, so this page can never
- * become a second, silently divergent policy editor.
+ * The page is the remote: a drawing whose keys are the controls, an inspector
+ * that explains whichever key is selected, the one permission the platform may
+ * need, and the two trigger lists. Nothing here decides behaviour — the drawing
+ * selects, the inspector edits, and the host owns the rest.
  */
 import { createElement as h, useEffect, useState } from 'react'
 import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
-import { setCapturing as setGlobalCapturing } from '../capture-state.ts'
-import { currentConfig } from '../config.ts'
-import { closePage, loadSubmitText, loadTriggerText, loadVoiceMode, saveSubmitText, saveTriggerText, saveVoiceMode } from '../storage.ts'
+import { setCapturing as setGlobalCapturing } from '../core/capture-state.ts'
+import { currentConfig } from '../core/config.ts'
+import { loadSubmitText, loadTriggerText, saveSubmitText, saveTriggerText } from '../core/storage.ts'
 import { expressionOf } from '../trigger/expression.ts'
 import { Notice } from '../components/notice.ts'
-import { RemoteBlock } from './remote-block.ts'
+import { AccessBlock } from './access-block.ts'
+import { DeviceBlock } from './device-block.ts'
+import { KeyInspector } from './key-inspector.ts'
+import { RemoteMap } from './remote-map.ts'
 import { versionRows } from './version-rows.ts'
 import { staleNotice } from './stale-notice.ts'
 import { STYLE } from './styles.ts'
@@ -22,6 +26,15 @@ type Column = 'voice' | 'submit'
 
 /** Same-tab signal: `storage` only reaches other tabs, so the engine needs this. */
 const TRIGGERS_CHANGED = 'g9n9n-remote:triggers'
+
+/** Locale key naming each key the drawing can select. */
+const KEY_NAME: Record<string, string> = {
+  up: 'settings.keyUp', down: 'settings.keyDown', left: 'settings.keyLeft', right: 'settings.keyRight',
+  ok: 'settings.keyOk', back: 'settings.keyBack', voice: 'settings.keyVoice', ring: 'settings.keyRing',
+  home: 'settings.key.home', mute: 'settings.key.mute', youtube: 'settings.key.youtube',
+  netflix: 'settings.key.netflix', power: 'settings.key.power', input: 'settings.key.input',
+  volume_up: 'settings.keyVolumeUp', volume_down: 'settings.keyVolumeDown',
+}
 
 /**
  * Tell the running engine that a list changed.
@@ -36,7 +49,7 @@ function announceChange(): void {
 
 /**
  * Render one editable trigger list.
- * @param props - translator, copy, values and the three callbacks.
+ * @param props - translator, copy, values and callbacks.
  * @returns the column.
  */
 function TriggerColumn(props: any) {
@@ -55,17 +68,17 @@ function TriggerColumn(props: any) {
 }
 
 /**
- * Render the trigger editor.
- * @param props - translator, profile name, and the callback that removes the page.
+ * Render the settings page.
+ * @param props - translator, profile name.
  * @returns the section body.
  */
 export function SettingsSection(props: any) {
-  const { t, profile, onClose } = props
+  const { t } = props
   const [voice, setVoice] = useState<string[]>(() => loadTriggerText(currentConfig().triggers))
   const [submit, setSubmit] = useState<string[]>(() => loadSubmitText(currentConfig().submit))
   const [capturing, setCapturing] = useState<Column | null>(null)
   const [message, setMessage] = useState('')
-  const [mode, setMode] = useState<'hold' | 'toggle'>(() => loadVoiceMode())
+  const [selected, setSelected] = useState('ok')
 
   useEffect(() => {
     if (capturing === null) return undefined
@@ -121,26 +134,20 @@ export function SettingsSection(props: any) {
     setMessage('')
     setCapturing(current => (current === column ? null : column))
   }
-  const close = (): void => {
-    const config = currentConfig()
-    closePage(config.revision, profile ?? config.profile)
-    onClose?.()
-  }
 
   const notice = staleNotice(t)
+  const nameKey = KEY_NAME[selected]
 
   return h('div', { style: STYLE.page },
     notice === null ? null : h(Notice, notice),
-    h('div', { style: STYLE.list }, versionRows(t).map(row => h('div', { key: row.label, style: STYLE.row },
-      h('span', { style: STYLE.hint }, row.label),
-      h('code', null, row.value)))),
-    h('p', { style: STYLE.hint }, t('settings.hint')),
-    h(RemoteBlock, {
-      t,
-      connected: true,
-      mode,
-      onMode: (next: 'hold' | 'toggle') => { setMode(next); saveVoiceMode(next) },
-    }),
+
+    // The remote itself is the first thing on the page and the only control.
+    h(RemoteMap, { selected, onSelect: setSelected, t }),
+    h(KeyInspector, { t, selected, name: nameKey === undefined ? selected : t(nameKey) }),
+
+    h(DeviceBlock, { t }),
+    h(AccessBlock, { t }),
+
     h(TriggerColumn, {
       t,
       title: t('settings.voice'),
@@ -159,7 +166,12 @@ export function SettingsSection(props: any) {
       onToggle: () => toggle('submit'),
       onRemove: (value: string) => remove('submit', value),
     }),
-    h('div', { style: STYLE.actions },
-      h(Button, { variant: 'outline', onClick: close }, t('settings.close'))),
+
+    // Version rows stay at the bottom: they answer "which build is this?"
+    // during a field report, which is when the top of the page is unusable.
+    h('div', { style: STYLE.list }, versionRows(t).map(row => h('div', { key: row.label, style: STYLE.row },
+      h('span', { style: STYLE.hint }, row.label),
+      h('code', null, row.value)))),
+
     message === '' ? null : h('p', { style: STYLE.hint }, message))
 }

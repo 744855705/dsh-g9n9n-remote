@@ -55,7 +55,7 @@ globalThis.HTMLElement = FakeHTMLElement
 globalThis.HTMLInputElement = FakeInput
 globalThis.HTMLTextAreaElement = FakeTextArea
 
-const { classify } = await import('../src/targets.ts')
+const { classify } = await import('../src/input/targets.ts')
 
 const COMPOSER = '[data-composer-card]'
 const composer = new FakeElement('div', [COMPOSER])

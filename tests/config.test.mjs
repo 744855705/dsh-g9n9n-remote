@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict'
 
-const { DEFAULT_CONFIG, currentConfig, loadConfig, normalizeConfig, setConfig } = await import('../src/config.ts')
+const { DEFAULT_CONFIG, currentConfig, loadConfig, normalizeConfig, setConfig } = await import('../src/core/config.ts')
 
 let passed = 0
 function ok(name) {

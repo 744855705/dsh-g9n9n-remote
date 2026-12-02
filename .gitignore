@@ -6,3 +6,7 @@ node_modules/
 
 # playwright-cli run artifacts
 .playwright-cli/
+
+# dshwork task artifacts
+.dsh/
+.dsh-code-index/

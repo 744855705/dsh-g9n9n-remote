@@ -1,0 +1,98 @@
+/**
+ * Which remote this profile uses.
+ *
+ * One remote is the normal case, and the host adopts it without asking — a
+ * question with one possible answer is not worth a control. Two remotes of the
+ * same model are indistinguishable by anything but their address, so a list is
+ * the only honest way to pick one, and it appears only when there is a choice.
+ */
+import { createElement as h, useEffect, useState } from 'react'
+import { STYLE } from './styles.ts'
+
+/** Where the host lists and accepts the choice. */
+const DEVICES_URL = '/g9n9n-remote/devices'
+
+/** One connected remote. */
+interface Found {
+  readonly address: string
+  readonly name: string
+}
+
+/** What the host answers. */
+interface DevicesReply {
+  readonly available: readonly Found[]
+  readonly chosen: string | null
+}
+
+/**
+ * Read the connected remotes and the current choice.
+ * @returns the reply, or null when the host route is not mounted.
+ */
+async function readDevices(): Promise<DevicesReply | null> {
+  try {
+    const response = await fetch(DEVICES_URL, { cache: 'no-store' })
+    if (!response.ok) return null
+    return await response.json() as DevicesReply
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Render the remote selector.
+ * @param props - translator.
+ * @returns the block, or null when the host has no answer.
+ */
+export function DeviceBlock(props: { t: (key: string) => string }) {
+  const { t } = props
+  const [state, setState] = useState<DevicesReply | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const refresh = (): void => { void readDevices().then(setState) }
+  useEffect(() => { refresh() }, [])
+
+  if (state === null) return null
+
+  const choose = (address: string): void => {
+    setBusy(true)
+    void fetch(DEVICES_URL, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ address }),
+    })
+      .then(async (response) => { if (response.ok) setState(await response.json() as DevicesReply) })
+      .finally(() => { setBusy(false) })
+  }
+
+  const none = state.available.length === 0
+  const single = state.available.length === 1
+
+  return h('section', { style: STYLE.list },
+    h('div', { style: STYLE.row },
+      h('strong', null, t('settings.device')),
+      h('span', { style: STYLE.hint },
+        none ? t('settings.deviceNone')
+          : single ? t('settings.deviceOnly')
+            : t('settings.deviceMany'))),
+
+    // A list with one entry is not a choice, so a remote that is alone is
+    // reported as in use rather than offered as an option to be picked.
+    none || single ? null : h('select', {
+      value: state.chosen ?? '',
+      disabled: busy,
+      onChange: (event: { target: { value: string } }) => { choose(event.target.value) },
+      style: {
+        padding: '6px 8px', borderRadius: '6px', font: 'inherit',
+        background: 'transparent', color: 'inherit',
+        border: '1px solid rgba(128,128,128,0.4)',
+      },
+    },
+      state.chosen === null ? h('option', { value: '', disabled: true }, t('settings.deviceChoose')) : null,
+      ...state.available.map(found => h('option', { key: found.address, value: found.address },
+        `${found.name} · ${found.address}`))),
+
+    single
+      ? h('p', { style: STYLE.hint }, `${state.available[0].name} · ${state.available[0].address}`)
+      : null,
+  )
+}

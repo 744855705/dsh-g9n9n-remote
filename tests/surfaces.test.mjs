@@ -22,7 +22,7 @@ globalThis.HTMLTextAreaElement = class extends ElementStub {
 globalThis.window = { innerWidth: 1200, innerHeight: 800 }
 globalThis.document = { activeElement: null, querySelector: () => null, querySelectorAll: () => [] }
 
-const { findSurface } = await import('../src/surfaces.ts')
+const { findSurface } = await import('../src/input/surfaces.ts')
 
 let passed = 0
 function ok(name) {

@@ -3,7 +3,7 @@ window.__ModuleLoader__.load({
   factory(require) {
     var module = { exports: {} };
     var exports = module.exports;
-    const VOICE_ANYWHERE_CSS = ".UOoSYW_trigger {\n  flex: none;\n  width: 28px;\n  padding: 0;\n}\n\n.UOoSYW_triggerAnchor {\n  flex: none;\n  display: inline-flex;\n}\n\n.UOoSYW_captureRow {\n  align-items: center;\n  gap: 12px;\n  width: 100%;\n  min-width: 0;\n  min-height: 34px;\n  display: flex;\n}\n\n.UOoSYW_roundButton {\n  corner-shape: round;\n  background: var(--dsw-specific-selector);\n  border-radius: 50%;\n  flex: none;\n  width: 32px;\n  height: 32px;\n  padding: 0;\n}\n\n@media (hover: hover) {\n  .UOoSYW_roundButton:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover-solid);\n  }\n}\n\n.UOoSYW_waveform {\n  width: 0;\n  min-width: 24px;\n  height: 24px;\n  color: var(--dsw-alias-label-secondary);\n  flex: 1;\n  display: block;\n}\n\n.UOoSYW_activityMessage {\n  min-width: 0;\n  color: var(--dsw-alias-label-secondary);\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  flex: 1;\n  align-items: center;\n  gap: 8px;\n  font-size: 12px;\n  display: flex;\n  overflow: hidden;\n}\n\n.UOoSYW_inlineAction {\n  flex: none;\n}\n\n.UOoSYW_preparation {\n  border: .5px solid var(--dsw-alias-border-l1);\n  border-radius: 10px;\n  flex-direction: column;\n  gap: 10px;\n  margin: 12px 0;\n  padding: 14px;\n  font-size: 13px;\n  display: flex;\n}\n\n.UOoSYW_preparation p {\n  margin: 0;\n}\n\n.UOoSYW_preparationActions {\n  gap: 8px;\n  display: flex;\n}\n\n.UOoSYW_preparationActions:empty {\n  display: none;\n}\n\n.UOoSYW_preparationError {\n  color: var(--dsw-alias-state-error-primary);\n  overflow-wrap: anywhere;\n  font-size: 12px;\n}\n\n.UOoSYW_downloadFailure {\n  overflow-wrap: anywhere;\n  gap: 6px;\n  display: grid;\n}\n\n.UOoSYW_summaryRow {\n  flex-wrap: wrap;\n  gap: 4px;\n  height: auto;\n  min-height: 28px;\n}\n\n.UOoSYW_summaryTitle {\n  flex: 1;\n  min-width: 0;\n}\n\n.UOoSYW_metric {\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 12px;\n}\n\n.UOoSYW_selectionHint {\n  color: var(--dsw-alias-label-secondary);\n  flex-wrap: wrap;\n  gap: 4px 8px;\n  margin: 0;\n  font-size: 12px;\n  display: flex;\n}\n\n.UOoSYW_billing {\n  color: var(--dsw-alias-label-tertiary);\n  gap: 4px;\n  font-size: 12px;\n  display: grid;\n}\n\n.UOoSYW_link {\n  color: var(--dsw-alias-link);\n  justify-self: start;\n  text-decoration: none;\n}\n\n@media (hover: hover) {\n  .UOoSYW_link:hover {\n    text-decoration: underline;\n  }\n}\n\n.UOoSYW_progress {\n  width: 100%;\n  height: 6px;\n  accent-color: var(--dsw-alias-state-business-primary);\n}\n\n.UOoSYW_steps {\n  flex-direction: column;\n  gap: 14px;\n  margin: 0;\n  padding: 16px 0 2px;\n  list-style: none;\n  display: flex;\n}\n\n.UOoSYW_steps li {\n  align-items: flex-start;\n  gap: 10px;\n  line-height: 18px;\n  display: flex;\n}\n\n.UOoSYW_steps li > :first-child {\n  margin-top: 1px;\n}\n\n.UOoSYW_steps li[data-step-state=\"pending\"] {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.UOoSYW_stepBody {\n  flex: 1;\n  min-width: 0;\n}\n\n.UOoSYW_stepProgress {\n  flex-direction: column;\n  gap: 6px;\n  margin-top: 6px;\n  display: flex;\n}\n\n.UOoSYW_stepProgress small {\n  color: var(--dsw-alias-label-tertiary);\n  overflow-wrap: anywhere;\n  font-size: 11px;\n}\n\n.UOoSYW_preferences {\n  gap: 12px;\n  margin: 18px 0;\n  font-size: 13px;\n  display: grid;\n}\n\n.UOoSYW_deviceRow, .UOoSYW_preferences label, .UOoSYW_sourceChoice label {\n  grid-template-columns: 100px minmax(120px, 280px);\n  align-items: center;\n  gap: 12px;\n  display: grid;\n}\n\n.UOoSYW_preferences select, .UOoSYW_sourceChoice select {\n  border: .5px solid var(--dsw-alias-border-l1);\n  color: inherit;\n  font: inherit;\n  background: none;\n  border-radius: 6px;\n  padding: 6px 10px;\n}\n\n.UOoSYW_preferences select:disabled {\n  opacity: .5;\n  cursor: default;\n}\n\n.UOoSYW_sourceChoice {\n  gap: 6px;\n  display: grid;\n}\n\n.UOoSYW_preferences p {\n  margin: 0;\n}\n\n.UOoSYW_settingsCard {\n  border: .5px solid var(--dsw-alias-border-l1);\n  border-radius: 10px;\n  padding: 16px;\n  list-style: none;\n}\n\n.UOoSYW_settingsCard > p {\n  color: var(--dsw-alias-label-secondary);\n  margin: 8px 0 0;\n  font-size: 13px;\n}\n\n.UOoSYW_setupEstimate {\n  background: var(--dsw-alias-interactive-bg-hover);\n  color: var(--dsw-alias-label-secondary);\n  border-radius: 8px;\n  gap: 10px;\n  padding: 12px;\n  line-height: 1.6;\n  display: grid;\n}\n\n.UOoSYW_setupEstimate dl {\n  gap: 6px;\n  margin: 0;\n  display: grid;\n}\n\n.UOoSYW_setupEstimate dl > div {\n  grid-template-columns: 72px minmax(0, 1fr);\n  gap: 10px;\n  display: grid;\n}\n\n.UOoSYW_setupEstimate dt {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.UOoSYW_setupEstimate dd {\n  margin: 0;\n}\n\n.UOoSYW_setupEstimate small {\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 12px;\n}\n\n.UOoSYW_deviceField {\n  min-width: 0;\n  display: block;\n  position: relative;\n}\n\n.UOoSYW_deviceField select {\n  width: 100%;\n}\n\n.UOoSYW_deviceField select.UOoSYW_deviceSelectMeter {\n  padding-right: 72px;\n}\n\n.UOoSYW_deviceMeter {\n  pointer-events: none;\n  display: inline-flex;\n  position: absolute;\n  top: 50%;\n  right: 24px;\n  transform: translateY(-50%);\n}\n\n.UOoSYW_deviceError {\n  min-width: 0;\n  color: var(--dsw-alias-state-error-primary);\n  overflow-wrap: anywhere;\n  grid-column: 2;\n  font-size: 12px;\n}\n\n.UOoSYW_inputLevel {\n  flex: none;\n  align-items: center;\n  gap: 3px;\n  display: inline-flex;\n}\n\n.UOoSYW_inputLevel > span {\n  background: var(--dsw-alias-border-l1);\n  border-radius: 1px;\n  width: 3px;\n  height: 12px;\n}\n\n.UOoSYW_inputLevel > span[data-active=\"true\"] {\n  background: var(--dsw-alias-state-success-primary);\n}\n\n@media (width <= 480px) {\n  .UOoSYW_deviceRow, .UOoSYW_preferences label, .UOoSYW_sourceChoice label {\n    grid-template-columns: minmax(0, 1fr);\n    gap: 6px;\n  }\n\n  .UOoSYW_deviceError {\n    grid-column: 1;\n  }\n}\n";
+    const G9N9N_REMOTE_CSS = ".UOoSYW_trigger {\n  flex: none;\n  width: 28px;\n  padding: 0;\n}\n\n.UOoSYW_triggerAnchor {\n  flex: none;\n  display: inline-flex;\n}\n\n.UOoSYW_captureRow {\n  align-items: center;\n  gap: 12px;\n  width: 100%;\n  min-width: 0;\n  min-height: 34px;\n  display: flex;\n}\n\n.UOoSYW_roundButton {\n  corner-shape: round;\n  background: var(--dsw-specific-selector);\n  border-radius: 50%;\n  flex: none;\n  width: 32px;\n  height: 32px;\n  padding: 0;\n}\n\n@media (hover: hover) {\n  .UOoSYW_roundButton:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover-solid);\n  }\n}\n\n.UOoSYW_waveform {\n  width: 0;\n  min-width: 24px;\n  height: 24px;\n  color: var(--dsw-alias-label-secondary);\n  flex: 1;\n  display: block;\n}\n\n.UOoSYW_activityMessage {\n  min-width: 0;\n  color: var(--dsw-alias-label-secondary);\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  flex: 1;\n  align-items: center;\n  gap: 8px;\n  font-size: 12px;\n  display: flex;\n  overflow: hidden;\n}\n\n.UOoSYW_inlineAction {\n  flex: none;\n}\n\n.UOoSYW_preparation {\n  border: .5px solid var(--dsw-alias-border-l1);\n  border-radius: 10px;\n  flex-direction: column;\n  gap: 10px;\n  margin: 12px 0;\n  padding: 14px;\n  font-size: 13px;\n  display: flex;\n}\n\n.UOoSYW_preparation p {\n  margin: 0;\n}\n\n.UOoSYW_preparationActions {\n  gap: 8px;\n  display: flex;\n}\n\n.UOoSYW_preparationActions:empty {\n  display: none;\n}\n\n.UOoSYW_preparationError {\n  color: var(--dsw-alias-state-error-primary);\n  overflow-wrap: anywhere;\n  font-size: 12px;\n}\n\n.UOoSYW_downloadFailure {\n  overflow-wrap: anywhere;\n  gap: 6px;\n  display: grid;\n}\n\n.UOoSYW_summaryRow {\n  flex-wrap: wrap;\n  gap: 4px;\n  height: auto;\n  min-height: 28px;\n}\n\n.UOoSYW_summaryTitle {\n  flex: 1;\n  min-width: 0;\n}\n\n.UOoSYW_metric {\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 12px;\n}\n\n.UOoSYW_selectionHint {\n  color: var(--dsw-alias-label-secondary);\n  flex-wrap: wrap;\n  gap: 4px 8px;\n  margin: 0;\n  font-size: 12px;\n  display: flex;\n}\n\n.UOoSYW_billing {\n  color: var(--dsw-alias-label-tertiary);\n  gap: 4px;\n  font-size: 12px;\n  display: grid;\n}\n\n.UOoSYW_link {\n  color: var(--dsw-alias-link);\n  justify-self: start;\n  text-decoration: none;\n}\n\n@media (hover: hover) {\n  .UOoSYW_link:hover {\n    text-decoration: underline;\n  }\n}\n\n.UOoSYW_progress {\n  width: 100%;\n  height: 6px;\n  accent-color: var(--dsw-alias-state-business-primary);\n}\n\n.UOoSYW_steps {\n  flex-direction: column;\n  gap: 14px;\n  margin: 0;\n  padding: 16px 0 2px;\n  list-style: none;\n  display: flex;\n}\n\n.UOoSYW_steps li {\n  align-items: flex-start;\n  gap: 10px;\n  line-height: 18px;\n  display: flex;\n}\n\n.UOoSYW_steps li > :first-child {\n  margin-top: 1px;\n}\n\n.UOoSYW_steps li[data-step-state=\"pending\"] {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.UOoSYW_stepBody {\n  flex: 1;\n  min-width: 0;\n}\n\n.UOoSYW_stepProgress {\n  flex-direction: column;\n  gap: 6px;\n  margin-top: 6px;\n  display: flex;\n}\n\n.UOoSYW_stepProgress small {\n  color: var(--dsw-alias-label-tertiary);\n  overflow-wrap: anywhere;\n  font-size: 11px;\n}\n\n.UOoSYW_preferences {\n  gap: 12px;\n  margin: 18px 0;\n  font-size: 13px;\n  display: grid;\n}\n\n.UOoSYW_deviceRow, .UOoSYW_preferences label, .UOoSYW_sourceChoice label {\n  grid-template-columns: 100px minmax(120px, 280px);\n  align-items: center;\n  gap: 12px;\n  display: grid;\n}\n\n.UOoSYW_preferences select, .UOoSYW_sourceChoice select {\n  border: .5px solid var(--dsw-alias-border-l1);\n  color: inherit;\n  font: inherit;\n  background: none;\n  border-radius: 6px;\n  padding: 6px 10px;\n}\n\n.UOoSYW_preferences select:disabled {\n  opacity: .5;\n  cursor: default;\n}\n\n.UOoSYW_sourceChoice {\n  gap: 6px;\n  display: grid;\n}\n\n.UOoSYW_preferences p {\n  margin: 0;\n}\n\n.UOoSYW_settingsCard {\n  border: .5px solid var(--dsw-alias-border-l1);\n  border-radius: 10px;\n  padding: 16px;\n  list-style: none;\n}\n\n.UOoSYW_settingsCard > p {\n  color: var(--dsw-alias-label-secondary);\n  margin: 8px 0 0;\n  font-size: 13px;\n}\n\n.UOoSYW_setupEstimate {\n  background: var(--dsw-alias-interactive-bg-hover);\n  color: var(--dsw-alias-label-secondary);\n  border-radius: 8px;\n  gap: 10px;\n  padding: 12px;\n  line-height: 1.6;\n  display: grid;\n}\n\n.UOoSYW_setupEstimate dl {\n  gap: 6px;\n  margin: 0;\n  display: grid;\n}\n\n.UOoSYW_setupEstimate dl > div {\n  grid-template-columns: 72px minmax(0, 1fr);\n  gap: 10px;\n  display: grid;\n}\n\n.UOoSYW_setupEstimate dt {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.UOoSYW_setupEstimate dd {\n  margin: 0;\n}\n\n.UOoSYW_setupEstimate small {\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 12px;\n}\n\n.UOoSYW_deviceField {\n  min-width: 0;\n  display: block;\n  position: relative;\n}\n\n.UOoSYW_deviceField select {\n  width: 100%;\n}\n\n.UOoSYW_deviceField select.UOoSYW_deviceSelectMeter {\n  padding-right: 72px;\n}\n\n.UOoSYW_deviceMeter {\n  pointer-events: none;\n  display: inline-flex;\n  position: absolute;\n  top: 50%;\n  right: 24px;\n  transform: translateY(-50%);\n}\n\n.UOoSYW_deviceError {\n  min-width: 0;\n  color: var(--dsw-alias-state-error-primary);\n  overflow-wrap: anywhere;\n  grid-column: 2;\n  font-size: 12px;\n}\n\n.UOoSYW_inputLevel {\n  flex: none;\n  align-items: center;\n  gap: 3px;\n  display: inline-flex;\n}\n\n.UOoSYW_inputLevel > span {\n  background: var(--dsw-alias-border-l1);\n  border-radius: 1px;\n  width: 3px;\n  height: 12px;\n}\n\n.UOoSYW_inputLevel > span[data-active=\"true\"] {\n  background: var(--dsw-alias-state-success-primary);\n}\n\n@media (width <= 480px) {\n  .UOoSYW_deviceRow, .UOoSYW_preferences label, .UOoSYW_sourceChoice label {\n    grid-template-columns: minmax(0, 1fr);\n    gap: 6px;\n  }\n\n  .UOoSYW_deviceError {\n    grid-column: 1;\n  }\n}\n";
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 let react = require("react");
 let _deepseek_ai_dsh_client_store = require("@deepseek-ai/dsh-client-store");
@@ -15,17 +15,17 @@ let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-
 var _g9n9n_remote_build_default = {
 	"official": "0.2.3-alpha.3",
 	"officialHash": "5003e07f8ca6cdc92cb1647f0841173a7f491fb110071cf26a5e3bbfadca0884",
-	"builtAt": "2026-12-02T14:06:40.216Z",
+	"builtAt": "2026-12-02T22:41:45.618Z",
 	"engines": null,
 	"plugin": "0.2.3-alpha.3.0.2",
 	"basis": {
 		"version": "0.2.3-alpha.3",
 		"commit": "841f76d"
 	},
-	"srcHash": "6de520ab6e31070b"
+	"srcHash": "ddd07d12628d0bdf"
 };
 //#endregion
-//#region src/controls.ts
+//#region src/input/controls.ts
 /** The official microphone occupies this slot inside the composer card. */
 const COMPOSER_CONTAINER = "[data-composer-card] [data-slot=\"conversation.input.activity\"]";
 /** Our floating instance marks its portal root. */
@@ -96,7 +96,7 @@ function floatingPhase() {
 	return stateOf(document.querySelector(FLOATING_ROOT));
 }
 //#endregion
-//#region src/stale.ts
+//#region src/core/stale.ts
 let verdict = null;
 let blocked = false;
 /**
@@ -122,7 +122,7 @@ function isBlocked() {
 	return blocked;
 }
 //#endregion
-//#region src/diagnostics.ts
+//#region src/core/diagnostics.ts
 /**
 * The single writer of `window.__g9n9nRemote`.
 *
@@ -190,7 +190,7 @@ function withStale(value) {
 	};
 }
 //#endregion
-//#region src/selectors.ts
+//#region src/input/selectors.ts
 /**
 * The DOM markers this plugin keys on.
 *
@@ -211,7 +211,7 @@ const SELECTORS = {
 	marker: "[data-voice-input]"
 };
 //#endregion
-//#region src/config.ts
+//#region src/core/config.ts
 /** Configuration used when the file is missing, unreadable, or invalid. */
 const DEFAULT_CONFIG = {
 	allow: [],
@@ -280,7 +280,7 @@ async function loadConfig(fetchImpl = fetch) {
 	return current;
 }
 //#endregion
-//#region src/policy.ts
+//#region src/input/policy.ts
 /**
 * Whether a selector matches the element or one of its ancestors.
 * @param element - candidate editable.
@@ -311,7 +311,7 @@ function isSurfaceVisible(element, kind, config) {
 	return config.allow.some((selector) => matchesScope(element, selector));
 }
 //#endregion
-//#region src/targets.ts
+//#region src/input/targets.ts
 /** Input types that hold free text; numbers, dates, files and passwords are excluded on purpose. */
 const TEXT_INPUTS = new Set([
 	"text",
@@ -361,6 +361,24 @@ function classify(node) {
 	return null;
 }
 /**
+* Resolve the composer's input as a target.
+*
+* The composer is excluded from {@link classify} because its microphone is the
+* official one and this plugin must not place a second control there. That is a
+* rule about where the controller may appear, not about where dictated words
+* belong: a transcript from the remote is the user's speech and the composer is
+* where the user was typing. Resolving it separately keeps both true.
+* @returns the composer's editable, or null when it is not mounted.
+*/
+function composerField() {
+	const element = document.querySelector(SELECTORS.composerInput);
+	if (!(element instanceof HTMLElement)) return null;
+	return {
+		element,
+		kind: element.isContentEditable || element.closest("[contenteditable=\"true\"], [contenteditable=\"\"]") !== null ? "editor" : "field"
+	};
+}
+/**
 * Write dictated text into a target at its caret.
 * @param target - editable captured when recording started.
 * @param text - transcript.
@@ -383,10 +401,19 @@ function insertField(element, text) {
 	const setter = Object.getOwnPropertyDescriptor(prototype, "value")?.set;
 	if (setter === void 0) return false;
 	const current = element.value;
-	const next = current + (current.length > 0 && !/\s$/u.test(current) ? " " : "") + text;
+	const start = element.selectionStart;
+	const end = element.selectionEnd;
+	const hasCaret = typeof start === "number" && typeof end === "number";
+	const at = hasCaret && !(hasCaret && start !== end) ? start : current.length;
+	const before = current.slice(0, at);
+	const after = current.slice(at);
+	const lead = before.length > 0 && !/\s$/u.test(before) ? " " : "";
+	const trail = after.length > 0 && !/^\s/u.test(after) ? " " : "";
+	const inserted = lead + text + trail;
+	const next = before + inserted + after;
 	setter.call(element, next);
 	element.focus({ preventScroll: true });
-	const caret = next.length;
+	const caret = before.length + inserted.length;
 	try {
 		element.setSelectionRange(caret, caret);
 	} catch {}
@@ -405,7 +432,8 @@ function insertField(element, text) {
 function insertEditor(element, text) {
 	if (document.activeElement !== element) element.focus({ preventScroll: true });
 	const selection = document.getSelection();
-	if (selection !== null) {
+	const inside = selection !== null && selection.rangeCount > 0 && element.contains(selection.getRangeAt(0).endContainer);
+	if (selection !== null && !inside) {
 		const range = document.createRange();
 		range.selectNodeContents(element);
 		range.collapse(false);
@@ -460,7 +488,7 @@ function appendPlain(element, text) {
 	selection?.addRange(caret);
 }
 //#endregion
-//#region src/surfaces.ts
+//#region src/input/surfaces.ts
 /**
 * Which surface the current focus belongs to.
 *
@@ -568,7 +596,7 @@ function findSurface(config = currentConfig()) {
 	return null;
 }
 //#endregion
-//#region src/activate.ts
+//#region src/dsh/activate.ts
 /**
 * The one activation both triggers share.
 *
@@ -711,7 +739,7 @@ function planActivation(target) {
 	return null;
 }
 //#endregion
-//#region src/capture-state.ts
+//#region src/core/capture-state.ts
 /**
 * Whether the settings page is recording a trigger.
 *
@@ -731,7 +759,7 @@ function setCapturing(value) {
 	capturing = value;
 }
 //#endregion
-//#region src/guard.ts
+//#region src/core/guard.ts
 /**
 * Compare the running official client with this build.
 * @param signals - revision, release version, build version and the baseline.
@@ -774,7 +802,7 @@ function evaluateOfficial(signals) {
 	};
 }
 //#endregion
-//#region src/official-baseline.ts
+//#region src/core/official-baseline.ts
 /**
 * Where the official client's identity comes from, and where the baseline lives.
 *
@@ -826,7 +854,7 @@ function writeBaseline(baseline) {
 	} catch {}
 }
 //#endregion
-//#region src/face.ts
+//#region src/dsh/face.ts
 /** The bundle whose detail page hosts the setup guidance. */
 const VOICE_BUNDLE = "@deepseek-ai/dsh-experimental-voice-input-bundle";
 /**
@@ -1163,37 +1191,37 @@ function voiceGuidance(catalog, connected) {
 //#endregion
 //#region \0g9n9n-remote-css:/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
 var VoiceInput_module_default = {
-	"inlineAction": "UOoSYW_inlineAction",
-	"downloadFailure": "UOoSYW_downloadFailure",
-	"inputLevel": "UOoSYW_inputLevel",
-	"link": "UOoSYW_link",
-	"progress": "UOoSYW_progress",
-	"sourceChoice": "UOoSYW_sourceChoice",
-	"activityMessage": "UOoSYW_activityMessage",
-	"preparationActions": "UOoSYW_preparationActions",
-	"stepBody": "UOoSYW_stepBody",
-	"deviceField": "UOoSYW_deviceField",
-	"setupEstimate": "UOoSYW_setupEstimate",
-	"roundButton": "UOoSYW_roundButton",
-	"waveform": "UOoSYW_waveform",
 	"summaryTitle": "UOoSYW_summaryTitle",
-	"selectionHint": "UOoSYW_selectionHint",
-	"settingsCard": "UOoSYW_settingsCard",
-	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
-	"billing": "UOoSYW_billing",
-	"triggerAnchor": "UOoSYW_triggerAnchor",
-	"trigger": "UOoSYW_trigger",
-	"metric": "UOoSYW_metric",
-	"preparationError": "UOoSYW_preparationError",
-	"deviceMeter": "UOoSYW_deviceMeter",
+	"waveform": "UOoSYW_waveform",
+	"preparationActions": "UOoSYW_preparationActions",
+	"sourceChoice": "UOoSYW_sourceChoice",
 	"steps": "UOoSYW_steps",
 	"preparation": "UOoSYW_preparation",
-	"summaryRow": "UOoSYW_summaryRow",
-	"stepProgress": "UOoSYW_stepProgress",
-	"deviceError": "UOoSYW_deviceError",
-	"preferences": "UOoSYW_preferences",
 	"captureRow": "UOoSYW_captureRow",
-	"deviceRow": "UOoSYW_deviceRow"
+	"deviceMeter": "UOoSYW_deviceMeter",
+	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
+	"preferences": "UOoSYW_preferences",
+	"deviceError": "UOoSYW_deviceError",
+	"settingsCard": "UOoSYW_settingsCard",
+	"downloadFailure": "UOoSYW_downloadFailure",
+	"progress": "UOoSYW_progress",
+	"selectionHint": "UOoSYW_selectionHint",
+	"stepProgress": "UOoSYW_stepProgress",
+	"trigger": "UOoSYW_trigger",
+	"metric": "UOoSYW_metric",
+	"link": "UOoSYW_link",
+	"roundButton": "UOoSYW_roundButton",
+	"inlineAction": "UOoSYW_inlineAction",
+	"deviceField": "UOoSYW_deviceField",
+	"deviceRow": "UOoSYW_deviceRow",
+	"triggerAnchor": "UOoSYW_triggerAnchor",
+	"summaryRow": "UOoSYW_summaryRow",
+	"preparationError": "UOoSYW_preparationError",
+	"inputLevel": "UOoSYW_inputLevel",
+	"setupEstimate": "UOoSYW_setupEstimate",
+	"stepBody": "UOoSYW_stepBody",
+	"billing": "UOoSYW_billing",
+	"activityMessage": "UOoSYW_activityMessage"
 };
 //#endregion
 //#region src/vendor/voice-input/Waveform.tsx
@@ -1255,7 +1283,7 @@ const TITLE = {
 	"sign-in": "signInPrompt.title",
 	unavailable: "setupPrompt.unavailableTitle"
 };
-const BODY = {
+const BODY$1 = {
 	install: "setupPrompt.body",
 	"install-or-sign-in": "choicePrompt.body",
 	"sign-in": "signInPrompt.body",
@@ -1274,7 +1302,7 @@ function VoiceSetupDialog({ open, kind, onDismiss, onOpenDetails, onSignIn, onUs
 		title: t(TITLE[kind]),
 		closeLabel: t("cancel"),
 		onClose: onDismiss,
-		description: t(BODY[kind]),
+		description: t(BODY$1[kind]),
 		footer: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
 			kind === "sign-in" && onUseLocal !== void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.Button, {
 				variant: "ghost",
@@ -1644,7 +1672,7 @@ var ErrorBoundary = class extends react.Component {
 	}
 };
 //#endregion
-//#region src/insertion.ts
+//#region src/input/insertion.ts
 /**
 * Where a transcript lands, and what to do when the original target is gone.
 *
@@ -1654,16 +1682,24 @@ var ErrorBoundary = class extends react.Component {
 */
 /**
 * Resolve a target that exists right now.
-* @returns the focused editable, else the visible surface's field, else null.
+*
+* The caret is only one of three places words can belong, and the weakest: the
+* remote is used while the user is looking at the conversation, not necessarily
+* while they are typing in it. So the order is focus, then whatever surface is
+* on screen, then the composer itself — which is always mounted and is where a
+* reply goes. This mirrors how the shortcut resolves its target, so both
+* microphones land in the same place.
+* @returns the focused editable, the visible surface's field, or the composer.
 */
 function liveTarget() {
 	const focused = classify(document.activeElement);
 	if (focused !== null) return focused;
 	const surface = findSurface();
-	return surface === null ? null : {
+	if (surface !== null) return {
 		element: surface.field,
 		kind: surface.fieldKind
 	};
+	return composerField();
 }
 /**
 * Append a transcript, falling back to a live target.
@@ -1680,7 +1716,7 @@ function insertTranscript(text, span) {
 	return target !== null && insertText(target, text);
 }
 //#endregion
-//#region src/placement.ts
+//#region src/surface/placement.ts
 const BUTTON_SIZE = 30;
 const ACTION_GAP = 8;
 const MIN_ROW_WIDTH = 120;
@@ -2088,46 +2124,255 @@ function FloatingMic(props) {
 	}))), badge])), document.body);
 }
 //#endregion
-//#region src/remote-status.ts
-/** How many events are kept; older ones say nothing new. */
-const LIMIT = 8;
-let events = [];
-const listeners = /* @__PURE__ */ new Set();
+//#region shared/protocol.ts
 /**
-* Read the current events, newest first.
-* @returns a copy the caller may render.
+* Read one event off the wire.
+*
+* Both halves use this: the host to check what it publishes, the page to trust
+* what it receives. Unknown shapes are dropped rather than guessed at, so a host
+* from a newer version cannot make an older page misbehave.
+* @param line - the `data:` payload.
+* @returns the event, or null when the line is not one this contract defines.
 */
-function remoteEvents() {
-	return events.slice();
+function parseHostEvent(line) {
+	let value;
+	try {
+		value = JSON.parse(line);
+	} catch {
+		return null;
+	}
+	if (value === null || typeof value !== "object") return null;
+	const record = value;
+	switch (record.kind) {
+		case "voice": return { kind: "voice" };
+		case "voiceEmpty": return { kind: "voiceEmpty" };
+		case "key": {
+			const key = record.key;
+			const edge = record.edge;
+			if (typeof key !== "string" || edge !== "down" && edge !== "up") return null;
+			return {
+				kind: "key",
+				key,
+				edge
+			};
+		}
+		case "status": {
+			const connected = typeof record.connected === "boolean" ? record.connected : void 0;
+			const keys = typeof record.keys === "boolean" ? record.keys : void 0;
+			const reason = typeof record.reason === "string" ? record.reason : void 0;
+			return {
+				kind: "status",
+				...connected === void 0 ? {} : { connected },
+				...keys === void 0 ? {} : { keys },
+				...reason === void 0 ? {} : { reason }
+			};
+		}
+		default: return null;
+	}
 }
+//#endregion
+//#region src/remote/remote-keys.ts
 /**
-* Subscribe to changes.
-* @param listener - called after every recorded event.
-* @returns the removal function.
+* The event shape and its reader come from the shared contract.
+*
+* Defined once because the two halves have to agree: a field the host sends and
+* the page rebuilds by hand is a field that silently disappears the day one side
+* changes. `reason` was lost that way — the host explained every disconnect and
+* the page threw the explanation away.
 */
-function onRemoteEvent(listener) {
-	listeners.add(listener);
+/**
+* Listening for the remote's keys in the page.
+*
+* The host owns the Bluetooth link and streams what it decodes; the page only
+* subscribes. One long-lived connection rather than polling, because a key
+* press that arrives a second late is worse than one that never arrives.
+*/
+/** Where the host streams decoded key events. */
+const KEY_EVENTS_URL = "/g9n9n-remote/events";
+/** How long to wait before reconnecting after the stream drops. */
+const RETRY_MS = 3e3;
+const parseEvent = parseHostEvent;
+/**
+* Subscribe to the host's key stream.
+* @param onEvent - receives every decoded event.
+* @param onStatus - receives connection changes, including failed attempts.
+* @returns the unsubscribe function.
+*/
+function watchRemoteKeys(onEvent, onStatus) {
+	let source = null;
+	let retry = null;
+	let closed = false;
+	const connect = () => {
+		if (closed) return;
+		try {
+			source = new EventSource(KEY_EVENTS_URL);
+		} catch {
+			onStatus(false);
+			return;
+		}
+		source.onopen = () => {
+			onStatus(true);
+		};
+		source.onmessage = (message) => {
+			const event = parseEvent(message.data);
+			if (event !== null) onEvent(event);
+		};
+		source.onerror = () => {
+			onStatus(false);
+			source?.close();
+			source = null;
+			if (closed) return;
+			if (retry !== null) clearTimeout(retry);
+			retry = setTimeout(connect, RETRY_MS);
+		};
+	};
+	connect();
 	return () => {
-		listeners.delete(listener);
+		closed = true;
+		if (retry !== null) clearTimeout(retry);
+		source?.close();
+		source = null;
 	};
 }
+//#endregion
+//#region src/remote/remote-status.ts
+/** How many events are kept; older ones say nothing new. */
+const LIMIT = 8;
+/** The recent outcomes, newest first. */
+const events = [];
 /**
 * Record one event.
-* @param level - severity the page renders.
+* @param level - how much it matters.
 * @param key - locale key describing what happened.
 */
 function recordRemoteEvent(level, key) {
-	events = [{
+	events.unshift({
 		at: Date.now(),
 		level,
 		key
-	}, ...events].slice(0, LIMIT);
-	for (const listener of listeners) try {
-		listener();
-	} catch {}
+	});
+	if (events.length > LIMIT) events.length = LIMIT;
 }
 //#endregion
-//#region src/remote-capture.ts
+//#region src/remote/remote-indicator.ts
+/**
+* The remote's recording badge.
+*
+* The page cannot see the remote's microphone: its audio never enters the
+* browser, so the official capture row — which is driven by a MediaRecorder —
+* has nothing to show. This is the one piece of feedback that tells the user
+* the remote is listening; it draws nothing and captures nothing, so it cannot
+* touch the system microphone the other path owns.
+*
+* The badge is owned here rather than by each caller. A badge that a caller had
+* to remember to remove would eventually be left behind by a caller that was
+* itself torn down mid-recording, and a leftover node would then make every later
+* attempt believe a recording was already showing.
+*/
+/** Where the badge is placed: fixed, bottom centre, above the composer. */
+const STYLE$1 = [
+	"position:fixed",
+	"left:50%",
+	"bottom:96px",
+	"transform:translateX(-50%)",
+	"z-index:2147483000",
+	"display:flex",
+	"align-items:center",
+	"gap:8px",
+	"padding:8px 14px",
+	"border-radius:999px",
+	"background:rgba(24,24,27,0.92)",
+	"color:#fff",
+	"font:500 13px/1.2 system-ui,sans-serif",
+	"box-shadow:0 6px 20px rgba(0,0,0,0.28)",
+	"pointer-events:none",
+	"user-select:none"
+].join(";");
+/** The pulsing dot, keyed on its own animation so a second mount cannot stack. */
+const KEYFRAMES = "g9n9n-remote-recording";
+/** The element id, which is also what makes a second mount findable. */
+const ID = "g9n9n-remote-recording";
+/** Colour of the dot: red while listening, amber while recognising. */
+const DOT_COLOUR = {
+	recording: "#ef4444",
+	transcribing: "#d29922"
+};
+/** The badge currently on screen, if any. */
+let mounted = null;
+/**
+* Write the identity out once.
+*/
+function ensureStyle() {
+	if (document.getElementById("g9n9n-remote-recording-style") !== null) return;
+	const style = document.createElement("style");
+	style.id = "g9n9n-remote-recording-style";
+	style.textContent = `@keyframes ${KEYFRAMES}{0%,100%{opacity:1}50%{opacity:.25}}`;
+	document.head.appendChild(style);
+}
+/**
+* Show the badge, or update the one already showing.
+*
+* Calling this twice is not an error and does not stack: the second call changes
+* the label and colour of the badge that exists, which is exactly what the
+* transition from listening to recognising is. That idempotence is the point —
+* the previous version returned a do-nothing remover when a badge was already
+* mounted, so one that outlived its owner made the badge permanent.
+* @param label - text to display, already translated.
+* @param phase - whether the remote is still listening or the words are being
+*   recognised; only the dot changes, so the two read as one continuous state.
+* @returns a function that clears the badge; safe to call more than once.
+*/
+function showRecording(label, phase = "recording") {
+	if (typeof document === "undefined") return () => {};
+	ensureStyle();
+	if (mounted === null) {
+		const badge = document.createElement("div");
+		badge.id = ID;
+		badge.setAttribute("role", "status");
+		badge.setAttribute("aria-live", "polite");
+		badge.setAttribute("style", STYLE$1);
+		const dot = document.createElement("span");
+		const text = document.createElement("span");
+		badge.append(dot, text);
+		document.body.appendChild(badge);
+		mounted = {
+			dot,
+			text
+		};
+	}
+	const { dot, text } = mounted;
+	dot.setAttribute("style", [
+		"width:8px",
+		"height:8px",
+		"border-radius:50%",
+		`background:${DOT_COLOUR[phase]}`,
+		`animation:${KEYFRAMES} 1.1s ease-in-out infinite`
+	].join(";"));
+	text.textContent = label;
+	const own = mounted;
+	let removed = false;
+	return () => {
+		if (removed) return;
+		removed = true;
+		if (mounted !== own) return;
+		mounted = null;
+		own.dot.parentElement?.remove();
+	};
+}
+/**
+* Clear the badge without being handed a remover.
+*
+* Teardown paths need this: an effect being disposed knows a badge may be up but
+* no longer holds the handle that was returned when it was shown.
+*/
+function clearRecording() {
+	if (mounted === null) return;
+	const own = mounted;
+	mounted = null;
+	own.dot.parentElement?.remove();
+}
+//#endregion
+//#region src/remote/remote-capture.ts
 /**
 * Asking the host for one recording from the remote.
 *
@@ -2182,7 +2427,7 @@ function isCapture(value) {
 	return typeof value === "object";
 }
 //#endregion
-//#region src/remote-voice.ts
+//#region src/remote/remote-voice.ts
 /**
 * One dictation taken from the remote's microphone.
 *
@@ -2194,11 +2439,13 @@ function isCapture(value) {
 * Record from the remote and transcribe the result.
 * @param speech - the official speech face, or null when it is not mounted.
 * @param signal - cancellation from the caller.
+* @param hooks - lifecycle notifications; optional so tests stay simple.
 * @returns the transcript, or why there is none.
 */
-async function dictateFromRemote(speech, signal) {
+async function dictateFromRemote(speech, signal, hooks = { onRecorded: () => {} }) {
 	if (speech === null) return "not-ready";
 	const capture = await captureFromRemote(signal);
+	hooks.onRecorded();
 	if (!isCapture(capture)) return capture;
 	try {
 		const text = (await speech.transcribe({ audioBase64: capture.audioBase64 }, signal)).text.trim();
@@ -2228,7 +2475,7 @@ function describeFailure(failure) {
 	}
 }
 //#endregion
-//#region src/remote-trigger.ts
+//#region src/remote/remote-trigger.ts
 /**
 * The remote's voice key, as a trigger.
 *
@@ -2241,6 +2488,15 @@ function describeFailure(failure) {
 * that the remote does not send when its own key is released mid-silence.
 */
 /**
+* How long a dictation may take before it is abandoned.
+*
+* The page locks the voice key while a dictation runs, so a recognizer that
+* never answers would leave the remote unable to start another one — a silent
+* failure that looks like the hardware stopped working. The wait is far longer
+* than a normal transcription, so this only ever fires on a stuck request.
+*/
+const DICTATION_TIMEOUT_MS = 9e4;
+/**
 * Run one remote dictation and insert what it produced.
 * @param hooks - the page face above.
 * @param signal - cancellation from the page.
@@ -2250,7 +2506,15 @@ async function runRemoteDictation(hooks, signal) {
 	const span = hooks.span();
 	note({ remoteDictation: { started: true } });
 	try {
-		const result = await dictateFromRemote(hooks.speech(), signal);
+		const guard = setTimeout(() => {
+			hooks.abort();
+		}, DICTATION_TIMEOUT_MS);
+		let result;
+		try {
+			result = await dictateFromRemote(hooks.speech(), signal, { onRecorded: hooks.onRecorded });
+		} finally {
+			clearTimeout(guard);
+		}
 		if (typeof result === "string") {
 			note({ remoteDictation: { failure: result } });
 			hooks.notify(result === "empty" ? "info" : "error", hooks.say(describeFailure(result)));
@@ -2276,6 +2540,1017 @@ async function runRemoteDictation(hooks, signal) {
 		report("remote-dictation", error);
 		hooks.notify("error", hooks.say("remote_dictation_failed"));
 	}
+}
+//#endregion
+//#region src/remote/dictation.ts
+/**
+* Start listening for one utterance.
+*
+* The host already has the audio by the time this is called: the remote's
+* microphone streams to it directly, so asking for it means claiming the result
+* rather than opening anything here.
+* @param deps - what the page supplies.
+* @returns how to start one, and how to abandon whatever is running.
+*/
+function createDictation(deps) {
+	const { t, speech, span, record, notify } = deps;
+	let running = false;
+	let cancel = null;
+	let hideBadge = null;
+	/**
+	* Ask for the utterance the host just captured.
+	*/
+	const start = () => {
+		if (running) return;
+		running = true;
+		const own = new AbortController();
+		cancel = () => {
+			own.abort();
+		};
+		hideBadge = showRecording(t("remote_recording"), "recording");
+		runRemoteDictation({
+			speech: () => ({ transcribe: async (request, signal) => {
+				const result = await speech.transcribe(request, signal);
+				if (result !== null && typeof result === "object" && "ok" in result) {
+					if (result.ok !== true) throw new Error("speech refused");
+					return result.value;
+				}
+				return result;
+			} }),
+			span,
+			onRecorded: () => {
+				hideBadge?.();
+				hideBadge = showRecording(t("remote_transcribing"), "transcribing");
+			},
+			notify: (level, key) => {
+				record(level, key);
+				notify(level, key);
+			},
+			say: (key) => t(key),
+			abort: () => {
+				own.abort();
+			}
+		}, own.signal).finally(() => {
+			running = false;
+			cancel = null;
+			hideBadge?.();
+			hideBadge = null;
+		});
+	};
+	return {
+		start,
+		/**
+		* Abandon the current episode and take the badge down.
+		*
+		* Called when the plugin unloads: a recording that outlived its owner would
+		* leave a badge claiming the remote is listening to nothing.
+		*/
+		stop: () => {
+			cancel?.();
+			clearRecording();
+		}
+	};
+}
+//#endregion
+//#region src/remote/popup-navigation.ts
+/**
+* Moving through a question card with the remote.
+*
+* A card is the one surface where the vertical keys do not mean "move the
+* caret": it offers options, buttons and a field, and the remote has no pointer.
+* So the card is walked as a grid — up and down change row, left and right
+* change column within a row — and OK presses whatever is highlighted.
+*
+* Nothing here reimplements the card's rules. OK presses the highlighted
+* element, which is exactly what a mouse does; the field is the exception only
+* because typing is not clicking, so it receives Return instead. Every
+* consequence — a single choice advancing, a multi choice toggling, an empty
+* answer being refused — stays in the component that already decides it.
+*/
+/** How a highlighted element is marked. */
+const HIGHLIGHT = "g9n9n-highlight";
+const cursors = /* @__PURE__ */ new WeakMap();
+/**
+* The cursor for one card, created on first use.
+* @param card - the open card.
+* @returns its cursor, which the caller may mutate.
+*/
+function cursorOf(card) {
+	const found = cursors.get(card);
+	if (found !== void 0) return found;
+	const fresh = {
+		row: -1,
+		column: 0
+	};
+	cursors.set(card, fresh);
+	return fresh;
+}
+/**
+* The question card on screen, if any.
+* @returns the card, or null when no question is being asked.
+*/
+function openCard() {
+	const card = document.querySelector(SELECTORS.questionCard);
+	return card !== null && card.isConnected ? card : null;
+}
+/**
+* The buttons that belong to the card's own furniture rather than to an option.
+*
+* Every button is taken and the option rows are then filtered out, because the
+* card gives its controls no stable names: two of them are icon-only and
+* labelled in the page's language. Position inside their bars is what the walk
+* uses, so a bar can gain a button without breaking this.
+* @param card - the open card.
+* @returns the bars, in reading order.
+*/
+function barsOf(card) {
+	const bars = [];
+	for (const bar of card.querySelectorAll("div, footer")) {
+		const direct = Array.from(bar.children).filter((child) => child instanceof HTMLElement && child.tagName === "BUTTON");
+		if (direct.length === 0) continue;
+		if (direct.some((button) => button.closest("[role=\"radio\"], [role=\"checkbox\"]") !== null)) continue;
+		bars.push(direct);
+	}
+	return bars;
+}
+/**
+* The rows the vertical keys walk, in the order a person reads them.
+* @param card - the open card.
+* @returns one row per option, then the field, then each bar of buttons.
+*/
+function rowsOf(card) {
+	const rows = [];
+	for (const option of card.querySelectorAll("[role=\"radio\"], [role=\"checkbox\"]")) rows.push({
+		kind: "single",
+		elements: [option]
+	});
+	const field = card.querySelector("textarea, input[type=\"text\"], [contenteditable=\"true\"]");
+	if (field !== null) rows.push({
+		kind: "single",
+		elements: [field]
+	});
+	for (const bar of barsOf(card)) if (bar.length > 0) rows.push({
+		kind: "bar",
+		elements: bar
+	});
+	return rows;
+}
+/**
+* Take the highlight off one element, restoring what it looked like before.
+* @param element - the element to clean.
+*/
+function undecorate(element) {
+	element.removeAttribute(HIGHLIGHT);
+	element.style.outline = "";
+	element.style.outlineOffset = "";
+	element.style.borderRadius = "";
+}
+/**
+* Mark one element and clear every other mark.
+*
+* The whole card is scanned rather than a remembered list: a row that kept its
+* outline would stay ringed after the highlight moved on.
+* @param card - the open card.
+* @param element - the element to mark.
+*/
+function paint(card, element) {
+	for (const marked of card.querySelectorAll(`[${HIGHLIGHT}]`)) undecorate(marked);
+	for (const marked of document.querySelectorAll(`[${HIGHLIGHT}]`)) undecorate(marked);
+	element.setAttribute(HIGHLIGHT, "");
+	element.style.outline = "2px solid #3b82f6";
+	element.style.outlineOffset = "2px";
+	element.style.borderRadius = "6px";
+}
+/**
+* The element the highlight is on.
+* @param card - the open card.
+* @returns the element, or null when nothing is highlighted.
+*/
+function highlighted(card) {
+	const rows = rowsOf(card);
+	const cursor = cursorOf(card);
+	return rows[cursor.row]?.elements[cursor.column] ?? null;
+}
+/**
+* Move the highlight one row, keeping the column when the row is wide enough.
+* @param card - the open card.
+* @param step - +1 for down, -1 for up.
+* @returns whether something is highlighted afterwards.
+*/
+function moveRow(card, step) {
+	const rows = rowsOf(card);
+	if (rows.length === 0) return false;
+	const cursor = cursorOf(card);
+	if (cursor.row >= rows.length) {
+		cursor.row = -1;
+		cursor.column = 0;
+	}
+	cursor.row = cursor.row === -1 ? step === 1 ? 0 : rows.length - 1 : (cursor.row + step + rows.length) % rows.length;
+	const row = rows[cursor.row];
+	cursor.column = Math.min(cursor.column, row.elements.length - 1);
+	if (cursor.column < 0) cursor.column = 0;
+	const element = row.elements[cursor.column];
+	if (element === void 0) return false;
+	paint(card, element);
+	try {
+		element.focus({ preventScroll: true });
+	} catch {}
+	return true;
+}
+/**
+* Move the highlight within the current bar.
+*
+* Only a bar has columns. An option and the field are single, so the horizontal
+* keys mean nothing there — the caller moves the caret instead.
+* @param card - the open card.
+* @param step - +1 for right, -1 for left.
+* @returns whether the highlight moved.
+*/
+function moveColumn(card, step) {
+	const rows = rowsOf(card);
+	const cursor = cursorOf(card);
+	const row = rows[cursor.row];
+	if (row === void 0 || row.kind !== "bar") return false;
+	const next = (cursor.column + step + row.elements.length) % row.elements.length;
+	cursor.column = next;
+	const element = row.elements[next];
+	if (element === void 0) return false;
+	paint(card, element);
+	try {
+		element.focus({ preventScroll: true });
+	} catch {}
+	return true;
+}
+/**
+* Whether the highlight is on a bar of buttons.
+* @param card - the open card.
+* @returns whether the current row is a bar.
+*/
+function onBar(card) {
+	return rowsOf(card)[cursorOf(card).row]?.kind === "bar";
+}
+/**
+* Whether the highlight is on the card's custom field.
+* @param card - the open card.
+* @returns whether the current row is the field.
+*/
+function onField(card) {
+	const element = rowsOf(card)[cursorOf(card).row]?.elements[0];
+	return element !== void 0 && !element.hasAttribute("role") && element.tagName !== "BUTTON";
+}
+/**
+* Act on the highlighted element, the way the user would.
+*
+* A button is pressed and so is an option; the field is given Return, because
+* typing is not clicking. Whatever the card does next is its own business.
+* @param card - the open card.
+* @returns whether anything was activated.
+*/
+function activate(card) {
+	const element = highlighted(card);
+	if (element === null) return false;
+	if (onField(card)) {
+		const event = new KeyboardEvent("keydown", {
+			key: "Enter",
+			code: "Enter",
+			bubbles: true,
+			cancelable: true,
+			composed: true
+		});
+		Object.defineProperty(event, "g9n9nSynthetic", { value: true });
+		element.dispatchEvent(event);
+		return true;
+	}
+	element.click();
+	return true;
+}
+//#endregion
+//#region src/input/submit.ts
+/**
+* Submit, exactly as pressing Enter would.
+*
+* The trigger exists so a remote or a mouse can finish what dictation started;
+* it therefore reproduces the key rather than guessing which button the user
+* meant. A synthetic Enter reaches the same handlers a real one does, including
+* React's delegated listeners.
+*/
+/** The key sequence a submit reproduces. */
+const ENTER = {
+	key: "Enter",
+	code: "Enter",
+	bubbles: true,
+	cancelable: true,
+	composed: true
+};
+/**
+* Resolve the editable that should receive Enter.
+*
+* The focused field wins because that is where a real Enter would land; the
+* visible surface's field is the fallback for the case where focus wandered to
+* a button after dictation inserted its text.
+* @returns the editable, or null when there is nothing to submit into.
+*/
+function submitTarget() {
+	const focused = classify(document.activeElement);
+	if (focused !== null) return focused.element;
+	const active = document.activeElement;
+	if (active instanceof Element && active.closest(SELECTORS.composer) !== null) {
+		const input = composerEditable(active.closest(SELECTORS.composer));
+		if (input !== null) return input;
+	}
+	const surface = findSurface();
+	if (surface !== null) return surface.field;
+	if (document.querySelector(SELECTORS.settings) !== null || document.querySelector(SELECTORS.platform) !== null) return null;
+	return composerEditable(document.querySelector(SELECTORS.composer));
+}
+/**
+* Find the node the composer's key handler listens on.
+*
+* Lexical attaches its root listener to the contenteditable it creates, which
+* can sit inside the marked wrapper; dispatching on the wrapper would never
+* reach it, because the event only bubbles upwards.
+* @param card - the composer card, or null when it is not rendered.
+* @returns the editable root, or null.
+*/
+function composerEditable(card) {
+	if (card === null) return null;
+	const editable = card.querySelector("[contenteditable=\"true\"], [contenteditable=\"\"]");
+	if (editable instanceof HTMLElement) return editable;
+	const marked = card.querySelector(SELECTORS.composerInput);
+	return marked instanceof HTMLElement ? marked : null;
+}
+/**
+* Send one Enter key sequence to an element.
+* @param element - the editable that receives it.
+*/
+function dispatchEnter(element) {
+	for (const type of ["keydown", "keyup"]) {
+		const event = new KeyboardEvent(type, ENTER);
+		Object.defineProperty(event, "keyCode", { get: () => 13 });
+		Object.defineProperty(event, "which", { get: () => 13 });
+		element.dispatchEvent(event);
+	}
+}
+/**
+* Plan the submit action.
+* @returns the action to run, or null while a capture is in progress or when no
+* editable can take the key.
+*/
+function planSubmit() {
+	if (composerControl.state() === "recording" || floatingControl.state() === "recording") return null;
+	const target = submitTarget();
+	note({ submit: {
+		target: target === null ? null : target.tagName + (target.closest(SELECTORS.composer) === null ? ":field" : ":composer"),
+		recording: composerControl.state() === "recording" || floatingControl.state() === "recording"
+	} });
+	return target === null ? null : () => dispatchEnter(target);
+}
+//#endregion
+//#region src/remote/key-actions.ts
+/**
+* What each ordinary key does when pressed.
+*
+* The remote is a pointing device for a text conversation, so its keys drive the
+* editing primitives the browser already has rather than new behaviour: arrows
+* move the caret, the back arrow deletes one character, OK sends, and the volume
+* pair scrolls. Everything else is bound by the user.
+*
+* Two rules keep this honest. First, the caret is moved through `Selection.modify`
+* rather than by dispatching arrow keys: a synthetic key would bubble to the page,
+* where the trigger engine would treat it as a shortcut and start a whole dictation
+* — repeated presses then stack captures until the tab dies. Second, nothing here
+* walks the editor's text: a range comparison answers "at the start?" in constant
+* time, while serialising the contents grows with the conversation.
+*/
+/**
+* How far one volume press scrolls.
+*
+* Small on purpose: a remote is held in the hand and pressed repeatedly, so a
+* page per press would overshoot everything the user wanted to read.
+*/
+const SCROLL_STEP = 120;
+/**
+* Shortest gap between two actions of the same key.
+*
+* A remote is not a keyboard: a held or bouncing key can repeat faster than a
+* person can read the result, and every repeat that starts work is wasted.
+*/
+const REPEAT_MS$1 = 100;
+/** When each key last acted, used to fold an accidental repeat. */
+const lastRun = /* @__PURE__ */ new Map();
+/**
+* Dispatch one synthetic key with the marker that keeps it out of the trigger
+* engine.
+*
+* Without the marker the page sees its own output as user input, and a key bound
+* to the same combination would fire again — the loop that made repeated presses
+* unresponsive.
+* @param key - the `key` value to send.
+* @param code - the matching `code` value.
+*/
+function sendKey(key, code) {
+	const target = document.activeElement;
+	if (!(target instanceof HTMLElement)) return;
+	for (const type of ["keydown", "keyup"]) {
+		const event = new KeyboardEvent(type, {
+			key,
+			code,
+			bubbles: true,
+			cancelable: true,
+			composed: true
+		});
+		Object.defineProperty(event, "g9n9nSynthetic", { value: true });
+		target.dispatchEvent(event);
+	}
+}
+/**
+* Delete one character before the caret.
+*
+* Not a synthetic Backspace: a rich editor decides for itself whether to honour
+* an untrusted key event, and the ones here do not — the key silently did
+* nothing. `execCommand('delete')` is the same primitive the transcript path
+* already uses to write text, so it reaches the editor's own model instead of
+* guessing at it. The event the command fires keeps the current key marking,
+* so it still cannot be mistaken for the user typing.
+*/
+function deleteBackward() {
+	const active = document.activeElement;
+	if (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement) {
+		const start = active.selectionStart ?? active.value.length;
+		const end = active.selectionEnd ?? start;
+		if (start === 0 && end === 0) return;
+		const from = start === end ? start - 1 : start;
+		const next = active.value.slice(0, from) + active.value.slice(end);
+		const prototype = active instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+		const setter = Object.getOwnPropertyDescriptor(prototype, "value")?.set;
+		if (setter === void 0) return;
+		setter.call(active, next);
+		try {
+			active.setSelectionRange(from, from);
+		} catch {}
+		active.dispatchEvent(new Event("input", { bubbles: true }));
+		return;
+	}
+	const target = (active instanceof Element ? active.closest("[contenteditable=\"true\"], [contenteditable=\"\"]") : null) ?? active;
+	if (!(target instanceof HTMLElement)) return;
+	const before = target.innerText ?? target.textContent ?? "";
+	const event = new InputEvent("beforeinput", {
+		inputType: "deleteContentBackward",
+		bubbles: true,
+		cancelable: true,
+		composed: true
+	});
+	Object.defineProperty(event, "g9n9nSynthetic", { value: true });
+	target.dispatchEvent(event);
+	if ((target.innerText ?? target.textContent ?? "") === before) try {
+		document.execCommand("delete", false);
+	} catch {}
+}
+/**
+* Focus a target so caret operations have somewhere to land.
+*
+* Focus is not enough for a rich editor: Lexical reconciles its selection on the
+* frame after it gains focus, and a caret move issued before that is discarded.
+* @returns the focused element, or null when there is nothing to focus.
+*/
+function focusTarget() {
+	const focused = classify(document.activeElement);
+	if (focused !== null) return focused.element;
+	const target = liveTarget();
+	if (target === null) return null;
+	try {
+		target.element.focus({ preventScroll: true });
+	} catch {
+		return null;
+	}
+	return target.element;
+}
+/**
+* Move the caret with the selection API.
+*
+* `modify` is what a caret is for: it moves without producing any event, so the
+* page can never react to its own movement. Boundaries are handled by the caller,
+* because the browser clamps at the ends instead of wrapping.
+* @param direction - which way the caret should travel.
+* @param unit - `character` for left and right, `line` for up and down.
+* @returns whether the selection was moved.
+*/
+function moveCaret(direction, unit, extend = false) {
+	const selection = document.getSelection();
+	if (selection === null) return false;
+	const modify = selection.modify;
+	if (typeof modify !== "function") return false;
+	try {
+		modify.call(selection, extend ? "extend" : "move", direction, unit);
+		return true;
+	} catch {
+		return false;
+	}
+}
+/**
+* The editor the caret is inside, if any.
+* @returns the contenteditable root, or null.
+*/
+function caretEditor() {
+	const selection = document.getSelection();
+	if (selection === null || selection.rangeCount === 0) return null;
+	const node = selection.getRangeAt(0).startContainer;
+	return (node instanceof Element ? node : node.parentElement)?.closest("[contenteditable=\"true\"], [contenteditable=\"\"]") ?? null;
+}
+/**
+* Whether the caret sits at one end of its editor.
+*
+* A range comparison answers this without touching the text, so the cost does not
+* grow with the length of the conversation.
+* @param where - which end to test.
+* @returns whether the caret is there, or null when there is no caret to test.
+*/
+function atEdge(where) {
+	const selection = document.getSelection();
+	if (selection === null || selection.rangeCount === 0) return null;
+	const editor = caretEditor();
+	if (editor === null) return null;
+	const caret = selection.getRangeAt(0);
+	const edge = document.createRange();
+	edge.selectNodeContents(editor);
+	if (where === "start") {
+		edge.setEnd(caret.startContainer, caret.startOffset);
+		return edge.toString().length === 0;
+	}
+	edge.setStart(caret.endContainer, caret.endOffset);
+	return edge.toString().length === 0;
+}
+/**
+* Put the caret at one end of an editor.
+* @param atEnd - true for the end, false for the start.
+*/
+function caretToEdge(atEnd) {
+	const editor = caretEditor();
+	const selection = document.getSelection();
+	if (editor === null || selection === null) return;
+	const range = document.createRange();
+	range.selectNodeContents(editor);
+	range.collapse(!atEnd);
+	selection.removeAllRanges();
+	selection.addRange(range);
+}
+/**
+* Scroll the nearest scrollable ancestor, or the window.
+*
+* The message list is its own scroll container, so `window.scrollBy` alone would
+* move the wrong thing whenever the list has focus.
+* @param delta - pixels to move; negative goes up.
+*/
+function scrollBy(delta) {
+	let node = document.activeElement instanceof Element ? document.activeElement : null;
+	while (node !== null && node !== document.body && node !== document.documentElement) {
+		const style = getComputedStyle(node);
+		if ((style.overflowY === "auto" || style.overflowY === "scroll") && node.scrollHeight > node.clientHeight) {
+			node.scrollBy({
+				top: delta,
+				behavior: "auto"
+			});
+			return;
+		}
+		node = node.parentElement;
+	}
+	window.scrollBy({
+		top: delta,
+		behavior: "auto"
+	});
+}
+/**
+* Run the action for one fixed key.
+*
+* @param key - the key that went down.
+* @returns whether this key is one of the fixed ones.
+*/
+function runFixedKey(key, source = "down") {
+	if (source === "down") {
+		const now = Date.now();
+		if (now - (lastRun.get(key) ?? 0) < REPEAT_MS$1) return true;
+		lastRun.set(key, now);
+	}
+	switch (key) {
+		case "left":
+		case "right": {
+			const card = openCard();
+			if (card !== null) {
+				if (onBar(card)) {
+					moveColumn(card, key === "right" ? 1 : -1);
+					return true;
+				}
+				if (!onField(card)) return true;
+			}
+			if (focusTarget() === null) return true;
+			requestAnimationFrame(() => {
+				if (!moveCaret(key === "left" ? "backward" : "forward", "character")) sendKey(key === "left" ? "ArrowLeft" : "ArrowRight", key === "left" ? "ArrowLeft" : "ArrowRight");
+			});
+			return true;
+		}
+		case "up":
+		case "down": {
+			const card = openCard();
+			if (card !== null) {
+				moveRow(card, key === "down" ? 1 : -1);
+				return true;
+			}
+			if (focusTarget() === null) return true;
+			requestAnimationFrame(() => {
+				if (atEdge(key === "up" ? "start" : "end") === true) {
+					caretToEdge(key === "down");
+					return;
+				}
+				if (!moveCaret(key === "up" ? "backward" : "forward", "line")) sendKey(key === "up" ? "ArrowUp" : "ArrowDown", key === "up" ? "ArrowUp" : "ArrowDown");
+			});
+			return true;
+		}
+		case "back":
+			if (focusTarget() === null) return true;
+			requestAnimationFrame(() => {
+				deleteBackward();
+			});
+			return true;
+		case "ok": {
+			const card = openCard();
+			if (card !== null && activate(card)) return true;
+			const run = planSubmit();
+			if (run === null) return true;
+			run();
+			return true;
+		}
+		case "volume_up":
+		case "volume_down":
+			if (openCard() !== null) return false;
+			scrollBy(key === "volume_up" ? -120 : SCROLL_STEP);
+			return true;
+		default:
+			lastRun.delete(key);
+			return false;
+	}
+}
+//#endregion
+//#region src/remote/key-repeat.ts
+/**
+* Holding a key to repeat it.
+*
+* The remote reports a press and a release and nothing in between, so a held
+* key arrives once. A caret that has to be nudged across a line, or a sentence
+* that has to be erased a character at a time, would then need a press per
+* character — which is not how a remote is used.
+*
+* The repeat is driven here, at the input edge, rather than inside each action:
+* one timer per held key means every repeating key behaves the same way, and an
+* action stays a single step that the caller may call again.
+*/
+/** Keys that repeat while held. Submission and scrolling deliberately do not. */
+const REPEATING = new Set([
+	"up",
+	"down",
+	"left",
+	"right",
+	"back"
+]);
+/** How long a key must be held before it starts repeating. */
+const HOLD_MS = 400;
+/** Delay between repeated actions once the hold has started. */
+const REPEAT_MS = 80;
+/** The one hold in progress, if any. */
+let timer = null;
+/** The interval between repeats, once the delay has elapsed. */
+let interval = null;
+/** The hold currently running, so a release can tell whether it owns it. */
+let heldKey = null;
+/**
+* Stop repeating, whatever is repeating.
+*/
+function stop() {
+	if (timer !== null) clearTimeout(timer);
+	if (interval !== null) clearInterval(interval);
+	timer = null;
+	interval = null;
+	heldKey = null;
+}
+/**
+* Schedule repeats while the key stays down.
+*
+* The press itself is the caller's to perform: it has already happened by the
+* time this is called, and running it here as well would act twice on one
+* press — a delete that removes two characters, a walk that skips every other
+* row.
+* @param key - the key that went down.
+* @param run - what one further step does.
+*/
+function pressAndHold(key, run) {
+	stop();
+	if (!REPEATING.has(key)) return;
+	heldKey = key;
+	timer = setTimeout(() => {
+		timer = null;
+		interval = setInterval(run, REPEAT_MS);
+	}, HOLD_MS);
+}
+/**
+* Stop repeating when the key comes up.
+* @param key - the key that went up.
+*/
+function release(key) {
+	if (heldKey !== null && heldKey !== key) return;
+	stop();
+}
+/**
+* Stop any hold; used when the link drops or the page unloads.
+*/
+function releaseAll() {
+	stop();
+}
+//#endregion
+//#region src/trigger/expression.ts
+const MODIFIER_NAMES = {
+	ctrl: "ctrl",
+	control: "ctrl",
+	alt: "alt",
+	option: "alt",
+	shift: "shift",
+	meta: "meta",
+	cmd: "meta",
+	command: "meta",
+	super: "meta",
+	win: "meta"
+};
+const MOUSE_BUTTONS = {
+	back: 3,
+	forward: 4,
+	middle: 1,
+	"3": 3,
+	"4": 4
+};
+/** Key names whose browser spelling is not the single character the user typed. */
+const NAMED_CODES = {
+	space: "Space",
+	enter: "Enter",
+	esc: "Escape",
+	escape: "Escape",
+	tab: "Tab",
+	backspace: "Backspace",
+	delete: "Delete",
+	insert: "Insert",
+	home: "Home",
+	end: "End",
+	pageup: "PageUp",
+	pagedown: "PageDown",
+	arrowup: "ArrowUp",
+	arrowdown: "ArrowDown",
+	arrowleft: "ArrowLeft",
+	arrowright: "ArrowRight",
+	slash: "Slash",
+	comma: "Comma",
+	period: "Period",
+	backslash: "Backslash",
+	backquote: "Backquote",
+	minus: "Minus",
+	equal: "Equal",
+	semicolon: "Semicolon",
+	quote: "Quote",
+	bracketleft: "BracketLeft",
+	bracketright: "BracketRight"
+};
+/** Punctuation the user types as itself rather than by name. */
+const PUNCTUATION = {
+	",": "Comma",
+	".": "Period",
+	"/": "Slash",
+	"\\": "Backslash",
+	"`": "Backquote",
+	"-": "Minus",
+	"=": "Equal",
+	";": "Semicolon",
+	"'": "Quote",
+	"[": "BracketLeft",
+	"]": "BracketRight"
+};
+/**
+* Normalize one key token to `KeyboardEvent.code`.
+* @param token - token from the configuration.
+* @returns the code, or null when the token is not a key this plugin knows.
+*/
+function codeOf(token) {
+	const lower = token.toLowerCase();
+	const named = NAMED_CODES[lower] ?? PUNCTUATION[token];
+	if (named !== void 0) return named;
+	if (/^f([1-9]|1[0-9]|2[0-4])$/u.test(lower)) return token.toUpperCase();
+	if (/^[a-z]$/u.test(lower)) return `Key${lower.toUpperCase()}`;
+	if (/^numpad[a-z0-9]+$/u.test(lower)) return token;
+	if (/^[0-9]$/u.test(lower)) return `Digit${lower}`;
+	if (lower.startsWith("media")) return token;
+	return null;
+}
+/**
+* Parse one trigger expression.
+* @param text - e.g. `Ctrl+Shift+Space`, `Mouse:Back`, `MediaPlayPause`.
+* @returns the trigger, or null when the expression is not usable.
+*/
+function parseTrigger(text) {
+	const trimmed = text.trim();
+	if (trimmed === "") return null;
+	const mouse = /^mouse:(.+)$/iu.exec(trimmed);
+	if (mouse !== null) {
+		const button = MOUSE_BUTTONS[mouse[1].trim().toLowerCase()];
+		return button === void 0 ? null : {
+			kind: "mouse",
+			button
+		};
+	}
+	const parts = trimmed.split("+").map((part) => part.trim()).filter((part) => part !== "");
+	const keyPart = parts[parts.length - 1];
+	if (keyPart === void 0) return null;
+	const code = codeOf(keyPart);
+	if (code === null) return null;
+	const modifiers = {
+		ctrl: false,
+		alt: false,
+		shift: false,
+		meta: false
+	};
+	for (const part of parts.slice(0, -1)) {
+		const modifier = MODIFIER_NAMES[part.toLowerCase()];
+		if (modifier === void 0) return null;
+		modifiers[modifier] = true;
+	}
+	if (!/^(Media|F\d)/iu.test(code) && !modifiers.ctrl && !modifiers.alt && !modifiers.shift && !modifiers.meta) return null;
+	return {
+		kind: "key",
+		code,
+		...modifiers
+	};
+}
+/**
+* Parse a configured list, dropping unusable entries.
+* @param values - trigger expressions.
+* @returns the parsed triggers.
+*/
+function parseTriggers(values) {
+	const parsed = [];
+	for (const value of values) {
+		const trigger = parseTrigger(value);
+		if (trigger !== null) parsed.push(trigger);
+	}
+	return parsed;
+}
+/**
+* Whether a keyboard event matches one trigger.
+* @param trigger - parsed trigger.
+* @param event - the keydown.
+* @returns whether it matches on code and modifiers.
+*/
+function matchesKey(trigger, event) {
+	if (trigger.kind !== "key") return false;
+	const key = event.key ?? "";
+	if (!(event.code !== "" ? event.code === trigger.code : key !== "" && key === trigger.code)) return false;
+	return event.ctrlKey === trigger.ctrl && event.altKey === trigger.alt && event.shiftKey === trigger.shift && event.metaKey === trigger.meta;
+}
+/**
+* Whether a mouse event matches one trigger.
+* @param trigger - parsed trigger.
+* @param event - the mousedown.
+* @returns whether it matches the configured button.
+*/
+function matchesMouse(trigger, event) {
+	return trigger.kind === "mouse" && event.button === trigger.button;
+}
+/** Modifier keys produce no expression of their own. */
+const MODIFIER_CODES = new Set([
+	"ShiftLeft",
+	"ShiftRight",
+	"ControlLeft",
+	"ControlRight",
+	"AltLeft",
+	"AltRight",
+	"MetaLeft",
+	"MetaRight"
+]);
+/**
+* Describe a captured event as a configuration expression.
+* @param event - the keydown or mousedown that was captured.
+* @returns the expression, or null for a bare modifier or an unusable event.
+*/
+function expressionOf(event) {
+	if ("button" in event) {
+		if (event.button === 3) return "Mouse:Back";
+		if (event.button === 4) return "Mouse:Forward";
+		return null;
+	}
+	if (MODIFIER_CODES.has(event.code)) return null;
+	const tokens = [];
+	if (event.ctrlKey) tokens.push("Ctrl");
+	if (event.altKey) tokens.push("Alt");
+	if (event.shiftKey) tokens.push("Shift");
+	if (event.metaKey) tokens.push("Meta");
+	const code = event.code;
+	if (code === "") return null;
+	const token = code.startsWith("Key") ? code.slice(3) : code.startsWith("Digit") ? code.slice(5) : code;
+	tokens.push(token);
+	const expression = tokens.join("+");
+	return parseTrigger(expression) === null ? null : expression;
+}
+//#endregion
+//#region src/remote/key-bindings.ts
+/**
+* Which keys the user has bound, and to what.
+*
+* Six keys carry no fixed meaning, so the page lets the user record a
+* combination for each and stores it beside the trigger lists. The text form is
+* the same one `trigger/expression.ts` parses, so there is one vocabulary for
+* "a key combination" in this plugin rather than two that drift apart.
+*/
+const BINDINGS_KEY = "dsh.g9n9n-remote.key-bindings";
+/** Keys with no fixed behaviour; the user decides what each does. */
+const BINDABLE_KEYS = [
+	"home",
+	"mute",
+	"youtube",
+	"netflix",
+	"input",
+	"power"
+];
+/**
+* Read the stored bindings.
+* @returns key to expression, or an empty map when nothing is stored.
+*/
+function loadKeyBindings() {
+	try {
+		const raw = JSON.parse(localStorage.getItem(BINDINGS_KEY) ?? "{}");
+		if (raw === null || typeof raw !== "object") return {};
+		const out = {};
+		for (const [key, value] of Object.entries(raw)) if (typeof value === "string" && value.trim() !== "") out[key] = value;
+		return out;
+	} catch {
+		return {};
+	}
+}
+/**
+* Persist the bindings.
+* @param bindings - key to expression.
+*/
+function saveKeyBindings(bindings) {
+	try {
+		localStorage.setItem(BINDINGS_KEY, JSON.stringify(bindings));
+	} catch {}
+}
+/**
+* Set one key's binding, or clear it when the expression is empty.
+* @param key - the remote key.
+* @param expression - the combination, or an empty string to unbind.
+* @returns the new bindings.
+*/
+function withBinding(bindings, key, expression) {
+	const next = { ...bindings };
+	if (expression.trim() === "") delete next[key];
+	else next[key] = expression;
+	return next;
+}
+/**
+* Parse a binding into the trigger it describes.
+* @param expression - the stored text.
+* @returns the trigger, or null when it cannot be parsed.
+*/
+function triggerOf(expression) {
+	return parseTrigger(expression);
+}
+/**
+* Run the binding for one key, if it has one.
+*
+* The combination is delivered as a synthetic key event to the focused
+* element, which is what makes a remote key able to stand in for any shortcut
+* the page already understands.
+* @param key - the remote key that went down.
+* @param bindings - what the user stored.
+* @returns whether a binding ran.
+*/
+function runBinding(key, bindings) {
+	const expression = bindings[key];
+	if (expression === void 0) return false;
+	const trigger = triggerOf(expression);
+	if (trigger === null || trigger.kind !== "key") return false;
+	const target = document.activeElement;
+	if (!(target instanceof HTMLElement)) return false;
+	const options = {
+		key: trigger.code,
+		code: trigger.code,
+		ctrlKey: trigger.ctrl,
+		altKey: trigger.alt,
+		shiftKey: trigger.shift,
+		metaKey: trigger.meta,
+		bubbles: true,
+		cancelable: true,
+		composed: true
+	};
+	for (const type of ["keydown", "keyup"]) {
+		const event = new KeyboardEvent(type, options);
+		Object.defineProperty(event, "g9n9nSynthetic", { value: true });
+		target.dispatchEvent(event);
+	}
+	return true;
 }
 //#endregion
 //#region src/vendor/voice-input/locales.ts
@@ -3440,7 +4715,7 @@ const pt = {
 	"cloudGuideUrl": "https://api-docs.deepseek.com/guides/asr"
 };
 //#endregion
-//#region src/locales.ts
+//#region src/core/locales.ts
 /**
 * Every string this plugin adds to the locale service.
 *
@@ -3463,7 +4738,7 @@ const COMMAND_LABEL = {
 /** The settings page's own copy; English carries every language written by hand here. */
 const SETTINGS_TEXT = {
 	zh: {
-		"settings.label": "语音输入",
+		"settings.label": "G9N9N 遥控器",
 		"settings.hint": "为不使用键盘的场景录制触发键：键盘组合、鼠标键、遥控器发出的键都可以。",
 		"settings.voice": "语音输入",
 		"settings.voiceHint": "按下它开始录音，再按一次停止并转写。",
@@ -3481,10 +4756,58 @@ const SETTINGS_TEXT = {
 		"settings.staleBroken": "官方组件与当前副本不兼容，浮动麦克风已停用，请更新插件。",
 		"settings.remote": "遥控器",
 		"settings.remoteHint": "语音键使用遥控器自己的麦克风；键盘快捷键和浮动按钮使用系统麦克风。",
-		"settings.remoteMode": "语音键",
-		"settings.remoteHold": "按住说话",
-		"settings.remoteToggle": "点按切换",
 		"settings.remoteRecent": "最近活动",
+		"settings.device": "遥控器",
+		"settings.deviceNone": "未连接",
+		"settings.deviceOnly": "已连接（唯一）",
+		"settings.deviceMany": "有多只，请选择",
+		"settings.deviceChoose": "请选择一只",
+		"settings.access": "权限",
+		"settings.accessGranted": "已授权",
+		"settings.accessMissing": "未授权",
+		"settings.accessUnsupported": "不支持",
+		"settings.accessCopy": "复制命令",
+		"settings.accessCopied": "已复制",
+		"settings.accessRecheck": "重新检测",
+		"settings.remoteKeys": "遥控器按键",
+		"settings.remoteKeysReady": "已就绪",
+		"settings.remoteKeysAttention": "需要配置",
+		"settings.remoteKeysCopy": "复制命令",
+		"settings.remoteKeysCopied": "已复制",
+		"settings.remoteKeysRecheck": "重新检测",
+		"settings.remoteKeysUnsupported": "当前平台尚未实现按键支持。",
+		"settings.keys": "按键映射",
+		"settings.keysHint": "按下即触发。方向键移动光标，返回键删除一个字符，OK 提交，音量键滚动页面。下列按键可以绑定任意快捷键。",
+		"settings.keyVoice": "语音键",
+		"settings.keyRing": "方向环",
+		"settings.keyVoiceHint": "按住说话，松开结束。文字落在光标处或对话输入框。",
+		"settings.keyRingHint": "方向环本身不是按键，它的四个方向各自绑定。",
+		"settings.keyUpHint": "光标上移一行；已在首行则跳到开头。",
+		"settings.keyDownHint": "光标下移一行；已在末行则跳到结尾。",
+		"settings.keyLeftHint": "光标左移一个字符。",
+		"settings.keyRightHint": "光标右移一个字符。",
+		"settings.keyOkHint": "提交当前输入。",
+		"settings.keyBackHint": "删除光标前的一个字符。",
+		"settings.keyVolumeUpHint": "向上滚动页面。",
+		"settings.keyVolumeDownHint": "向下滚动页面。",
+		"settings.keysBindable": "可绑定",
+		"settings.keysFixed": "固定",
+		"settings.keysUnbound": "未绑定",
+		"settings.keysBind": "绑定",
+		"settings.keyUp": "上",
+		"settings.keyDown": "下",
+		"settings.keyLeft": "左",
+		"settings.keyRight": "右",
+		"settings.keyOk": "OK（提交）",
+		"settings.keyBack": "返回（删除一个字符）",
+		"settings.keyVolumeUp": "音量＋（向上滚动）",
+		"settings.keyVolumeDown": "音量－（向下滚动）",
+		"settings.key.home": "主页",
+		"settings.key.mute": "静音",
+		"settings.key.youtube": "YouTube",
+		"settings.key.netflix": "Netflix",
+		"settings.key.input": "输入源",
+		"settings.key.power": "电源",
 		"settings.remoteNone": "还没有触发记录。",
 		"remote_mic_busy": "遥控器麦克风正被占用，请稍后再试。",
 		"remote_mic_unavailable": "无法连接遥控器麦克风，请确认设备已连接。",
@@ -3493,6 +4816,8 @@ const SETTINGS_TEXT = {
 		"remote_stopped_silently": "遥控器在约 60 秒处停止发送音频（该批次固件限制），请补上后面的内容。",
 		"remote_insert_failed": "已经识别，但没有可写入的输入框。",
 		"remote_dictation_failed": "遥控器语音输入失败。",
+		"remote_recording": "遥控器录音中…",
+		"remote_transcribing": "识别中…",
 		"speech_not_ready": "语音识别服务尚未就绪。",
 		"speech_failed": "语音识别失败。",
 		"settings.version": "插件版本",
@@ -3506,7 +4831,7 @@ const SETTINGS_TEXT = {
 		"badge.broken": "官方组件与当前副本不兼容，浮动麦克风已停用"
 	},
 	en: {
-		"settings.label": "Voice input",
+		"settings.label": "G9N9N Remote",
 		"settings.hint": "Record triggers for keyboard-free use: a key combination, a mouse button, or a key sent by a remote.",
 		"settings.voice": "Voice input",
 		"settings.voiceHint": "Press it to start recording, press it again to stop and transcribe.",
@@ -3524,10 +4849,58 @@ const SETTINGS_TEXT = {
 		"settings.staleBroken": "The official UI and this copy disagree; the floating microphone is disabled. Please update the plugin.",
 		"settings.remote": "Remote",
 		"settings.remoteHint": "The voice key records from the remote microphone; shortcuts and the floating button use the system microphone.",
-		"settings.remoteMode": "Voice key",
-		"settings.remoteHold": "Hold to talk",
-		"settings.remoteToggle": "Tap to toggle",
 		"settings.remoteRecent": "Recent activity",
+		"settings.device": "Remote",
+		"settings.deviceNone": "Not connected",
+		"settings.deviceOnly": "Connected (the only one)",
+		"settings.deviceMany": "Several connected; choose one",
+		"settings.deviceChoose": "Choose one",
+		"settings.access": "Permission",
+		"settings.accessGranted": "Granted",
+		"settings.accessMissing": "Not granted",
+		"settings.accessUnsupported": "Not supported",
+		"settings.accessCopy": "Copy command",
+		"settings.accessCopied": "Copied",
+		"settings.accessRecheck": "Check again",
+		"settings.remoteKeys": "Remote keys",
+		"settings.remoteKeysReady": "Ready",
+		"settings.remoteKeysAttention": "Setup required",
+		"settings.remoteKeysCopy": "Copy command",
+		"settings.remoteKeysCopied": "Copied",
+		"settings.remoteKeysRecheck": "Check again",
+		"settings.remoteKeysUnsupported": "Key support is not implemented on this platform yet.",
+		"settings.keys": "Key map",
+		"settings.keysHint": "A press acts immediately. Arrows move the caret, the back key deletes one character, OK sends, and the volume pair scrolls. The keys below can be bound to any shortcut.",
+		"settings.keyVoice": "Voice key",
+		"settings.keyRing": "Direction ring",
+		"settings.keyVoiceHint": "Hold to speak, release to stop. The words land at the caret or in the composer.",
+		"settings.keyRingHint": "The ring itself is not a key; its four directions are bound separately.",
+		"settings.keyUpHint": "Moves the caret up a line; on the first line it jumps to the start.",
+		"settings.keyDownHint": "Moves the caret down a line; on the last line it jumps to the end.",
+		"settings.keyLeftHint": "Moves the caret one character left.",
+		"settings.keyRightHint": "Moves the caret one character right.",
+		"settings.keyOkHint": "Sends the current input.",
+		"settings.keyBackHint": "Deletes one character before the caret.",
+		"settings.keyVolumeUpHint": "Scrolls the page up.",
+		"settings.keyVolumeDownHint": "Scrolls the page down.",
+		"settings.keysBindable": "Bindable",
+		"settings.keysFixed": "Fixed",
+		"settings.keysUnbound": "Not bound",
+		"settings.keysBind": "Bind",
+		"settings.keyUp": "Up",
+		"settings.keyDown": "Down",
+		"settings.keyLeft": "Left",
+		"settings.keyRight": "Right",
+		"settings.keyOk": "OK (send)",
+		"settings.keyBack": "Back (delete one character)",
+		"settings.keyVolumeUp": "Volume up (scroll up)",
+		"settings.keyVolumeDown": "Volume down (scroll down)",
+		"settings.key.home": "Home",
+		"settings.key.mute": "Mute",
+		"settings.key.youtube": "YouTube",
+		"settings.key.netflix": "Netflix",
+		"settings.key.input": "Input",
+		"settings.key.power": "Power",
 		"settings.remoteNone": "Nothing triggered yet.",
 		"remote_mic_busy": "The remote microphone is busy; try again shortly.",
 		"remote_mic_unavailable": "Cannot reach the remote microphone; check that the device is connected.",
@@ -3536,6 +4909,8 @@ const SETTINGS_TEXT = {
 		"remote_stopped_silently": "The remote stopped sending audio after about a minute (a firmware limit of this batch); add the rest of your message.",
 		"remote_insert_failed": "Recognised, but there was no field to write into.",
 		"remote_dictation_failed": "Remote dictation failed.",
+		"remote_recording": "Listening through the remote…",
+		"remote_transcribing": "Recognising…",
 		"speech_not_ready": "Speech recognition is not ready yet.",
 		"speech_failed": "Speech recognition failed.",
 		"settings.version": "Plugin version",
@@ -3602,7 +4977,7 @@ const DICTS = {
 	}
 };
 //#endregion
-//#region src/recording.ts
+//#region src/dsh/recording.ts
 /**
 * Microphone capture, reused from the official client source.
 *
@@ -3650,7 +5025,7 @@ function createRecorder() {
 	};
 }
 //#endregion
-//#region src/storage.ts
+//#region src/core/storage.ts
 /**
 * What the settings page owns in the browser.
 *
@@ -3717,28 +5092,6 @@ const saveTriggerText = triggers.save;
 const loadSubmitText = submits.load;
 /** Persist the submit triggers. */
 const saveSubmitText = submits.save;
-/** How the remote's voice key behaves, stored per browser like the triggers. */
-const MODE_KEY = "dsh.g9n9n-remote.voice-mode";
-/**
-* Read the voice-key mode.
-* @returns the stored mode, or `hold` — the behaviour the hardware already has.
-*/
-function loadVoiceMode() {
-	try {
-		return localStorage.getItem(MODE_KEY) === "toggle" ? "toggle" : "hold";
-	} catch {
-		return "hold";
-	}
-}
-/**
-* Persist the voice-key mode.
-* @param mode - the mode the page selected.
-*/
-function saveVoiceMode(mode) {
-	try {
-		localStorage.setItem(MODE_KEY, mode);
-	} catch {}
-}
 /**
 * Whether the page was closed from inside for this exact configuration version.
 * @param revision - host revision of the file.
@@ -3750,205 +5103,6 @@ function isPageClosed(revision, profile) {
 	} catch {
 		return false;
 	}
-}
-/**
-* Remember that the page was closed for this configuration version. Editing the
-* file produces a new revision, which re-opens the page.
-* @param revision - host revision of the file.
-*/
-function closePage(revision, profile) {
-	try {
-		localStorage.setItem(closedKey(profile), revision);
-	} catch {}
-}
-//#endregion
-//#region src/trigger/expression.ts
-const MODIFIER_NAMES = {
-	ctrl: "ctrl",
-	control: "ctrl",
-	alt: "alt",
-	option: "alt",
-	shift: "shift",
-	meta: "meta",
-	cmd: "meta",
-	command: "meta",
-	super: "meta",
-	win: "meta"
-};
-const MOUSE_BUTTONS = {
-	back: 3,
-	forward: 4,
-	middle: 1,
-	"3": 3,
-	"4": 4
-};
-/** Key names whose browser spelling is not the single character the user typed. */
-const NAMED_CODES = {
-	space: "Space",
-	enter: "Enter",
-	esc: "Escape",
-	escape: "Escape",
-	tab: "Tab",
-	backspace: "Backspace",
-	delete: "Delete",
-	insert: "Insert",
-	home: "Home",
-	end: "End",
-	pageup: "PageUp",
-	pagedown: "PageDown",
-	arrowup: "ArrowUp",
-	arrowdown: "ArrowDown",
-	arrowleft: "ArrowLeft",
-	arrowright: "ArrowRight",
-	slash: "Slash",
-	comma: "Comma",
-	period: "Period",
-	backslash: "Backslash",
-	backquote: "Backquote",
-	minus: "Minus",
-	equal: "Equal",
-	semicolon: "Semicolon",
-	quote: "Quote",
-	bracketleft: "BracketLeft",
-	bracketright: "BracketRight"
-};
-/** Punctuation the user types as itself rather than by name. */
-const PUNCTUATION = {
-	",": "Comma",
-	".": "Period",
-	"/": "Slash",
-	"\\": "Backslash",
-	"`": "Backquote",
-	"-": "Minus",
-	"=": "Equal",
-	";": "Semicolon",
-	"'": "Quote",
-	"[": "BracketLeft",
-	"]": "BracketRight"
-};
-/**
-* Normalize one key token to `KeyboardEvent.code`.
-* @param token - token from the configuration.
-* @returns the code, or null when the token is not a key this plugin knows.
-*/
-function codeOf(token) {
-	const lower = token.toLowerCase();
-	const named = NAMED_CODES[lower] ?? PUNCTUATION[token];
-	if (named !== void 0) return named;
-	if (/^f([1-9]|1[0-9]|2[0-4])$/u.test(lower)) return token.toUpperCase();
-	if (/^[a-z]$/u.test(lower)) return `Key${lower.toUpperCase()}`;
-	if (/^numpad[a-z0-9]+$/u.test(lower)) return token;
-	if (/^[0-9]$/u.test(lower)) return `Digit${lower}`;
-	if (lower.startsWith("media")) return token;
-	return null;
-}
-/**
-* Parse one trigger expression.
-* @param text - e.g. `Ctrl+Shift+Space`, `Mouse:Back`, `MediaPlayPause`.
-* @returns the trigger, or null when the expression is not usable.
-*/
-function parseTrigger(text) {
-	const trimmed = text.trim();
-	if (trimmed === "") return null;
-	const mouse = /^mouse:(.+)$/iu.exec(trimmed);
-	if (mouse !== null) {
-		const button = MOUSE_BUTTONS[mouse[1].trim().toLowerCase()];
-		return button === void 0 ? null : {
-			kind: "mouse",
-			button
-		};
-	}
-	const parts = trimmed.split("+").map((part) => part.trim()).filter((part) => part !== "");
-	const keyPart = parts[parts.length - 1];
-	if (keyPart === void 0) return null;
-	const code = codeOf(keyPart);
-	if (code === null) return null;
-	const modifiers = {
-		ctrl: false,
-		alt: false,
-		shift: false,
-		meta: false
-	};
-	for (const part of parts.slice(0, -1)) {
-		const modifier = MODIFIER_NAMES[part.toLowerCase()];
-		if (modifier === void 0) return null;
-		modifiers[modifier] = true;
-	}
-	if (!/^(Media|F\d)/iu.test(code) && !modifiers.ctrl && !modifiers.alt && !modifiers.shift && !modifiers.meta) return null;
-	return {
-		kind: "key",
-		code,
-		...modifiers
-	};
-}
-/**
-* Parse a configured list, dropping unusable entries.
-* @param values - trigger expressions.
-* @returns the parsed triggers.
-*/
-function parseTriggers(values) {
-	const parsed = [];
-	for (const value of values) {
-		const trigger = parseTrigger(value);
-		if (trigger !== null) parsed.push(trigger);
-	}
-	return parsed;
-}
-/**
-* Whether a keyboard event matches one trigger.
-* @param trigger - parsed trigger.
-* @param event - the keydown.
-* @returns whether it matches on code and modifiers.
-*/
-function matchesKey(trigger, event) {
-	if (trigger.kind !== "key") return false;
-	const key = event.key ?? "";
-	if (!(event.code !== "" ? event.code === trigger.code : key !== "" && key === trigger.code)) return false;
-	return event.ctrlKey === trigger.ctrl && event.altKey === trigger.alt && event.shiftKey === trigger.shift && event.metaKey === trigger.meta;
-}
-/**
-* Whether a mouse event matches one trigger.
-* @param trigger - parsed trigger.
-* @param event - the mousedown.
-* @returns whether it matches the configured button.
-*/
-function matchesMouse(trigger, event) {
-	return trigger.kind === "mouse" && event.button === trigger.button;
-}
-/** Modifier keys produce no expression of their own. */
-const MODIFIER_CODES = new Set([
-	"ShiftLeft",
-	"ShiftRight",
-	"ControlLeft",
-	"ControlRight",
-	"AltLeft",
-	"AltRight",
-	"MetaLeft",
-	"MetaRight"
-]);
-/**
-* Describe a captured event as a configuration expression.
-* @param event - the keydown or mousedown that was captured.
-* @returns the expression, or null for a bare modifier or an unusable event.
-*/
-function expressionOf(event) {
-	if ("button" in event) {
-		if (event.button === 3) return "Mouse:Back";
-		if (event.button === 4) return "Mouse:Forward";
-		return null;
-	}
-	if (MODIFIER_CODES.has(event.code)) return null;
-	const tokens = [];
-	if (event.ctrlKey) tokens.push("Ctrl");
-	if (event.altKey) tokens.push("Alt");
-	if (event.shiftKey) tokens.push("Shift");
-	if (event.metaKey) tokens.push("Meta");
-	const code = event.code;
-	if (code === "") return null;
-	const token = code.startsWith("Key") ? code.slice(3) : code.startsWith("Digit") ? code.slice(5) : code;
-	tokens.push(token);
-	const expression = tokens.join("+");
-	return parseTrigger(expression) === null ? null : expression;
 }
 //#endregion
 //#region src/components/notice.ts
@@ -4027,60 +5181,550 @@ const STYLE = {
 	}
 };
 //#endregion
-//#region src/settings/remote-block.ts
+//#region src/settings/access-block.ts
 /**
-* The remote's corner of the settings page.
+* The platform's permission state, as the settings page reports it.
 *
-* Two states, one page: with a remote the voice-key mode and the recent
-* activity matter, without one the keyboard triggers above are the whole
-* story. Both stay visible so the page never hides a control the user may
-* still need, but the hint says which one applies.
+* The page names the platform first and then says whether it is ready, because
+* "not ready" means something different on each one and a user reading a Linux
+* instruction on a Mac would have no way to notice the mismatch. Only when the
+* platform wants a shell command does a copyable block appear, and it appears
+* directly under the line that announced the problem.
 */
+/** Where the host reports what the platform needs. */
+const ACCESS_URL = "/g9n9n-remote/access";
+/** Display names, so the page never shows a Node identifier. */
+const PLATFORM_NAME = {
+	linux: "Linux",
+	darwin: "macOS",
+	win32: "Windows"
+};
 /**
-* Render the remote section.
-* @param props - translator, connection state and the mode switch.
-* @returns the block.
+* Read the current access state.
+* @returns the reply, or null when the host route is not mounted.
 */
-function RemoteBlock(props) {
-	const { t, connected, mode, onMode } = props;
-	const [events, setEvents] = (0, react.useState)(() => remoteEvents());
+async function readAccess() {
+	try {
+		const response = await fetch(ACCESS_URL, { cache: "no-store" });
+		if (!response.ok) return null;
+		return await response.json();
+	} catch {
+		return null;
+	}
+}
+/**
+* Render the access block.
+* @param props - translator.
+* @returns the block, or null before the host answers.
+*/
+function AccessBlock(props) {
+	const { t } = props;
+	const [state, setState] = (0, react.useState)(null);
+	const [copied, setCopied] = (0, react.useState)(-1);
+	const refresh = () => {
+		readAccess().then(setState);
+	};
 	(0, react.useEffect)(() => {
-		const stop = onRemoteEvent(() => {
-			setEvents(remoteEvents());
-		});
-		return () => {
-			stop();
-		};
+		refresh();
 	}, []);
-	const modeButton = (value, label) => (0, react.createElement)("button", {
-		type: "button",
+	if (state === null) return null;
+	const platform = PLATFORM_NAME[state.platform] ?? state.platform;
+	const ready = state.state === "ready";
+	const verdict = ready ? t("settings.accessGranted") : state.state === "unsupported" ? t("settings.accessUnsupported") : t("settings.accessMissing");
+	const tone = ready ? "#3fb950" : state.state === "unsupported" ? "#8b949e" : "#d29922";
+	return (0, react.createElement)("section", { style: STYLE.list }, (0, react.createElement)("div", { style: STYLE.row }, (0, react.createElement)("strong", null, t("settings.access")), (0, react.createElement)("span", { style: {
+		...STYLE.hint,
+		color: tone
+	} }, `${platform} · ${verdict}`)), state.detail === void 0 ? null : (0, react.createElement)("p", { style: STYLE.hint }, state.detail), ...(state.steps ?? []).map((step, index) => (0, react.createElement)("div", {
+		key: step.label + String(index),
+		style: STYLE.list
+	}, (0, react.createElement)("p", { style: STYLE.hint }, step.label), step.command === void 0 ? null : (0, react.createElement)("pre", { style: {
+		margin: 0,
+		padding: "8px 10px",
+		borderRadius: "6px",
+		background: "rgba(128,128,128,0.12)",
+		overflowX: "auto",
+		font: "12px/1.5 ui-monospace,monospace",
+		whiteSpace: "pre"
+	} }, step.command), step.command === void 0 ? null : (0, react.createElement)(_deepseek_ai_dsh_client_ui_primitives.Button, {
+		variant: "primary",
 		onClick: () => {
-			onMode(value);
-		},
-		style: {
-			padding: "4px 10px",
-			borderRadius: "6px",
-			cursor: "pointer",
-			border: "1px solid " + (mode === value ? "currentColor" : "rgba(128,128,128,0.4)"),
-			background: mode === value ? "rgba(128,128,128,0.16)" : "transparent",
-			color: "inherit",
-			font: "inherit",
-			opacity: connected ? 1 : .5
+			navigator.clipboard?.writeText(step.command ?? "").then(() => {
+				setCopied(index);
+				setTimeout(() => {
+					setCopied(-1);
+				}, 2e3);
+			});
 		}
-	}, label);
-	return (0, react.createElement)("section", { style: STYLE.list }, (0, react.createElement)("div", { style: STYLE.row }, (0, react.createElement)("strong", null, t("settings.remote")), (0, react.createElement)("span", { style: STYLE.hint }, connected ? "●" : "○")), (0, react.createElement)("p", { style: STYLE.hint }, t("settings.remoteHint")), (0, react.createElement)("div", { style: STYLE.row }, (0, react.createElement)("span", { style: STYLE.hint }, t("settings.remoteMode")), (0, react.createElement)("div", { style: {
-		display: "flex",
-		gap: "8px"
-	} }, modeButton("hold", t("settings.remoteHold")), modeButton("toggle", t("settings.remoteToggle")))), (0, react.createElement)("p", { style: STYLE.hint }, t("settings.remoteRecent")), events.length === 0 ? (0, react.createElement)("p", { style: STYLE.hint }, t("settings.remoteNone")) : (0, react.createElement)("div", { style: STYLE.list }, events.map((event, index) => (0, react.createElement)("div", {
-		key: String(event.at) + "-" + String(index),
-		style: {
-			...STYLE.hint,
-			color: event.level === "error" ? "#e5484d" : "inherit"
-		}
-	}, t(event.key)))));
+	}, copied === index ? t("settings.accessCopied") : t("settings.accessCopy")))), ready || (state.steps ?? []).length === 0 ? null : (0, react.createElement)("div", { style: STYLE.actions }, (0, react.createElement)(_deepseek_ai_dsh_client_ui_primitives.Button, {
+		variant: "outline",
+		onClick: refresh
+	}, t("settings.accessRecheck"))));
 }
 //#endregion
-//#region src/version-status.ts
+//#region src/settings/device-block.ts
+/**
+* Which remote this profile uses.
+*
+* One remote is the normal case, and the host adopts it without asking — a
+* question with one possible answer is not worth a control. Two remotes of the
+* same model are indistinguishable by anything but their address, so a list is
+* the only honest way to pick one, and it appears only when there is a choice.
+*/
+/** Where the host lists and accepts the choice. */
+const DEVICES_URL = "/g9n9n-remote/devices";
+/**
+* Read the connected remotes and the current choice.
+* @returns the reply, or null when the host route is not mounted.
+*/
+async function readDevices() {
+	try {
+		const response = await fetch(DEVICES_URL, { cache: "no-store" });
+		if (!response.ok) return null;
+		return await response.json();
+	} catch {
+		return null;
+	}
+}
+/**
+* Render the remote selector.
+* @param props - translator.
+* @returns the block, or null when the host has no answer.
+*/
+function DeviceBlock(props) {
+	const { t } = props;
+	const [state, setState] = (0, react.useState)(null);
+	const [busy, setBusy] = (0, react.useState)(false);
+	const refresh = () => {
+		readDevices().then(setState);
+	};
+	(0, react.useEffect)(() => {
+		refresh();
+	}, []);
+	if (state === null) return null;
+	const choose = (address) => {
+		setBusy(true);
+		fetch(DEVICES_URL, {
+			method: "POST",
+			headers: { "content-type": "application/json" },
+			body: JSON.stringify({ address })
+		}).then(async (response) => {
+			if (response.ok) setState(await response.json());
+		}).finally(() => {
+			setBusy(false);
+		});
+	};
+	const none = state.available.length === 0;
+	const single = state.available.length === 1;
+	return (0, react.createElement)("section", { style: STYLE.list }, (0, react.createElement)("div", { style: STYLE.row }, (0, react.createElement)("strong", null, t("settings.device")), (0, react.createElement)("span", { style: STYLE.hint }, none ? t("settings.deviceNone") : single ? t("settings.deviceOnly") : t("settings.deviceMany"))), none || single ? null : (0, react.createElement)("select", {
+		value: state.chosen ?? "",
+		disabled: busy,
+		onChange: (event) => {
+			choose(event.target.value);
+		},
+		style: {
+			padding: "6px 8px",
+			borderRadius: "6px",
+			font: "inherit",
+			background: "transparent",
+			color: "inherit",
+			border: "1px solid rgba(128,128,128,0.4)"
+		}
+	}, state.chosen === null ? (0, react.createElement)("option", {
+		value: "",
+		disabled: true
+	}, t("settings.deviceChoose")) : null, ...state.available.map((found) => (0, react.createElement)("option", {
+		key: found.address,
+		value: found.address
+	}, `${found.name} · ${found.address}`))), single ? (0, react.createElement)("p", { style: STYLE.hint }, `${state.available[0].name} · ${state.available[0].address}`) : null);
+}
+//#endregion
+//#region src/settings/key-inspector.ts
+/**
+* What one selected key does, and — when it is bindable — how to change it.
+*
+* Selecting a key on the drawing lands here, so the page has one inspector
+* instead of a drawing plus a parallel list of identical rows. Fixed keys explain
+* themselves and offer nothing to edit; bindable keys record a combination exactly
+* the way a trigger does.
+*/
+/** The fixed keys and the sentence that explains each. */
+const FIXED_DESCRIPTION = {
+	up: "settings.keyUpHint",
+	down: "settings.keyDownHint",
+	left: "settings.keyLeftHint",
+	right: "settings.keyRightHint",
+	ok: "settings.keyOkHint",
+	back: "settings.keyBackHint",
+	volume_up: "settings.keyVolumeUpHint",
+	volume_down: "settings.keyVolumeDownHint",
+	voice: "settings.keyVoiceHint",
+	ring: "settings.keyRingHint"
+};
+/**
+* Render the inspector for one key.
+* @param props - translator, the selected key, and the key's display name.
+* @returns the panel.
+*/
+function KeyInspector(props) {
+	const { t, selected, name } = props;
+	const [bindings, setBindings] = (0, react.useState)(() => loadKeyBindings());
+	const [recording, setRecording] = (0, react.useState)(false);
+	const [message, setMessage] = (0, react.useState)("");
+	(0, react.useEffect)(() => {
+		setRecording(false);
+		setMessage("");
+	}, [selected]);
+	(0, react.useEffect)(() => {
+		if (!recording) return void 0;
+		const capture = (event) => {
+			const expression = expressionOf(event);
+			if (expression === null) return;
+			event.preventDefault();
+			event.stopPropagation();
+			const next = withBinding(bindings, selected, expression);
+			setBindings(next);
+			saveKeyBindings(next);
+			setMessage(`${t("settings.captured")} ${expression}`);
+			setRecording(false);
+		};
+		window.addEventListener("keydown", capture, true);
+		window.addEventListener("mousedown", capture, true);
+		return () => {
+			window.removeEventListener("keydown", capture, true);
+			window.removeEventListener("mousedown", capture, true);
+		};
+	}, [
+		recording,
+		bindings,
+		selected,
+		t
+	]);
+	const bindable = BINDABLE_KEYS.includes(selected);
+	const fixedHint = FIXED_DESCRIPTION[selected];
+	const bound = bindings[selected];
+	const clear = () => {
+		const next = withBinding(bindings, selected, "");
+		setBindings(next);
+		saveKeyBindings(next);
+	};
+	return (0, react.createElement)("section", { style: STYLE.list }, (0, react.createElement)("div", { style: STYLE.row }, (0, react.createElement)("strong", null, name), (0, react.createElement)("code", { style: STYLE.hint }, bindable ? t("settings.keysBindable") : t("settings.keysFixed"))), fixedHint === void 0 ? null : (0, react.createElement)("p", { style: STYLE.hint }, t(fixedHint)), bindable ? (0, react.createElement)("div", { style: STYLE.actions }, bound === void 0 ? (0, react.createElement)("span", { style: STYLE.hint }, t("settings.keysUnbound")) : (0, react.createElement)("code", null, bound), (0, react.createElement)(_deepseek_ai_dsh_client_ui_primitives.Button, {
+		variant: recording ? "primary" : "outline",
+		onClick: () => {
+			setMessage("");
+			setRecording((current) => !current);
+		}
+	}, recording ? t("settings.capturing") : t("settings.keysBind")), bound === void 0 ? null : (0, react.createElement)(_deepseek_ai_dsh_client_ui_primitives.Button, {
+		variant: "outline",
+		onClick: clear
+	}, t("settings.remove"))) : null, message === "" ? null : (0, react.createElement)("p", { style: STYLE.hint }, message));
+}
+//#endregion
+//#region src/settings/remote-shape.ts
+/** The drawing's own coordinate space; the SVG scales to its container. */
+const VIEW = {
+	width: 220,
+	height: 520
+};
+/** Ring geometry: the outer disc, the ring itself, and the centre button. */
+const RING = {
+	cx: 110,
+	cy: 108,
+	outer: 88,
+	inner: 52,
+	centre: 26
+};
+/** Buttons arranged in the four-by-two grid below the ring. */
+const BUTTONS = [
+	{
+		key: "back",
+		cx: 66,
+		cy: 238,
+		r: 25
+	},
+	{
+		key: "voice",
+		cx: 154,
+		cy: 238,
+		r: 25
+	},
+	{
+		key: "home",
+		cx: 66,
+		cy: 300,
+		r: 25
+	},
+	{
+		key: "mute",
+		cx: 154,
+		cy: 300,
+		r: 25
+	},
+	{
+		key: "youtube",
+		cx: 66,
+		cy: 362,
+		r: 25,
+		label: "YouTube"
+	},
+	{
+		key: "netflix",
+		cx: 154,
+		cy: 362,
+		r: 25,
+		label: "NETFLIX"
+	}
+];
+/** The plain bottom row: power, the microphone slit, and the input source key. */
+const BOTTOM = {
+	cy: 428,
+	r: 20,
+	left: 62,
+	right: 158
+};
+/** The volume rocker on the right edge, shown as a side annotation. */
+const ROCKER = {
+	x: 210,
+	top: 214,
+	width: 9,
+	height: 76
+};
+/** The four ring directions, as arrow glyphs rather than keys of their own. */
+const ARROWS = [
+	[
+		"up",
+		110,
+		34,
+		"M110 26 L122 44 L98 44 Z"
+	],
+	[
+		"down",
+		110,
+		182,
+		"M110 190 L122 172 L98 172 Z"
+	],
+	[
+		"left",
+		36,
+		108,
+		"M28 108 L46 96 L46 120 Z"
+	],
+	[
+		"right",
+		184,
+		108,
+		"M192 108 L174 96 L174 120 Z"
+	]
+];
+//#endregion
+//#region src/settings/remote-map.ts
+/**
+* The remote as a clickable map.
+*
+* Every shape that stands for a key is a button, so selecting a key is the same
+* gesture as reading the remote. Fixed keys and bindable keys differ only in
+* what the selected panel below says about them.
+*/
+/** Colours, kept together so the drawing reads as one object. */
+const BODY = "#e8e6e1";
+const BODY_EDGE = "#cfccc5";
+const BUTTON_FILL = "#f7f5f1";
+const BUTTON_EDGE = "#d6d2ca";
+const INK = "#2b2b2b";
+const DARK = "#1f1f1f";
+const SELECTED = "#3b82f6";
+/**
+* One circular key.
+* @param props - position, label, and whether it is selected.
+* @returns the key as an SVG group.
+*/
+function Circle(props) {
+	const { cx, cy, r, selected, onSelect, fill, stroke, children } = props;
+	return (0, react.createElement)("g", {
+		key: `${cx}-${cy}`,
+		onClick: onSelect,
+		style: { cursor: "pointer" }
+	}, (0, react.createElement)("circle", {
+		cx,
+		cy,
+		r,
+		fill: fill ?? BUTTON_FILL,
+		stroke: selected ? SELECTED : stroke ?? BUTTON_EDGE,
+		strokeWidth: selected ? 3 : 1.5
+	}), children);
+}
+/**
+* Draw the remote.
+* @param props - translator, selected key, and the selection callback.
+* @returns the svg element.
+*/
+function RemoteMap(props) {
+	const { selected, onSelect, t } = props;
+	const pick = (key) => () => {
+		onSelect(key);
+	};
+	return (0, react.createElement)("svg", {
+		viewBox: `0 0 ${VIEW.width} ${VIEW.height}`,
+		width: "100%",
+		style: {
+			maxWidth: "260px",
+			display: "block",
+			margin: "0 auto"
+		},
+		role: "group",
+		"aria-label": t("settings.keys")
+	}, (0, react.createElement)("rect", {
+		x: 8,
+		y: 8,
+		width: 204,
+		height: 504,
+		rx: 102,
+		fill: BODY,
+		stroke: BODY_EDGE,
+		strokeWidth: 2
+	}), (0, react.createElement)("circle", {
+		cx: RING.cx,
+		cy: RING.cy,
+		r: RING.outer,
+		fill: BUTTON_FILL,
+		stroke: BODY_EDGE,
+		strokeWidth: 2
+	}), (0, react.createElement)("circle", {
+		cx: RING.cx,
+		cy: RING.cy,
+		r: RING.inner,
+		fill: "none",
+		stroke: selected === "ring" ? SELECTED : BUTTON_EDGE,
+		strokeWidth: selected === "ring" ? 3 : 1.5,
+		style: { cursor: "pointer" },
+		onClick: pick("ring")
+	}), ...ARROWS.map(([key, , , path]) => (0, react.createElement)("path", {
+		key,
+		d: path,
+		fill: selected === key ? SELECTED : INK,
+		style: { cursor: "pointer" },
+		onClick: pick(key)
+	})), (0, react.createElement)("circle", {
+		cx: RING.cx,
+		cy: RING.cy,
+		r: RING.centre,
+		fill: BUTTON_FILL,
+		stroke: selected === "ok" ? SELECTED : BUTTON_EDGE,
+		strokeWidth: selected === "ok" ? 3 : 1.5,
+		style: { cursor: "pointer" },
+		onClick: pick("ok")
+	}), ...BUTTONS.map((box) => (0, react.createElement)(Circle, {
+		key: box.key,
+		cx: box.cx,
+		cy: box.cy,
+		r: box.r,
+		selected: selected === box.key,
+		onSelect: pick(box.key),
+		fill: box.key === "voice" ? DARK : void 0
+	}, (0, react.createElement)(ButtonGlyph, {
+		which: box.key,
+		cx: box.cx,
+		cy: box.cy,
+		label: box.label
+	}))), (0, react.createElement)(Circle, {
+		cx: BOTTOM.left,
+		cy: BOTTOM.cy,
+		r: BOTTOM.r,
+		selected: selected === "power",
+		onSelect: pick("power")
+	}, (0, react.createElement)(ButtonGlyph, {
+		which: "power",
+		cx: BOTTOM.left,
+		cy: BOTTOM.cy
+	})), (0, react.createElement)("rect", {
+		x: BOTTOM.left + 26,
+		y: BOTTOM.cy - 2,
+		width: 44,
+		height: 4,
+		rx: 2,
+		fill: BODY_EDGE
+	}), (0, react.createElement)(Circle, {
+		cx: BOTTOM.right,
+		cy: BOTTOM.cy,
+		r: BOTTOM.r,
+		selected: selected === "input",
+		onSelect: pick("input")
+	}, (0, react.createElement)(ButtonGlyph, {
+		which: "input",
+		cx: BOTTOM.right,
+		cy: BOTTOM.cy
+	})), (0, react.createElement)("rect", {
+		x: ROCKER.x,
+		y: ROCKER.top,
+		width: ROCKER.width,
+		height: ROCKER.height,
+		rx: 4.5,
+		fill: selected === "volume_up" || selected === "volume_down" ? SELECTED : BUTTON_FILL,
+		stroke: BUTTON_EDGE,
+		strokeWidth: 1.5,
+		style: { cursor: "pointer" },
+		onClick: pick("volume_up")
+	}), (0, react.createElement)("rect", {
+		x: ROCKER.x,
+		y: ROCKER.top + ROCKER.height / 2,
+		width: ROCKER.width,
+		height: ROCKER.height / 2,
+		rx: 4.5,
+		fill: selected === "volume_down" ? SELECTED : BUTTON_FILL,
+		stroke: BUTTON_EDGE,
+		strokeWidth: 1.5,
+		style: { cursor: "pointer" },
+		onClick: pick("volume_down")
+	}), (0, react.createElement)("text", {
+		x: ROCKER.x + 4,
+		y: ROCKER.top - 6,
+		fontSize: 9,
+		fill: BODY_EDGE,
+		textAnchor: "middle"
+	}, "VOL"));
+}
+/**
+* The glyph inside one round key.
+* @param props - which key, its centre, and a text label when it has one.
+* @returns the glyph.
+*/
+function ButtonGlyph(props) {
+	const { which, cx, cy, label } = props;
+	const ink = which === "voice" ? "#ffffff" : INK;
+	if (label !== void 0) return (0, react.createElement)("text", {
+		x: cx,
+		y: cy + 3,
+		fontSize: label.length > 4 ? 7 : 9,
+		fontWeight: 700,
+		fill: ink,
+		textAnchor: "middle",
+		style: {
+			pointerEvents: "none",
+			userSelect: "none"
+		}
+	}, label);
+	const d = {
+		back: "M9 -6 L0 0 L9 6 Z",
+		home: "M-8 1 L0 -7 L8 1 L8 7 L-8 7 Z",
+		mute: "M-8 -3 L-3 -3 L2 -7 L2 7 L-3 3 L-8 3 Z M4 -4 L9 4 M9 -4 L4 4",
+		voice: "M0 -6 A3 3 0 0 1 3 -3 L3 2 A3 3 0 0 1 -3 2 L-3 -3 A3 3 0 0 1 0 -6 Z M-6 2 A6 6 0 0 0 6 2",
+		power: "M0 -7 L0 -2 M-5 -4 A6 6 0 1 0 5 -4",
+		input: "M-7 -6 L-7 6 L7 6 L7 -6 L-7 -6 M-8 0 L2 0 M-1 -3 L2 0 L-1 3"
+	}[which];
+	if (d === void 0) return null;
+	return (0, react.createElement)("path", {
+		d,
+		transform: `translate(${cx} ${cy})`,
+		fill: "none",
+		stroke: ink,
+		strokeWidth: 1.8,
+		strokeLinecap: "round",
+		strokeLinejoin: "round",
+		style: { pointerEvents: "none" }
+	});
+}
+//#endregion
+//#region src/core/version-status.ts
 /**
 * Compare this build's basis with the running host.
 * @param basis - the DSH release and commit recorded at build time.
@@ -4179,12 +5823,32 @@ function staleNotice(t) {
 /**
 * The plugin's own settings page.
 *
-* It exists to record triggers, nothing else: the configuration file stays the
-* single place that decides where dictation may happen, so this page can never
-* become a second, silently divergent policy editor.
+* The page is the remote: a drawing whose keys are the controls, an inspector
+* that explains whichever key is selected, the one permission the platform may
+* need, and the two trigger lists. Nothing here decides behaviour — the drawing
+* selects, the inspector edits, and the host owns the rest.
 */
 /** Same-tab signal: `storage` only reaches other tabs, so the engine needs this. */
 const TRIGGERS_CHANGED = "g9n9n-remote:triggers";
+/** Locale key naming each key the drawing can select. */
+const KEY_NAME = {
+	up: "settings.keyUp",
+	down: "settings.keyDown",
+	left: "settings.keyLeft",
+	right: "settings.keyRight",
+	ok: "settings.keyOk",
+	back: "settings.keyBack",
+	voice: "settings.keyVoice",
+	ring: "settings.keyRing",
+	home: "settings.key.home",
+	mute: "settings.key.mute",
+	youtube: "settings.key.youtube",
+	netflix: "settings.key.netflix",
+	power: "settings.key.power",
+	input: "settings.key.input",
+	volume_up: "settings.keyVolumeUp",
+	volume_down: "settings.keyVolumeDown"
+};
 /**
 * Tell the running engine that a list changed.
 */
@@ -4195,7 +5859,7 @@ function announceChange() {
 }
 /**
 * Render one editable trigger list.
-* @param props - translator, copy, values and the three callbacks.
+* @param props - translator, copy, values and callbacks.
 * @returns the column.
 */
 function TriggerColumn(props) {
@@ -4212,17 +5876,17 @@ function TriggerColumn(props) {
 	}, t("settings.remove"))))));
 }
 /**
-* Render the trigger editor.
-* @param props - translator, profile name, and the callback that removes the page.
+* Render the settings page.
+* @param props - translator, profile name.
 * @returns the section body.
 */
 function SettingsSection(props) {
-	const { t, profile, onClose } = props;
+	const { t } = props;
 	const [voice, setVoice] = (0, react.useState)(() => loadTriggerText(currentConfig().triggers));
 	const [submit, setSubmit] = (0, react.useState)(() => loadSubmitText(currentConfig().submit));
 	const [capturing, setCapturing$1] = (0, react.useState)(null);
 	const [message, setMessage] = (0, react.useState)("");
-	const [mode, setMode] = (0, react.useState)(() => loadVoiceMode());
+	const [selected, setSelected] = (0, react.useState)("ok");
 	(0, react.useEffect)(() => {
 		if (capturing === null) return void 0;
 		setCapturing(true);
@@ -4279,24 +5943,17 @@ function SettingsSection(props) {
 		setMessage("");
 		setCapturing$1((current) => current === column ? null : column);
 	};
-	const close = () => {
-		const config = currentConfig();
-		closePage(config.revision, profile ?? config.profile);
-		onClose?.();
-	};
 	const notice = staleNotice(t);
-	return (0, react.createElement)("div", { style: STYLE.page }, notice === null ? null : (0, react.createElement)(Notice, notice), (0, react.createElement)("div", { style: STYLE.list }, versionRows(t).map((row) => (0, react.createElement)("div", {
-		key: row.label,
-		style: STYLE.row
-	}, (0, react.createElement)("span", { style: STYLE.hint }, row.label), (0, react.createElement)("code", null, row.value)))), (0, react.createElement)("p", { style: STYLE.hint }, t("settings.hint")), (0, react.createElement)(RemoteBlock, {
+	const nameKey = KEY_NAME[selected];
+	return (0, react.createElement)("div", { style: STYLE.page }, notice === null ? null : (0, react.createElement)(Notice, notice), (0, react.createElement)(RemoteMap, {
+		selected,
+		onSelect: setSelected,
+		t
+	}), (0, react.createElement)(KeyInspector, {
 		t,
-		connected: true,
-		mode,
-		onMode: (next) => {
-			setMode(next);
-			saveVoiceMode(next);
-		}
-	}), (0, react.createElement)(TriggerColumn, {
+		selected,
+		name: nameKey === void 0 ? selected : t(nameKey)
+	}), (0, react.createElement)(DeviceBlock, { t }), (0, react.createElement)(AccessBlock, { t }), (0, react.createElement)(TriggerColumn, {
 		t,
 		title: t("settings.voice"),
 		hint: t("settings.voiceHint"),
@@ -4312,13 +5969,13 @@ function SettingsSection(props) {
 		capturing: capturing === "submit",
 		onToggle: () => toggle("submit"),
 		onRemove: (value) => remove("submit", value)
-	}), (0, react.createElement)("div", { style: STYLE.actions }, (0, react.createElement)(_deepseek_ai_dsh_client_ui_primitives.Button, {
-		variant: "outline",
-		onClick: close
-	}, t("settings.close"))), message === "" ? null : (0, react.createElement)("p", { style: STYLE.hint }, message));
+	}), (0, react.createElement)("div", { style: STYLE.list }, versionRows(t).map((row) => (0, react.createElement)("div", {
+		key: row.label,
+		style: STYLE.row
+	}, (0, react.createElement)("span", { style: STYLE.hint }, row.label), (0, react.createElement)("code", null, row.value)))), message === "" ? null : (0, react.createElement)("p", { style: STYLE.hint }, message));
 }
 //#endregion
-//#region src/speech.ts
+//#region src/dsh/speech.ts
 /**
 * Access to the official speech capability.
 *
@@ -4513,7 +6170,7 @@ function createSpeech(ctx) {
 	};
 }
 //#endregion
-//#region src/shortcut.ts
+//#region src/dsh/shortcut.ts
 /**
 * The one shortcut, registered in the official shortcut catalog.
 *
@@ -4543,7 +6200,7 @@ const MODALS = [
 */
 function registerShortcut(ctx, t, report) {
 	const command = {
-		id: "voice.anywhere.toggle",
+		id: "g9n9n.remote.toggle",
 		label: () => t("command"),
 		aliases: [
 			"语音",
@@ -4619,6 +6276,7 @@ function startTriggers(bindings) {
 	};
 	const onKeyDown = (event) => {
 		if (event.repeat || event.isComposing) return;
+		if (event.g9n9nSynthetic === true) return;
 		if (event.getModifierState?.("AltGraph") === true) return;
 		dispatch(event, (trigger) => matchesKey(trigger, event));
 	};
@@ -4645,88 +6303,7 @@ function startTriggers(bindings) {
 	};
 }
 //#endregion
-//#region src/submit.ts
-/**
-* Submit, exactly as pressing Enter would.
-*
-* The trigger exists so a remote or a mouse can finish what dictation started;
-* it therefore reproduces the key rather than guessing which button the user
-* meant. A synthetic Enter reaches the same handlers a real one does, including
-* React's delegated listeners.
-*/
-/** The key sequence a submit reproduces. */
-const ENTER = {
-	key: "Enter",
-	code: "Enter",
-	bubbles: true,
-	cancelable: true,
-	composed: true
-};
-/**
-* Resolve the editable that should receive Enter.
-*
-* The focused field wins because that is where a real Enter would land; the
-* visible surface's field is the fallback for the case where focus wandered to
-* a button after dictation inserted its text.
-* @returns the editable, or null when there is nothing to submit into.
-*/
-function submitTarget() {
-	const focused = classify(document.activeElement);
-	if (focused !== null) return focused.element;
-	const active = document.activeElement;
-	if (active instanceof Element && active.closest(SELECTORS.composer) !== null) {
-		const input = composerEditable(active.closest(SELECTORS.composer));
-		if (input !== null) return input;
-	}
-	const surface = findSurface();
-	if (surface !== null) return surface.field;
-	if (document.querySelector(SELECTORS.settings) !== null || document.querySelector(SELECTORS.platform) !== null) return null;
-	return composerEditable(document.querySelector(SELECTORS.composer));
-}
-/**
-* Find the node the composer's key handler listens on.
-*
-* Lexical attaches its root listener to the contenteditable it creates, which
-* can sit inside the marked wrapper; dispatching on the wrapper would never
-* reach it, because the event only bubbles upwards.
-* @param card - the composer card, or null when it is not rendered.
-* @returns the editable root, or null.
-*/
-function composerEditable(card) {
-	if (card === null) return null;
-	const editable = card.querySelector("[contenteditable=\"true\"], [contenteditable=\"\"]");
-	if (editable instanceof HTMLElement) return editable;
-	const marked = card.querySelector(SELECTORS.composerInput);
-	return marked instanceof HTMLElement ? marked : null;
-}
-/**
-* Send one Enter key sequence to an element.
-* @param element - the editable that receives it.
-*/
-function dispatchEnter(element) {
-	for (const type of ["keydown", "keyup"]) {
-		const event = new KeyboardEvent(type, ENTER);
-		Object.defineProperty(event, "keyCode", { get: () => 13 });
-		Object.defineProperty(event, "which", { get: () => 13 });
-		element.dispatchEvent(event);
-	}
-}
-/**
-* Plan the submit action.
-* @returns the action to run, or null while a capture is in progress or when no
-* editable can take the key.
-*/
-function planSubmit() {
-	if (composerControl.state() === "recording" || floatingControl.state() === "recording") return null;
-	const target = submitTarget();
-	note({ submit: {
-		target: target === null ? null : target.tagName + (target.closest(SELECTORS.composer) === null ? ":field" : ":composer"),
-		recording: composerControl.state() === "recording" || floatingControl.state() === "recording"
-	} });
-	return target === null ? null : () => dispatchEnter(target);
-}
-//#endregion
-//#region src/client.ts
+//#region src/core/client.ts
 /**
 * Composition root.
 *
@@ -4792,7 +6369,7 @@ function apply(ctx) {
 		ctx.effect(() => {
 			const style = document.createElement("style");
 			style.setAttribute("data-g9n9n-remote-style", "");
-			style.textContent = `${VOICE_ANYWHERE_CSS}${PORTAL_CSS}${EXTRA_CSS}`;
+			style.textContent = `${G9N9N_REMOTE_CSS}${PORTAL_CSS}${EXTRA_CSS}`;
 			document.head.appendChild(style);
 			return () => {
 				style.remove();
@@ -4860,57 +6437,57 @@ function apply(ctx) {
 			};
 		});
 		ctx.effect(() => {
-			const controller = new AbortController();
-			let running = false;
-			let cancel = null;
-			const start = () => {
-				if (running) return;
-				running = true;
-				const own = new AbortController();
-				cancel = () => {
-					own.abort();
-				};
-				const spanNow = () => {
-					const surface = findSurface();
-					if (surface !== null) return {
-						element: surface.field,
-						kind: surface.fieldKind
+			const dictation = createDictation({
+				t,
+				speech,
+				span: () => {
+					const target = liveTarget();
+					return target === null ? null : {
+						element: target.element,
+						kind: target.kind
 					};
-					const focused = classify(document.activeElement);
-					return focused === null ? null : {
-						element: focused.element,
-						kind: focused.kind
-					};
-				};
-				runRemoteDictation({
-					speech: () => ({ transcribe: async (request, signal) => {
-						const result = await speech.transcribe(request, signal);
-						if (result !== null && typeof result === "object" && "ok" in result) {
-							if (result.ok !== true) throw new Error("speech refused");
-							return result.value;
-						}
-						return result;
-					} }),
-					span: spanNow,
-					notify: (level, key) => {
-						recordRemoteEvent(level, key);
-						note({ remoteNotice: key });
-					},
-					say: (key) => t(key)
-				}, own.signal).finally(() => {
-					running = false;
-					cancel = null;
+				},
+				record: recordRemoteEvent,
+				notify: (_level, key) => {
+					note({ remoteNotice: key });
+				}
+			});
+			const stopWatching = watchRemoteKeys((event) => {
+				if (event.kind === "voice") {
+					dictation.start();
+					return;
+				}
+				if (event.kind === "voiceEmpty") {
+					recordRemoteEvent("info", "remote_mic_empty");
+					return;
+				}
+				if (event.kind === "key" && event.edge === "down") {
+					if (runFixedKey(event.key, "down")) {
+						pressAndHold(event.key, () => {
+							runFixedKey(event.key, "repeat");
+						});
+						return;
+					}
+					if (runBinding(event.key, loadKeyBindings())) return;
+					note({ keyUnbound: event.key });
+					return;
+				}
+				if (event.kind === "key" && event.edge === "up") {
+					release(event.key);
+					return;
+				}
+				if (event.kind === "status") note({
+					remoteLink: event.connected,
+					remoteKeys: event.keys
 				});
-			};
-			const onKey = (event) => {
-				if (event.detail?.key !== "voice") return;
-				start();
-			};
-			window.addEventListener("g9n9n-remote:key", onKey);
+			}, (connected) => {
+				note({ remoteLink: connected });
+			});
 			return () => {
-				cancel?.();
-				controller.abort();
-				window.removeEventListener("g9n9n-remote:key", onKey);
+				dictation.stop();
+				stopWatching();
+				releaseAll();
+				clearRecording();
 			};
 		});
 		ctx.effect(() => {

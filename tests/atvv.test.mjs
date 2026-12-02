@@ -8,9 +8,9 @@ import {
   microphoneOpenFrame,
   parseCapabilities,
   parseControl,
-} from '../host/atvv.ts'
-import { AdpcmDecoder, FrameAccumulator } from '../host/adpcm.ts'
-import { decodeWav, encodeWav } from '../host/wav.ts'
+} from '../host/devices/atvv.ts'
+import { AdpcmDecoder, FrameAccumulator } from '../host/devices/adpcm.ts'
+import { decodeWav, encodeWav } from '../host/devices/wav.ts'
 
 // What this unit actually answered, captured from the device.
 const REPLY = Uint8Array.from([0x0b, 0x01, 0x00, 0x02, 0x03, 0x00, 0xf7, 0x01, 0x00])
@@ -49,20 +49,26 @@ twoA.reset()
 assert.deepEqual(Array.from(twoA.decode(Uint8Array.from([0x12, 0x34]))), Array.from(whole))
 console.log('ok 6 - a sync frame reset puts the decoder back to a known state')
 
-// Notifications do not line up with frames; the accumulator must not lose bytes.
+// The announced frame size is not the notification size: this remote announces
+// 247 and sends 128. Chunks must follow what arrived, never the announcement.
 const frames = new FrameAccumulator()
-assert.equal(frames.append(Uint8Array.from([1, 2, 3]), 4).length, 0)
-assert.equal(frames.pendingBytes, 3)
-const done = frames.append(Uint8Array.from([4, 5, 6, 7, 8]), 4)
-assert.deepEqual(done.map(f => Array.from(f)), [[1, 2, 3, 4], [5, 6, 7, 8]])
-// Eight bytes make exactly two frames; a ninth must stay behind for the next one.
-assert.equal(frames.pendingBytes, 0)
-const tail = frames.append(Uint8Array.from([9]), 4)
-assert.equal(tail.length, 0)
-assert.equal(frames.pendingBytes, 1)
+const handed = frames.append(Uint8Array.from([1, 2, 3, 4]), 247)
+assert.deepEqual(handed.map(f => Array.from(f)), [[1, 2, 3, 4]])
+assert.equal(frames.pendingBytes, 0, 'a whole notification is handed over at once')
+console.log('ok 7 - a notification is decoded without waiting for the announced size')
+
+// A sample pair must never be split: an odd byte stays behind.
+const odd = new FrameAccumulator()
+assert.equal(odd.append(Uint8Array.from([1]), 247).length, 0)
+assert.equal(odd.pendingBytes, 1)
+const joined = odd.append(Uint8Array.from([2, 3]), 247)
+assert.deepEqual(joined.map(f => Array.from(f)), [[1, 2]], 'only the complete pair is handed over')
+assert.equal(odd.pendingBytes, 1, 'the odd byte keeps waiting')
+console.log('ok 8 - an odd byte waits for its pair, and the rest still flows')
+
 frames.reset()
 assert.equal(frames.pendingBytes, 0)
-console.log('ok 7 - partial frames survive until the next notification')
+console.log('ok 9 - reset drops what was pending')
 
 const samples = Int16Array.from([0, 1, -1, 32767, -32768])
 const file = encodeWav(samples, 16_000)

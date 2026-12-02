@@ -5,8 +5,8 @@
  * running? Rendering-free so the wording is testable apart from the page.
  */
 import build from 'g9n9n-remote:build'
-import { readBootSignals } from '../official-baseline.ts'
-import { evaluateVersion } from '../version-status.ts'
+import { readBootSignals } from '../core/official-baseline.ts'
+import { evaluateVersion } from '../core/version-status.ts'
 
 /** One rendered line: a label and its value. */
 export interface VersionRow {

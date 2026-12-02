@@ -22,7 +22,7 @@ globalThis.HTMLInputElement = fieldLike()
 globalThis.Event = class { constructor(type) { this.type = type } }
 globalThis.document = { activeElement: null, getSelection: () => null }
 
-const { runRemoteDictation } = await import('../src/remote-trigger.ts')
+const { runRemoteDictation } = await import('../src/remote/remote-trigger.ts')
 
 const signal = new AbortController().signal
 const field = new HTMLTextAreaElement()
@@ -39,14 +39,20 @@ async function withReply(reply, run) {
 function page(transcript = 'hello', extras = {}) {
   const notices = []
   const written = []
+  const recorded = []
+  const aborts = []
   return {
     notices,
     written,
+    recorded,
+    aborts,
     hooks: {
       speech: () => ({ transcribe: async () => ({ text: transcript }) }),
       span: () => span,
       notify: (level, text) => { notices.push([level, text]) },
       say: key => key,
+      onRecorded: () => { recorded.push(Date.now()) },
+      abort: () => { aborts.push(Date.now()) },
       ...extras,
     },
   }
@@ -88,4 +94,30 @@ await runRemoteDictation(late.hooks, signal)
 assert.deepEqual(late.notices, [['error', 'speech_not_ready']])
 console.log('ok 5 - a missing speech service is reported, not thrown')
 
-console.log('\n5 assertions passed')
+// The recording ends before transcription begins: that boundary is what lets a
+// page stop saying "listening" while the recognizer is still thinking.
+{
+  let duringTranscribe = null
+  const order = page('hello', {
+    speech: () => ({
+      transcribe: async () => { duringTranscribe = order.recorded.length; return { text: 'hi' } },
+    }),
+  })
+  await withReply({ ok: true, audioBase64: 'AA', seconds: 1, reason: 'remote' }, () =>
+    runRemoteDictation(order.hooks, signal))
+  assert.equal(order.recorded.length, 1, 'the recording boundary fired once')
+  assert.equal(duringTranscribe, 1, 'and it fired before the recognizer was asked')
+  console.log('ok 6 - the recording boundary fires before transcription')
+}
+
+// A failed capture still ends the recording: the remote really did stop.
+{
+  const failed = page()
+  const saved = globalThis.fetch
+  globalThis.fetch = async () => { throw new Error('offline') }
+  try { await runRemoteDictation(failed.hooks, signal) } finally { globalThis.fetch = saved }
+  assert.equal(failed.recorded.length, 1, 'a failed capture still ends the recording')
+  console.log('ok 7 - a failed capture still closes the recording phase')
+}
+
+console.log('\n7 assertions passed')

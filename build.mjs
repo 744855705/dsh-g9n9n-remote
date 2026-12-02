@@ -29,7 +29,7 @@ const EXTERNALS = [
 ]
 const CSS_PREFIX = '\u0000g9n9n-remote-css:'
 const CSS_SUFFIX = '?va-module'
-const CSS_GLOBAL = 'VOICE_ANYWHERE_CSS'
+const CSS_GLOBAL = 'G9N9N_REMOTE_CSS'
 
 /**
  * Candidate installation anchors, most specific first.
@@ -126,7 +126,7 @@ async function main() {
   }
 
   const bundle = await rolldown({
-    input: join(HERE, 'src/client.ts'),
+    input: join(HERE, 'src/core/client.ts'),
     external: EXTERNALS,
     plugins: [cssPlugin, stampPlugin],
     logLevel: 'warn',

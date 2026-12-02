@@ -70,7 +70,7 @@ globalThis.document = {
   querySelectorAll: () => [],
 }
 
-const { planActivation } = await import('../src/activate.ts')
+const { planActivation } = await import('../src/dsh/activate.ts')
 
 let passed = 0
 function ok(name) {

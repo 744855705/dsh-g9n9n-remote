@@ -1,81 +1,59 @@
 # dsh-g9n9n-remote 项目现状
 
-记录日期：2026-12-03。项目已停止，本文件只描述代码与配置的现状，不含任何测试结论。
+记录日期：2026-12-03。本文件描述代码与配置的现状。
 
 ## 这是什么
 
-一个 DeepSeek Harness 插件，目标是让 Google Chromecast G9N9N 蓝牙遥控器成为 DSH 的输入设备：
-用遥控器的麦克风做语音输入，并把遥控器的按键映射成操作。
+一个 DeepSeek Harness 插件，让 Google Chromecast G9N9N 蓝牙遥控器成为 DSH 的输入设备：
+用遥控器的麦克风做语音输入，并把 14 颗普通按键映射成操作。
 
-## 已并入的既有能力
+## 两条链路
 
-原 `dsh-voice-anywhere` 插件已整体搬入本仓库（包名、行 id、命名空间、存储键、配置路由均已改名）。
-这部分**与本项目的新功能无关**，行为保持原样：任意文本框旁的浮动麦克风、键盘快捷键、回车提交。
-旧插件已停用但未卸载，可随时重新启用。
-
-## 与遥控器相关的代码
-
-| 文件 | 职责 | 状态 |
+| | 语音 | 按键 |
 | --- | --- | --- |
-| `host/atvv.ts` | ATVV 协议帧的构造与解析 | 完成 |
-| `host/adpcm.ts` | IMA-ADPCM 解码、分块 | 完成 |
-| `host/wav.ts` | WAV 封装与读取 | 完成 |
-| `host/frame-classifier.ts` | 按长度区分控制帧与音频帧 | 完成 |
-| `host/keys.ts` | Report 2 报文解析、14 键定义 | 完成 |
-| `host/key-router.ts` | 快照转边沿 | 完成 |
-| `host/transport/bluez.mjs` | Linux 后端：BlueZ D-Bus | 完成 |
-| `host/listener.ts` | 常驻监听、会话管理 | 未完成 |
-| `host/latest-capture.ts` | 录音交接槽 | 完成 |
-| `host/events.ts` | SSE 事件通道 | 完成 |
-| `host/capture-service.ts` | 采集服务 | 已被 listener 取代 |
-| `host/remote.ts` | 单次会话管理 | 已被 listener 取代 |
-| `src/remote-capture.ts` | 向宿主请求录音 | 完成 |
-| `src/remote-voice.ts` | 遥控器音频转写 | 完成 |
-| `src/remote-trigger.ts` | 触发与插入 | 完成 |
-| `src/remote-keys.ts` | 页面侧事件订阅 | 完成 |
-| `src/voice-source.ts` | 麦克风来源路由 | 完成 |
-| `src/settings/remote-block.ts` | 设置页遥控器区块 | 完成 |
+| 来源 | ATVV 厂商 GATT 服务 | 内核 HID 设备 |
+| 传输 | BlueZ D-Bus（`host/platform/linux/atvv-bluez.mjs`） | hidraw（`host/platform/linux/hidraw.mjs`） |
+| 权限 | 无需特权 | 需要一条 udev 规则（设置页引导） |
+| 交互 | 按住说话 | 单击即触发，长按连续触发（上下左右与删除） |
 
-## 未完成的部分
+系统麦克风那条路完全独立：快捷键、浮动按钮与官方麦克风仍走浏览器的 `getUserMedia`，
+两条路只在「转写」和「插入文本」两处汇合，插入位置是光标处。
 
-- `host/listener.ts` 处于中间状态，录音的起止逻辑尚未确定。
-- 页面端从未完成过一次完整流程：按键触发、录音、转写、插入输入框。
-- 14 颗普通按键未接入。Linux 上它们走内核 HID，需要 `input` 组权限。
-- macOS、Windows 的后端未编写。当前只有 Linux 后端。
-- 遥控器语音键的交互形态（按住、还是点按）没有定论。
+## 代码分层
 
-## 跨平台的现状
+```
+host/
+├── devices/   协议与编解码，跨平台
+│   ├── atvv.ts            ATVV 帧构造与解析
+│   ├── adpcm.ts           IMA-ADPCM 编解码
+│   ├── wav.ts             WAV 封装
+│   ├── frame-classifier.ts 按长度区分音频帧与控制帧
+│   └── g9n9n.ts           14 键的 usage 映射
+├── core/      平台无关的编排
+│   ├── voice-session.ts   长按语音会话状态机
+│   └── key-source.ts      报文快照转按键边沿
+├── platform/  平台专属传输
+│   ├── index.mjs          按 process.platform 选择后端
+│   └── linux/             BlueZ + hidraw
+└── events.ts  SSE 事件通道
+```
 
-除 `host/transport/bluez.mjs` 外，上述 `host/` 与 `src/` 中的遥控器相关代码均不含平台特定逻辑，
-理论上可被其它平台后端复用。但这一点**只有 Linux 后端存在，未在其它平台验证过**。
+新增平台只需实现 `loadBackend` 的新分支返回 `openVoice` 与 `openKeys`，
+`devices/` 与 `core/` 无需改动。macOS 与 Windows 目前返回 null，
+插件在该平台不启动遥控器链路，浮动麦克风照常工作。
 
+## 已实测
+
+- 语音：长按 3.44 秒 → 110124 字节 WAV，单声道 16 kHz 16 位，能量正常。
+- 语音：静默 300 ms 即结束，不等固件晚到约 1 秒的停止帧。
+- 语音：快按（<1.5 秒且零音频）触发 `onEmpty`，不产生空录音。
+- 语音：能力协商回包 `0b0100020300f70100`（ATVV v1.0 / 16 kHz ADPCM / frame 247）。
+- 按键：12 颗键经 `loadBackend → openKeys → KeySource` 产出完整 down/up 边沿。
+- 权限：语音通道走 BlueZ D-Bus，无需任何特权；按键通道读 `/dev/hidraw*`，需要一条 udev 规则授予当前会话访问权（设置页会给出准确命令）。
+## 未实测
+
+- `volume_up` / `volume_down` 两颗键（其余 12 颗已实测 down/up）。
+- macOS 与 Windows 后端（未实现，`loadBackend` 返回 null）。
 ## 安装状态
 
-插件已安装在 profile `web`，版本 `0.2.3-alpha.3.0.2`，bundle 处于启用状态。
-构建产物 `client.js` 与源码存在差异（工作树有未提交改动）。
-
-## 仓库状态
-
-- 最近提交：`bd812b0`
-- 工作树有未提交的改动，涉及 `host/`、`src/`、`index.js`、`tests/` 及若干新增文件。
-- 未提交部分未经验证。
-
-## 回滚
-
-恢复到仅含“搬入既有能力”的状态：
-
-```
-git checkout 6c049f1 -- .
-npm run build
-```
-
-彻底移除：重新启用 `dsh-voice-anywhere`，然后移除本 bundle 并删除仓库目录。
-
-## 已知的代码缺陷
-
-以下两条有源码层面的依据，与硬件行为无关：
-
-1. `host/transport/bluez.mjs` 曾同时订阅音频与控制两个特征，同一个值会被投递两次。
-2. `host/adpcm.ts` 的分块曾按协商的帧长切分，而实际通知长度与之不符。
-
-两者在工作树中已修改，未提交。
+插件安装在 profile `web`，版本 `0.2.3-alpha.3.0.2`。

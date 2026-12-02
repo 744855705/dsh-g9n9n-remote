@@ -35,7 +35,7 @@ globalThis.HTMLTextAreaElement = class extends FieldStub {}
 globalThis.Element = FieldStub
 globalThis.document = { activeElement: null, querySelector: () => null, querySelectorAll: () => [] }
 
-const { insertTranscript } = await import('../src/insertion.ts')
+const { insertTranscript } = await import('../src/input/insertion.ts')
 
 let passed = 0
 function ok(name) {
@@ -43,16 +43,28 @@ function ok(name) {
   console.log(`ok ${passed} - ${name}`)
 }
 
-// 1. The captured field still exists: append there.
+// 1. The captured field still exists: the words land at its caret.
 const field = new FieldStub('hello')
+field.selectionStart = 5
+field.selectionEnd = 5
 assert.equal(insertTranscript('world', { element: field, kind: 'field' }), true)
 assert.equal(field.value, 'hello world')
-ok('a live captured field receives the transcript, appended')
+ok('a live captured field receives the transcript at its caret')
+
+// 1b. A caret in the middle inserts there, not at the end.
+const middle = new FieldStub('say please')
+middle.selectionStart = 4
+middle.selectionEnd = 4
+assert.equal(insertTranscript('it', { element: middle, kind: 'field' }), true)
+assert.equal(middle.value, 'say it please')
+ok('a caret in the middle inserts exactly there')
 
 // 2. It vanished: the focused field takes it instead.
 const captured = new FieldStub('old')
 captured.isConnected = false
 const focused = new FieldStub('draft')
+focused.selectionStart = 5
+focused.selectionEnd = 5
 document.activeElement = focused
 assert.equal(insertTranscript('again', { element: captured, kind: 'field' }), true)
 assert.equal(focused.value, 'draft again')

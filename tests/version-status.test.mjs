@@ -2,7 +2,7 @@
  * The build-identity comparison: the plugin version names its DSH release.
  */
 import assert from 'node:assert/strict'
-import { evaluateVersion } from '../src/version-status.ts'
+import { evaluateVersion } from '../src/core/version-status.ts'
 
 const BASIS = { version: '0.2.3-alpha.3', commit: '841f76d' }
 const PLUGIN = '0.2.3-alpha.3.0.1'

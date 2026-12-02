@@ -2,13 +2,17 @@
  * Host half.
  *
  * Two jobs: publish the profile's configuration to the browser, and own the
- * remote's microphone, which no browser can reach because it is a vendor GATT
- * characteristic rather than an audio device.
+ * remote, which no browser can reach. The remote arrives twice and both are
+ * mounted here: its microphone over a vendor GATT service, its ordinary keys
+ * over the kernel HID device. The page learns about both through one stream.
  */
-import { ensureConfigFile, profileDirOf, readConfigPayload } from './host/config.mjs'
-import { CaptureService } from './host/capture-service.ts'
+import { ensureConfigFile, profileDirOf, readConfigPayload, readRemoteAddress, writeRemoteAddress } from './host/config.mjs'
+import { EventHub, sseMessage } from './host/events.ts'
+import { KeySource } from './host/core/key-source.ts'
+import { LatestCapture } from './host/latest-capture.ts'
+import { VoiceSession } from './host/core/voice-session.ts'
 import { DEFAULT_ADDRESS, normalizeAddress } from './host/device.ts'
-import { openAtvv } from './host/transport/bluez.mjs'
+import { accessFor, loadBackend } from './host/platform/index.ts'
 
 export const name = 'g9n9n-remote'
 
@@ -18,8 +22,69 @@ export const inject = ['webServer', 'profileContext']
 /** Public route; the body is the plugin's allowlist, never a secret. */
 const ROUTE = '/g9n9n-remote/config.json'
 
-/** Arms the remote microphone and returns one recording. */
+/** Claims the recording the listener finished. */
 const CAPTURE_ROUTE = '/g9n9n-remote/capture'
+
+/** Server-sent stream of what the remote did. */
+const EVENTS_ROUTE = '/g9n9n-remote/events'
+
+/** How long a page waits for the listener to finish an utterance. */
+const CAPTURE_WAIT_MS = 90_000
+
+/** Wait before reopening a key device that went away. */
+const KEY_RETRY_MS = 3_000
+
+/** Reports whether the key device is readable, for the settings page. */
+const ACCESS_ROUTE = '/g9n9n-remote/access'
+
+/** Lists the remotes that are connected, and lets the page choose one. */
+const DEVICES_ROUTE = '/g9n9n-remote/devices'
+
+
+/**
+ * Keep the key transport open, publishing an edge for every report.
+ *
+ * The link drops when the remote sleeps and returns when it wakes, so a closed
+ * transport is a normal event rather than a failure: reopen it instead of
+ * giving up on the first end.
+ * @param backend - the platform's transports.
+ * @param address - the remote to read from.
+ * @param hub - where edges go.
+ * @param isDisposed - stops the loop when the plugin unloads.
+ * @returns after the loop ends, which is when the plugin unloads.
+ */
+async function watchKeys(backend, address, hub, isDisposed) {
+  const source = new KeySource()
+  while (!isDisposed()) {
+    let session
+    // Every report goes through the same folding, whatever carried it.
+    const opened = new Promise((resolve, reject) => {
+      backend.openKeys(address, {
+        onReport: (report) => {
+          if (isDisposed()) return
+          for (const event of source.accept(report)) hub.publish(event)
+        },
+      }).then(resolve, reject)
+    })
+    try {
+      session = await opened
+    } catch (error) {
+      console.warn(`[g9n9n-remote] keys unavailable: ${error instanceof Error ? error.message : String(error)}`)
+      hub.publish({ kind: 'status', keys: false })
+      await new Promise(resolve => setTimeout(resolve, KEY_RETRY_MS))
+      continue
+    }
+    hub.publish({ kind: 'status', keys: true })
+    // The transport reports its own end, so the loop waits on that rather than
+    // watching a clock: a remote that sleeps closes its node, and polling could
+    // not notice — it would sit on the dead handle until the plugin unloaded.
+    await session.ended
+    try { session.close() } catch { /* already gone */ }
+    // The keys were not released by the user, so no release is invented.
+    source.reset()
+    hub.publish({ kind: 'status', keys: false })
+  }
+}
 
 /**
  * Create the working directory and register the host routes.
@@ -49,11 +114,81 @@ export function apply(ctx) {
     }),
   }), 'g9n9n-remote: config route')
 
-  const address = normalizeAddress(process.env.G9N9N_ADDRESS ?? DEFAULT_ADDRESS)
-  const captures = new CaptureService(async (handlers) => {
-    if (address === null) throw new Error('no remote address configured')
-    return await openAtvv(address, handlers)
-  })
+  // The remote is a choice this profile keeps, not a constant: a second remote
+  // with the same ids would otherwise be silently interchangeable.
+  let address = normalizeAddress(readRemoteAddress(profileDir) ?? process.env.G9N9N_ADDRESS ?? DEFAULT_ADDRESS)
+  const hub = new EventHub()
+  const ready = new LatestCapture()
+
+  // The remote opens its own microphone when its voice key is pressed, so the
+  // host has to be listening before the press, not after.
+  // G9N9N_NO_LISTENER keeps a test that only inspects the wiring from opening
+  // a Bluetooth subprocess and a device stream it would then have to kill.
+  // Both links follow one address, so the connection to a remote is a value the
+  // host can replace rather than a fact fixed at start-up. Choosing a different
+  // remote in the settings page restarts this; without that the page would say
+  // it had switched while the streams stayed on the old device.
+  let stopRemote = () => {}
+  let disposed = process.env.G9N9N_NO_LISTENER === '1'
+
+  const connectRemote = () => {
+    stopRemote()
+    if (disposed) return
+    const isDisposed = () => disposed
+    let session = null
+    let cancelled = false
+    stopRemote = () => {
+      cancelled = true
+      session?.stop()
+      ready.clear()
+    }
+    void (async () => {
+      const backend = await loadBackend()
+      if (cancelled) return
+      if (backend === null) {
+        // No transport exists here, so the page says so rather than offering a
+        // permission step for a platform that has nothing to permit.
+        const state = accessFor(process.platform)
+        console.warn(`[g9n9n-remote] ${state.detail ?? state.state}`)
+        hub.publish({ kind: 'status', connected: false, reason: state.detail })
+        return
+      }
+      // The remote may have been chosen between the first load and now.
+      if (address === null) address = normalizeAddress(backend.choose(null))
+      if (address === null) {
+        hub.publish({ kind: 'status', connected: false, reason: 'no remote chosen' })
+        return
+      }
+      session = new VoiceSession(
+        (handlers) => backend.openVoice(address, handlers),
+        {
+          onStart: () => { hub.publish({ kind: 'voice' }) },
+          onCapture: (capture) => {
+            ready.put({
+              audioBase64: Buffer.from(capture.wav).toString('base64'),
+              seconds: capture.seconds,
+              reason: capture.reason,
+            })
+          },
+          onEmpty: () => { hub.publish({ kind: 'voiceEmpty' }) },
+          onLink: (connected) => { hub.publish({ kind: 'status', connected }) },
+        },
+      )
+      session.start()
+      await watchKeys(backend, address, hub, isDisposed)
+    })().catch((error) => {
+      console.warn(`[g9n9n-remote] cannot start the remote: ${error instanceof Error ? error.message : String(error)}`)
+    })
+  }
+
+  ctx.effect(() => {
+    connectRemote()
+    return () => {
+      disposed = true
+      stopRemote()
+      ready.clear()
+    }
+  }, 'g9n9n-remote: remote')
 
   // Anonymous for the same reason as the configuration: the answer is audio the
   // local user just spoke, and a session check here would make the remote work
@@ -64,14 +199,107 @@ export function apply(ctx) {
     auth: 'anonymous',
     handler: async (req, res) => {
       if (req.method !== 'POST') { res.writeHead(405).end(); return }
-      let result
-      try {
-        result = await captures.capture()
-      } catch (error) {
-        result = { ok: false, reason: 'unavailable', detail: error instanceof Error ? error.message : String(error) }
-      }
+      // The listener owns the microphone and finishes an utterance on its own,
+      // so this claims the result rather than starting anything.
+      const capture = await ready.wait(CAPTURE_WAIT_MS)
+      const result = capture === null
+        ? { ok: false, reason: 'timeout' }
+        : { ok: true, audioBase64: capture.audioBase64, seconds: capture.seconds, reason: capture.reason }
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
       res.end(JSON.stringify(result))
     },
   }), 'g9n9n-remote: capture route')
+
+  // The settings page asks this before showing its permission hint, so the
+  // rule never has to be described from memory: the answer comes from the
+  // device itself.
+  ctx.effect(() => ctx.webServer.register({
+    kind: 'exact',
+    path: ACCESS_ROUTE,
+    auth: 'anonymous',
+    resource: async () => {
+      // The platform declares what it needs; this route only forwards it, so the
+      // page never carries an instruction that belongs to another OS.
+      const backend = await loadBackend().catch(() => null)
+      const access = backend === null
+        ? accessFor(process.platform)
+        : await backend.access(address).catch(() => ({ state: 'unknown', detail: 'the permission probe failed' }))
+      return new Response(JSON.stringify({
+        platform: process.platform,
+        ...access,
+      }), {
+        headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+      })
+    },
+  }), 'g9n9n-remote: access route')
+
+  // Discovery and choice for the page. Reading lists, writing selects: a remote
+  // is chosen once and remembered, so the settings page can offer the list and
+  // the host can keep using the answer after the page closes.
+  ctx.effect(() => ctx.webServer.register({
+    kind: 'exact',
+    path: DEVICES_ROUTE,
+    auth: 'anonymous',
+    handler: async (req, res) => {
+      const backend = await loadBackend().catch(() => null)
+      const send = (body) => {
+        res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
+        res.end(JSON.stringify(body))
+      }
+      if (backend === null) { send({ available: [], chosen: null }); return }
+      if (req.method === 'POST') {
+        // The body names an address; validate it against what is actually here
+        // so a stale page cannot bind the profile to a remote that went away.
+        let body = ''
+        for await (const chunk of req) body += chunk
+        let wanted = null
+        try { wanted = JSON.parse(body)?.address ?? null } catch { wanted = null }
+        const known = wanted === null ? null : backend.choose(wanted)
+        if (known === null) {
+          res.writeHead(409, { 'content-type': 'application/json; charset=utf-8' })
+          res.end(JSON.stringify({ error: 'that remote is not connected' }))
+          return
+        }
+        writeRemoteAddress(profileDir, known)
+        const changed = known !== address
+        address = known
+        // The page said the choice changed, so the streams have to change too:
+        // leaving them on the old device would make the confirmation a lie.
+        if (changed) connectRemote()
+        send({ available: backend.list(), chosen: known })
+        return
+      }
+      send({ available: backend.list(), chosen: address })
+    },
+  }), 'g9n9n-remote: device list')
+
+  // One long-lived stream rather than polling: a key press acted on a second
+  // late is worse than one that never arrives.
+  ctx.effect(() => ctx.webServer.register({
+    kind: 'exact',
+    path: EVENTS_ROUTE,
+    auth: 'anonymous',
+    handler: (req, res) => {
+      if (req.method !== 'GET') { res.writeHead(405).end(); return }
+      res.writeHead(200, {
+        'content-type': 'text/event-stream; charset=utf-8',
+        'cache-control': 'no-store',
+        connection: 'keep-alive',
+      })
+      // A comment line opens the stream immediately; without it a proxy may
+      // hold the response until the first real event, which breaks the
+      // reconnect timing the page relies on.
+      res.write(': open\n\n')
+      const unsubscribe = hub.subscribe((event) => {
+        if (res.writableEnded) return
+        res.write(sseMessage(event))
+      })
+      const close = () => {
+        unsubscribe()
+        if (!res.writableEnded) res.end()
+      }
+      req.on('close', close)
+      res.on('close', close)
+    },
+  }), 'g9n9n-remote: event stream')
 }

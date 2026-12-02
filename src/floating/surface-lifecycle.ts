@@ -1,12 +1,15 @@
 /**
  * When the floating control must let go of the field it was serving.
  *
- * The rule that matters is one distinction: a capture that is still running
- * must survive the field disappearing, because unmounting would cancel the
- * microphone; anything else belongs to a surface that is gone and has to go
- * with it. Collapsing only while recording used to keep a finished capture's
- * feedback row on screen after its dialog was closed: the row outlived the
- * field it described, and the trigger could reopen it from nowhere.
+ * The rule is the field's, not the capture's: a control belongs to a field, so
+ * when that field goes away the control goes with it. A transcript has nowhere
+ * to land once its dialog is closed, and a row left behind describes a field
+ * that no longer exists.
+ *
+ * The one exception is a capture that is still running: unmounting it would
+ * cancel the microphone, so it keeps the row alive until it stops on its own.
+ * A capture that already finished is not protected — by then the decision that
+ * matters is where the text could go, and the answer is nowhere.
  */
 
 /** What the sweep knows about the current surface. */
@@ -27,8 +30,8 @@ export interface SurfaceLiveness {
  * @returns true when the control must stop rendering or move to the new surface.
  */
 export function shouldReleaseSurface(liveness: SurfaceLiveness): boolean {
-  // A running capture owns the microphone: no surface change may unmount it,
-  // or the recording is lost and the row never reports why.
+  // Still recording: the microphone has not stopped, so unmounting would lose
+  // the only handle that can stop it.
   if (liveness.expanded && liveness.ownRecording) return false
   return !liveness.hasSurface || !liveness.elementConnected
 }

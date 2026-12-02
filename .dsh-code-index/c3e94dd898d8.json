@@ -1,7 +1,7 @@
 {
   "schemaVersion": 5,
   "root": "/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote",
-  "generatedAt": 1796217742312,
+  "generatedAt": 1796217802343,
   "files": [
     {
       "path": "build.mjs",
@@ -802,7 +802,7 @@
     {
       "path": "client.js",
       "lang": "javascript",
-      "mtimeMs": 1796217742254.997,
+      "mtimeMs": 1796217802283.3794,
       "symbols": [
         {
           "name": "factory",
@@ -13795,13 +13795,13 @@
     {
       "path": "src/floating/surface-lifecycle.ts",
       "lang": "typescript",
-      "mtimeMs": 1796217722670.2168,
+      "mtimeMs": 1796217802091.6821,
       "symbols": [
         {
           "name": "SurfaceLiveness",
           "kind": "interface",
-          "line": 13,
-          "endLine": 22,
+          "line": 16,
+          "endLine": 25,
           "exported": true,
           "signature": "SurfaceLiveness",
           "file": "src/floating/surface-lifecycle.ts",
@@ -13812,8 +13812,8 @@
         {
           "name": "shouldReleaseSurface",
           "kind": "function",
-          "line": 29,
-          "endLine": 34,
+          "line": 32,
+          "endLine": 37,
           "exported": true,
           "signature": "shouldReleaseSurface(liveness: SurfaceLiveness)",
           "file": "src/floating/surface-lifecycle.ts",
@@ -27553,17 +27553,17 @@
     {
       "path": "tests/surface-lifecycle.test.mjs",
       "lang": "javascript",
-      "mtimeMs": 1796217742065.9958,
+      "mtimeMs": 1796217802101.3782,
       "symbols": [
         {
-          "name": "base",
+          "name": "live",
           "kind": "variable",
           "line": 8,
           "endLine": 8,
           "exported": false,
-          "signature": "base",
+          "signature": "live",
           "file": "tests/surface-lifecycle.test.mjs",
-          "id": "sym:v1:tests%2Fsurface-lifecycle.test.mjs#owner:base@1",
+          "id": "sym:v1:tests%2Fsurface-lifecycle.test.mjs#owner:live@1",
           "scope": [],
           "ordinal": 1
         }
@@ -27643,45 +27643,59 @@
         },
         {
           "name": "equal",
-          "line": 21,
+          "line": 20,
           "from": "",
           "fromId": null,
           "qualifier": "assert"
         },
         {
           "name": "shouldReleaseSurface",
-          "line": 21,
+          "line": 20,
           "from": "",
           "fromId": null,
           "qualifier": null
         },
         {
           "name": "log",
-          "line": 22,
+          "line": 21,
           "from": "",
           "fromId": null,
           "qualifier": "console"
         },
         {
           "name": "equal",
-          "line": 25,
+          "line": 24,
           "from": "",
           "fromId": null,
           "qualifier": "assert"
         },
         {
           "name": "shouldReleaseSurface",
-          "line": 25,
+          "line": 24,
           "from": "",
           "fromId": null,
           "qualifier": null
         },
         {
           "name": "log",
-          "line": 26,
+          "line": 25,
           "from": "",
           "fromId": null,
           "qualifier": "console"
+        },
+        {
+          "name": "equal",
+          "line": 28,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "shouldReleaseSurface",
+          "line": 28,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
         },
         {
           "name": "equal",
@@ -27705,29 +27719,8 @@
           "qualifier": "console"
         },
         {
-          "name": "equal",
-          "line": 33,
-          "from": "",
-          "fromId": null,
-          "qualifier": "assert"
-        },
-        {
-          "name": "shouldReleaseSurface",
-          "line": 33,
-          "from": "",
-          "fromId": null,
-          "qualifier": null
-        },
-        {
           "name": "log",
-          "line": 34,
-          "from": "",
-          "fromId": null,
-          "qualifier": "console"
-        },
-        {
-          "name": "log",
-          "line": 36,
+          "line": 32,
           "from": "",
           "fromId": null,
           "qualifier": "console"

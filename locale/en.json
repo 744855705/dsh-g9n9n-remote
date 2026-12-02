@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "G9N9N remote voice and keys",
+    "description": "Turns the Google Chromecast G9N9N remote into a DSH input device: hold the voice key to dictate with the remote's own microphone straight into the composer for you to edit and submit, and map the 14 keys freely. The floating microphone and shortcut dictation beside any text field keep working.",
+    "detail": "docs/DETAIL.md"
+  }
+}

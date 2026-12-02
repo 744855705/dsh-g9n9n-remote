@@ -1,0 +1,74 @@
+{
+  "name": "dsh-g9n9n-remote",
+  "version": "0.2.3-alpha.3.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Google Chromecast G9N9N remote as a DSH input device: the remote microphone for dictation in any field, plus 14 mapped keys. Absorbs the former dsh-voice-anywhere.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "NOTICE",
+    "README.md",
+    "index.js",
+    "host",
+    "client.js",
+    "build.mjs",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "src",
+    "scripts",
+    "tsconfig.json",
+    "types",
+    "shared",
+    "src/vendor"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    },
+    "builtAgainst": {
+      "version": "0.2.3-alpha.3",
+      "commit": "841f76d"
+    }
+  },
+  "devDependencies": {
+    "typescript": "5.9"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/744855705/dsh-g9n9n-remote.git"
+  },
+  "bugs": {
+    "url": "https://github.com/744855705/dsh-g9n9n-remote/issues"
+  },
+  "homepage": "https://github.com/744855705/dsh-g9n9n-remote#readme",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "voice",
+    "speech",
+    "dictation",
+    "microphone",
+    "bluetooth",
+    "remote"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node scripts/run-tests.mjs",
+    "check-build": "node scripts/check-build.mjs",
+    "verify": "npm run typecheck && npm test && npm run check-vendor && npm run check-build",
+    "vendor": "node scripts/vendor.mjs",
+    "check-vendor": "node scripts/check-vendor.mjs"
+  }
+}

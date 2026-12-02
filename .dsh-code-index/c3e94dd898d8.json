@@ -1,7 +1,7 @@
 {
   "schemaVersion": 5,
   "root": "/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote",
-  "generatedAt": 1796217802343,
+  "generatedAt": 1796218153166,
   "files": [
     {
       "path": "build.mjs",
@@ -8573,6 +8573,491 @@
       }
     },
     {
+      "path": "host/adpcm.ts",
+      "lang": "typescript",
+      "mtimeMs": 1796218022002.462,
+      "symbols": [
+        {
+          "name": "STEP_TABLE",
+          "kind": "variable",
+          "line": 10,
+          "endLine": 19,
+          "exported": false,
+          "signature": "STEP_TABLE",
+          "file": "host/adpcm.ts",
+          "id": "sym:v1:host%2Fadpcm.ts#owner:STEP_TABLE@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "INDEX_TABLE",
+          "kind": "variable",
+          "line": 22,
+          "endLine": 22,
+          "exported": false,
+          "signature": "INDEX_TABLE",
+          "file": "host/adpcm.ts",
+          "id": "sym:v1:host%2Fadpcm.ts#owner:INDEX_TABLE@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "AdpcmDecoder",
+          "kind": "class",
+          "line": 25,
+          "endLine": 70,
+          "exported": true,
+          "signature": "AdpcmDecoder",
+          "file": "host/adpcm.ts",
+          "id": "sym:v1:host%2Fadpcm.ts#class:AdpcmDecoder@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "predictor",
+          "kind": "field",
+          "line": 26,
+          "endLine": 26,
+          "exported": false,
+          "signature": "private",
+          "file": "host/adpcm.ts",
+          "id": "sym:v1:host%2Fadpcm.ts#class:AdpcmDecoder@1/owner:predictor@1",
+          "scope": [
+            {
+              "kind": "class",
+              "name": "AdpcmDecoder",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "stepIndex",
+          "kind": "field",
+          "line": 27,
+          "endLine": 27,
+          "exported": false,
+          "signature": "private",
+          "file": "host/adpcm.ts",
+          "id": "sym:v1:host%2Fadpcm.ts#class:AdpcmDecoder@1/owner:stepIndex@1",
+          "scope": [
+            {
+              "kind": "class",
+              "name": "AdpcmDecoder",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "reset",
+          "kind": "method",
+          "line": 34,
+          "endLine": 37,
+          "exported": false,
+          "signature": "reset(predictor = 0, stepIndex = 0)",
+          "file": "host/adpcm.ts",
+          "id": "sym:v1:host%2Fadpcm.ts#class:AdpcmDecoder@1/method:reset@1",
+          "scope": [
+            {
+              "kind": "class",
+              "name": "AdpcmDecoder",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "decode",
+          "kind": "method",
+          "line": 44,
+          "endLine": 52,
+          "exported": false,
+          "signature": "decode(data: Uint8Array)",
+          "file": "host/adpcm.ts",
+          "id": "sym:v1:host%2Fadpcm.ts#class:AdpcmDecoder@1/method:decode@1",
+          "scope": [
+            {
+              "kind": "class",
+              "name": "AdpcmDecoder",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "nibble",
+          "kind": "method",
+          "line": 59,
+          "endLine": 69,
+          "exported": false,
+          "signature": "nibble(nibble: number)",
+          "file": "host/adpcm.ts",
+          "id": "sym:v1:host%2Fadpcm.ts#class:AdpcmDecoder@1/method:nibble@1",
+          "scope": [
+            {
+              "kind": "class",
+              "name": "AdpcmDecoder",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "FrameAccumulator",
+          "kind": "class",
+          "line": 78,
+          "endLine": 106,
+          "exported": true,
+          "signature": "FrameAccumulator",
+          "file": "host/adpcm.ts",
+          "id": "sym:v1:host%2Fadpcm.ts#class:FrameAccumulator@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "pending",
+          "kind": "field",
+          "line": 79,
+          "endLine": 79,
+          "exported": false,
+          "signature": "private",
+          "file": "host/adpcm.ts",
+          "id": "sym:v1:host%2Fadpcm.ts#class:FrameAccumulator@1/owner:pending@1",
+          "scope": [
+            {
+              "kind": "class",
+              "name": "FrameAccumulator",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "append",
+          "kind": "method",
+          "line": 87,
+          "endLine": 95,
+          "exported": false,
+          "signature": "append(data: Uint8Array, frameSize: number)",
+          "file": "host/adpcm.ts",
+          "id": "sym:v1:host%2Fadpcm.ts#class:FrameAccumulator@1/method:append@1",
+          "scope": [
+            {
+              "kind": "class",
+              "name": "FrameAccumulator",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "reset",
+          "kind": "method",
+          "line": 98,
+          "endLine": 100,
+          "exported": false,
+          "signature": "reset()",
+          "file": "host/adpcm.ts",
+          "id": "sym:v1:host%2Fadpcm.ts#class:FrameAccumulator@1/method:reset@1",
+          "scope": [
+            {
+              "kind": "class",
+              "name": "FrameAccumulator",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "pendingBytes",
+          "kind": "method",
+          "line": 103,
+          "endLine": 105,
+          "exported": false,
+          "signature": "pendingBytes()",
+          "file": "host/adpcm.ts",
+          "id": "sym:v1:host%2Fadpcm.ts#class:FrameAccumulator@1/method:pendingBytes@1",
+          "scope": [
+            {
+              "kind": "class",
+              "name": "FrameAccumulator",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        }
+      ],
+      "imports": [],
+      "importDetails": [],
+      "calls": [
+        {
+          "name": "max",
+          "line": 35,
+          "from": "reset",
+          "fromId": "sym:v1:host%2Fadpcm.ts#class:AdpcmDecoder@1/method:reset@1",
+          "qualifier": "Math"
+        },
+        {
+          "name": "min",
+          "line": 35,
+          "from": "reset",
+          "fromId": "sym:v1:host%2Fadpcm.ts#class:AdpcmDecoder@1/method:reset@1",
+          "qualifier": "Math"
+        },
+        {
+          "name": "max",
+          "line": 36,
+          "from": "reset",
+          "fromId": "sym:v1:host%2Fadpcm.ts#class:AdpcmDecoder@1/method:reset@1",
+          "qualifier": "Math"
+        },
+        {
+          "name": "min",
+          "line": 36,
+          "from": "reset",
+          "fromId": "sym:v1:host%2Fadpcm.ts#class:AdpcmDecoder@1/method:reset@1",
+          "qualifier": "Math"
+        },
+        {
+          "name": "Int16Array",
+          "line": 45,
+          "from": "decode",
+          "fromId": "sym:v1:host%2Fadpcm.ts#class:AdpcmDecoder@1/method:decode@1",
+          "qualifier": null
+        },
+        {
+          "name": "nibble",
+          "line": 48,
+          "from": "decode",
+          "fromId": "sym:v1:host%2Fadpcm.ts#class:AdpcmDecoder@1/method:decode@1",
+          "qualifier": "this"
+        },
+        {
+          "name": "nibble",
+          "line": 49,
+          "from": "decode",
+          "fromId": "sym:v1:host%2Fadpcm.ts#class:AdpcmDecoder@1/method:decode@1",
+          "qualifier": "this"
+        },
+        {
+          "name": "max",
+          "line": 66,
+          "from": "nibble",
+          "fromId": "sym:v1:host%2Fadpcm.ts#class:AdpcmDecoder@1/method:nibble@1",
+          "qualifier": "Math"
+        },
+        {
+          "name": "min",
+          "line": 66,
+          "from": "nibble",
+          "fromId": "sym:v1:host%2Fadpcm.ts#class:AdpcmDecoder@1/method:nibble@1",
+          "qualifier": "Math"
+        },
+        {
+          "name": "max",
+          "line": 67,
+          "from": "nibble",
+          "fromId": "sym:v1:host%2Fadpcm.ts#class:AdpcmDecoder@1/method:nibble@1",
+          "qualifier": "Math"
+        },
+        {
+          "name": "min",
+          "line": 67,
+          "from": "nibble",
+          "fromId": "sym:v1:host%2Fadpcm.ts#class:AdpcmDecoder@1/method:nibble@1",
+          "qualifier": "Math"
+        },
+        {
+          "name": "push",
+          "line": 89,
+          "from": "append",
+          "fromId": "sym:v1:host%2Fadpcm.ts#class:FrameAccumulator@1/method:append@1",
+          "qualifier": "this.pending"
+        },
+        {
+          "name": "from",
+          "line": 92,
+          "from": "append",
+          "fromId": "sym:v1:host%2Fadpcm.ts#class:FrameAccumulator@1/method:append@1",
+          "qualifier": "Uint8Array"
+        },
+        {
+          "name": "push",
+          "line": 92,
+          "from": "append",
+          "fromId": "sym:v1:host%2Fadpcm.ts#class:FrameAccumulator@1/method:append@1",
+          "qualifier": "frames"
+        },
+        {
+          "name": "splice",
+          "line": 92,
+          "from": "append",
+          "fromId": "sym:v1:host%2Fadpcm.ts#class:FrameAccumulator@1/method:append@1",
+          "qualifier": "this.pending"
+        }
+      ],
+      "diagnostic": {
+        "status": "parsed",
+        "errorCount": 0,
+        "missingCount": 0,
+        "issues": []
+      }
+    },
+    {
+      "path": "host/atvv.ts",
+      "lang": "typescript",
+      "mtimeMs": 1796218003662.4744,
+      "symbols": [
+        {
+          "name": "ATVV",
+          "kind": "variable",
+          "line": 14,
+          "endLine": 22,
+          "exported": true,
+          "signature": "ATVV",
+          "file": "host/atvv.ts",
+          "id": "sym:v1:host%2Fatvv.ts#owner:ATVV@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "OP",
+          "kind": "variable",
+          "line": 25,
+          "endLine": 30,
+          "exported": true,
+          "signature": "OP",
+          "file": "host/atvv.ts",
+          "id": "sym:v1:host%2Fatvv.ts#owner:OP@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "getCapabilitiesFrame",
+          "kind": "function",
+          "line": 33,
+          "endLine": 35,
+          "exported": true,
+          "signature": "getCapabilitiesFrame()",
+          "file": "host/atvv.ts",
+          "id": "sym:v1:host%2Fatvv.ts#function:getCapabilitiesFrame@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "microphoneOpenFrame",
+          "kind": "function",
+          "line": 43,
+          "endLine": 45,
+          "exported": true,
+          "signature": "microphoneOpenFrame(version: number, codec = 0x02)",
+          "file": "host/atvv.ts",
+          "id": "sym:v1:host%2Fatvv.ts#function:microphoneOpenFrame@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "microphoneCloseFrame",
+          "kind": "function",
+          "line": 53,
+          "endLine": 57,
+          "exported": true,
+          "signature": "microphoneCloseFrame(version: number, sessionId: number)",
+          "file": "host/atvv.ts",
+          "id": "sym:v1:host%2Fatvv.ts#function:microphoneCloseFrame@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "Capabilities",
+          "kind": "interface",
+          "line": 60,
+          "endLine": 73,
+          "exported": true,
+          "signature": "Capabilities",
+          "file": "host/atvv.ts",
+          "id": "sym:v1:host%2Fatvv.ts#interface:Capabilities@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "parseCapabilities",
+          "kind": "function",
+          "line": 80,
+          "endLine": 99,
+          "exported": true,
+          "signature": "parseCapabilities(data: Uint8Array)",
+          "file": "host/atvv.ts",
+          "id": "sym:v1:host%2Fatvv.ts#function:parseCapabilities@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "ControlEvent",
+          "kind": "type",
+          "line": 102,
+          "endLine": 106,
+          "exported": true,
+          "signature": "ControlEvent",
+          "file": "host/atvv.ts",
+          "id": "sym:v1:host%2Fatvv.ts#owner:ControlEvent@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "parseControl",
+          "kind": "function",
+          "line": 113,
+          "endLine": 124,
+          "exported": true,
+          "signature": "parseControl(data: Uint8Array)",
+          "file": "host/atvv.ts",
+          "id": "sym:v1:host%2Fatvv.ts#function:parseControl@1",
+          "scope": [],
+          "ordinal": 1
+        }
+      ],
+      "imports": [],
+      "importDetails": [],
+      "calls": [
+        {
+          "name": "Uint8Array",
+          "line": 34,
+          "from": "getCapabilitiesFrame",
+          "fromId": "sym:v1:host%2Fatvv.ts#function:getCapabilitiesFrame@1",
+          "qualifier": null
+        },
+        {
+          "name": "Uint8Array",
+          "line": 44,
+          "from": "microphoneOpenFrame",
+          "fromId": "sym:v1:host%2Fatvv.ts#function:microphoneOpenFrame@1",
+          "qualifier": null
+        },
+        {
+          "name": "Uint8Array",
+          "line": 55,
+          "from": "microphoneCloseFrame",
+          "fromId": "sym:v1:host%2Fatvv.ts#function:microphoneCloseFrame@1",
+          "qualifier": null
+        },
+        {
+          "name": "Uint8Array",
+          "line": 56,
+          "from": "microphoneCloseFrame",
+          "fromId": "sym:v1:host%2Fatvv.ts#function:microphoneCloseFrame@1",
+          "qualifier": null
+        }
+      ],
+      "diagnostic": {
+        "status": "parsed",
+        "errorCount": 0,
+        "missingCount": 0,
+        "issues": []
+      }
+    },
+    {
       "path": "host/config.mjs",
       "lang": "javascript",
       "mtimeMs": 1796214247644.303,
@@ -8916,6 +9401,771 @@
           "from": "readConfigPayload",
           "fromId": "sym:v1:host%2Fconfig.mjs#function:readConfigPayload@1",
           "qualifier": "JSON"
+        }
+      ],
+      "diagnostic": {
+        "status": "parsed",
+        "errorCount": 0,
+        "missingCount": 0,
+        "issues": []
+      }
+    },
+    {
+      "path": "host/keys.ts",
+      "lang": "typescript",
+      "mtimeMs": 1796218035742.831,
+      "symbols": [
+        {
+          "name": "KEYS",
+          "kind": "variable",
+          "line": 11,
+          "endLine": 14,
+          "exported": true,
+          "signature": "KEYS",
+          "file": "host/keys.ts",
+          "id": "sym:v1:host%2Fkeys.ts#owner:KEYS@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "RemoteKey",
+          "kind": "type",
+          "line": 17,
+          "endLine": 17,
+          "exported": true,
+          "signature": "RemoteKey",
+          "file": "host/keys.ts",
+          "id": "sym:v1:host%2Fkeys.ts#owner:RemoteKey@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "USAGE",
+          "kind": "variable",
+          "line": 20,
+          "endLine": 36,
+          "exported": true,
+          "signature": "USAGE",
+          "file": "host/keys.ts",
+          "id": "sym:v1:host%2Fkeys.ts#owner:USAGE@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "keysOf",
+          "kind": "function",
+          "line": 46,
+          "endLine": 59,
+          "exported": true,
+          "signature": "keysOf(data: Uint8Array)",
+          "file": "host/keys.ts",
+          "id": "sym:v1:host%2Fkeys.ts#function:keysOf@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "KeyEdge",
+          "kind": "interface",
+          "line": 62,
+          "endLine": 65,
+          "exported": true,
+          "signature": "KeyEdge",
+          "file": "host/keys.ts",
+          "id": "sym:v1:host%2Fkeys.ts#interface:KeyEdge@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "edgesOf",
+          "kind": "function",
+          "line": 76,
+          "endLine": 81,
+          "exported": true,
+          "signature": "edgesOf(previous: ReadonlySet<RemoteKey>, next: ReadonlySet<RemoteKey>)",
+          "file": "host/keys.ts",
+          "id": "sym:v1:host%2Fkeys.ts#function:edgesOf@1",
+          "scope": [],
+          "ordinal": 1
+        }
+      ],
+      "imports": [],
+      "importDetails": [],
+      "calls": [
+        {
+          "name": "Set",
+          "line": 47,
+          "from": "keysOf",
+          "fromId": "sym:v1:host%2Fkeys.ts#function:keysOf@1",
+          "qualifier": null
+        },
+        {
+          "name": "subarray",
+          "line": 51,
+          "from": "keysOf",
+          "fromId": "sym:v1:host%2Fkeys.ts#function:keysOf@1",
+          "qualifier": "bytes"
+        },
+        {
+          "name": "add",
+          "line": 56,
+          "from": "keysOf",
+          "fromId": "sym:v1:host%2Fkeys.ts#function:keysOf@1",
+          "qualifier": "pressed"
+        },
+        {
+          "name": "has",
+          "line": 78,
+          "from": "edgesOf",
+          "fromId": "sym:v1:host%2Fkeys.ts#function:edgesOf@1",
+          "qualifier": "next"
+        },
+        {
+          "name": "push",
+          "line": 78,
+          "from": "edgesOf",
+          "fromId": "sym:v1:host%2Fkeys.ts#function:edgesOf@1",
+          "qualifier": "edges"
+        },
+        {
+          "name": "has",
+          "line": 79,
+          "from": "edgesOf",
+          "fromId": "sym:v1:host%2Fkeys.ts#function:edgesOf@1",
+          "qualifier": "previous"
+        },
+        {
+          "name": "push",
+          "line": 79,
+          "from": "edgesOf",
+          "fromId": "sym:v1:host%2Fkeys.ts#function:edgesOf@1",
+          "qualifier": "edges"
+        }
+      ],
+      "diagnostic": {
+        "status": "parsed",
+        "errorCount": 0,
+        "missingCount": 0,
+        "issues": []
+      }
+    },
+    {
+      "path": "host/transport/bluez.mjs",
+      "lang": "javascript",
+      "mtimeMs": 1796218152971.5442,
+      "symbols": [
+        {
+          "name": "ATVV_SERVICE",
+          "kind": "variable",
+          "line": 18,
+          "endLine": 18,
+          "exported": true,
+          "signature": "ATVV_SERVICE",
+          "file": "host/transport/bluez.mjs",
+          "id": "sym:v1:host%2Ftransport%2Fbluez.mjs#owner:ATVV_SERVICE@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "ATVV_TRANSMIT",
+          "kind": "variable",
+          "line": 21,
+          "endLine": 21,
+          "exported": true,
+          "signature": "ATVV_TRANSMIT",
+          "file": "host/transport/bluez.mjs",
+          "id": "sym:v1:host%2Ftransport%2Fbluez.mjs#owner:ATVV_TRANSMIT@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "ATVV_AUDIO",
+          "kind": "variable",
+          "line": 24,
+          "endLine": 24,
+          "exported": true,
+          "signature": "ATVV_AUDIO",
+          "file": "host/transport/bluez.mjs",
+          "id": "sym:v1:host%2Ftransport%2Fbluez.mjs#owner:ATVV_AUDIO@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "ATVV_CONTROL",
+          "kind": "variable",
+          "line": 27,
+          "endLine": 27,
+          "exported": true,
+          "signature": "ATVV_CONTROL",
+          "file": "host/transport/bluez.mjs",
+          "id": "sym:v1:host%2Ftransport%2Fbluez.mjs#owner:ATVV_CONTROL@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "DRIVER",
+          "kind": "variable",
+          "line": 36,
+          "endLine": 137,
+          "exported": false,
+          "signature": "DRIVER",
+          "file": "host/transport/bluez.mjs",
+          "id": "sym:v1:host%2Ftransport%2Fbluez.mjs#owner:DRIVER@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "openAtvv",
+          "kind": "function",
+          "line": 152,
+          "endLine": 200,
+          "exported": true,
+          "signature": "openAtvv(address, { onControl, onAudio } = {})",
+          "file": "host/transport/bluez.mjs",
+          "id": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "write",
+          "kind": "method",
+          "line": 159,
+          "endLine": 163,
+          "exported": false,
+          "signature": "write(data)",
+          "file": "host/transport/bluez.mjs",
+          "id": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1/method:write@1",
+          "scope": [
+            {
+              "kind": "function",
+              "name": "openAtvv",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "close",
+          "kind": "method",
+          "line": 164,
+          "endLine": 167,
+          "exported": false,
+          "signature": "close()",
+          "file": "host/transport/bluez.mjs",
+          "id": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1/method:close@1",
+          "scope": [
+            {
+              "kind": "function",
+              "name": "openAtvv",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        }
+      ],
+      "imports": [
+        "node:child_process"
+      ],
+      "importDetails": [
+        {
+          "specifier": "node:child_process",
+          "line": 15,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "spawn",
+              "local": "spawn",
+              "kind": "named"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "name": "raw",
+          "line": 36,
+          "from": "",
+          "fromId": null,
+          "qualifier": "String"
+        },
+        {
+          "name": "spawn",
+          "line": 153,
+          "from": "openAtvv",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": null
+        },
+        {
+          "name": "Error",
+          "line": 156,
+          "from": "openAtvv",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": null
+        },
+        {
+          "name": "from",
+          "line": 161,
+          "from": "write",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1/method:write@1",
+          "qualifier": "Buffer"
+        },
+        {
+          "name": "toString",
+          "line": 161,
+          "from": "write",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1/method:write@1",
+          "qualifier": "Buffer.from(data)"
+        },
+        {
+          "name": "write",
+          "line": 161,
+          "from": "write",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1/method:write@1",
+          "qualifier": "child.stdin"
+        },
+        {
+          "name": "write",
+          "line": 165,
+          "from": "close",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1/method:close@1",
+          "qualifier": "child.stdin"
+        },
+        {
+          "name": "kill",
+          "line": 166,
+          "from": "close",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1/method:close@1",
+          "qualifier": "child"
+        },
+        {
+          "name": "Promise",
+          "line": 170,
+          "from": "openAtvv",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": null
+        },
+        {
+          "name": "kill",
+          "line": 174,
+          "from": "settle",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": "child"
+        },
+        {
+          "name": "reject",
+          "line": 175,
+          "from": "settle",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": null
+        },
+        {
+          "name": "setEncoding",
+          "line": 177,
+          "from": "",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": "child.stdout"
+        },
+        {
+          "name": "on",
+          "line": 178,
+          "from": "",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": "child.stdout"
+        },
+        {
+          "name": "indexOf",
+          "line": 180,
+          "from": "",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": "buffer"
+        },
+        {
+          "name": "slice",
+          "line": 182,
+          "from": "",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": "buffer"
+        },
+        {
+          "name": "slice",
+          "line": 183,
+          "from": "",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": "buffer"
+        },
+        {
+          "name": "indexOf",
+          "line": 184,
+          "from": "",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": "buffer"
+        },
+        {
+          "name": "trim",
+          "line": 185,
+          "from": "",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": "line"
+        },
+        {
+          "name": "parse",
+          "line": 187,
+          "from": "",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": "JSON"
+        },
+        {
+          "name": "resolve",
+          "line": 188,
+          "from": "",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": null
+        },
+        {
+          "name": "Error",
+          "line": 189,
+          "from": "",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": null
+        },
+        {
+          "name": "settle",
+          "line": 189,
+          "from": "",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": null
+        },
+        {
+          "name": "from",
+          "line": 190,
+          "from": "",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": "Buffer"
+        },
+        {
+          "name": "Uint8Array",
+          "line": 190,
+          "from": "",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": null
+        },
+        {
+          "name": "onControl",
+          "line": 191,
+          "from": "",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": null
+        },
+        {
+          "name": "onAudio",
+          "line": 192,
+          "from": "",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": null
+        },
+        {
+          "name": "setEncoding",
+          "line": 195,
+          "from": "",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": "child.stderr"
+        },
+        {
+          "name": "on",
+          "line": 196,
+          "from": "",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": "child.stderr"
+        },
+        {
+          "name": "split",
+          "line": 196,
+          "from": "",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": "text.trim()"
+        },
+        {
+          "name": "trim",
+          "line": 196,
+          "from": "",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": "text"
+        },
+        {
+          "name": "on",
+          "line": 197,
+          "from": "",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": "child"
+        },
+        {
+          "name": "settle",
+          "line": 197,
+          "from": "",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": null
+        },
+        {
+          "name": "on",
+          "line": 198,
+          "from": "",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": "child"
+        },
+        {
+          "name": "settle",
+          "line": 198,
+          "from": "",
+          "fromId": "sym:v1:host%2Ftransport%2Fbluez.mjs#function:openAtvv@1",
+          "qualifier": null
+        }
+      ],
+      "diagnostic": {
+        "status": "parsed",
+        "errorCount": 0,
+        "missingCount": 0,
+        "issues": []
+      }
+    },
+    {
+      "path": "host/wav.ts",
+      "lang": "typescript",
+      "mtimeMs": 1796218022010.231,
+      "symbols": [
+        {
+          "name": "BYTES_PER_SAMPLE",
+          "kind": "variable",
+          "line": 10,
+          "endLine": 10,
+          "exported": false,
+          "signature": "BYTES_PER_SAMPLE",
+          "file": "host/wav.ts",
+          "id": "sym:v1:host%2Fwav.ts#owner:BYTES_PER_SAMPLE@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "encodeWav",
+          "kind": "function",
+          "line": 18,
+          "endLine": 42,
+          "exported": true,
+          "signature": "encodeWav(samples: Int16Array, sampleRate: number)",
+          "file": "host/wav.ts",
+          "id": "sym:v1:host%2Fwav.ts#function:encodeWav@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "decodeWav",
+          "kind": "function",
+          "line": 49,
+          "endLine": 60,
+          "exported": true,
+          "signature": "decodeWav(file: Uint8Array)",
+          "file": "host/wav.ts",
+          "id": "sym:v1:host%2Fwav.ts#function:decodeWav@1",
+          "scope": [],
+          "ordinal": 1
+        }
+      ],
+      "imports": [],
+      "importDetails": [],
+      "calls": [
+        {
+          "name": "ArrayBuffer",
+          "line": 20,
+          "from": "encodeWav",
+          "fromId": "sym:v1:host%2Fwav.ts#function:encodeWav@1",
+          "qualifier": null
+        },
+        {
+          "name": "DataView",
+          "line": 21,
+          "from": "encodeWav",
+          "fromId": "sym:v1:host%2Fwav.ts#function:encodeWav@1",
+          "qualifier": null
+        },
+        {
+          "name": "charCodeAt",
+          "line": 23,
+          "from": "ascii",
+          "fromId": "sym:v1:host%2Fwav.ts#function:encodeWav@1",
+          "qualifier": "text"
+        },
+        {
+          "name": "setUint8",
+          "line": 23,
+          "from": "ascii",
+          "fromId": "sym:v1:host%2Fwav.ts#function:encodeWav@1",
+          "qualifier": "view"
+        },
+        {
+          "name": "ascii",
+          "line": 25,
+          "from": "encodeWav",
+          "fromId": "sym:v1:host%2Fwav.ts#function:encodeWav@1",
+          "qualifier": null
+        },
+        {
+          "name": "setUint32",
+          "line": 26,
+          "from": "encodeWav",
+          "fromId": "sym:v1:host%2Fwav.ts#function:encodeWav@1",
+          "qualifier": "view"
+        },
+        {
+          "name": "ascii",
+          "line": 27,
+          "from": "encodeWav",
+          "fromId": "sym:v1:host%2Fwav.ts#function:encodeWav@1",
+          "qualifier": null
+        },
+        {
+          "name": "ascii",
+          "line": 28,
+          "from": "encodeWav",
+          "fromId": "sym:v1:host%2Fwav.ts#function:encodeWav@1",
+          "qualifier": null
+        },
+        {
+          "name": "setUint32",
+          "line": 29,
+          "from": "encodeWav",
+          "fromId": "sym:v1:host%2Fwav.ts#function:encodeWav@1",
+          "qualifier": "view"
+        },
+        {
+          "name": "setUint16",
+          "line": 30,
+          "from": "encodeWav",
+          "fromId": "sym:v1:host%2Fwav.ts#function:encodeWav@1",
+          "qualifier": "view"
+        },
+        {
+          "name": "setUint16",
+          "line": 31,
+          "from": "encodeWav",
+          "fromId": "sym:v1:host%2Fwav.ts#function:encodeWav@1",
+          "qualifier": "view"
+        },
+        {
+          "name": "setUint32",
+          "line": 32,
+          "from": "encodeWav",
+          "fromId": "sym:v1:host%2Fwav.ts#function:encodeWav@1",
+          "qualifier": "view"
+        },
+        {
+          "name": "setUint32",
+          "line": 33,
+          "from": "encodeWav",
+          "fromId": "sym:v1:host%2Fwav.ts#function:encodeWav@1",
+          "qualifier": "view"
+        },
+        {
+          "name": "setUint16",
+          "line": 34,
+          "from": "encodeWav",
+          "fromId": "sym:v1:host%2Fwav.ts#function:encodeWav@1",
+          "qualifier": "view"
+        },
+        {
+          "name": "setUint16",
+          "line": 35,
+          "from": "encodeWav",
+          "fromId": "sym:v1:host%2Fwav.ts#function:encodeWav@1",
+          "qualifier": "view"
+        },
+        {
+          "name": "ascii",
+          "line": 36,
+          "from": "encodeWav",
+          "fromId": "sym:v1:host%2Fwav.ts#function:encodeWav@1",
+          "qualifier": null
+        },
+        {
+          "name": "setUint32",
+          "line": 37,
+          "from": "encodeWav",
+          "fromId": "sym:v1:host%2Fwav.ts#function:encodeWav@1",
+          "qualifier": "view"
+        },
+        {
+          "name": "setInt16",
+          "line": 39,
+          "from": "encodeWav",
+          "fromId": "sym:v1:host%2Fwav.ts#function:encodeWav@1",
+          "qualifier": "view"
+        },
+        {
+          "name": "Uint8Array",
+          "line": 41,
+          "from": "encodeWav",
+          "fromId": "sym:v1:host%2Fwav.ts#function:encodeWav@1",
+          "qualifier": null
+        },
+        {
+          "name": "DataView",
+          "line": 51,
+          "from": "decodeWav",
+          "fromId": "sym:v1:host%2Fwav.ts#function:decodeWav@1",
+          "qualifier": null
+        },
+        {
+          "name": "fromCharCode",
+          "line": 52,
+          "from": "tag",
+          "fromId": "sym:v1:host%2Fwav.ts#function:decodeWav@1",
+          "qualifier": "String"
+        },
+        {
+          "name": "subarray",
+          "line": 52,
+          "from": "tag",
+          "fromId": "sym:v1:host%2Fwav.ts#function:decodeWav@1",
+          "qualifier": "file"
+        },
+        {
+          "name": "tag",
+          "line": 53,
+          "from": "decodeWav",
+          "fromId": "sym:v1:host%2Fwav.ts#function:decodeWav@1",
+          "qualifier": null
+        },
+        {
+          "name": "getUint32",
+          "line": 54,
+          "from": "decodeWav",
+          "fromId": "sym:v1:host%2Fwav.ts#function:decodeWav@1",
+          "qualifier": "view"
+        },
+        {
+          "name": "getUint32",
+          "line": 55,
+          "from": "decodeWav",
+          "fromId": "sym:v1:host%2Fwav.ts#function:decodeWav@1",
+          "qualifier": "view"
+        },
+        {
+          "name": "floor",
+          "line": 56,
+          "from": "decodeWav",
+          "fromId": "sym:v1:host%2Fwav.ts#function:decodeWav@1",
+          "qualifier": "Math"
+        },
+        {
+          "name": "Int16Array",
+          "line": 57,
+          "from": "decodeWav",
+          "fromId": "sym:v1:host%2Fwav.ts#function:decodeWav@1",
+          "qualifier": null
+        },
+        {
+          "name": "getInt16",
+          "line": 58,
+          "from": "decodeWav",
+          "fromId": "sym:v1:host%2Fwav.ts#function:decodeWav@1",
+          "qualifier": "view"
         }
       ],
       "diagnostic": {
@@ -31704,7 +32954,7 @@
     "configFiles": [
       {
         "path": "package.json",
-        "mtimeMs": 1796214259706.821
+        "mtimeMs": 1796218035750.8445
       },
       {
         "path": "tsconfig.json",

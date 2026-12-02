@@ -1,7 +1,7 @@
 {
   "schemaVersion": 5,
   "root": "/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote",
-  "generatedAt": 1796218870755,
+  "generatedAt": 1796219060903,
   "files": [
     {
       "path": "build.mjs",
@@ -802,7 +802,7 @@
     {
       "path": "client.js",
       "lang": "javascript",
-      "mtimeMs": 1796218870524.786,
+      "mtimeMs": 1796219060673.8916,
       "symbols": [
         {
           "name": "factory",
@@ -18288,6 +18288,258 @@
       }
     },
     {
+      "path": "src/remote-trigger.ts",
+      "lang": "typescript",
+      "mtimeMs": 1796219011812.6077,
+      "symbols": [
+        {
+          "name": "VoiceKeyMode",
+          "kind": "type",
+          "line": 17,
+          "endLine": 17,
+          "exported": true,
+          "signature": "VoiceKeyMode",
+          "file": "src/remote-trigger.ts",
+          "id": "sym:v1:src%2Fremote-trigger.ts#owner:VoiceKeyMode@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "RemoteHealth",
+          "kind": "interface",
+          "line": 20,
+          "endLine": 24,
+          "exported": true,
+          "signature": "RemoteHealth",
+          "file": "src/remote-trigger.ts",
+          "id": "sym:v1:src%2Fremote-trigger.ts#interface:RemoteHealth@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "RemoteDictationHooks",
+          "kind": "interface",
+          "line": 27,
+          "endLine": 36,
+          "exported": true,
+          "signature": "RemoteDictationHooks",
+          "file": "src/remote-trigger.ts",
+          "id": "sym:v1:src%2Fremote-trigger.ts#interface:RemoteDictationHooks@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "runRemoteDictation",
+          "kind": "function",
+          "line": 44,
+          "endLine": 78,
+          "exported": true,
+          "signature": "runRemoteDictation(hooks: RemoteDictationHooks, signal: AbortSignal)",
+          "file": "src/remote-trigger.ts",
+          "id": "sym:v1:src%2Fremote-trigger.ts#function:runRemoteDictation@1",
+          "scope": [],
+          "ordinal": 1
+        }
+      ],
+      "imports": [
+        "./diagnostics.ts",
+        "./insertion.ts",
+        "./remote-voice.ts"
+      ],
+      "importDetails": [
+        {
+          "specifier": "./diagnostics.ts",
+          "line": 12,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "note",
+              "local": "note",
+              "kind": "named"
+            },
+            {
+              "imported": "report",
+              "local": "report",
+              "kind": "named"
+            }
+          ]
+        },
+        {
+          "specifier": "./insertion.ts",
+          "line": 13,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "insertTranscript",
+              "local": "insertTranscript",
+              "kind": "named"
+            },
+            {
+              "imported": "InsertionSpan",
+              "local": "InsertionSpan",
+              "kind": "named"
+            }
+          ]
+        },
+        {
+          "specifier": "./remote-voice.ts",
+          "line": 14,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "describeFailure",
+              "local": "describeFailure",
+              "kind": "named"
+            },
+            {
+              "imported": "dictateFromRemote",
+              "local": "dictateFromRemote",
+              "kind": "named"
+            },
+            {
+              "imported": "SpeechFace",
+              "local": "SpeechFace",
+              "kind": "named"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "name": "span",
+          "line": 47,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:src%2Fremote-trigger.ts#function:runRemoteDictation@1",
+          "qualifier": "hooks"
+        },
+        {
+          "name": "note",
+          "line": 48,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:src%2Fremote-trigger.ts#function:runRemoteDictation@1",
+          "qualifier": null
+        },
+        {
+          "name": "dictateFromRemote",
+          "line": 50,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:src%2Fremote-trigger.ts#function:runRemoteDictation@1",
+          "qualifier": null
+        },
+        {
+          "name": "speech",
+          "line": 50,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:src%2Fremote-trigger.ts#function:runRemoteDictation@1",
+          "qualifier": "hooks"
+        },
+        {
+          "name": "note",
+          "line": 52,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:src%2Fremote-trigger.ts#function:runRemoteDictation@1",
+          "qualifier": null
+        },
+        {
+          "name": "describeFailure",
+          "line": 55,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:src%2Fremote-trigger.ts#function:runRemoteDictation@1",
+          "qualifier": null
+        },
+        {
+          "name": "notify",
+          "line": 55,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:src%2Fremote-trigger.ts#function:runRemoteDictation@1",
+          "qualifier": "hooks"
+        },
+        {
+          "name": "say",
+          "line": 55,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:src%2Fremote-trigger.ts#function:runRemoteDictation@1",
+          "qualifier": "hooks"
+        },
+        {
+          "name": "insertTranscript",
+          "line": 60,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:src%2Fremote-trigger.ts#function:runRemoteDictation@1",
+          "qualifier": null
+        },
+        {
+          "name": "report",
+          "line": 64,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:src%2Fremote-trigger.ts#function:runRemoteDictation@1",
+          "qualifier": null
+        },
+        {
+          "name": "notify",
+          "line": 67,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:src%2Fremote-trigger.ts#function:runRemoteDictation@1",
+          "qualifier": "hooks"
+        },
+        {
+          "name": "say",
+          "line": 67,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:src%2Fremote-trigger.ts#function:runRemoteDictation@1",
+          "qualifier": "hooks"
+        },
+        {
+          "name": "notify",
+          "line": 72,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:src%2Fremote-trigger.ts#function:runRemoteDictation@1",
+          "qualifier": "hooks"
+        },
+        {
+          "name": "say",
+          "line": 72,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:src%2Fremote-trigger.ts#function:runRemoteDictation@1",
+          "qualifier": "hooks"
+        },
+        {
+          "name": "note",
+          "line": 73,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:src%2Fremote-trigger.ts#function:runRemoteDictation@1",
+          "qualifier": null
+        },
+        {
+          "name": "report",
+          "line": 75,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:src%2Fremote-trigger.ts#function:runRemoteDictation@1",
+          "qualifier": null
+        },
+        {
+          "name": "notify",
+          "line": 76,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:src%2Fremote-trigger.ts#function:runRemoteDictation@1",
+          "qualifier": "hooks"
+        },
+        {
+          "name": "say",
+          "line": 76,
+          "from": "runRemoteDictation",
+          "fromId": "sym:v1:src%2Fremote-trigger.ts#function:runRemoteDictation@1",
+          "qualifier": "hooks"
+        }
+      ],
+      "diagnostic": {
+        "status": "parsed",
+        "errorCount": 0,
+        "missingCount": 0,
+        "issues": []
+      }
+    },
+    {
       "path": "src/remote-voice.ts",
       "lang": "typescript",
       "mtimeMs": 1796218862615.7397,
@@ -30989,6 +31241,538 @@
         {
           "name": "log",
           "line": 65,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        }
+      ],
+      "diagnostic": {
+        "status": "parsed",
+        "errorCount": 0,
+        "missingCount": 0,
+        "issues": []
+      }
+    },
+    {
+      "path": "tests/remote-trigger.test.mjs",
+      "lang": "javascript",
+      "mtimeMs": 1796219045948.8062,
+      "symbols": [
+        {
+          "name": "fieldLike",
+          "kind": "function",
+          "line": 10,
+          "endLine": 19,
+          "exported": false,
+          "signature": "fieldLike()",
+          "file": "tests/remote-trigger.test.mjs",
+          "id": "sym:v1:tests%2Fremote-trigger.test.mjs#function:fieldLike@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "constructor",
+          "kind": "method",
+          "line": 12,
+          "endLine": 12,
+          "exported": false,
+          "signature": "constructor()",
+          "file": "tests/remote-trigger.test.mjs",
+          "id": "sym:v1:tests%2Fremote-trigger.test.mjs#function:fieldLike@1/method:constructor@1",
+          "scope": [
+            {
+              "kind": "function",
+              "name": "fieldLike",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "value",
+          "kind": "method",
+          "line": 13,
+          "endLine": 13,
+          "exported": false,
+          "signature": "value()",
+          "file": "tests/remote-trigger.test.mjs",
+          "id": "sym:v1:tests%2Fremote-trigger.test.mjs#function:fieldLike@1/method:value@1",
+          "scope": [
+            {
+              "kind": "function",
+              "name": "fieldLike",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "value",
+          "kind": "method",
+          "line": 14,
+          "endLine": 14,
+          "exported": false,
+          "signature": "value(next)",
+          "file": "tests/remote-trigger.test.mjs",
+          "id": "sym:v1:tests%2Fremote-trigger.test.mjs#function:fieldLike@1/method:value@2",
+          "scope": [
+            {
+              "kind": "function",
+              "name": "fieldLike",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 2
+        },
+        {
+          "name": "focus",
+          "kind": "method",
+          "line": 15,
+          "endLine": 15,
+          "exported": false,
+          "signature": "focus()",
+          "file": "tests/remote-trigger.test.mjs",
+          "id": "sym:v1:tests%2Fremote-trigger.test.mjs#function:fieldLike@1/method:focus@1",
+          "scope": [
+            {
+              "kind": "function",
+              "name": "fieldLike",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "setSelectionRange",
+          "kind": "method",
+          "line": 16,
+          "endLine": 16,
+          "exported": false,
+          "signature": "setSelectionRange()",
+          "file": "tests/remote-trigger.test.mjs",
+          "id": "sym:v1:tests%2Fremote-trigger.test.mjs#function:fieldLike@1/method:setSelectionRange@1",
+          "scope": [
+            {
+              "kind": "function",
+              "name": "fieldLike",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "dispatchEvent",
+          "kind": "method",
+          "line": 17,
+          "endLine": 17,
+          "exported": false,
+          "signature": "dispatchEvent()",
+          "file": "tests/remote-trigger.test.mjs",
+          "id": "sym:v1:tests%2Fremote-trigger.test.mjs#function:fieldLike@1/method:dispatchEvent@1",
+          "scope": [
+            {
+              "kind": "function",
+              "name": "fieldLike",
+              "ordinal": 1
+            }
+          ],
+          "ordinal": 1
+        },
+        {
+          "name": "constructor",
+          "kind": "method",
+          "line": 22,
+          "endLine": 22,
+          "exported": false,
+          "signature": "constructor(type)",
+          "file": "tests/remote-trigger.test.mjs",
+          "id": "sym:v1:tests%2Fremote-trigger.test.mjs#method:constructor@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "{ runRemoteDictation }",
+          "kind": "variable",
+          "line": 25,
+          "endLine": 25,
+          "exported": false,
+          "signature": "{ runRemoteDictation }",
+          "file": "tests/remote-trigger.test.mjs",
+          "id": "sym:v1:tests%2Fremote-trigger.test.mjs#owner:%7B%20runRemoteDictation%20%7D@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "signal",
+          "kind": "variable",
+          "line": 27,
+          "endLine": 27,
+          "exported": false,
+          "signature": "signal",
+          "file": "tests/remote-trigger.test.mjs",
+          "id": "sym:v1:tests%2Fremote-trigger.test.mjs#owner:signal@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "field",
+          "kind": "variable",
+          "line": 28,
+          "endLine": 28,
+          "exported": false,
+          "signature": "field",
+          "file": "tests/remote-trigger.test.mjs",
+          "id": "sym:v1:tests%2Fremote-trigger.test.mjs#owner:field@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "span",
+          "kind": "variable",
+          "line": 29,
+          "endLine": 29,
+          "exported": false,
+          "signature": "span",
+          "file": "tests/remote-trigger.test.mjs",
+          "id": "sym:v1:tests%2Fremote-trigger.test.mjs#owner:span@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "withReply",
+          "kind": "function",
+          "line": 32,
+          "endLine": 36,
+          "exported": false,
+          "signature": "withReply(reply, run)",
+          "file": "tests/remote-trigger.test.mjs",
+          "id": "sym:v1:tests%2Fremote-trigger.test.mjs#function:withReply@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "page",
+          "kind": "function",
+          "line": 39,
+          "endLine": 53,
+          "exported": false,
+          "signature": "page(transcript = 'hello', extras = {})",
+          "file": "tests/remote-trigger.test.mjs",
+          "id": "sym:v1:tests%2Fremote-trigger.test.mjs#function:page@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "ok",
+          "kind": "variable",
+          "line": 56,
+          "endLine": 56,
+          "exported": false,
+          "signature": "ok",
+          "file": "tests/remote-trigger.test.mjs",
+          "id": "sym:v1:tests%2Fremote-trigger.test.mjs#owner:ok@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "silent",
+          "kind": "variable",
+          "line": 64,
+          "endLine": 64,
+          "exported": false,
+          "signature": "silent",
+          "file": "tests/remote-trigger.test.mjs",
+          "id": "sym:v1:tests%2Fremote-trigger.test.mjs#owner:silent@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "cut",
+          "kind": "variable",
+          "line": 71,
+          "endLine": 71,
+          "exported": false,
+          "signature": "cut",
+          "file": "tests/remote-trigger.test.mjs",
+          "id": "sym:v1:tests%2Fremote-trigger.test.mjs#owner:cut@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "down",
+          "kind": "variable",
+          "line": 78,
+          "endLine": 78,
+          "exported": false,
+          "signature": "down",
+          "file": "tests/remote-trigger.test.mjs",
+          "id": "sym:v1:tests%2Fremote-trigger.test.mjs#owner:down@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "original",
+          "kind": "variable",
+          "line": 80,
+          "endLine": 80,
+          "exported": false,
+          "signature": "original",
+          "file": "tests/remote-trigger.test.mjs",
+          "id": "sym:v1:tests%2Fremote-trigger.test.mjs#owner:original@1",
+          "scope": [],
+          "ordinal": 1
+        },
+        {
+          "name": "late",
+          "kind": "variable",
+          "line": 86,
+          "endLine": 86,
+          "exported": false,
+          "signature": "late",
+          "file": "tests/remote-trigger.test.mjs",
+          "id": "sym:v1:tests%2Fremote-trigger.test.mjs#owner:late@1",
+          "scope": [],
+          "ordinal": 1
+        }
+      ],
+      "imports": [
+        "node:assert/strict"
+      ],
+      "importDetails": [
+        {
+          "specifier": "node:assert/strict",
+          "line": 4,
+          "kind": "import",
+          "bindings": [
+            {
+              "imported": "default",
+              "local": "assert",
+              "kind": "default"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "name": "fieldLike",
+          "line": 20,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "fieldLike",
+          "line": 21,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "AbortController",
+          "line": 27,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "HTMLTextAreaElement",
+          "line": 28,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "run",
+          "line": 35,
+          "from": "withReply",
+          "fromId": "sym:v1:tests%2Fremote-trigger.test.mjs#function:withReply@1",
+          "qualifier": null
+        },
+        {
+          "name": "push",
+          "line": 48,
+          "from": "",
+          "fromId": "sym:v1:tests%2Fremote-trigger.test.mjs#function:page@1",
+          "qualifier": "notices"
+        },
+        {
+          "name": "page",
+          "line": 56,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "withReply",
+          "line": 57,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "runRemoteDictation",
+          "line": 58,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "equal",
+          "line": 59,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "equal",
+          "line": 60,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "log",
+          "line": 61,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "page",
+          "line": 64,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "withReply",
+          "line": 65,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "runRemoteDictation",
+          "line": 66,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "deepEqual",
+          "line": 67,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "log",
+          "line": 68,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "page",
+          "line": 71,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "withReply",
+          "line": 72,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "runRemoteDictation",
+          "line": 73,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "deepEqual",
+          "line": 74,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "log",
+          "line": 75,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "page",
+          "line": 78,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "Error",
+          "line": 79,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "runRemoteDictation",
+          "line": 81,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "deepEqual",
+          "line": 82,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "log",
+          "line": 83,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "page",
+          "line": 86,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "runRemoteDictation",
+          "line": 87,
+          "from": "",
+          "fromId": null,
+          "qualifier": null
+        },
+        {
+          "name": "deepEqual",
+          "line": 88,
+          "from": "",
+          "fromId": null,
+          "qualifier": "assert"
+        },
+        {
+          "name": "log",
+          "line": 89,
+          "from": "",
+          "fromId": null,
+          "qualifier": "console"
+        },
+        {
+          "name": "log",
+          "line": 91,
           "from": "",
           "fromId": null,
           "qualifier": "console"

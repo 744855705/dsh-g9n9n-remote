@@ -49,7 +49,20 @@ export function DeviceBlock(props: { t: (key: string) => string }) {
   const [busy, setBusy] = useState(false)
 
   const refresh = (): void => { void readDevices().then(setState) }
-  useEffect(() => { refresh() }, [])
+  useEffect(() => {
+    refresh()
+    // The host adopts a remote as soon as it connects, so a page that was already
+    // open has to ask again when the user comes back to it: the device list has no
+    // live feed of its own. Listening to focus is free; polling would not be.
+    if (typeof window === 'undefined') return
+    const again = (): void => { refresh() }
+    window.addEventListener('focus', again)
+    document.addEventListener('visibilitychange', again)
+    return () => {
+      window.removeEventListener('focus', again)
+      document.removeEventListener('visibilitychange', again)
+    }
+  }, [])
 
   if (state === null) return null
 

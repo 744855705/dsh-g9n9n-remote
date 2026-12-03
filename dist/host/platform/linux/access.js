@@ -17,14 +17,22 @@ import { discover } from "./devices.js";
 /**
  * The rule that grants access.
  *
- * Matched on the remote's own vendor and product ids so it cannot widen access
- * to anything else, and tagged for the login session so the account needs no
- * group membership. No `SYMLINK`: the plugin finds the device by identity, so a
- * name here would add a second thing that can go wrong without adding anything.
+ * Two matches, for the two ways this remote is registered:
+ *
+ * - by its own vendor and product ids, which is the ordinary case;
+ * - by name, for a registration that reported all-zero PnP ids. The device is
+ *   still this model — discovery accepts it on address and name — but a rule
+ *   matched on ids alone would leave its node root-only, and the fix that
+ *   makes it discoverable would then fail at "present but unreadable".
+ *
+ * Both are tagged for the login session, so the account needs no group
+ * membership. No `SYMLINK`: the plugin finds the device by identity, so a name
+ * here would add a second thing that can go wrong.
  */
 export const KEYS_RULE = [
     'SUBSYSTEM=="hidraw", ATTRS{id/vendor}=="18d1", ATTRS{id/product}=="9450",',
     '  TAG+="uaccess"',
+    'SUBSYSTEM=="hidraw", ATTRS{name}=="Chromecast Remote", TAG+="uaccess"',
 ].join('\n');
 /** The exact shell lines the settings page offers to copy. */
 export const KEYS_COMMAND = [

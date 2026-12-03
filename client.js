@@ -15,14 +15,14 @@ let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-
 var _g9n9n_remote_build_default = {
 	"official": "0.2.3-alpha.3",
 	"officialHash": "5003e07f8ca6cdc92cb1647f0841173a7f491fb110071cf26a5e3bbfadca0884",
-	"builtAt": "2026-12-03T19:16:58.372Z",
+	"builtAt": "2026-12-03T19:43:53.932Z",
 	"engines": null,
 	"plugin": "0.2.3-alpha.3.0.2",
 	"basis": {
 		"version": "0.2.3-alpha.3",
 		"commit": "841f76d"
 	},
-	"srcHash": "bc1e615fdcea4943"
+	"srcHash": "802de8375c7b48c3"
 };
 //#endregion
 //#region src/input/controls.ts
@@ -1191,37 +1191,37 @@ function voiceGuidance(catalog, connected) {
 //#endregion
 //#region \0g9n9n-remote-css:/Users/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
 var VoiceInput_module_default = {
-	"link": "DIPF5q_link",
-	"preferences": "DIPF5q_preferences",
-	"activityMessage": "DIPF5q_activityMessage",
+	"triggerAnchor": "DIPF5q_triggerAnchor",
+	"preparationError": "DIPF5q_preparationError",
+	"steps": "DIPF5q_steps",
+	"deviceRow": "DIPF5q_deviceRow",
+	"inputLevel": "DIPF5q_inputLevel",
+	"progress": "DIPF5q_progress",
+	"preparation": "DIPF5q_preparation",
 	"metric": "DIPF5q_metric",
+	"deviceError": "DIPF5q_deviceError",
 	"sourceChoice": "DIPF5q_sourceChoice",
-	"deviceSelectMeter": "DIPF5q_deviceSelectMeter",
+	"setupEstimate": "DIPF5q_setupEstimate",
+	"preparationActions": "DIPF5q_preparationActions",
+	"settingsCard": "DIPF5q_settingsCard",
+	"billing": "DIPF5q_billing",
+	"stepProgress": "DIPF5q_stepProgress",
+	"preferences": "DIPF5q_preferences",
+	"captureRow": "DIPF5q_captureRow",
 	"trigger": "DIPF5q_trigger",
+	"deviceField": "DIPF5q_deviceField",
+	"inlineAction": "DIPF5q_inlineAction",
+	"deviceMeter": "DIPF5q_deviceMeter",
+	"waveform": "DIPF5q_waveform",
+	"activityMessage": "DIPF5q_activityMessage",
+	"selectionHint": "DIPF5q_selectionHint",
 	"downloadFailure": "DIPF5q_downloadFailure",
+	"link": "DIPF5q_link",
 	"summaryRow": "DIPF5q_summaryRow",
 	"summaryTitle": "DIPF5q_summaryTitle",
-	"triggerAnchor": "DIPF5q_triggerAnchor",
-	"preparation": "DIPF5q_preparation",
-	"settingsCard": "DIPF5q_settingsCard",
-	"deviceField": "DIPF5q_deviceField",
-	"stepProgress": "DIPF5q_stepProgress",
-	"progress": "DIPF5q_progress",
-	"deviceRow": "DIPF5q_deviceRow",
-	"deviceMeter": "DIPF5q_deviceMeter",
-	"preparationError": "DIPF5q_preparationError",
-	"billing": "DIPF5q_billing",
-	"selectionHint": "DIPF5q_selectionHint",
-	"steps": "DIPF5q_steps",
-	"inputLevel": "DIPF5q_inputLevel",
-	"inlineAction": "DIPF5q_inlineAction",
-	"waveform": "DIPF5q_waveform",
-	"deviceError": "DIPF5q_deviceError",
 	"roundButton": "DIPF5q_roundButton",
-	"stepBody": "DIPF5q_stepBody",
-	"preparationActions": "DIPF5q_preparationActions",
-	"setupEstimate": "DIPF5q_setupEstimate",
-	"captureRow": "DIPF5q_captureRow"
+	"deviceSelectMeter": "DIPF5q_deviceSelectMeter",
+	"stepBody": "DIPF5q_stepBody"
 };
 //#endregion
 //#region src/vendor/voice-input/Waveform.tsx
@@ -5392,6 +5392,16 @@ function DeviceBlock(props) {
 	};
 	(0, react.useEffect)(() => {
 		refresh();
+		if (typeof window === "undefined") return;
+		const again = () => {
+			refresh();
+		};
+		window.addEventListener("focus", again);
+		document.addEventListener("visibilitychange", again);
+		return () => {
+			window.removeEventListener("focus", again);
+			document.removeEventListener("visibilitychange", again);
+		};
 	}, []);
 	if (state === null) return null;
 	const choose = (address) => {

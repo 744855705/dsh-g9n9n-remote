@@ -18,6 +18,19 @@ import { dedupeByAddress, pickRemote } from '../../core/discovery.ts'
 /** The remote's ids, as sysfs prints them in `HID_ID`. */
 export const HID_ID = '0005:000018D1:00009450'
 
+/**
+ * The ids the kernel prints when a Bluetooth HID registration carried no PnP id.
+ *
+ * Seen on a real remote: one HOGP re-registration reported
+ * `0005:00000000:00000000` while the address and the name were still correct.
+ * A device with all-zero vendor and product ids is therefore not another model;
+ * it is this one, described badly by that registration.
+ */
+const PLACEHOLDER_ID = /^[0-9a-fA-F]{4}:0+:0+$/u
+
+/** The model's name, as the firmware reports it. */
+const MODEL_NAME = /chromecast/iu
+
 /** Where sysfs publishes the raw report devices. */
 const HIDRAW_ROOT = '/sys/class/hidraw'
 
@@ -47,16 +60,23 @@ export interface Discovered {
  * @returns the device, or null when it is not this remote.
  */
 export function identityFrom(entry: string, text: string): Discovered | null {
-  const id = /^HID_ID=(.+)$/m.exec(text)?.[1]?.trim()
-  if (id !== HID_ID) return null
+  const id = /^HID_ID=(.+)$/m.exec(text)?.[1]?.trim() ?? ''
   // The address the microphone side knows the remote by, and the only field that
   // differs between two units of the same model. sysfs writes it in whatever
   // style the kernel chose, so it is normalised here once rather than compared
   // literally everywhere else.
   const address = normalizeAddress(/^HID_UNIQ=(.+)$/m.exec(text)?.[1]?.trim() ?? '')
   if (address === null) return null
-  const name = /^HID_NAME=(.+)$/m.exec(text)?.[1]?.trim() ?? 'Chromecast Remote'
-  return { address, name, path: `/dev/${entry}` }
+  const name = /^HID_NAME=(.+)$/m.exec(text)?.[1]?.trim() ?? ''
+  // The normal path is the model's own ids. The fallback is a registration that
+  // declared none at all: then the address has to parse *and* the name has to be
+  // this model's. A device with different ids is never accepted however it is
+  // named, which is what keeps another Bluetooth keyboard out of the list; and a
+  // zero id with another name is refused, so a stranger cannot ride in on the
+  // fallback either.
+  const known = id === HID_ID || (PLACEHOLDER_ID.test(id) && MODEL_NAME.test(name))
+  if (!known) return null
+  return { address, name: name === '' ? 'Chromecast Remote' : name, path: `/dev/${entry}` }
 }
 
 /**

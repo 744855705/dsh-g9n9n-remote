@@ -75,6 +75,10 @@ ok('a backend carries its own permission probe, a missing one does not')
     assert.ok(/^\/dev\/hidraw\d+$/.test(device.path), 'the node is a hidraw one, never an evdev one')
   }
   assert.equal(KEYS_COMMAND.includes('SYMLINK'), false, 'no symlink: the fix names nothing')
+  // A node whose registration carried no PnP id is still this model, and a rule
+  // matched on ids alone would leave it root-only.
+  assert.ok(KEYS_COMMAND.includes('ATTRS{name}==\"Chromecast Remote\"'),
+    'the rule also grants a node that reported no ids')
   console.log('ok 7 - remotes are told apart by address, not by a symlink')
 }
 

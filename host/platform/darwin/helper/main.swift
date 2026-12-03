@@ -5,11 +5,16 @@
 // process speaking one line at a time — is used here, with Swift underneath
 // instead of Python over D-Bus.
 //
-// Three modes:
+// Two modes, plus one question:
 //
 //   g9n9n-helper voice <address> [name]   ATVV audio + control notifications
 //   g9n9n-helper keys <address>           raw HID input reports
-//   g9n9n-helper list                     what the system says is connected
+//   g9n9n-helper access                   whether Input Monitoring was granted
+//
+// There used to be a `list` mode answering "what is connected". It was dead: the
+// host discovers remotes from system_profiler, which already prints the address
+// and the name, and nothing ever parsed its `devices` line. Dead code in a native
+// helper is not free—it is compiled, shipped, and read by whoever comes next.
 //
 // stdout carries one JSON object per line; stdin accepts "write <hex>" (voice
 // only) and "quit". Anything the caller must see arrives as a line, including
@@ -73,6 +78,13 @@ final class VoiceLink: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate 
   private var transmit: CBCharacteristic?
   private var announced = false
   private var quit = false
+  /// How many times one characteristic has been re-subscribed for this link.
+  ///
+  /// A subscription that fails is retried once: the usual cause is a remote that
+  /// walked away mid-handshake, and a second attempt is free. Retrying forever
+  /// would hide the difference between "the link was unlucky" and "this host can
+  /// never subscribe", which is the state that used to hold the process open.
+  private var resubscribes: [CBUUID: Int] = [:]
 
   /// Which notify characteristics the system has actually enabled.
   ///
@@ -114,6 +126,26 @@ final class VoiceLink: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate 
     // thread, and exiting from there tears the process down while CoreBluetooth
     // is mid-callback on this queue.
     DispatchQueue.main.async { exit(0) }
+  }
+
+  /// Report one fatal link problem and leave.
+  ///
+  /// A process that stays alive but can never become ready is the worst of both
+  /// worlds: the host waits out its whole ready deadline, and the user reads the
+  /// silence as "the remote does nothing". Leaving turns that into an ordinary
+  /// failure the host retries — and the exit code names the cause for a log
+  /// reader who arrives after the fact.
+  ///
+  /// The report is written before the exit, and the exit is scheduled on the main
+  /// queue: this is called from a CoreBluetooth callback, and tearing the process
+  /// down inside one leaves the stack mid-callback.
+  /// @param reason - what went wrong, in words a user can act on.
+  private func fail(_ reason: String) {
+    guard !quit else { return }
+    quit = true
+    emitError(reason)
+    announced = true
+    DispatchQueue.main.async { exit(2) }
   }
 
   func write(_ data: Data) {
@@ -187,6 +219,7 @@ final class VoiceLink: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate 
     subscribed.removeAll()
     announced = false
     lastValue.removeAll()
+    resubscribes.removeAll()
     emit(["event": "ended", "reason": "the remote disconnected"])
     central.connect(peripheral)
   }
@@ -229,7 +262,25 @@ final class VoiceLink: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate 
   ) {
     let id = characteristic.uuid
     if let error = error {
-      emitError("could not subscribe to " + id.uuidString.prefix(8) + ": " + error.localizedDescription)
+      // A failed subscription used to be reported and then forgotten. The helper
+      // stayed alive, `announceIfReady()` could never be satisfied because the
+      // subscription was never re-requested, and the Node side sat on its twenty
+      // second ready deadline for a link that had already failed. The page read
+      // that as "the remote does nothing".
+      //
+      // One retry covers the ordinary cause — the remote walked away or slept
+      // mid-handshake. If the retry fails too, this link cannot carry audio at
+      // all: say so once and leave, so the host reconnects with a fresh process
+      // instead of waiting out a deadline that can no longer be met.
+      let reason = "could not subscribe to " + id.uuidString.prefix(8) + ": " + error.localizedDescription
+      let attempts = resubscribes[id, default: 0]
+      if attempts < 1 {
+        resubscribes[id] = attempts + 1
+        emit(["event": "log", "reason": reason + "; retrying the subscription"])
+        peripheral.setNotifyValue(true, for: characteristic)
+        return
+      }
+      fail(reason)
       return
     }
     if characteristic.isNotifying {
@@ -340,29 +391,11 @@ final class KeyLink {
   }
 }
 
-// MARK: - Listing
-
-/// What the system says is connected, for the settings page.
-func listConnected() -> [[String: Any]] {
-  let manager = IOHIDManagerCreate(kCFAllocatorDefault, IOOptionBits(kIOHIDOptionsTypeNone))
-  IOHIDManagerSetDeviceMatching(manager, [
-    kIOHIDVendorIDKey: VENDOR_ID,
-    kIOHIDProductIDKey: PRODUCT_ID,
-  ] as CFDictionary)
-  IOHIDManagerOpen(manager, IOOptionBits(kIOHIDOptionsTypeNone))
-  guard let devices = IOHIDManagerCopyDevices(manager) as? Set<IOHIDDevice> else { return [] }
-  return devices.compactMap { device in
-    let name = IOHIDDeviceGetProperty(device, kIOHIDProductKey as CFString) as? String
-    let serial = IOHIDDeviceGetProperty(device, kIOHIDSerialNumberKey as CFString) as? String
-    return ["name": name ?? "Chromecast Remote", "serial": serial ?? ""]
-  }
-}
-
 // MARK: - Entry
 
 let arguments = CommandLine.arguments
 guard arguments.count >= 2 else {
-  emitError("usage: g9n9n-helper <voice|keys|list> [address] [name]")
+  emitError("usage: g9n9n-helper <voice|keys|access> [address] [name]")
   exit(2)
 }
 
@@ -370,10 +403,6 @@ let mode = arguments[1]
 let address = arguments.count >= 3 ? arguments[2] : ""
 
 switch mode {
-case "list":
-  emit(["event": "devices", "devices": listConnected()])
-  exit(0)
-
 case "access":
   // The real permission answer, measured rather than assumed: 0 granted,
   // 1 denied, 2 not decided yet. The keys cannot be read in any but the first.

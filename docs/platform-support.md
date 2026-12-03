@@ -17,11 +17,14 @@ host/platform/
 │   └── access.ts        权限探测：找设备 + 试读
 ├── darwin/              🟢 语音 + 发现完成并实测；按键受系统限制
 │   ├── index.ts         create()，装配三个传输
-│   ├── helper/main.swift CoreBluetooth + IOHID 的 Swift 辅助进程（voice/keys/list/access）
+│   ├── helper/main.swift CoreBluetooth + IOHID 的 Swift 辅助进程（voice/keys/access）
 │   ├── helper-process.ts 行协议驱动，定位并启动辅助进程
+│   ├── protocol.ts      行协议的纯函数分帧，含 1MB 行上限（LineSplitter）
 │   ├── voice.ts         ATVV 语音，经辅助进程
-│   ├── keys.ts          原始 HID 报告，经辅助进程
-│   ├── devices.ts       设备发现：system_profiler 的蓝牙视图
+│   ├── keys.ts          原始 HID 报告，经辅助进程；原生无报文时回退到日志
+│   ├── log-keys.ts      从 unified log 恢复被丢弃的短报文
+│   ├── devices.ts       设备发现：system_profiler 的蓝牙视图，5 秒缓存
+│   ├── profile.ts       描述文件是否已装，30 秒缓存，异步探测
 │   └── access.ts        权限探测：向辅助进程问 Input Monitoring 的真实状态
 └── win32/               待实现（新建目录即可）
 ```
@@ -35,10 +38,13 @@ host/platform/
 
 ```ts
 {
-  platform,                          // 平台名
-  openVoice(address, { onFrame }),   // ATVV 音频与控制帧
-  openKeys(address, { onReport }),   // HID Report 2 的原始字节（3 字节一组）
-  access()                           // 权限探测，返回 AccessState
+  platform,                              // 平台名
+  openVoice(address, { onFrame }),       // ATVV 音频与控制帧
+  openKeys(address, { onReport, onPath?, onSilent? }),
+                                         // HID Report 2 的原始字节（3 字节一组）
+  access(address?, { fresh? }),          // 权限探测，返回 AccessState
+  list(),                                // 已连接的遥控器，可以是 Promise
+  choose(chosen)                         // 用哪个，可以是 Promise
 }
 ```
 
@@ -363,3 +369,182 @@ if (mounted !== own) return   // ← 认为"已经被别人接管了，不用我
 - 带 `infinite` 动画的节点尤其危险：漏一个用户就能感觉到卡，漏几个就卡死。
   测试里用「统计 document 节点数」来断言，比看截图可靠。
 
+
+### 7. 一个「宣告了却没人听」的信号，等于没写
+
+**症状**：没有任何症状。`keys.ts` 从第一天起就调用 `handlers.onPath?.('hid' | 'log')`，
+而插件入口从来没传过这个回调——可选链把「没人接」变成了静默。
+
+**根因**：可选回调在契约里是「你可以不管」，在实现里却容易变成「忘了就不管」。
+使用者不会报错，实现者也不会发现。
+
+**避免**：
+- 写可选的向外通知时，同时把它接进至少一个真正的消费者；接不进去就删掉，
+  别留着当「以后可能有用」。
+- 一条可选的链路，最迟在补测试时暴露：测试里传一个记录器，
+  断言「这个回调在装/不装描述文件两种情况下取不同值」。写不出这条断言，
+  就说明它本来就没打算被用。
+- 这次的做法：`onPath` → `status.keyPath` → 设置页显示「原生 HID / 蓝牙日志恢复」。
+  用户装完描述文件能立刻看到通道变化，这正是它存在的理由。
+
+### 8. 慢的系统命令会偷走蓝牙帧
+
+**症状**：打开设置页的那一瞬间，按遥控器没反应。
+
+**根因**：`execFileSync` 阻塞事件循环。`system_profiler` ≈192ms、`SPManagedClientDataType`
+≈206ms，一次设置页打开要付两遍，而且**没有缓存**。这 450ms 内所有按键/语音帧都排在后面。
+
+**避免**：
+- 面向子进程的探测一律用异步版本；只有初始化时就固定、之后不再变的东西才配用同步。
+- 给它一个 TTL：`profiles list` / `system_profiler` 的结果不会毫秒级变化。
+  本插件取描述文件状态 30 秒、设备发现 5 秒。
+- 「重新检测」这类按钮要能**绕过缓存**（本插件的 `?fresh=1`），否则用户刚装完
+  描述文件却还看到旧结论，会以为插件坏了。
+- 验收要看事件循环是否真被让出来：在探测期间挂一个 10ms 定时器，
+  冷路径下应看到几十次触发，而不是 0~1 次。
+
+### 9. 单槽位 waiter 会把先来的人钉在超时上
+
+**症状**：两个页面/标签同时请求录音，先点的那个一直显示「录音中」，90 秒后才失败。
+
+**根因**：`LatestCapture.wait()` 只有一个 waiter 字段。第二个请求直接覆盖了第一个的
+resolver，**但没清第一个的定时器**——第一个请求的 Promise 再也不会被 settle，
+只能等到自己的 90 秒到期。
+
+**避免**：
+- 单槽位资源（一个麦克风、一份录音）要显式回答「忙」，不要让第二个请求排队。
+  排队等于承诺一件做不到的事，而且承诺的时长往往是最坏情况的超时。
+- 覆盖 waiter 前先想清楚：旧 waiter 怎么 settle？想不出来就说明这个设计不成立。
+- 测试要并发起来测：两个 `wait()` 同时挂着，断言第二个「1 秒内」得到 `busy`，
+  而不是「90 秒后」得到 `timeout`。
+
+### 10. `process.on('exit')` 覆盖不了 SIGKILL，别把它写成能覆盖
+
+**症状**：`kill -9` 宿主后，`log stream` 子进程留在系统里。
+
+**根因**：`process.on('exit')` 只在事件循环正常收尾时执行。实测（node v26.13.1）：
+
+```
+normal   rc=0    hook_ran=1
+throw    rc=1    hook_ran=1
+reject   rc=1    hook_ran=1
+term     rc=143  hook_ran=0
+int      rc=130  hook_ran=0
+sigkill  rc=137  hook_ran=0
+```
+
+SIGKILL/SIGTERM 都不跑钩子。这条守卫能覆盖的是**崩溃、未捕获 rejection、正常退出**，
+不是强杀。
+
+**避免**：
+- 写守卫时把覆盖范围写清楚，别在验收里承诺它做不到的事。
+  改成「kill -9 后由子进程因管道关闭自行退出」这类外部行为，并标明它依赖子进程实现。
+- 守卫用完要 `removeListener`：每次重连加一个，迟早触发 max-listeners 警告。
+  测试直接断言 `process.listenerCount('exit')` 前后相等。
+- `log stream` 在沙箱里根本起不来（`log: Cannot run while sandboxed`，退出码 64）。
+  要测这类子进程的生命周期，用一个说同样协议的替身脚本，并把「真机 predicate 对不对」
+  单独列为手工项。
+
+### 11. 能力帧写失败却报「已连接」：一次静默的全链路失效
+
+**症状**：页面显示麦克风已连接，说话却永远不出字。
+
+**根因**：`transport.write(getCapabilitiesFrame())` 的返回值被丢弃。
+写失败 = 遥控器收不到请求 = 能力回包不会来 = `frameSize` 永远是 `null` =
+之后每一帧音频在 `onAudio` 里被 `if (this.frameSize === null) return` 丢掉。
+而从页面的角度看，一切正常。
+
+**避免**：
+- 首帧握手（能力请求/会话建立）的写必须检查返回值；写不进去就是链路失败，
+  不要继续宣告「已连接」。
+- 「已连接」的判据应该是「链路能承载会话」，不是「对象已创建」。
+- 测试用一个 `write: () => false` 的假 transport：断言不 `onLink(true)`、
+  会 `close()`、并会在 `RETRY_MS` 后重连。这三条一起测，才钉得住行为。
+
+### 12. 原生进程「活着但永远不 ready」比直接退出更糟
+
+**症状**：遥控器走远时按语音键，20 秒没有任何反应，然后才恢复。
+
+**根因**：Swift helper 的订阅失败分支只 `emitError` 然后 `return`。
+进程还活着，`announceIfReady()` 却永远满足不了（`requiredSubscriptions` 不齐），
+宿主只能干等 `READY_TIMEOUT_MS = 20_000` 超时。
+
+**避免**：
+- 原生辅助进程里的失败分支要分「可重试」和「致命」。可重试的重订阅一次；
+  致命的报原因后 `exit`，让宿主立刻重连。
+- 不要在 CoreBluetooth 回调里直接 `exit`：`DispatchQueue.main.async { exit(2) }`，
+  否则会在栈里把进程撕开。
+- 辅助进程上报的每条错误都要有对应的退出或自愈路径；「报告了但什么都不做」
+  是最难查的一类。
+
+### 13. 可选回调 + 跨作用域赋值 = 第一次按键才炸
+
+**症状**：插件启动正常，按第一下遥控器按键，整个宿主抛 `ReferenceError`。
+
+**根因**：回调写在模块作用域的函数里，回调和调用方不在同一层：
+
+```js
+function watchKeys(...) {            // 模块作用域
+  backend.openKeys(address, {
+    onPath: (path) => { keyPath = path },   // keyPath 声明在 apply() 里
+  })
+}
+function apply() { let keyPath = null; watchKeys(...) }   // 看不到
+```
+
+ESM 是严格模式，赋值未声明变量抛 ReferenceError。而 `onPath?.()` 的可选链
+让「没人接」或「接错了」都不报错——直到真的按下那一刻。
+`tsc` 也抓不到，因为 `index.js` 不在 `tsconfig` 的 `include` 里。
+
+**避免**：
+- 跨函数作用域传值，一律走参数或返回值，不要指望闭包能看见。
+- 给未受类型检查的入口文件加一个**冒烟测试**：真的 `apply()` 一次，
+  再打一下路由。启动时不炸不等于第一次回调时不炸。
+- 验证要覆盖「回调真的被调用」这一层：注入一个会触发回调的假后端，
+  断言下游看到的值。只断言「代码里有这行」是自欺。
+
+### 14. 「改成可执行契约」不是换个写法，是换一层
+
+**症状**：修「伪测试」时，删掉了读 `main.swift` 文本的断言，转头又给 `index.js`
+写了一条正则断言「调用点带了回调」。依然是读源码文本。
+
+**根因**：把「不要读源码」理解成了「换个更有意义的字符串去匹配」，
+而真正要换的是**被测的层**：从「写了什么」换到「做了什么」。
+
+**避免**：
+- 判据很简单：**把被测代码改坏，这条断言会红吗？** 会红还不够——还要问
+  「改名/换行/重排会让它红吗？」会，就说明它测的是文本。
+- 需要注入时，给被注入点一个环境变量式的测试缝（本仓库用
+  `G9N9N_HELPER_PATH`、`G9N9N_LOG_COMMAND`、`G9N9N_PLATFORM_MODULE`），
+  让它跑真实链路。补测试缝的成本，远低于留一条永远绿的假断言。
+- 编译产物本身也是契约：`g9n9n-helper access` 要么返回合法 JSON、
+  要么以退出码 2 拒绝未知模式。这比读它的源码强。
+## 九、哪些只能真机验，哪些自动测试已经覆盖
+
+把边界写清楚，是因为「看起来都测了」比「明说没测」更危险。
+
+**自动测试覆盖**（`npm run verify`，无真机、无蓝牙）：
+
+| 内容 | 测试文件 |
+|---|---|
+| 行协议分帧、半行拼接、1MB 行上限 | `tests/darwin.test.mjs`、`tests/log-keys.test.mjs` |
+| helper 的 ready / ended / error / 重连 / stderr 末行 / 退出守卫 | `tests/helper-process.test.mjs`（用替身进程跑真实协议） |
+| `log stream` 的解析、归属窗口、退出守卫、缓冲上限 | `tests/log-keys.test.mjs` |
+| 语音会话的能力帧失败、链路结束、重试 | `tests/voice-session.test.mjs` |
+| 并发 capture 的 busy 语义 | `tests/latest-capture.test.mjs` |
+| 请求体上限、探测缓存与事件循环不被阻塞 | `tests/probe-cache.test.mjs` |
+| 按键通道（hid/log）的契约与解析，以及注入假后端时的端到端接线 | `tests/key-path.test.mjs`、`tests/remote-keys.test.mjs` |
+| 双编码报告解码、地址规范化、设备发现解析 | `tests/darwin.test.mjs` |
+
+**只能真机手工验收**：
+
+1. 按住遥控器语音键说话 → 松开 → 文字进入当前输入框。
+2. 按方向键 / OK / 返回 → 页面有对应反应。
+3. 装描述文件前，设置页「按键通道」显示**原生 HID**；装完之后（长按任意键触发
+   日志路径）显示**蓝牙日志恢复**。
+4. 遥控器休眠再唤醒后，无需重启 DSH，按键与语音仍可用。
+5. 两个标签页同时点录音：第二个应≤1 秒得到「忙」，不是一直转圈。
+6. 打开设置页时按遥控器：不应有明显的「卡一下」。
+7. 退出 DSH（正常退出）后 `pgrep -x log` 不再新增进程。
+
+第 3 条是本轮新增的，它同时验证 `onPath` 这条链路真的接通了。

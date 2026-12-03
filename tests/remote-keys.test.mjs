@@ -31,6 +31,19 @@ assert.deepEqual(parseEvent('{"kind":"status","connected":false,"reason":"the re
   { kind: 'status', connected: false, reason: 'the remote is not connected' })
 console.log('ok 3d - a disconnect keeps the reason the host gave')
 
+// Which path the keys took is what tells a user whether the logging profile they
+// just installed is doing anything: the same "keys: true" means two different
+// situations depending on it.
+assert.deepEqual(parseEvent('{"kind":"status","keys":true,"keyPath":"log"}'),
+  { kind: 'status', keys: true, keyPath: 'log' })
+console.log('ok 3e - the key path is carried with the key state')
+
+// Only the two paths a platform can report: a host from the future naming a third
+// must not make this page render something it has no words for.
+assert.deepEqual(parseEvent('{"kind":"status","keyPath":"magic"}'), { kind: 'status' },
+  'an unknown path is dropped, not passed through')
+console.log('ok 3f - an unknown key path is dropped')
+
 assert.equal(parseEvent('not json'), null)
 assert.equal(parseEvent('null'), null)
 assert.equal(parseEvent('{"kind":"key","key":"ok"}'), null, 'an edge without a direction is incomplete')

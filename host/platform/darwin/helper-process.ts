@@ -38,7 +38,17 @@ function packageRoot(): string {
 }
 
 /** Where the compiled helper sits, relative to the package root. */
-const HELPER = join(packageRoot(), 'build', 'darwin', 'g9n9n-helper')
+const BUILT_HELPER = join(packageRoot(), 'build', 'darwin', 'g9n9n-helper')
+
+/**
+ * The helper to run, overridable for tests.
+ *
+ * The protocol this module speaks — ready, ended, error, a death after ready — is
+ * the part that breaks silently, and it can only be exercised against a process
+ * that speaks it. Pointing this at a script is how the framing and the ordering
+ * are tested without a Bluetooth remote; the shipped build never sets it.
+ */
+const HELPER_PATH = process.env.G9N9N_HELPER_PATH ?? BUILT_HELPER
 
 /** How long a helper may take to report itself ready. */
 const READY_TIMEOUT_MS = 20_000
@@ -71,7 +81,7 @@ export interface HelperProcess {
  * @returns the absolute path, whether or not it exists.
  */
 export function helperPath(): string {
-  return HELPER
+  return HELPER_PATH
 }
 
 /**
@@ -84,13 +94,13 @@ export function helperPath(): string {
  * @returns the reason, or null when the helper is present and runnable.
  */
 export function helperProblem(): string | null {
-  if (!existsSync(HELPER)) {
+  if (!existsSync(HELPER_PATH)) {
     return 'the macOS helper is not built; run npm run build:helper (needs the Xcode command line tools)'
   }
   try {
-    accessSync(HELPER, constants.X_OK)
+    accessSync(HELPER_PATH, constants.X_OK)
   } catch {
-    return `${HELPER} is not executable; run npm run build:helper to rebuild it`
+    return `${HELPER_PATH} is not executable; run npm run build:helper to rebuild it`
   }
   return null
 }
@@ -108,7 +118,7 @@ export function helperProblem(): string | null {
 export async function readInputMonitoring(): Promise<'granted' | 'denied' | 'undecided' | 'unknown'> {
   if (helperProblem() !== null) return 'unknown'
   let answer: 'granted' | 'denied' | 'undecided' | 'unknown' = 'unknown'
-  const child: ChildProcess = spawn(HELPER, ['access'], { stdio: ['pipe', 'pipe', 'pipe'] })
+  const child: ChildProcess = spawn(HELPER_PATH, ['access'], { stdio: ['pipe', 'pipe', 'pipe'] })
   await new Promise<void>((resolve) => {
     let done = false
     const finish = (): void => {
@@ -159,7 +169,7 @@ export async function startHelper(
   const missing = helperProblem()
   if (missing !== null) throw new Error(missing)
 
-  const child: ChildProcess = spawn(HELPER, [mode, ...args], { stdio: ['pipe', 'pipe', 'pipe'] })
+  const child: ChildProcess = spawn(HELPER_PATH, [mode, ...args], { stdio: ['pipe', 'pipe', 'pipe'] })
   let stopped = false
   let settled = false
   let finished = false
@@ -237,13 +247,26 @@ export async function startHelper(
     // down, which is a catastrophic outcome for a link that only went to sleep.
     child.stdin.on('error', () => { /* the exit handler reports the end */ })
 
+    // A line past the limit is dropped by the parser, and saying so once keeps the
+    // two streams consistent: the log-recovery path warns about exactly the same
+    // loss, and silence here would look like a helper that simply stopped talking.
+    let overflowReported = false
     child.stdout.setEncoding('utf8')
     child.stdout.on('data', (chunk: string) => {
       const parsed = parseChunk(buffer + chunk)
       buffer = parsed.rest
+      if (parsed.overflowed && !overflowReported) {
+        overflowReported = true
+        console.warn('[g9n9n-remote] the macOS helper produced a line past the limit; it was dropped')
+      }
       for (const message of parsed.messages) {
         if (message.event === 'ready') {
-          if (!settled) { settled = true; clearTimeout(deadline); resolve(session) }
+          // The first ready resolves the start; every later one is a recovery the
+          // caller has to hear about. The remote sleeps and the helper reconnects
+          // by itself, and a caller that never learned the link came back would
+          // keep reporting the microphone as gone until the host was restarted.
+          if (!settled) { settled = true; clearTimeout(deadline); resolve(session); continue }
+          onMessage(message)
           continue
         }
         if (message.event === 'error') {
@@ -254,6 +277,13 @@ export async function startHelper(
           onMessage(message)
           finish()
           stop()
+          continue
+        }
+        if (message.event === 'log') {
+          // A note about a recoverable step, not a failure: the helper is
+          // retrying and may still become ready. It is passed on so the reason
+          // survives, and nothing is torn down on its account.
+          onMessage(message)
           continue
         }
         if (message.event === 'ended') {

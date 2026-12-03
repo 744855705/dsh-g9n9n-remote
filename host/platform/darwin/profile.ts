@@ -16,14 +16,30 @@
  * is closed — applies to the whole machine and appears only in the system
  * inventory. Checking just the first read a correctly installed machine as
  * unconfigured, so both are consulted.
+ *
+ * Both commands are slow (`system_profiler` measures about 200 ms here) and both
+ * used to be run synchronously on every settings-page open, which blocked the
+ * event loop — and with it every key frame and audio packet the host was handling.
+ * They are now started without blocking and their answers are reused for a short
+ * while, so a page that refreshes does not re-pay the cost.
  */
-import { execFileSync } from 'node:child_process'
+import { execFile } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 /** The identifier the profile declares, for reporting and for removal. */
 export const PROFILE_IDENTIFIER = 'io.github.dsh-g9n9n-remote.bluetooth-logging'
+
+/**
+ * How long an installed/not-installed answer stays usable.
+ *
+ * The user installs the profile from the settings page while the plugin is
+ * running, so a long cache would keep saying "not installed" after it was. Thirty
+ * seconds is short enough that the page's own "Check again" button always sees a
+ * change, and long enough that opening the page twice costs one probe.
+ */
+export const PROFILE_TTL_MS = 30_000
 
 /**
  * The package root, walking up to the manifest.
@@ -68,8 +84,11 @@ export function readProfile(): string | null {
   }
 }
 
+/** How long one system command may take; past this it is "could not tell". */
+const COMMAND_TIMEOUT_MS = 10_000
+
 /**
- * Run one system command and return its stdout.
+ * Run one system command without blocking the event loop.
  *
  * Some of these need no privileges and some report "nothing installed" as an
  * ordinary exit, so a failure here means "could not tell", which the callers
@@ -78,16 +97,19 @@ export function readProfile(): string | null {
  * @param args - its arguments.
  * @returns stdout, or null when the command could not be run.
  */
-function run(file: string, args: readonly string[]): string | null {
-  try {
-    return execFileSync(file, [...args], { encoding: 'utf8', timeout: 10_000, stdio: ['ignore', 'pipe', 'pipe'] })
-  } catch (error) {
-    // A command that ran and printed to stdout still counts: `profiles list` exits
-    // non-zero when there is nothing installed, which is an answer, not a failure.
-    const stdout = (error as { stdout?: unknown }).stdout
-    return typeof stdout === 'string' && stdout !== '' ? stdout : null
-  }
+function run(file: string, args: readonly string[]): Promise<string | null> {
+  return new Promise((resolve) => {
+    execFile(file, [...args], { encoding: 'utf8', timeout: COMMAND_TIMEOUT_MS }, (_error, stdout) => {
+      // A command that ran and printed to stdout still counts: `profiles list`
+      // exits non-zero when there is nothing installed, which is an answer, not a
+      // failure. Silence is "could not tell", which the callers read as absent.
+      resolve(typeof stdout === 'string' && stdout !== '' ? stdout : null)
+    })
+  })
 }
+
+/** A cached answer and when it was taken. */
+let installed: { value: boolean; at: number } | null = null
 
 /**
  * Whether the Bluetooth logging profile is installed, at either scope.
@@ -96,17 +118,31 @@ function run(file: string, args: readonly string[]): string | null {
  * inventory after the per-user list: one of the two is where an installed profile
  * shows up, and asking both is what makes the answer true on a machine set up the
  * way the settings page instructs.
+ * @param options - `fresh` skips the cache, for a user who just installed it.
  * @returns whether logging is unlocked.
  */
-export function isProfileInstalled(): boolean {
-  // A profile installed system-wide is invisible to `profiles list`, so the
-  // inventory is the source of truth. The per-user list is still consulted first
-  // because it is cheap and covers the `-user` case.
-  const userList = run('profiles', ['list', '-type=configuration'])
-  if (userList !== null && mentionsBluetoothLogging(userList)) return true
+export async function isProfileInstalled(options: { fresh?: boolean } = {}): Promise<boolean> {
+  const now = Date.now()
+  if (options.fresh !== true && installed !== null && now - installed.at < PROFILE_TTL_MS) {
+    return installed.value
+  }
+  // The per-user list is consulted first because it is cheap and covers the
+  // `-user` case; the inventory is the source of truth for a system-wide install.
+  const userList = await run('profiles', ['list', '-type=configuration'])
+  let value = userList !== null && mentionsBluetoothLogging(userList)
+  if (!value) {
+    const inventory = await run('system_profiler', ['SPManagedClientDataType'])
+    value = inventory !== null && mentionsBluetoothLogging(inventory)
+  }
+  installed = { value, at: now }
+  return value
+}
 
-  const inventory = run('system_profiler', ['SPManagedClientDataType'])
-  return inventory !== null && mentionsBluetoothLogging(inventory)
+/**
+ * Forget the cached answer; used by tests and when the platform is re-probed.
+ */
+export function forgetProfileCache(): void {
+  installed = null
 }
 
 /**

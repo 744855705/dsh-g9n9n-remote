@@ -22,7 +22,26 @@ export type HostEvent =
       readonly connected?: boolean
       readonly keys?: boolean
       readonly reason?: string
+      /**
+       * Which path is carrying the keys, when a platform has more than one.
+       *
+       * Some macOS batches send reports the system drops, so the plugin falls back
+       * to reading them out of the Bluetooth log — and which one is in use is exactly
+       * what tells a user whether the profile they just installed did anything.
+       */
+      readonly keyPath?: KeyPath
     }
+
+/**
+ * How a key report reached the host.
+ *
+ * `hid` is the ordinary device path; `log` is the recovery path for the batches
+ * macOS rejects before any input API sees them, which only works once the logging
+ * profile is installed. The two are worth distinguishing on the settings page: it
+ * is the difference between "this remote works" and "this remote works because a
+ * profile is installed"."
+ */
+export type KeyPath = 'hid' | 'log'
 
 /**
  * Read one event off the wire.
@@ -59,11 +78,15 @@ export function parseHostEvent(line: string): HostEvent | null {
       const connected = typeof record.connected === 'boolean' ? record.connected : undefined
       const keys = typeof record.keys === 'boolean' ? record.keys : undefined
       const reason = typeof record.reason === 'string' ? record.reason : undefined
+      // Only the two values a platform can actually report: a host from the
+      // future naming a third path must not make this page render it.
+      const keyPath = record.keyPath === 'hid' || record.keyPath === 'log' ? record.keyPath : undefined
       return {
         kind: 'status',
         ...(connected === undefined ? {} : { connected }),
         ...(keys === undefined ? {} : { keys }),
         ...(reason === undefined ? {} : { reason }),
+        ...(keyPath === undefined ? {} : { keyPath }),
       }
     }
     default:

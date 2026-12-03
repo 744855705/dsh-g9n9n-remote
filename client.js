@@ -15,14 +15,14 @@ let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-
 var _g9n9n_remote_build_default = {
 	"official": "0.2.3-alpha.3",
 	"officialHash": "5003e07f8ca6cdc92cb1647f0841173a7f491fb110071cf26a5e3bbfadca0884",
-	"builtAt": "2026-12-03T12:15:49.763Z",
+	"builtAt": "2026-12-03T15:16:53.280Z",
 	"engines": null,
 	"plugin": "0.2.3-alpha.3.0.2",
 	"basis": {
 		"version": "0.2.3-alpha.3",
 		"commit": "841f76d"
 	},
-	"srcHash": "c5761768ac3b1790"
+	"srcHash": "7559b8e7d4c9f14b"
 };
 //#endregion
 //#region src/input/controls.ts
@@ -1191,37 +1191,37 @@ function voiceGuidance(catalog, connected) {
 //#endregion
 //#region \0g9n9n-remote-css:/Users/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
 var VoiceInput_module_default = {
-	"progress": "DIPF5q_progress",
-	"deviceError": "DIPF5q_deviceError",
-	"captureRow": "DIPF5q_captureRow",
-	"inputLevel": "DIPF5q_inputLevel",
-	"deviceMeter": "DIPF5q_deviceMeter",
-	"preparationActions": "DIPF5q_preparationActions",
-	"sourceChoice": "DIPF5q_sourceChoice",
-	"inlineAction": "DIPF5q_inlineAction",
-	"deviceRow": "DIPF5q_deviceRow",
-	"deviceField": "DIPF5q_deviceField",
-	"preparation": "DIPF5q_preparation",
-	"downloadFailure": "DIPF5q_downloadFailure",
-	"activityMessage": "DIPF5q_activityMessage",
-	"summaryRow": "DIPF5q_summaryRow",
-	"stepProgress": "DIPF5q_stepProgress",
-	"preferences": "DIPF5q_preferences",
-	"setupEstimate": "DIPF5q_setupEstimate",
-	"triggerAnchor": "DIPF5q_triggerAnchor",
-	"selectionHint": "DIPF5q_selectionHint",
-	"trigger": "DIPF5q_trigger",
-	"waveform": "DIPF5q_waveform",
-	"preparationError": "DIPF5q_preparationError",
-	"billing": "DIPF5q_billing",
-	"link": "DIPF5q_link",
-	"deviceSelectMeter": "DIPF5q_deviceSelectMeter",
 	"summaryTitle": "DIPF5q_summaryTitle",
-	"settingsCard": "DIPF5q_settingsCard",
-	"metric": "DIPF5q_metric",
-	"steps": "DIPF5q_steps",
 	"roundButton": "DIPF5q_roundButton",
-	"stepBody": "DIPF5q_stepBody"
+	"deviceField": "DIPF5q_deviceField",
+	"triggerAnchor": "DIPF5q_triggerAnchor",
+	"summaryRow": "DIPF5q_summaryRow",
+	"activityMessage": "DIPF5q_activityMessage",
+	"preparationActions": "DIPF5q_preparationActions",
+	"link": "DIPF5q_link",
+	"deviceError": "DIPF5q_deviceError",
+	"preparation": "DIPF5q_preparation",
+	"billing": "DIPF5q_billing",
+	"preferences": "DIPF5q_preferences",
+	"settingsCard": "DIPF5q_settingsCard",
+	"inlineAction": "DIPF5q_inlineAction",
+	"selectionHint": "DIPF5q_selectionHint",
+	"downloadFailure": "DIPF5q_downloadFailure",
+	"waveform": "DIPF5q_waveform",
+	"steps": "DIPF5q_steps",
+	"metric": "DIPF5q_metric",
+	"stepBody": "DIPF5q_stepBody",
+	"setupEstimate": "DIPF5q_setupEstimate",
+	"stepProgress": "DIPF5q_stepProgress",
+	"progress": "DIPF5q_progress",
+	"deviceRow": "DIPF5q_deviceRow",
+	"preparationError": "DIPF5q_preparationError",
+	"deviceSelectMeter": "DIPF5q_deviceSelectMeter",
+	"trigger": "DIPF5q_trigger",
+	"sourceChoice": "DIPF5q_sourceChoice",
+	"deviceMeter": "DIPF5q_deviceMeter",
+	"captureRow": "DIPF5q_captureRow",
+	"inputLevel": "DIPF5q_inputLevel"
 };
 //#endregion
 //#region src/vendor/voice-input/Waveform.tsx
@@ -2160,11 +2160,13 @@ function parseHostEvent(line) {
 			const connected = typeof record.connected === "boolean" ? record.connected : void 0;
 			const keys = typeof record.keys === "boolean" ? record.keys : void 0;
 			const reason = typeof record.reason === "string" ? record.reason : void 0;
+			const keyPath = record.keyPath === "hid" || record.keyPath === "log" ? record.keyPath : void 0;
 			return {
 				kind: "status",
 				...connected === void 0 ? {} : { connected },
 				...keys === void 0 ? {} : { keys },
-				...reason === void 0 ? {} : { reason }
+				...reason === void 0 ? {} : { reason },
+				...keyPath === void 0 ? {} : { keyPath }
 			};
 		}
 		default: return null;
@@ -4782,6 +4784,9 @@ const SETTINGS_TEXT = {
 		"settings.accessRecheck": "重新检测",
 		"settings.accessProfileDownload": "下载按键兼容性描述文件（.mobileconfig）",
 		"settings.accessProfileHint": "安装后 macOS 才会记录这台遥控器被丢弃的短报文。可在「系统设置 → 通用 → 设备管理」随时移除。",
+		"settings.keyPath": "按键通道",
+		"settings.keyPathHid": "原生 HID（未使用描述文件）",
+		"settings.keyPathLog": "蓝牙日志恢复（描述文件生效中）",
 		"settings.remoteKeys": "遥控器按键",
 		"settings.remoteKeysReady": "已就绪",
 		"settings.remoteKeysAttention": "需要配置",
@@ -4877,6 +4882,9 @@ const SETTINGS_TEXT = {
 		"settings.accessRecheck": "Check again",
 		"settings.accessProfileDownload": "Download the key compatibility profile (.mobileconfig)",
 		"settings.accessProfileHint": "macOS only records the short reports it drops once this is installed. It can be removed at any time in System Settings → General → Device Management.",
+		"settings.keyPath": "Key path",
+		"settings.keyPathHid": "native HID (the profile is not in use)",
+		"settings.keyPathLog": "Bluetooth log recovery (the profile is doing the work)",
 		"settings.remoteKeys": "Remote keys",
 		"settings.remoteKeysReady": "Ready",
 		"settings.remoteKeysAttention": "Setup required",
@@ -5218,9 +5226,10 @@ const PLATFORM_NAME = {
 * Read the current access state.
 * @returns the reply, or null when the host route is not mounted.
 */
-async function readAccess() {
+async function readAccess(options = {}) {
 	try {
-		const response = await fetch(ACCESS_URL, { cache: "no-store" });
+		const url = options.fresh === true ? `${ACCESS_URL}?fresh=1` : ACCESS_URL;
+		const response = await fetch(url, { cache: "no-store" });
 		if (!response.ok) return null;
 		return await response.json();
 	} catch {
@@ -5236,8 +5245,8 @@ function AccessBlock(props) {
 	const { t } = props;
 	const [state, setState] = (0, react.useState)(null);
 	const [copied, setCopied] = (0, react.useState)(-1);
-	const refresh = () => {
-		readAccess().then(setState);
+	const refresh = (options = {}) => {
+		readAccess(options).then(setState);
 	};
 	(0, react.useEffect)(() => {
 		refresh();
@@ -5250,7 +5259,7 @@ function AccessBlock(props) {
 	return (0, react.createElement)("section", { style: STYLE.list }, (0, react.createElement)("div", { style: STYLE.row }, (0, react.createElement)("strong", null, t("settings.access")), (0, react.createElement)("span", { style: {
 		...STYLE.hint,
 		color: tone
-	} }, `${platform} · ${verdict}`)), state.detail === void 0 ? null : (0, react.createElement)("p", { style: STYLE.hint }, state.detail), ...(state.steps ?? []).map((step, index) => (0, react.createElement)("div", {
+	} }, `${platform} · ${verdict}`)), state.detail === void 0 ? null : (0, react.createElement)("p", { style: STYLE.hint }, state.detail), state.keyPath === void 0 ? null : (0, react.createElement)("p", { style: STYLE.hint }, `${t("settings.keyPath")}: ${state.keyPath === "log" ? t("settings.keyPathLog") : t("settings.keyPathHid")}`), ...(state.steps ?? []).map((step, index) => (0, react.createElement)("div", {
 		key: step.label + String(index),
 		style: STYLE.list
 	}, (0, react.createElement)("p", { style: STYLE.hint }, step.label), step.file === void 0 ? null : (0, react.createElement)("div", { style: STYLE.actions }, (0, react.createElement)("a", {
@@ -5280,7 +5289,9 @@ function AccessBlock(props) {
 		}
 	}, copied === index ? t("settings.accessCopied") : t("settings.accessCopy")))), ready || (state.steps ?? []).length === 0 ? null : (0, react.createElement)("div", { style: STYLE.actions }, (0, react.createElement)(_deepseek_ai_dsh_client_ui_primitives.Button, {
 		variant: "outline",
-		onClick: refresh
+		onClick: () => {
+			refresh({ fresh: true });
+		}
 	}, t("settings.accessRecheck"))));
 }
 //#endregion

@@ -24,15 +24,17 @@ const INPUT_MONITORING = 'Grant “Input Monitoring” to DeepSeek Harness in Sy
 /**
  * Report the state of this platform.
  * @param address - the chosen remote, when one has been chosen.
+ * @param options - \`fresh\` re-runs the probing commands instead of reusing them.
  * @returns the state the settings page shows.
  */
-export async function probeAccess(address) {
+export async function probeAccess(address, options = {}) {
     const missing = helperProblem();
     if (missing !== null) {
         // The user can fix this one themselves, so it is a step rather than a verdict.
         return needs(missing, [{ label: 'Run npm run build:helper in the plugin directory.' }]);
     }
-    const remotes = discover();
+    const fresh = options.fresh === true;
+    const remotes = await discover({ fresh });
     if (remotes.length === 0) {
         return needs('the remote is not connected', [
             { label: 'Pair and connect the remote in the system Bluetooth settings, then press “Check again”.' },
@@ -56,7 +58,7 @@ export async function probeAccess(address) {
     // Some batches send reports macOS rejects outright. On those the profile is the
     // only way through, and saying "ready" without it would be a promise the page
     // cannot keep.
-    if (profileProblem() === null && !isProfileInstalled()) {
+    if (profileProblem() === null && !await isProfileInstalled({ fresh })) {
         return needs('the remote is connected, but this batch sends key reports macOS drops; installing the logging profile is what lets them through', [
             {
                 label: 'Install the key compatibility profile, then press “Check again”.',

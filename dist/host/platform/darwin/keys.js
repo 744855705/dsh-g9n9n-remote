@@ -52,7 +52,9 @@ export async function openKeys(address, handlers) {
     const switchToLog = async () => {
         if (closed || sawReport)
             return;
-        if (!isProfileInstalled()) {
+        // A user who just installed the profile is exactly the case this recheck
+        // exists for, so the answer is taken fresh rather than from the cache.
+        if (!await isProfileInstalled({ fresh: true })) {
             handlers.onSilent?.('this remote sends reports macOS drops; install the Bluetooth logging profile on the settings page to read its keys');
             fallback = setTimeout(() => { void switchToLog(); }, PROFILE_RECHECK_MS);
             return;

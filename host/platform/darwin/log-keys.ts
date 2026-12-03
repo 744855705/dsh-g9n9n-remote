@@ -13,6 +13,7 @@
  */
 import { spawn, type ChildProcess } from 'node:child_process'
 import type { KeyTransport } from '../backend.ts'
+import { LineSplitter } from './protocol.ts'
 import { isRemoteKeyReport, LogAttributor, parseLogLine } from './log-recovery.ts'
 
 /**
@@ -33,6 +34,17 @@ import { isRemoteKeyReport, LogAttributor, parseLogLine } from './log-recovery.t
 const PREDICATE = 'subsystem == "com.apple.bluetooth"'
 
 /**
+ * The command that streams the log, overridable for tests.
+ *
+ * `log stream` refuses to run inside a sandbox, so the lifecycle this module owns —
+ * a guard that outlives nothing, a child that is killed on close, a listener that
+ * is removed rather than accumulated — cannot be checked against the real one
+ * here. A stand-in command that speaks the same ndjson is what makes those
+ * properties testable; the shipped build never sets the override.
+ */
+const LOG_COMMAND = process.env.G9N9N_LOG_COMMAND ?? 'log'
+
+/**
  * Open the log-recovery key stream.
  *
  * The returned session reports its own end: the stream is a child process, so it
@@ -45,7 +57,7 @@ export async function openLogKeys(
   address: string,
   handlers: { onReport: (data: Uint8Array) => void },
 ): Promise<KeyTransport> {
-  const child: ChildProcess = spawn('log', [
+  const child: ChildProcess = spawn(LOG_COMMAND, [
     'stream', '--style', 'ndjson', '--level', 'debug', '--predicate', PREDICATE,
   ], { stdio: ['ignore', 'pipe', 'pipe'] })
 
@@ -53,16 +65,33 @@ export async function openLogKeys(
   let finish: () => void = () => {}
   const ended = new Promise<void>((resolve) => { finish = resolve })
   let closed = false
+  let overflowReported = false
 
-  let buffer = ''
+  // A stream must not outlive the process that opened it. The plugin stops it on
+  // unload, but a crash, an unhandled rejection or a supervisor kill would
+  // otherwise leave `log stream` running: it holds the unified-log subscription,
+  // and the next start then has two of them consuming the same sentences, so
+  // every key report arrives twice. `helper-process.ts` has had this guard for
+  // the same reason; this path did not.
+  const guard = (): void => {
+    try { child.kill() } catch { /* already gone */ }
+  }
+  process.once('exit', guard)
+  /** Detach the guard; called wherever the stream is known to be over. */
+  const release = (): void => { process.removeListener('exit', guard) }
+
+  // The busy subsystem can print anything, including a line with no newline in
+  // sight. The splitter bounds what it carries; the helper's stdout uses the same
+  // rule, so a bug in it surfaces in whichever stream is tested first.
+  const splitter = new LineSplitter()
   child.stdout.setEncoding('utf8')
   child.stdout.on('data', (chunk: string) => {
-    buffer += chunk
-    let cut = buffer.indexOf('\n')
-    while (cut !== -1) {
-      const line = buffer.slice(0, cut)
-      buffer = buffer.slice(cut + 1)
-      cut = buffer.indexOf('\n')
+    const lines = splitter.push(chunk)
+    if (splitter.overflow && !overflowReported) {
+      overflowReported = true
+      console.warn('[g9n9n-remote] the Bluetooth log produced a line past the limit; it was dropped')
+    }
+    for (const line of lines) {
       if (closed || line.trim() === '') continue
       const parsed = parseLogLine(line)
       if (parsed === null) continue
@@ -82,8 +111,11 @@ export async function openLogKeys(
   })
 
   // A stream that dies has to be an end the host can act on, not a silent stop.
-  child.on('exit', () => { finish() })
-  child.on('error', () => { finish() })
+  // The guard goes with it: the process it was protecting is already gone, and a
+  // listener left behind would accumulate one per reconnect attempt.
+  const finishOnce = (): void => { release(); finish() }
+  child.on('exit', finishOnce)
+  child.on('error', finishOnce)
 
   return {
     path: `log:${address}`,
@@ -91,7 +123,7 @@ export async function openLogKeys(
     close(): void {
       closed = true
       try { child.kill() } catch { /* already gone */ }
-      finish()
+      finishOnce()
     },
   }
 }

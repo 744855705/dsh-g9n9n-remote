@@ -25,16 +25,18 @@ import { openAtvv } from './voice.ts'
 export async function create(platform: string): Promise<Backend> {
   return {
     platform,
-    openVoice: (address, handlers): Promise<VoiceTransport> => {
+    openVoice: async (address, handlers): Promise<VoiceTransport> => {
       // CoreBluetooth identifies a peripheral by a per-host UUID, so the helper
       // needs the name the system reports as well as the address the profile
       // kept. Both come from discovery, which is the module that reads them.
-      const found = discover().find(remote => remote.address === address)
+      const found = (await discover()).find(remote => remote.address === address)
       return openAtvv(address, found?.name ?? '', handlers)
     },
     openKeys: (address, handlers): Promise<KeyTransport> => openKeys(address, handlers),
-    access: address => probeAccess(address),
-    list: (): Remote[] => discover(),
-    choose: chosen => resolveAddress(chosen),
+    access: (address, options) => probeAccess(address, options),
+    // Discovery asks the system, which takes a fraction of a second: it answers
+    // through the contract's asynchronous half rather than blocking the host.
+    list: (): Promise<Remote[]> => discover(),
+    choose: (chosen): Promise<string | null> => resolveAddress(chosen),
   }
 }

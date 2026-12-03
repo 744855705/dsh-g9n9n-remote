@@ -17,13 +17,27 @@
  *
  * The system's report is parsed by a pure function so the matching itself can be
  * tested: a test that needed a paired remote would only ever run on one machine.
+ *
+ * The probe is asynchronous and its answer is reused for a few seconds. The
+ * command measures about 200 ms here, and it used to run synchronously on every
+ * settings-page open: that blocked the event loop, and with it every key frame
+ * and audio packet the host was in the middle of handling.
  */
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 /** The model's ids, as the system reports them. */
 export const VENDOR_ID = '0x18d1';
 export const PRODUCT_ID = '0x9450';
 /** What a person sees when the firmware reports no name. */
 export const FALLBACK_NAME = 'Chromecast Remote';
+/**
+ * How long a discovery answer stays usable.
+ *
+ * Long enough that the settings page's several reads in one open cost one probe,
+ * short enough that plugging a remote in is noticed without a restart. Discovery
+ * is also the thing a user waits for when they press "Check again", which asks
+ * for a fresh answer explicitly.
+ */
+export const DISCOVERY_TTL_MS = 5_000;
 /**
  * Normalise an address printed by the system.
  * @param raw - the address as reported.
@@ -81,36 +95,47 @@ export function remotesFrom(report) {
     return found;
 }
 /**
- * Ask the system which Bluetooth devices are connected.
+ * Ask the system which Bluetooth devices are connected, without blocking.
+ * @param timeoutMs - how long the system may take to answer.
  * @returns the parsed report, or null when the system could not be asked.
  */
-function readReport() {
-    let raw;
-    try {
-        raw = execFileSync('system_profiler', ['SPBluetoothDataType', '-json'], {
-            encoding: 'utf8',
-            timeout: 10_000,
-            // A probe that failed must not paint its own output over the plugin log;
-            // "nothing found" is the honest answer when the system will not say.
-            stdio: ['ignore', 'pipe', 'pipe'],
+function readReport(timeoutMs) {
+    return new Promise((resolve) => {
+        execFile('system_profiler', ['SPBluetoothDataType', '-json'], { encoding: 'utf8', timeout: timeoutMs }, (_error, stdout) => {
+            try {
+                resolve(JSON.parse(stdout));
+            }
+            catch {
+                // "Nothing found" is the honest answer when the system will not say;
+                // a probe that failed must not paint its own output over the plugin log.
+                resolve(null);
+            }
         });
-    }
-    catch {
-        return null;
-    }
-    try {
-        return JSON.parse(raw);
-    }
-    catch {
-        return null;
-    }
+    });
 }
+/** How long the system may take to answer a discovery probe. */
+const DISCOVERY_TIMEOUT_MS = 10_000;
+/** A cached discovery answer and when it was taken. */
+let cached = null;
 /**
  * Every remote currently connected.
+ * @param options - `fresh` skips the cache, for a user who just pressed "Check again".
  * @returns the remotes, in the order the system lists them.
  */
-export function discover() {
-    return remotesFrom(readReport());
+export async function discover(options = {}) {
+    const now = Date.now();
+    if (options.fresh !== true && cached !== null && now - cached.at < DISCOVERY_TTL_MS) {
+        return cached.value;
+    }
+    const value = remotesFrom(await readReport(DISCOVERY_TIMEOUT_MS));
+    cached = { value, at: now };
+    return value;
+}
+/**
+ * Forget the cached answer; used by tests and when a choice has to be re-checked.
+ */
+export function forgetDiscoveryCache() {
+    cached = null;
 }
 /**
  * Which remote to use when the user has not chosen one.
@@ -123,11 +148,12 @@ export function discover() {
  * @param available - the remotes on hand; defaults to asking the system.
  * @returns the address to use, or null when a choice is needed.
  */
-export function resolveAddress(chosen, available = discover()) {
-    if (available.length === 0)
+export async function resolveAddress(chosen, available) {
+    const remotes = available ?? await discover();
+    if (remotes.length === 0)
         return null;
     const wanted = canonical(chosen);
-    if (wanted !== null && available.some(remote => remote.address === wanted))
+    if (wanted !== null && remotes.some(remote => remote.address === wanted))
         return wanted;
-    return available.length === 1 ? available[0].address : null;
+    return remotes.length === 1 ? remotes[0].address : null;
 }

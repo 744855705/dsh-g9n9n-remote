@@ -21,6 +21,7 @@ import { LatestCapture } from './dist/host/latest-capture.js'
 import { VoiceSession } from './dist/host/core/voice-session.js'
 import { DEFAULT_ADDRESS, normalizeAddress } from './dist/host/device.js'
 import { accessFor, loadBackend } from './dist/host/platform/index.js'
+import { readAddressBody } from './dist/host/devices-body.js'
 import { readProfile } from './dist/host/platform/darwin/profile.js'
 
 export const name = 'g9n9n-remote'
@@ -59,7 +60,6 @@ const DEVICES_ROUTE = '/g9n9n-remote/devices'
  */
 const PROFILE_ROUTE = '/g9n9n-remote/bluetooth-logging.mobileconfig'
 
-
 /**
  * Keep the key transport open, publishing an edge for every report.
  *
@@ -73,9 +73,14 @@ const PROFILE_ROUTE = '/g9n9n-remote/bluetooth-logging.mobileconfig'
  *   unloaded or because another remote was chosen. One flag per loop, not one per
  *   process: a loop that outlived its remote would keep publishing that remote's
  *   edges into the same stream as the new one.
+ * @param onPath - told which path is carrying the keys, when the platform has a
+ *   choice of them. Passed in rather than reached for: this function is declared
+ *   outside `apply`, so it cannot see that function's `keyPath` — the first version
+ *   of this fix assigned it here, which is a ReferenceError in a module (strict
+ *   mode) and would have thrown on the first key press rather than on start-up.
  * @returns the stop function, so the caller can end the loop without unloading.
  */
-function watchKeys(backend, address, hub, isStopped) {
+function watchKeys(backend, address, hub, isStopped, onPath) {
   const source = new KeySource()
   let refused = 0
   let stopped = false
@@ -89,6 +94,15 @@ function watchKeys(backend, address, hub, isStopped) {
           onReport: (report) => {
             if (stopped || isStopped()) return
             for (const event of source.accept(report)) hub.publish(event)
+          },
+          // Which path is carrying the keys, published once per link. Some macOS
+          // batches only produce reports through the log fallback, so this is the
+          // one signal that tells a user whether installing the profile did
+          // anything — and the page had nothing to show until it was wired up.
+          onPath: (path) => {
+            if (stopped || isStopped()) return
+            onPath?.(path)
+            hub.publish({ kind: 'status', keys: true, keyPath: path })
           },
           // A device that opens and then never produces a report is not a link
           // that dropped; retrying says "still trying" about something that
@@ -170,6 +184,10 @@ export function apply(ctx) {
   // The remote is a choice this profile keeps, not a constant: a second remote
   // with the same ids would otherwise be silently interchangeable.
   let address = normalizeAddress(readRemoteAddress(profileDir) ?? process.env.G9N9N_ADDRESS ?? DEFAULT_ADDRESS)
+  // Which path is carrying the keys right now, for the settings page. It belongs
+  // to the connection, so it is cleared whenever the remote is reopened: a value
+  // left over from the previous link would describe a device that is gone.
+  let keyPath = null
   const hub = new EventHub()
   const ready = new LatestCapture()
 
@@ -196,6 +214,7 @@ export function apply(ctx) {
       session?.stop()
       void keys?.stop()
       ready.clear()
+      keyPath = null
     }
     void (async () => {
       const backend = await loadBackend()
@@ -221,7 +240,7 @@ export function apply(ctx) {
         return
       }
       // The remote may have been chosen between the first load and now.
-      if (address === null) address = normalizeAddress(backend.choose(null))
+      if (address === null) address = normalizeAddress(await backend.choose(null))
       if (address === null) {
         hub.publish({ kind: 'status', connected: false, reason: 'no remote chosen' })
         return
@@ -245,7 +264,7 @@ export function apply(ctx) {
       // The key loop belongs to this remote, so it is stopped by the same call that
       // stops the voice session. Leaving it to the process-wide flag would keep the
       // old remote's edges flowing into the stream after another one was chosen.
-      keys = watchKeys(backend, address, hub, () => cancelled || disposed)
+      keys = watchKeys(backend, address, hub, () => cancelled || disposed, (path) => { keyPath = path })
       await keys.done
     })().catch((error) => {
       console.warn(`[g9n9n-remote] cannot start the remote: ${error instanceof Error ? error.message : String(error)}`)
@@ -283,10 +302,20 @@ export function apply(ctx) {
       if (req.method !== 'POST') { res.writeHead(405).end(); return }
       // The listener owns the microphone and finishes an utterance on its own,
       // so this claims the result rather than starting anything.
-      const capture = await ready.wait(CAPTURE_WAIT_MS)
-      const result = capture === null
-        ? { ok: false, reason: 'timeout' }
-        : { ok: true, audioBase64: capture.audioBase64, seconds: capture.seconds, reason: capture.reason }
+      //
+      // One recording exists at a time, so a second page asking while the first
+      // is still waiting is answered at once rather than queued behind it: the
+      // old single slot replaced the first waiter and left it on the ninety
+      // second deadline with its page showing “recording” the whole time.
+      const outcome = await ready.wait(CAPTURE_WAIT_MS)
+      const result = outcome.kind === 'capture'
+        ? {
+          ok: true,
+          audioBase64: outcome.capture.audioBase64,
+          seconds: outcome.capture.seconds,
+          reason: outcome.capture.reason,
+        }
+        : { ok: false, reason: outcome.kind }
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
       res.end(JSON.stringify(result))
     },
@@ -299,15 +328,25 @@ export function apply(ctx) {
     kind: 'exact',
     path: ACCESS_ROUTE,
     auth: 'anonymous',
-    resource: async () => {
+    resource: async (req) => {
       // The platform declares what it needs; this route only forwards it, so the
       // page never carries an instruction that belongs to another OS.
+      //
+      // The answer is cached by the platform, and the page's own "Check again"
+      // button is the one caller that must not be: it exists for a user who just
+      // changed something and expects to see the change now.
+      const fresh = String(req?.url ?? '').includes('fresh=1')
       const backend = await loadBackend().catch(() => null)
       const access = backend === null
         ? accessFor(process.platform)
-        : await backend.access(address).catch(() => ({ state: 'unknown', detail: 'the permission probe failed' }))
+        : await backend.access(address, { fresh }).catch(() => ({ state: 'unknown', detail: 'the permission probe failed' }))
       return new Response(JSON.stringify({
         platform: process.platform,
+        // Which path the keys are actually arriving by, when one has been seen.
+        // The permission answer and this belong side by side: "granted" plus
+        // "log" says the profile is doing the work, and "granted" plus "hid"
+        // says the profile is not needed on this unit.
+        keyPath,
         ...access,
       }), {
         headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
@@ -332,11 +371,18 @@ export function apply(ctx) {
       if (req.method === 'POST') {
         // The body names an address; validate it against what is actually here
         // so a stale page cannot bind the profile to a remote that went away.
-        let body = ''
-        for await (const chunk of req) body += chunk
-        let wanted = null
-        try { wanted = JSON.parse(body)?.address ?? null } catch { wanted = null }
-        const known = wanted === null ? null : backend.choose(wanted)
+        //
+        // The route is anonymous, so any process on this machine can reach it.
+        // Without a ceiling the body was concatenated until the allocator gave
+        // up, which is a one-line memory exhaustion for a request that can never
+        // legitimately be more than an address. The limit is checked both before
+        // reading (a declared length that is already too big) and while reading
+        // (a body that lies about its length, or sends none at all).
+        const read = await readAddressBody(req, res)
+        // The reader has already answered 413 for a body that was too large, and
+        // there is nobody left to answer a client that hung up mid-body.
+        if (read.kind === 'too-large' || read.kind === 'aborted') return
+        const known = read.kind === 'address' ? await backend.choose(read.address) : null
         if (known === null) {
           res.writeHead(409, { 'content-type': 'application/json; charset=utf-8' })
           res.end(JSON.stringify({ error: 'that remote is not connected' }))
@@ -348,10 +394,10 @@ export function apply(ctx) {
         // The page said the choice changed, so the streams have to change too:
         // leaving them on the old device would make the confirmation a lie.
         if (changed) connectRemote()
-        send({ available: backend.list(), chosen: known })
+        send({ available: await backend.list(), chosen: known })
         return
       }
-      send({ available: backend.list(), chosen: address })
+      send({ available: await backend.list(), chosen: address })
     },
   }), 'g9n9n-remote: device list')
 

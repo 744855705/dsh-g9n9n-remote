@@ -38,7 +38,16 @@ function packageRoot() {
     return directory;
 }
 /** Where the compiled helper sits, relative to the package root. */
-const HELPER = join(packageRoot(), 'build', 'darwin', 'g9n9n-helper');
+const BUILT_HELPER = join(packageRoot(), 'build', 'darwin', 'g9n9n-helper');
+/**
+ * The helper to run, overridable for tests.
+ *
+ * The protocol this module speaks — ready, ended, error, a death after ready — is
+ * the part that breaks silently, and it can only be exercised against a process
+ * that speaks it. Pointing this at a script is how the framing and the ordering
+ * are tested without a Bluetooth remote; the shipped build never sets it.
+ */
+const HELPER_PATH = process.env.G9N9N_HELPER_PATH ?? BUILT_HELPER;
 /** How long a helper may take to report itself ready. */
 const READY_TIMEOUT_MS = 20_000;
 /** How long an `access` probe may take; it answers immediately when it can. */
@@ -48,7 +57,7 @@ const PROBE_TIMEOUT_MS = 5_000;
  * @returns the absolute path, whether or not it exists.
  */
 export function helperPath() {
-    return HELPER;
+    return HELPER_PATH;
 }
 /**
  * Describe why the helper cannot run, in the user's terms.
@@ -60,14 +69,14 @@ export function helperPath() {
  * @returns the reason, or null when the helper is present and runnable.
  */
 export function helperProblem() {
-    if (!existsSync(HELPER)) {
+    if (!existsSync(HELPER_PATH)) {
         return 'the macOS helper is not built; run npm run build:helper (needs the Xcode command line tools)';
     }
     try {
-        accessSync(HELPER, constants.X_OK);
+        accessSync(HELPER_PATH, constants.X_OK);
     }
     catch {
-        return `${HELPER} is not executable; run npm run build:helper to rebuild it`;
+        return `${HELPER_PATH} is not executable; run npm run build:helper to rebuild it`;
     }
     return null;
 }
@@ -85,7 +94,7 @@ export async function readInputMonitoring() {
     if (helperProblem() !== null)
         return 'unknown';
     let answer = 'unknown';
-    const child = spawn(HELPER, ['access'], { stdio: ['pipe', 'pipe', 'pipe'] });
+    const child = spawn(HELPER_PATH, ['access'], { stdio: ['pipe', 'pipe', 'pipe'] });
     await new Promise((resolve) => {
         let done = false;
         const finish = () => {
@@ -135,7 +144,7 @@ export async function startHelper(mode, args, onMessage, onEnd) {
     const missing = helperProblem();
     if (missing !== null)
         throw new Error(missing);
-    const child = spawn(HELPER, [mode, ...args], { stdio: ['pipe', 'pipe', 'pipe'] });
+    const child = spawn(HELPER_PATH, [mode, ...args], { stdio: ['pipe', 'pipe', 'pipe'] });
     let stopped = false;
     let settled = false;
     let finished = false;
@@ -221,17 +230,31 @@ export async function startHelper(mode, args, onMessage, onEnd) {
         // the stream, not as a throw from write(). Unhandled it takes the whole host
         // down, which is a catastrophic outcome for a link that only went to sleep.
         child.stdin.on('error', () => { });
+        // A line past the limit is dropped by the parser, and saying so once keeps the
+        // two streams consistent: the log-recovery path warns about exactly the same
+        // loss, and silence here would look like a helper that simply stopped talking.
+        let overflowReported = false;
         child.stdout.setEncoding('utf8');
         child.stdout.on('data', (chunk) => {
             const parsed = parseChunk(buffer + chunk);
             buffer = parsed.rest;
+            if (parsed.overflowed && !overflowReported) {
+                overflowReported = true;
+                console.warn('[g9n9n-remote] the macOS helper produced a line past the limit; it was dropped');
+            }
             for (const message of parsed.messages) {
                 if (message.event === 'ready') {
+                    // The first ready resolves the start; every later one is a recovery the
+                    // caller has to hear about. The remote sleeps and the helper reconnects
+                    // by itself, and a caller that never learned the link came back would
+                    // keep reporting the microphone as gone until the host was restarted.
                     if (!settled) {
                         settled = true;
                         clearTimeout(deadline);
                         resolve(session);
+                        continue;
                     }
+                    onMessage(message);
                     continue;
                 }
                 if (message.event === 'error') {
@@ -245,6 +268,13 @@ export async function startHelper(mode, args, onMessage, onEnd) {
                     onMessage(message);
                     finish();
                     stop();
+                    continue;
+                }
+                if (message.event === 'log') {
+                    // A note about a recoverable step, not a failure: the helper is
+                    // retrying and may still become ready. It is passed on so the reason
+                    // survives, and nothing is torn down on its account.
+                    onMessage(message);
                     continue;
                 }
                 if (message.event === 'ended') {

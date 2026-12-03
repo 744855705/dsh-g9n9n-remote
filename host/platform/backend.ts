@@ -64,6 +64,9 @@ export interface AccessState {
   readonly steps?: readonly AccessStep[]
 }
 
+/** How a key report reached the host. */
+export type KeyPath = 'hid' | 'log'
+
 /** One remote that the host has seen. */
 export interface Remote {
   /** Bluetooth address, upper-case with colons. */
@@ -130,25 +133,50 @@ export interface Backend {
   /**
    * Open the key transport.
    * @param address - Bluetooth address of the same remote.
-   * @param handlers - receives each raw report, report id included.
+   * @param handlers - receives each raw report, report id included, and a note
+   *   when a platform has to change which path carries them.
    */
   openKeys(
     address: string,
-    handlers: { onReport: (data: Uint8Array) => void },
+    handlers: {
+      onReport: (data: Uint8Array) => void
+      /**
+       * Which path is carrying the keys, once one of them starts to.
+       *
+       * Only a platform with more than one path has anything to say here; a
+       * platform with one reports nothing rather than repeating itself. macOS
+       * needs it: the log-recovery path only works once the logging profile is
+       * installed, and telling the user "keys work" without saying "because a
+       * profile is installed" hides the thing they just changed.
+       */
+      onPath?: (path: KeyPath) => void
+      /** No path can produce a key on this machine, and why. */
+      onSilent?: (reason: string) => void
+    },
   ): Promise<KeyTransport>
   /**
    * Report whether this account may reach the remote.
    * @param address - the chosen remote, when one has been chosen.
+   * @param options - `fresh` skips any cached answer, for the settings page's
+   *   own "Check again" button: a user who just installed a profile must not be
+   *   told the old verdict.
    */
-  access(address?: string | null): Promise<AccessState>
-  /** Every remote currently connected, for the settings page. */
-  list(): Remote[]
+  access(address?: string | null, options?: { readonly fresh?: boolean }): Promise<AccessState>
+  /**
+   * Every remote currently connected, for the settings page.
+   *
+   * A platform may answer at once, as Linux does from its sysfs walk, or after
+   * asking the system, as macOS does. The host awaits either; the union is what
+   * lets a platform whose discovery is a real (slow) question answer without
+   * blocking the event loop, and a platform with a cheap one stay synchronous.
+   */
+  list(): Remote[] | Promise<Remote[]>
   /**
    * Which remote to use, given the last choice.
    * @param chosen - the address last selected, if any.
    * @returns the address to use, or null when a choice is needed.
    */
-  choose(chosen: string | null | undefined): string | null
+  choose(chosen: string | null | undefined): string | null | Promise<string | null>
 }
 
 // ── Constructors a platform uses, so the vocabulary stays in one place ──────

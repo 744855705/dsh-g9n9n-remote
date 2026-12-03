@@ -23,6 +23,13 @@ declare class Buffer extends Uint8Array {
   static from(input: Uint8Array | ArrayBuffer | string, encoding?: string): Buffer
   static alloc(size: number): Buffer
   static concat(list: readonly Uint8Array[]): Buffer
+  /**
+   * How many bytes a string occupies as UTF-8.
+   *
+   * Needed where a limit is stated in bytes and the thing being measured is a
+   * string: a character is one UTF-16 unit but up to four bytes.
+   */
+  static byteLength(input: string | Uint8Array, encoding?: string): number
   toString(encoding?: string): string
   subarray(start?: number, end?: number): Buffer
 }
@@ -85,9 +92,17 @@ declare module 'node:child_process' {
   ): ChildProcess
 }
 
-// One question, asked once: which Bluetooth devices the system says are
-// connected. macOS has no sysfs to read, and this is the system's own answer.
+// One question, asked repeatedly: what the system says about the administrative
+// side of Bluetooth — which remotes are connected, whether the logging profile is
+// installed. Both commands are slow enough to block the event loop when run
+// synchronously, which is why the asynchronous form is what the host uses.
 declare module 'node:child_process' {
+  export function execFile(
+    file: string,
+    args: readonly string[],
+    options: { encoding: 'utf8'; timeout?: number },
+    callback: (error: Error | null, stdout: string) => void,
+  ): void
   export function execFileSync(
     file: string,
     args: readonly string[],

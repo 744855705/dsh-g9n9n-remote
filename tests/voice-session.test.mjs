@@ -44,6 +44,46 @@ function harness() {
   return { session, seen, send: (frame) => { push(frame) }, endLink: () => { killLink() } }
 }
 
+/**
+ * A session whose transports never accept a write.
+ *
+ * The remote is on the other side of a link that cannot be written to: the
+ * capability request never leaves, so the reply that carries the frame size
+ * never comes and every audio frame is undecodable. This is the state that used
+ * to be reported to the page as "connected".
+ * @param writableAfter - how many transports open before a write starts working.
+ */
+function refusingHarness({ writableAfter = Number.POSITIVE_INFINITY, closeThrows = false } = {}) {
+  const seen = { links: [], opens: 0, writes: 0, closes: 0 }
+  let push = () => {}
+  const session = new VoiceSession(
+    async (handlers) => {
+      seen.opens += 1
+      push = handlers.onFrame
+      const attempt = seen.opens
+      let end = () => {}
+      const ended = new Promise(resolve => { end = resolve })
+      return {
+        write: () => { seen.writes += 1; return attempt > writableAfter },
+        ended,
+        close: () => {
+          seen.closes += 1
+          if (closeThrows) throw new Error('close failed')
+          end()
+        },
+      }
+    },
+    {
+      onStart: () => {},
+      onCapture: () => {},
+      onEmpty: () => {},
+      onLink: (connected) => { seen.links.push(connected) },
+    },
+  )
+  session.start()
+  return { session, seen, send: (frame) => { push(frame) } }
+}
+
 // A press followed by audio is one capture; the stop frame ends it.
 {
   const { session, seen, send } = harness()
@@ -151,4 +191,52 @@ function harness() {
   console.log('ok 7 - stopping the session cancels the pending retry')
 }
 
-console.log('\n7 assertions passed')
+// 8. A transport that refuses the capability request is not a live link. The
+//    write used to be fire-and-forget and the link was announced up anyway: the
+//    remote never got the request, the reply that carries the frame size never
+//    came, and every audio frame was then dropped. The page showed a working
+//    microphone for ten minutes (until the idle watchdog) while nothing worked.
+//    The refusal has to end the attempt and reopen the link instead.
+{
+  const { session, seen } = refusingHarness()
+  await sleep(10)
+  assert.equal(seen.opens, 1, 'the attempt opened one transport')
+  assert.equal(seen.writes, 1, 'and sent the capability request once')
+  assert.deepEqual(seen.links, [false], 'a refused write is never reported as a live link')
+  assert.equal(seen.closes, 1, 'the link that cannot be written to is closed')
+  session.stop()
+  console.log('ok 8 - a refused capability write is not reported as a connected link')
+}
+
+// 9. Refusing the write must schedule the next attempt, not merely go quiet.
+//    RETRY_MS is 2s, so the second open is what proves the retry is armed.
+{
+  const { session, seen } = refusingHarness()
+  await sleep(2300)
+  assert.ok(seen.opens >= 2, 'a refused write is retried after RETRY_MS')
+  assert.ok(!seen.links.includes(true), 'and the link is never claimed to be up')
+  session.stop()
+  console.log('ok 9 - a refused write reconnects instead of waiting for the watchdog')
+}
+
+// 10. A working link still reports up, so the refusal path cannot have swallowed
+//     the ordinary one.
+{
+  const { session, seen } = refusingHarness({ writableAfter: 0 })
+  await sleep(10)
+  assert.deepEqual(seen.links, [true], 'an accepted write reports the link up')
+  session.stop()
+  console.log('ok 10 - an accepted capability write still reports the link up')
+}
+
+// 11. Closing a refused transport may itself fail; that must not take the retry
+//     down with it, or one bad transport ends the microphone for good.
+{
+  const { session, seen } = refusingHarness({ closeThrows: true })
+  await sleep(2300)
+  assert.ok(seen.opens >= 2, 'the retry survives a close() that throws')
+  session.stop()
+  console.log('ok 11 - a close() that throws does not stop the reconnect')
+}
+
+console.log('\n11 assertions passed')

@@ -10,16 +10,18 @@ import { openAtvv } from "./voice.js";
 export async function create(platform) {
     return {
         platform,
-        openVoice: (address, handlers) => {
+        openVoice: async (address, handlers) => {
             // CoreBluetooth identifies a peripheral by a per-host UUID, so the helper
             // needs the name the system reports as well as the address the profile
             // kept. Both come from discovery, which is the module that reads them.
-            const found = discover().find(remote => remote.address === address);
+            const found = (await discover()).find(remote => remote.address === address);
             return openAtvv(address, found?.name ?? '', handlers);
         },
         openKeys: (address, handlers) => openKeys(address, handlers),
-        access: address => probeAccess(address),
+        access: (address, options) => probeAccess(address, options),
+        // Discovery asks the system, which takes a fraction of a second: it answers
+        // through the contract's asynchronous half rather than blocking the host.
         list: () => discover(),
-        choose: chosen => resolveAddress(chosen),
+        choose: (chosen) => resolveAddress(chosen),
     };
 }

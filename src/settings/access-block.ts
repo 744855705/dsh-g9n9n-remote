@@ -32,6 +32,8 @@ interface AccessReply {
   readonly state: string
   readonly detail?: string
   readonly steps?: readonly AccessStep[]
+  /** Which path the keys are arriving by, once one has been seen. */
+  readonly keyPath?: 'hid' | 'log'
 }
 
 /** Display names, so the page never shows a Node identifier. */
@@ -45,9 +47,13 @@ const PLATFORM_NAME: Record<string, string> = {
  * Read the current access state.
  * @returns the reply, or null when the host route is not mounted.
  */
-async function readAccess(): Promise<AccessReply | null> {
+async function readAccess(options: { fresh?: boolean } = {}): Promise<AccessReply | null> {
   try {
-    const response = await fetch(ACCESS_URL, { cache: 'no-store' })
+    // A recheck asks for a fresh probe: the answer is cached on the host so that
+    // opening the page is cheap, and this is the one caller that has just
+    // changed something and expects to see it.
+    const url = options.fresh === true ? `${ACCESS_URL}?fresh=1` : ACCESS_URL
+    const response = await fetch(url, { cache: 'no-store' })
     if (!response.ok) return null
     return await response.json() as AccessReply
   } catch {
@@ -65,7 +71,7 @@ export function AccessBlock(props: { t: (key: string) => string }) {
   const [state, setState] = useState<AccessReply | null>(null)
   const [copied, setCopied] = useState(-1)
 
-  const refresh = (): void => { void readAccess().then(setState) }
+  const refresh = (options: { fresh?: boolean } = {}): void => { void readAccess(options).then(setState) }
   useEffect(() => { refresh() }, [])
 
   if (state === null) return null
@@ -87,6 +93,14 @@ export function AccessBlock(props: { t: (key: string) => string }) {
       h('span', { style: { ...STYLE.hint, color: tone } }, `${platform} · ${verdict}`)),
 
     state.detail === undefined ? null : h('p', { style: STYLE.hint }, state.detail),
+
+    // Which path the keys take, when the platform has more than one. Installing
+    // the logging profile is the thing a user does on this page, and this line is
+    // the only feedback that says whether it made a difference: "via the device"
+    // means the profile is not needed, "via the Bluetooth log" means it is doing
+    // the work.
+    state.keyPath === undefined ? null : h('p', { style: STYLE.hint },
+      `${t('settings.keyPath')}: ${state.keyPath === 'log' ? t('settings.keyPathLog') : t('settings.keyPathHid')}`),
 
     // Only a platform that needs something renders steps, and they sit under
     // the line that announced them rather than in a separate panel.
@@ -126,6 +140,6 @@ export function AccessBlock(props: { t: (key: string) => string }) {
     ready || (state.steps ?? []).length === 0
       ? null
       : h('div', { style: STYLE.actions },
-          h(Button, { variant: 'outline', onClick: refresh }, t('settings.accessRecheck'))),
+          h(Button, { variant: 'outline', onClick: () => { refresh({ fresh: true }) } }, t('settings.accessRecheck'))),
   )
 }

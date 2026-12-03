@@ -15,15 +15,62 @@ export interface HelperMessage {
    * The two used to be the same event, which meant a remote going to sleep looked
    * like a broken helper and had the host kill a process that was working fine.
    */
-  readonly event: 'ready' | 'frame' | 'report' | 'devices' | 'access' | 'ended' | 'error'
+  readonly event: 'ready' | 'frame' | 'report' | 'access' | 'ended' | 'error' | 'log'
   /** Hex payload of a frame or report. */
   readonly data?: string
   /** Why the helper failed, or why the link ended. */
   readonly reason?: string
-  /** What `list` found. */
-  readonly devices?: ReadonlyArray<{ name?: string; serial?: string }>
   /** Input Monitoring, as the system answers it. */
   readonly inputMonitoring?: 'granted' | 'denied' | 'undecided'
+}
+
+/** Largest unfinished line kept between chunks. */
+export const MAX_LINE_BYTES = 1024 * 1024
+
+/**
+ * The same framing, as an object that keeps its own tail.
+ *
+ * Two very different streams need identical rules — the helper's stdout, which
+ * carries whole JSON messages, and the `log` stream, which carries one sentence
+ * per line — so the rule lives once. Both have the same failure mode if it is
+ * wrong: a line that never ends grows the tail without bound.
+ */
+export class LineSplitter {
+  private tail = ''
+  private overflowed = false
+
+  /**
+   * Add a chunk and take the whole lines it completed.
+   * @param chunk - what arrived.
+   * @returns the complete lines, in order.
+   */
+  push(chunk: string): string[] {
+    this.tail += chunk
+    const lines: string[] = []
+    let cut = this.tail.indexOf('\n')
+    while (cut !== -1) {
+      lines.push(this.tail.slice(0, cut))
+      this.tail = this.tail.slice(cut + 1)
+      cut = this.tail.indexOf('\n')
+    }
+    // Past the limit the tail cannot become a line this process could use, so it
+    // is dropped and the next newline is a clean starting point.
+    if (this.tail.length > MAX_LINE_BYTES) {
+      this.tail = ''
+      this.overflowed = true
+    }
+    return lines
+  }
+
+  /** @returns the unfinished tail, for diagnostics and tests. */
+  get pending(): string {
+    return this.tail
+  }
+
+  /** @returns whether a line has ever been dropped for being too long. */
+  get overflow(): boolean {
+    return this.overflowed
+  }
 }
 
 /** What a chunk of stdout yielded. */
@@ -32,21 +79,27 @@ export interface ParsedChunk {
   readonly messages: readonly HelperMessage[]
   /** The unfinished tail, to be prefixed to the next chunk. */
   readonly rest: string
+  /** @returns whether a line was dropped for being longer than {@link MAX_LINE_BYTES}. */
+  readonly overflowed: boolean
 }
 
 /**
  * Split one chunk of a line protocol into whole messages.
+ *
+ * The tail is bounded. A line that never ends — binary noise on stdout, or a
+ * helper blocked mid-write — would otherwise be concatenated forever, which is a
+ * slow out-of-memory that only shows up as "the host died overnight". Over
+ * {@link MAX_LINE_BYTES} the unfinished line is dropped and the stream resynchronises
+ * at the next newline: a message that large is not one of ours anyway.
  * @param buffer - what was pending from earlier plus the new chunk.
- * @returns the messages and the tail that is not a whole line yet.
+ * @returns the messages, the tail that is not a whole line yet, and whether the
+ *   tail was truncated.
  */
 export function parseChunk(buffer: string): ParsedChunk {
+  const splitter = new LineSplitter()
+  const lines = splitter.push(buffer)
   const messages: HelperMessage[] = []
-  let rest = buffer
-  let cut = rest.indexOf('\n')
-  while (cut !== -1) {
-    const line = rest.slice(0, cut)
-    rest = rest.slice(cut + 1)
-    cut = rest.indexOf('\n')
+  for (const line of lines) {
     // A blank line is the helper's spacing, not a message.
     if (line.trim() === '') continue
     try {
@@ -58,5 +111,5 @@ export function parseChunk(buffer: string): ParsedChunk {
       }
     } catch { /* not JSON: skip the line, keep the stream */ }
   }
-  return { messages, rest }
+  return { messages, rest: splitter.pending, overflowed: splitter.overflow }
 }

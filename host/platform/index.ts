@@ -18,12 +18,27 @@ interface PlatformModule {
 }
 
 /**
+ * A platform module to load instead of the discovered one, for tests.
+ *
+ * The host's behaviour around a backend — which path it records, what it
+ * publishes, when it reopens the remote — can only be exercised against a backend
+ * that answers. Pointing this at a module is how that becomes a test of behaviour
+ * rather than a test of the source text; the shipped build never sets it.
+ */
+// Read at call time, not at module load: a test sets it after the host has
+// already been imported once, and a value captured at import would silently
+// point at the discovered platform instead.
+const override = (): string | undefined => process.env.G9N9N_PLATFORM_MODULE
+
+/**
  * Load the backend for this platform.
  * @param platform - defaults to the running one.
  * @returns the backend, or null when this build has none for the platform.
  */
 export async function loadBackend(platform: string = process.platform): Promise<Backend | null> {
-  const module: PlatformModule | null = await import(`./${platform}/index.ts`)
+  const chosen = override()
+  const specifier = chosen === undefined ? `./${platform}/index.ts` : chosen
+  const module: PlatformModule | null = await import(/* @vite-ignore */ specifier)
     .catch(() => null) as PlatformModule | null
   if (module === null || typeof module.create !== 'function') return null
   const backend = await module.create(platform)

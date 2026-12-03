@@ -159,20 +159,50 @@ export class VoiceSession {
       this.armWatchdog(transport)
       void transport.ended.then(() => {
         if (this.stopped) return
+        // Already dropped: a refused write takes this path itself, and the link
+        // has been reported down and the retry armed once. Reporting it twice
+        // would make the page flicker through a disconnect that never happened.
+        if (this.transport !== transport) return
         // Drop the transport first, so a late frame from the old link cannot be
         // decoded into the new episode.
-        if (this.transport === transport) this.transport = null
+        this.transport = null
         this.hooks.onLink(false)
         this.scheduleRetry()
       })
       // The capability reply is what makes audio decodable at all: it carries
       // the frame size, and without it every audio frame is dropped.
-      transport.write(getCapabilitiesFrame())
+      //
+      // A write the link refuses is a link that is already gone, and announcing
+      // it as up was the second half of a silent failure: the page showed a live
+      // microphone, the remote never received the request, the capability reply
+      // never came, and every audio frame was then dropped for want of a frame
+      // size. The session would sit like that until the idle watchdog fired, ten
+      // minutes later. Treating the refusal as the end of this attempt reconnects
+      // within RETRY_MS instead.
+      if (!transport.write(getCapabilitiesFrame())) {
+        this.dropTransport(transport)
+        return
+      }
       this.hooks.onLink(true)
     } catch {
       this.hooks.onLink(false)
       this.scheduleRetry()
     }
+  }
+
+  /**
+   * Treat one transport as dead and arrange the next attempt.
+   *
+   * The transport is cleared before anything else is reported, so a late frame
+   * from a link that just refused a write cannot be decoded into the episode the
+   * replacement will start.
+   * @param transport - the link that failed.
+   */
+  private dropTransport(transport: { close(): void }): void {
+    if (this.transport === transport) this.transport = null
+    try { transport.close() } catch { /* already gone */ }
+    this.hooks.onLink(false)
+    this.scheduleRetry()
   }
 
   /** Try again after {@link RETRY_MS}. */

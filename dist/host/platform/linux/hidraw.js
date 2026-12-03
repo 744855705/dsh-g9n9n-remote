@@ -13,7 +13,7 @@
  */
 import { createReadStream } from 'node:fs';
 import { createEndSignal } from "../../core/link/end-signal.js";
-import { deviceAt } from "./devices.js";
+import { deviceAt, discover, HID_ID } from "./devices.js";
 /**
  * Bytes per consumer report, report id included.
  *
@@ -56,8 +56,15 @@ export async function* reports(stream) {
  */
 export async function openReports(address, handlers) {
     const device = deviceAt(address);
-    if (device === null)
-        throw new Error(`the remote ${address} is not connected`);
+    if (device === null) {
+        // "Not connected" hides two different problems: no hidraw node at all, or
+        // nodes whose address does not match the configured one. Saying which one
+        // it is turns the next report into a diagnosis.
+        const seen = discover().map(item => item.address);
+        throw new Error(seen.length === 0
+            ? `the remote ${address} has no hidraw node: no device with HID_ID ${HID_ID} is present`
+            : `the remote ${address} has no hidraw node; connected: ${seen.join(', ')}`);
+    }
     const stream = createReadStream(device.path, { highWaterMark: 64 });
     const signal = createEndSignal();
     void (async () => {

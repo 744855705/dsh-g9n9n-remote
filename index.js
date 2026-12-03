@@ -301,13 +301,13 @@ export function apply(ctx) {
       const access = backend === null
         ? accessFor(process.platform)
         : await backend.access(address, { fresh }).catch(() => ({ state: 'unknown', detail: 'the permission probe failed' }))
+      // Which path the keys are actually arriving by, when the platform has more
+      // than one. The field is omitted, not sent as null: a platform with a single
+      // path has nothing to say here, and a null reached the settings page as the
+      // macOS wording on Linux.
       return new Response(JSON.stringify({
         platform: process.platform,
-        // Which path the keys are actually arriving by, when one has been seen.
-        // The permission answer and this belong side by side: "granted" plus
-        // "log" says the profile is doing the work, and "granted" plus "hid"
-        // says the profile is not needed on this unit.
-        keyPath,
+        ...(keyPath === null ? {} : { keyPath }),
         ...access,
       }), {
         headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },

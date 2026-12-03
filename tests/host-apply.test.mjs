@@ -49,6 +49,10 @@ try {
   // honest answer is "needs", and with it the answer is "ready".
   assert.ok(['ready', 'needs', 'unsupported', 'unknown'].includes(access.state),
     'the state is one the page can branch on')
+  // A platform with one key path has nothing to say, and the field must be
+  // absent rather than null: the settings page renders any present value with
+  // the macOS wording, which is how Linux came to claim "native HID".
+  assert.equal('keyPath' in access, false, 'no key path is reported until one is observed')
   if (process.platform === 'linux' && access.state === 'needs') {
     assert.ok(typeof access.detail === 'string', 'a needed permission explains itself')
     assert.ok(Array.isArray(access.steps) && access.steps.length > 0, 'and offers a step')

@@ -14,7 +14,7 @@
 import { createReadStream, type ReadStream } from 'node:fs'
 import type { KeyTransport } from '../backend.ts'
 import { createEndSignal } from '../../core/link/end-signal.ts'
-import { deviceAt } from './devices.ts'
+import { deviceAt, discover, HID_ID } from './devices.ts'
 
 /**
  * Bytes per consumer report, report id included.
@@ -62,7 +62,15 @@ export async function openReports(
   handlers: { onReport: (data: Uint8Array) => void },
 ): Promise<KeyTransport> {
   const device = deviceAt(address)
-  if (device === null) throw new Error(`the remote ${address} is not connected`)
+  if (device === null) {
+    // "Not connected" hides two different problems: no hidraw node at all, or
+    // nodes whose address does not match the configured one. Saying which one
+    // it is turns the next report into a diagnosis.
+    const seen = discover().map(item => item.address)
+    throw new Error(seen.length === 0
+      ? `the remote ${address} has no hidraw node: no device with HID_ID ${HID_ID} is present`
+      : `the remote ${address} has no hidraw node; connected: ${seen.join(', ')}`)
+  }
 
   const stream: ReadStream = createReadStream(device.path, { highWaterMark: 64 })
   const signal = createEndSignal()

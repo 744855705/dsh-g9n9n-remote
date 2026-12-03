@@ -23,6 +23,35 @@ const HIDRAW_ROOT = '/sys/class/hidraw';
  * @param entry - the directory name under the hidraw class.
  * @returns the identity, or null when it is not a remote.
  */
+/**
+ * Read one device's identity from its uevent text.
+ *
+ * Pure, because the interesting cases are exactly the ones a machine without the
+ * remote cannot produce: a HID_UNIQ written without separators, in lower case,
+ * with dashes, or a device whose ids are not this remote's.
+ * @param entry - the hidraw directory name, which is also the node name.
+ * @param text - the uevent file's contents.
+ * @returns the device, or null when it is not this remote.
+ */
+export function identityFrom(entry, text) {
+    const id = /^HID_ID=(.+)$/m.exec(text)?.[1]?.trim();
+    if (id !== HID_ID)
+        return null;
+    // The address the microphone side knows the remote by, and the only field that
+    // differs between two units of the same model. sysfs writes it in whatever
+    // style the kernel chose, so it is normalised here once rather than compared
+    // literally everywhere else.
+    const address = normalizeAddress(/^HID_UNIQ=(.+)$/m.exec(text)?.[1]?.trim() ?? '');
+    if (address === null)
+        return null;
+    const name = /^HID_NAME=(.+)$/m.exec(text)?.[1]?.trim() ?? 'Chromecast Remote';
+    return { address, name, path: `/dev/${entry}` };
+}
+/**
+ * Read one hidraw entry's identity from the filesystem.
+ * @param entry - the directory name under the hidraw class.
+ * @returns the identity, or null when it is not a remote.
+ */
 function identityOf(entry) {
     let text;
     try {
@@ -31,16 +60,7 @@ function identityOf(entry) {
     catch {
         return null;
     }
-    const id = /^HID_ID=(.+)$/m.exec(text)?.[1]?.trim();
-    if (id !== HID_ID)
-        return null;
-    // The address is what the microphone side knows the remote by, and the only
-    // field that differs between two units of the same model.
-    const address = /^HID_UNIQ=(.+)$/m.exec(text)?.[1]?.trim().toUpperCase();
-    if (address === undefined || address === '')
-        return null;
-    const name = /^HID_NAME=(.+)$/m.exec(text)?.[1]?.trim() ?? 'Chromecast Remote';
-    return { address, name, path: `/dev/${entry}` };
+    return identityFrom(entry, text);
 }
 /**
  * Every remote currently connected.

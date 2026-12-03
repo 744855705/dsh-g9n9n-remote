@@ -66,8 +66,11 @@ function ok(name) {
     const access = routes.find(route => route.path === '/g9n9n-remote/access')
     assert.ok(access !== undefined, 'the access route is registered')
     const reply = await (await access.resource({ url: '/g9n9n-remote/access' })).json()
-    assert.equal('keyPath' in reply, true, 'the reply carries the key path')
-    assert.equal(reply.keyPath, null, 'it starts unknown, rather than claiming a path')
+    // Unknown is absent, not null. A null reached the settings page as a value
+    // and was rendered with the macOS wording, which is how a Linux host came to
+    // claim its keys arrived over "native HID". Nothing has been observed yet, so
+    // the field has nothing to say.
+    assert.equal('keyPath' in reply, false, 'no path is claimed before one is observed')
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

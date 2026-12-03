@@ -10,6 +10,14 @@ import { isProfileInstalled } from "./profile.js";
  */
 const NATIVE_PROBE_MS = 6_000;
 /**
+ * How long to wait before re-checking whether the logging profile appeared.
+ *
+ * The user installs the profile from the settings page while the plugin is
+ * already running, so a single check at start-up would leave the key path dead
+ * until the next restart — exactly the failure the profile is meant to fix.
+ */
+const PROFILE_RECHECK_MS = 60_000;
+/**
  * Open the remote's key stream.
  *
  * The returned session reports its own end: a remote that sleeps closes the link,
@@ -34,56 +42,73 @@ export async function openKeys(address, handlers) {
         }
         handlers.onReport(data);
     };
+    /**
+     * Switch to the log path, or wait and try again.
+     *
+     * Returning without a retry was the defect: the user installs the profile
+     * while the plugin is running, and the single check at start-up meant the fix
+     * only took effect after a restart. The recheck makes the profile self-applying.
+     */
+    const switchToLog = async () => {
+        if (closed || sawReport)
+            return;
+        if (!isProfileInstalled()) {
+            handlers.onSilent?.('this remote sends reports macOS drops; install the Bluetooth logging profile on the settings page to read its keys');
+            fallback = setTimeout(() => { void switchToLog(); }, PROFILE_RECHECK_MS);
+            return;
+        }
+        try {
+            native.stop();
+            const logTransport = await openLogKeys(address, {
+                onReport: (data) => {
+                    if (!sawReport)
+                        handlers.onPath?.('log');
+                    sawReport = true;
+                    handlers.onReport(data);
+                },
+            });
+            if (closed) {
+                logTransport.close();
+                return;
+            }
+            active = logTransport;
+            logTransport.ended.then(() => { finish(); });
+        }
+        catch (error) {
+            handlers.onSilent?.(error instanceof Error ? error.message : String(error));
+            fallback = setTimeout(() => { void switchToLog(); }, PROFILE_RECHECK_MS);
+        }
+    };
+    let fallback = null;
+    const probe = setTimeout(() => { void switchToLog(); }, NATIVE_PROBE_MS);
     const native = await startHelper('keys', [address], (message) => {
         if (message.event === 'report' && typeof message.data === 'string') {
             deliver(new Uint8Array(Buffer.from(message.data, 'hex')));
         }
-    }, () => { if (!closed && active === nativeTransport)
-        finish(); });
+    }, () => {
+        // The helper ended before producing anything: nothing left to probe.
+        clearTimeout(probe);
+        if (fallback !== null)
+            clearTimeout(fallback);
+        if (!closed && active === null)
+            finish();
+    });
     const nativeTransport = {
         path: address,
-        ended: Promise.resolve(),
+        // The helper owns its own end signal; reporting "already ended" here was a
+        // landmine, since any caller trusting it would reconnect in a tight loop.
+        ended: native.ended,
         close: () => { native.stop(); },
     };
     active = nativeTransport;
-    // If the native path produces nothing, the batch is one of the short-report ones
-    // and the log is the only remaining source.
-    const fallback = setTimeout(() => {
-        if (closed || sawReport)
-            return;
-        void (async () => {
-            if (!isProfileInstalled()) {
-                handlers.onSilent?.('this remote sends reports macOS drops; install the Bluetooth logging profile on the settings page to read its keys');
-                return;
-            }
-            try {
-                native.stop();
-                const logTransport = await openLogKeys(address, {
-                    onReport: (data) => {
-                        if (!sawReport)
-                            handlers.onPath?.('log');
-                        sawReport = true;
-                        handlers.onReport(data);
-                    },
-                });
-                if (closed) {
-                    logTransport.close();
-                    return;
-                }
-                active = logTransport;
-                logTransport.ended.then(() => { finish(); });
-            }
-            catch (error) {
-                handlers.onSilent?.(error instanceof Error ? error.message : String(error));
-            }
-        })();
-    }, NATIVE_PROBE_MS);
     return {
         path: address,
         ended,
         close() {
             closed = true;
-            clearTimeout(fallback);
+            clearTimeout(probe);
+            if (fallback !== null)
+                clearTimeout(fallback);
             try {
                 active?.close();
             }

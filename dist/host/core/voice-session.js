@@ -30,6 +30,18 @@ const SILENCE_MS = 300;
 /** Wait between reconnect attempts. */
 const RETRY_MS = 2_000;
 /**
+ * Longest a connected link may go without a single frame before it is treated as
+ * dead.
+ *
+ * A healthy link is either silent because the remote is asleep (no frames at all,
+ * which is fine) or busy with an episode. What is not fine is a link that thinks
+ * it is up and never delivers again: Bluetooth can leave a connection in that
+ * state after a sleep, and nothing below this layer notices. Ten minutes is far
+ * longer than any gap a working remote produces, so it only ever fires on a link
+ * that has genuinely stopped.
+ */
+const IDLE_WATCHDOG_MS = 10 * 60_000;
+/**
  * Longest episode this plugin will hold open.
  *
  * The firmware stops streaming on its own after about a minute without ever
@@ -49,6 +61,7 @@ export class VoiceSession {
     silenceTimer = null;
     capTimer = null;
     retryTimer = null;
+    watchdogTimer = null;
     decoder = new AdpcmDecoder();
     frames = new FrameAccumulator();
     chunks = [];
@@ -105,6 +118,20 @@ export class VoiceSession {
                 return;
             }
             this.transport = transport;
+            // The link ending is the ordinary way a session finishes, not a failure:
+            // the remote goes to sleep and takes its microphone with it. Waiting on it
+            // is what makes the next press work without a restart.
+            this.armWatchdog(transport);
+            void transport.ended.then(() => {
+                if (this.stopped)
+                    return;
+                // Drop the transport first, so a late frame from the old link cannot be
+                // decoded into the new episode.
+                if (this.transport === transport)
+                    this.transport = null;
+                this.hooks.onLink(false);
+                this.scheduleRetry();
+            });
             // The capability reply is what makes audio decodable at all: it carries
             // the frame size, and without it every audio frame is dropped.
             transport.write(getCapabilitiesFrame());
@@ -126,6 +153,30 @@ export class VoiceSession {
             this.frameSize = null;
         }, RETRY_MS);
     }
+    /**
+     * Restart the idle watchdog for this transport.
+     *
+     * The check is deliberately blunt: any frame proves the link still carries
+     * data. A link that has delivered nothing for far longer than any real gap is
+     * replaced rather than trusted, because "connected but silent forever" is the
+     * one state this layer cannot tell apart from a working idle link by looking at
+     * the transport alone.
+     * @param transport - the link being watched.
+     */
+    armWatchdog(transport) {
+        if (this.watchdogTimer !== null)
+            clearTimeout(this.watchdogTimer);
+        this.watchdogTimer = setTimeout(() => {
+            this.watchdogTimer = null;
+            if (this.stopped || this.transport !== transport)
+                return;
+            // Close it so the ended handler takes over and the retry path runs.
+            try {
+                transport.close();
+            }
+            catch { /* already gone */ }
+        }, IDLE_WATCHDOG_MS);
+    }
     /** Drop every pending timer; used by both stop paths. */
     clearTimers() {
         if (this.silenceTimer !== null)
@@ -134,9 +185,12 @@ export class VoiceSession {
             clearTimeout(this.capTimer);
         if (this.retryTimer !== null)
             clearTimeout(this.retryTimer);
+        if (this.watchdogTimer !== null)
+            clearTimeout(this.watchdogTimer);
         this.silenceTimer = null;
         this.capTimer = null;
         this.retryTimer = null;
+        this.watchdogTimer = null;
     }
     /**
      * Handle one notification.
@@ -145,6 +199,9 @@ export class VoiceSession {
     onFrame(data) {
         if (this.stopped)
             return;
+        // Any frame proves the link still carries data, so the watchdog restarts.
+        if (this.watchdogTimer !== null && this.transport !== null)
+            this.armWatchdog(this.transport);
         if (this.frameSize === null) {
             const caps = parseCapabilities(data);
             if (caps !== null) {

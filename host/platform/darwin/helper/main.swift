@@ -30,6 +30,14 @@ let PRODUCT_ID = 0x9450
 /// The line terminator, spelled once so the protocol has one definition.
 let NEWLINE = String(UnicodeScalar(10)!)
 
+/// Serialises writes to stdout.
+///
+/// CoreBluetooth delivers on its own queue and IOKit on another, so two callbacks
+/// can reach `emit` at the same instant. Interleaved halves of two JSON lines
+/// are not JSON, and the host would drop them — losing whichever message was
+/// unlucky, including possibly the one that explained a failure.
+let outputQueue = DispatchQueue(label: "g9n9n-helper.output")
+
 /// Write one protocol line and flush.
 ///
 /// Everything the Node side reads goes through here, so there is exactly one
@@ -37,7 +45,9 @@ let NEWLINE = String(UnicodeScalar(10)!)
 func emit(_ fields: [String: Any]) {
   guard let data = try? JSONSerialization.data(withJSONObject: fields, options: []),
         let text = String(data: data, encoding: .utf8) else { return }
-  FileHandle.standardOutput.write((text + NEWLINE).data(using: .utf8)!)
+  outputQueue.sync {
+    FileHandle.standardOutput.write((text + NEWLINE).data(using: .utf8)!)
+  }
 }
 
 func emitError(_ reason: String) {
@@ -100,7 +110,10 @@ final class VoiceLink: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate 
   func stop() {
     quit = true
     if let peripheral = peripheral { central?.cancelPeripheralConnection(peripheral) }
-    exit(0)
+    // Leaving has to happen on the main queue: stdin is read on a background
+    // thread, and exiting from there tears the process down while CoreBluetooth
+    // is mid-callback on this queue.
+    DispatchQueue.main.async { exit(0) }
   }
 
   func write(_ data: Data) {
@@ -164,9 +177,18 @@ final class VoiceLink: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate 
 
   func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
     guard !quit else { return }
-    // A sleeping remote closes the link; that is an ordinary end, and the host
-    // reconnects on it rather than treating it as a crash.
-    emitError("the remote disconnected")
+    // A sleeping remote closes the link. That is an ordinary end, so it is
+    // reported as one — an `error` here reads as a failure and used to have the
+    // host tear this process down, which cost a full restart of the link.
+    //
+    // The helper then reconnects on its own: CoreBluetooth already knows the
+    // peripheral, so this is far cheaper than the host spawning a new process,
+    // and it keeps the announced-ready state meaningful across a sleep.
+    subscribed.removeAll()
+    announced = false
+    lastValue.removeAll()
+    emit(["event": "ended", "reason": "the remote disconnected"])
+    central.connect(peripheral)
   }
 
   func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {

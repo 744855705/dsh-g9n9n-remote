@@ -1,15 +1,17 @@
 /**
  * The one capture a page can still take.
  *
- * The listener finishes an utterance before the page asks for it, so the two
- * are decoupled by one slot rather than by a request that waits. Taking it
- * clears it: two tabs must not transcribe the same words twice.
+ * The listener finishes an utterance before the page asks for it, so the two are
+ * decoupled by one slot. Taking it clears it: two tabs must not transcribe the
+ * same words twice.
  *
- * Only one page at a time may wait for a capture. A second waiter used to replace
- * the first one's resolver without clearing its deadline, so the request that
- * arrived first sat on a ninety-second timeout while the page showed "recording"
- * the whole time. A microphone produces one utterance at a time; saying so at
- * once is both truer and far faster than queueing the second request.
+ * A page that asks while nothing is ready waits. That wait has to end for every
+ * reason the recording itself can end, not only for the happy one: a press that
+ * carried no audio, a link that dropped, a page that went away. Leaving it to the
+ * deadline made one silent press cost the next ninety seconds — and, because a
+ * waiting request also counted as "the microphone is taken", every press after it
+ * was refused outright. That is the shape the user described as "the voice key
+ * sometimes works and otherwise is stuck".
  */
 
 /** What the host holds ready. */
@@ -24,12 +26,23 @@ export type WaitOutcome =
   | { readonly kind: 'capture'; readonly capture: ReadyCapture }
   /** Someone else is already waiting; there is no second recording to hand out. */
   | { readonly kind: 'busy' }
+  /** The utterance ended without audio, so nothing is coming for this press. */
+  | { readonly kind: 'empty' }
   /** Nothing arrived before the deadline. */
   | { readonly kind: 'timeout' }
 
 /** A single-slot handoff between the listener and the page. */
 export class LatestCapture {
   private slot: ReadyCapture | null = null
+  /**
+   * The outstanding wait, as one closure that both settles and files itself away.
+   *
+   * Keeping the two in one value is what makes "settled exactly once" hold: every
+   * path calls `this.waiter?.(outcome)`, and the closure refuses to run twice or
+   * to run after it has been replaced. Two separate fields (a resolver and a
+   * timer) drifted apart in the previous version, and a waiter could be swapped
+   * out while its deadline stayed armed.
+   */
   private waiter: ((outcome: WaitOutcome) => void) | null = null
 
   /**
@@ -37,16 +50,16 @@ export class LatestCapture {
    * @param capture - what the listener produced.
    */
   put(capture: ReadyCapture): void {
-    this.slot = capture
-    // A page already waiting gets it now; otherwise it stays for the next ask.
-    // The slot is only cleared for a waiter that actually exists: taking
-    // unconditionally threw away a capture nobody had asked for yet.
     const waiter = this.waiter
-    if (waiter === null) return
-    this.waiter = null
-    const value = this.take()
-    if (value === null) { waiter({ kind: 'timeout' }); return }
-    waiter({ kind: 'capture', capture: value })
+    if (waiter !== null) {
+      // Handed straight over rather than parked: a page is already asking, and
+      // storing it as well would leave the slot holding a recording that has
+      // been delivered.
+      waiter({ kind: 'capture', capture })
+      return
+    }
+    // Nobody is asking yet; the newest recording is the one worth keeping.
+    this.slot = capture
   }
 
   /**
@@ -71,30 +84,47 @@ export class LatestCapture {
 
   /**
    * Wait for the next finished capture, the deadline, or another waiter.
+   *
+   * The first waiter wins and the second is told so at once. The previous version
+   * of this rule refused *any* second request while one was outstanding, which is
+   * not the same thing: one page holds an outstanding request for the whole of a
+   * press, so the rule turned every overlapping press into an instant refusal.
+   * What it was meant to stop is two different pages claiming one recording.
    * @param timeoutMs - how long to wait.
-   * @returns which of the three happened.
+   * @returns which of the outcomes happened.
    */
   wait(timeoutMs: number): Promise<WaitOutcome> {
     const ready = this.take()
     if (ready !== null) return Promise.resolve({ kind: 'capture', capture: ready })
-    // One microphone, one listener. Two requests cannot both be answered, and
-    // making the second wait out the deadline answered neither of them.
     if (this.waiter !== null) return Promise.resolve({ kind: 'busy' })
     return new Promise<WaitOutcome>((resolve) => {
+      const timer = setTimeout(() => { settle({ kind: 'timeout' }) }, timeoutMs)
       const settle = (outcome: WaitOutcome): void => {
-        if (this.waiter !== null) this.waiter = null
+        // Already answered, or a later waiter has taken over: this one is history.
+        if (this.waiter !== settle) return
+        this.waiter = null
+        clearTimeout(timer)
         resolve(outcome)
       }
-      const timer = setTimeout(() => { settle({ kind: 'timeout' }) }, timeoutMs)
-      this.waiter = (outcome) => { clearTimeout(timer); settle(outcome) }
+      this.waiter = settle
     })
+  }
+
+  /**
+   * End a wait that can no longer be answered.
+   *
+   * Used by the listener that knows a press produced nothing. Without it the page
+   * sat on the deadline, and its request counted as "the microphone is taken" for
+   * the whole of that time.
+   * @param outcome - what the waiting caller should be told.
+   */
+  abandon(outcome: WaitOutcome = { kind: 'empty' }): void {
+    this.waiter?.(outcome)
   }
 
   /** Drop anything pending; used when the plugin unloads. */
   clear(): void {
     this.slot = null
-    const waiter = this.waiter
-    this.waiter = null
-    waiter?.({ kind: 'timeout' })
+    this.abandon({ kind: 'timeout' })
   }
 }

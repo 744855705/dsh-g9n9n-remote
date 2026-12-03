@@ -38,8 +38,8 @@ const CAPTURE_ROUTE = '/g9n9n-remote/capture'
 /** Server-sent stream of what the remote did. */
 const EVENTS_ROUTE = '/g9n9n-remote/events'
 
-/** How long a page waits for the listener to finish an utterance. */
-const CAPTURE_WAIT_MS = 90_000
+/** How long a page waits for one press to turn into an utterance. */
+const CAPTURE_WAIT_MS = 10_000
 
 /** Wait before reopening a key device that went away. */
 const KEY_RETRY_MS = 3_000
@@ -256,7 +256,14 @@ export function apply(ctx) {
               reason: capture.reason,
             })
           },
-          onEmpty: () => { hub.publish({ kind: 'voiceEmpty' }) },
+          // A press that carried no audio ends that press, and it also ends any
+          // page already waiting for it. Without this the request sat on its
+          // deadline, and because a waiting request counts as "the microphone is
+          // taken", every later press was refused until it expired.
+          onEmpty: () => {
+            ready.abandon()
+            hub.publish({ kind: 'voiceEmpty' })
+          },
           onLink: (connected) => { hub.publish({ kind: 'status', connected }) },
         },
       )
@@ -303,10 +310,11 @@ export function apply(ctx) {
       // The listener owns the microphone and finishes an utterance on its own,
       // so this claims the result rather than starting anything.
       //
-      // One recording exists at a time, so a second page asking while the first
-      // is still waiting is answered at once rather than queued behind it: the
-      // old single slot replaced the first waiter and left it on the ninety
-      // second deadline with its page showing “recording” the whole time.
+      // The wait is short on purpose. It covers one press: the firmware announces
+      // the episode when the key goes down, and the page is already asking by
+      // then. Anything longer only holds the microphone for a recording that is
+      // not going to arrive — the previous ninety seconds meant one missed press
+      // cost eleven more.
       const outcome = await ready.wait(CAPTURE_WAIT_MS)
       const result = outcome.kind === 'capture'
         ? {
@@ -315,6 +323,9 @@ export function apply(ctx) {
           seconds: outcome.capture.seconds,
           reason: outcome.capture.reason,
         }
+        // `empty` and `busy` are answers the page acts on differently: the first
+        // means this press carried nothing, the second means another page is
+        // already holding it. Collapsing them hid which had happened.
         : { ok: false, reason: outcome.kind }
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
       res.end(JSON.stringify(result))

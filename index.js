@@ -19,6 +19,7 @@ import { EventHub, sseMessage } from './dist/host/events.js'
 import { KeySource } from './dist/host/core/key-source.js'
 import { LatestCapture } from './dist/host/latest-capture.js'
 import { VoiceSession } from './dist/host/core/voice-session.js'
+import { resolveFirmwareProfile } from './dist/host/core/voice-firmware.js'
 import { DEFAULT_ADDRESS, normalizeAddress } from './dist/host/device.js'
 import { accessFor, loadBackend } from './dist/host/platform/index.js'
 import { readAddressBody } from './dist/host/devices-body.js'
@@ -219,6 +220,14 @@ export function apply(ctx) {
   let keyPath = null
   const hub = new EventHub()
   const ready = new LatestCapture()
+  // What this firmware is assumed to do. The measured profile is the default;
+  // the override exists for a batch whose frames are laid out differently, so a
+  // new firmware is data rather than a change to the state machine. A broken
+  // override falls back to the measured profile instead of silencing the mic.
+  const firmware = resolveFirmwareProfile(process.env.G9N9N_VOICE_PROFILE)
+  if (firmware.problems.length > 0) {
+    console.warn(`[g9n9n-remote] voice profile: ${firmware.problems.join('; ')}`)
+  }
 
   // The remote opens its own microphone when its voice key is pressed, so the
   // host has to be listening before the press, not after.
@@ -296,6 +305,7 @@ export function apply(ctx) {
           },
           onLink: (connected) => { hub.publish({ kind: 'status', connected }) },
         },
+        firmware.profile,
       )
       session.start()
       // The key loop belongs to this remote, so it is stopped by the same call that

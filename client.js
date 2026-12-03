@@ -15,14 +15,14 @@ let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-
 var _g9n9n_remote_build_default = {
 	"official": "0.2.3-alpha.3",
 	"officialHash": "5003e07f8ca6cdc92cb1647f0841173a7f491fb110071cf26a5e3bbfadca0884",
-	"builtAt": "2026-12-03T17:42:32.996Z",
+	"builtAt": "2026-12-03T18:17:26.909Z",
 	"engines": null,
 	"plugin": "0.2.3-alpha.3.0.2",
 	"basis": {
 		"version": "0.2.3-alpha.3",
 		"commit": "841f76d"
 	},
-	"srcHash": "d5a348430916e1d6"
+	"srcHash": "99ddfda20cef98ea"
 };
 //#endregion
 //#region src/input/controls.ts
@@ -1191,37 +1191,37 @@ function voiceGuidance(catalog, connected) {
 //#endregion
 //#region \0g9n9n-remote-css:/Users/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
 var VoiceInput_module_default = {
-	"preparationActions": "DIPF5q_preparationActions",
-	"selectionHint": "DIPF5q_selectionHint",
-	"sourceChoice": "DIPF5q_sourceChoice",
-	"activityMessage": "DIPF5q_activityMessage",
-	"steps": "DIPF5q_steps",
-	"settingsCard": "DIPF5q_settingsCard",
-	"setupEstimate": "DIPF5q_setupEstimate",
-	"triggerAnchor": "DIPF5q_triggerAnchor",
-	"link": "DIPF5q_link",
-	"preferences": "DIPF5q_preferences",
-	"progress": "DIPF5q_progress",
-	"deviceRow": "DIPF5q_deviceRow",
 	"waveform": "DIPF5q_waveform",
-	"stepBody": "DIPF5q_stepBody",
-	"deviceSelectMeter": "DIPF5q_deviceSelectMeter",
-	"roundButton": "DIPF5q_roundButton",
-	"deviceMeter": "DIPF5q_deviceMeter",
-	"metric": "DIPF5q_metric",
-	"inlineAction": "DIPF5q_inlineAction",
-	"captureRow": "DIPF5q_captureRow",
-	"summaryTitle": "DIPF5q_summaryTitle",
 	"preparationError": "DIPF5q_preparationError",
-	"trigger": "DIPF5q_trigger",
-	"downloadFailure": "DIPF5q_downloadFailure",
-	"stepProgress": "DIPF5q_stepProgress",
-	"deviceError": "DIPF5q_deviceError",
+	"summaryTitle": "DIPF5q_summaryTitle",
+	"captureRow": "DIPF5q_captureRow",
+	"steps": "DIPF5q_steps",
+	"link": "DIPF5q_link",
 	"summaryRow": "DIPF5q_summaryRow",
+	"progress": "DIPF5q_progress",
+	"deviceField": "DIPF5q_deviceField",
+	"setupEstimate": "DIPF5q_setupEstimate",
+	"metric": "DIPF5q_metric",
+	"preparationActions": "DIPF5q_preparationActions",
+	"trigger": "DIPF5q_trigger",
+	"activityMessage": "DIPF5q_activityMessage",
 	"inputLevel": "DIPF5q_inputLevel",
-	"preparation": "DIPF5q_preparation",
+	"deviceRow": "DIPF5q_deviceRow",
+	"roundButton": "DIPF5q_roundButton",
 	"billing": "DIPF5q_billing",
-	"deviceField": "DIPF5q_deviceField"
+	"deviceError": "DIPF5q_deviceError",
+	"deviceSelectMeter": "DIPF5q_deviceSelectMeter",
+	"downloadFailure": "DIPF5q_downloadFailure",
+	"stepBody": "DIPF5q_stepBody",
+	"deviceMeter": "DIPF5q_deviceMeter",
+	"triggerAnchor": "DIPF5q_triggerAnchor",
+	"stepProgress": "DIPF5q_stepProgress",
+	"preferences": "DIPF5q_preferences",
+	"sourceChoice": "DIPF5q_sourceChoice",
+	"preparation": "DIPF5q_preparation",
+	"settingsCard": "DIPF5q_settingsCard",
+	"inlineAction": "DIPF5q_inlineAction",
+	"selectionHint": "DIPF5q_selectionHint"
 };
 //#endregion
 //#region src/vendor/voice-input/Waveform.tsx
@@ -2566,6 +2566,43 @@ async function runRemoteDictation(hooks, signal, episode = 0) {
 	}
 }
 //#endregion
+//#region src/remote/serial-queue.ts
+/**
+* Build a serial queue.
+* @param run - does one job; a rejection is the job's own business and must not
+*   stall the queue.
+* @returns the queue.
+*/
+function createSerialQueue(run) {
+	const waiting = [];
+	let running = false;
+	let stopped = false;
+	const pump = () => {
+		if (running || stopped) return;
+		const job = waiting.shift();
+		if (job === void 0) return;
+		running = true;
+		run(job).catch(() => {}).finally(() => {
+			running = false;
+			pump();
+		});
+	};
+	return {
+		push(job) {
+			if (stopped) return;
+			waiting.push(job);
+			pump();
+		},
+		stop() {
+			stopped = true;
+			waiting.length = 0;
+		},
+		get depth() {
+			return waiting.length + (running ? 1 : 0);
+		}
+	};
+}
+//#endregion
 //#region src/remote/dictation.ts
 /**
 * Start listening for presses.
@@ -2578,58 +2615,49 @@ async function runRemoteDictation(hooks, signal, episode = 0) {
 */
 function createDictation(deps) {
 	const { t, speech, span, record, notify } = deps;
-	/** Presses still to be claimed, oldest first. */
-	const queue = [];
-	let running = false;
 	let cancel = null;
 	let hideBadge = null;
 	/**
-	* Claim and transcribe the oldest queued press.
-	*
-	* Re-entrant by design: the tail of one dictation calls it again, so a press
-	* that arrived while the recognizer was thinking is served next rather than
-	* forgotten.
+	* Claim and transcribe one press.
+	* @param episode - the press's number, for claiming its recording.
 	*/
-	const pump = () => {
-		if (running) return;
-		const episode = queue.shift();
-		if (episode === void 0) return;
-		running = true;
+	const runEpisode = async (episode) => {
 		const own = new AbortController();
 		cancel = () => {
 			own.abort();
 		};
 		hideBadge = showRecording(t("remote_recording"), "recording");
-		runRemoteDictation({
-			speech: () => ({ transcribe: async (request, signal) => {
-				const result = await speech.transcribe(request, signal);
-				if (result !== null && typeof result === "object" && "ok" in result) {
-					if (result.ok !== true) throw new Error("speech refused");
-					return result.value;
+		try {
+			await runRemoteDictation({
+				speech: () => ({ transcribe: async (request, signal) => {
+					const result = await speech.transcribe(request, signal);
+					if (result !== null && typeof result === "object" && "ok" in result) {
+						if (result.ok !== true) throw new Error("speech refused");
+						return result.value;
+					}
+					return result;
+				} }),
+				span,
+				onRecorded: () => {
+					hideBadge?.();
+					hideBadge = showRecording(t("remote_transcribing"), "transcribing");
+				},
+				notify: (level, key) => {
+					record(level, key);
+					notify(level, key);
+				},
+				say: (key) => t(key),
+				abort: () => {
+					own.abort();
 				}
-				return result;
-			} }),
-			span,
-			onRecorded: () => {
-				hideBadge?.();
-				hideBadge = showRecording(t("remote_transcribing"), "transcribing");
-			},
-			notify: (level, key) => {
-				record(level, key);
-				notify(level, key);
-			},
-			say: (key) => t(key),
-			abort: () => {
-				own.abort();
-			}
-		}, own.signal, episode).finally(() => {
-			running = false;
+			}, own.signal, episode);
+		} finally {
 			cancel = null;
 			hideBadge?.();
 			hideBadge = null;
-			pump();
-		});
+		}
 	};
+	const queue = createSerialQueue(runEpisode);
 	return {
 		/**
 		* Take one press.
@@ -2641,7 +2669,6 @@ function createDictation(deps) {
 		*/
 		start: (episode = 0) => {
 			queue.push(episode);
-			pump();
 		},
 		/**
 		* Abandon every pending press and take the badge down.
@@ -2650,7 +2677,7 @@ function createDictation(deps) {
 		* leave a badge claiming the remote is listening to nothing.
 		*/
 		stop: () => {
-			queue.length = 0;
+			queue.stop();
 			cancel?.();
 			clearRecording();
 		}

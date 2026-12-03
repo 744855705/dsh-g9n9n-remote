@@ -77,17 +77,36 @@ export function parseCapabilities(data) {
         sampleRate: selectedCodec === 0x02 ? 16_000 : 8_000,
     };
 }
+/** The layout this firmware was measured to use (see docs/voice-firmware-test.md). */
+export const REFERENCE_CONTROL_LAYOUT = Object.freeze({
+    startOpcode: 0x04,
+    stopOpcode: 0x00,
+    startEpisodeOffset: 3,
+    stopEpisodeOffset: null,
+});
+/**
+ * Read a press number from the byte the layout names.
+ * @param data - the frame body.
+ * @param offset - where the number sits, or null when the frame has none.
+ * @returns the number, or null when the frame does not carry one.
+ */
+function episodeAt(data, offset) {
+    if (offset === null || offset >= data.length)
+        return null;
+    return data[offset] ?? null;
+}
 /**
  * Classify one control notification.
  * @param data - notification body.
+ * @param layout - how this firmware spells its control frames.
  * @returns the event it carries.
  */
-export function parseControl(data) {
+export function parseControl(data, layout = REFERENCE_CONTROL_LAYOUT) {
     const opcode = data[0];
-    if (opcode === 0x04)
-        return { kind: 'audio-start', sessionId: data.length > 3 ? data[3] : 0 };
-    if (opcode === 0x00)
-        return { kind: 'audio-stop' };
+    if (opcode === layout.startOpcode)
+        return { kind: 'audio-start', sessionId: episodeAt(data, layout.startEpisodeOffset) };
+    if (opcode === layout.stopOpcode)
+        return { kind: 'audio-stop', sessionId: episodeAt(data, layout.stopEpisodeOffset) };
     if (opcode === 0x0a) {
         // Sync carries the predictor and step index the decoder must adopt.
         const predictor = data.length >= 7 ? (data[4] << 8) | data[5] : 0;

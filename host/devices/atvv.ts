@@ -98,22 +98,61 @@ export function parseCapabilities(data: Uint8Array): Capabilities | null {
   }
 }
 
+/**
+ * How one firmware spells its control frames.
+ *
+ * The opcodes and the byte that carries a press number are the parts that
+ * differ between firmware batches, so they are data rather than constants in
+ * the parser. A layout with a `null` offset says that frame carries no number,
+ * which is what the reference firmware does for its stop frame.
+ */
+export interface ControlLayout {
+  /** Opcode of the press announcement. */
+  readonly startOpcode: number
+  /** Opcode of the release announcement. */
+  readonly stopOpcode: number
+  /** Byte offset of the press number in a start frame, or null when absent. */
+  readonly startEpisodeOffset: number | null
+  /** Byte offset of the press number in a stop frame, or null when absent. */
+  readonly stopEpisodeOffset: number | null
+}
+
+/** The layout this firmware was measured to use (see docs/voice-firmware-test.md). */
+export const REFERENCE_CONTROL_LAYOUT: ControlLayout = Object.freeze({
+  startOpcode: 0x04,
+  stopOpcode: 0x00,
+  startEpisodeOffset: 3,
+  stopEpisodeOffset: null,
+})
+
 /** A control frame the remote sent back. */
 export type ControlEvent =
-  | { readonly kind: 'audio-start'; readonly sessionId: number }
-  | { readonly kind: 'audio-stop' }
+  | { readonly kind: 'audio-start'; readonly sessionId: number | null }
+  | { readonly kind: 'audio-stop'; readonly sessionId: number | null }
   | { readonly kind: 'sync'; readonly predictor: number; readonly stepIndex: number }
   | { readonly kind: 'unknown'; readonly opcode: number }
 
 /**
+ * Read a press number from the byte the layout names.
+ * @param data - the frame body.
+ * @param offset - where the number sits, or null when the frame has none.
+ * @returns the number, or null when the frame does not carry one.
+ */
+function episodeAt(data: Uint8Array, offset: number | null): number | null {
+  if (offset === null || offset >= data.length) return null
+  return data[offset] ?? null
+}
+
+/**
  * Classify one control notification.
  * @param data - notification body.
+ * @param layout - how this firmware spells its control frames.
  * @returns the event it carries.
  */
-export function parseControl(data: Uint8Array): ControlEvent {
+export function parseControl(data: Uint8Array, layout: ControlLayout = REFERENCE_CONTROL_LAYOUT): ControlEvent {
   const opcode = data[0]
-  if (opcode === 0x04) return { kind: 'audio-start', sessionId: data.length > 3 ? data[3] : 0 }
-  if (opcode === 0x00) return { kind: 'audio-stop' }
+  if (opcode === layout.startOpcode) return { kind: 'audio-start', sessionId: episodeAt(data, layout.startEpisodeOffset) }
+  if (opcode === layout.stopOpcode) return { kind: 'audio-stop', sessionId: episodeAt(data, layout.stopEpisodeOffset) }
   if (opcode === 0x0a) {
     // Sync carries the predictor and step index the decoder must adopt.
     const predictor = data.length >= 7 ? (data[4] << 8) | data[5] : 0

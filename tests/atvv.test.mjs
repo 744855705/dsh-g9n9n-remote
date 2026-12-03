@@ -8,6 +8,7 @@ import {
   microphoneOpenFrame,
   parseCapabilities,
   parseControl,
+  REFERENCE_CONTROL_LAYOUT,
 } from '../dist/host/devices/atvv.js'
 import { AdpcmDecoder, FrameAccumulator } from '../dist/host/devices/adpcm.js'
 import { decodeWav, encodeWav } from '../dist/host/devices/wav.js'
@@ -30,9 +31,19 @@ assert.deepEqual(Array.from(microphoneCloseFrame(0x0100, 7)), [0x0d, 0x07])
 console.log('ok 3 - commands carry the negotiated version')
 
 assert.deepEqual(parseControl(Uint8Array.from([0x04, 0x03, 0x02, 0x05])), { kind: 'audio-start', sessionId: 5 })
-assert.deepEqual(parseControl(Uint8Array.from([0x00, 0x00])), { kind: 'audio-stop' })
+assert.deepEqual(parseControl(Uint8Array.from([0x00, 0x00])), { kind: 'audio-stop', sessionId: null })
 assert.equal(parseControl(Uint8Array.from([0x42])).kind, 'unknown')
 console.log('ok 4 - control frames classify by opcode')
+
+// The layout is data: a firmware that numbers its stop frames is described by
+// offsets, not by a branch in the parser.
+const numbered = { ...REFERENCE_CONTROL_LAYOUT, stopEpisodeOffset: 1 }
+assert.deepEqual(parseControl(Uint8Array.from([0x00, 0x07]), numbered), { kind: 'audio-stop', sessionId: 7 })
+assert.deepEqual(parseControl(Uint8Array.from([0x00]), numbered), { kind: 'audio-stop', sessionId: null },
+  'a frame too short for its offset carries no number rather than inventing one')
+assert.deepEqual(parseControl(Uint8Array.from([0x04, 0x03, 0x02, 0x05]), { ...REFERENCE_CONTROL_LAYOUT, startEpisodeOffset: null }),
+  { kind: 'audio-start', sessionId: null }, 'a layout without an offset reports no number')
+console.log('ok 4b - the frame layout is data, and a short frame has no number')
 
 // Decoder state must cross frames: decoding the same nibble twice in one call
 // and in two must produce the same samples.
@@ -78,4 +89,4 @@ assert.deepEqual(Array.from(read.samples), Array.from(samples))
 assert.equal(String.fromCharCode(...file.subarray(0, 4)), 'RIFF')
 console.log('ok 8 - the WAV header round-trips at the endpoints')
 
-console.log('\n8 assertions passed')
+console.log('\n9 assertions passed')

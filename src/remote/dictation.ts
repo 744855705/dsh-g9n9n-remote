@@ -12,6 +12,7 @@
 import type { InsertionSpan } from '../input/insertion.ts'
 import { runRemoteDictation } from './remote-trigger.ts'
 import { clearRecording, showRecording } from './remote-indicator.ts'
+import { createSerialQueue } from './serial-queue.ts'
 
 /** What the page must supply. */
 export interface DictationDeps {
@@ -46,62 +47,52 @@ export function createDictation(deps: DictationDeps): {
   stop: () => void
 } {
   const { t, speech, span, record, notify } = deps
-  /** Presses still to be claimed, oldest first. */
-  const queue: number[] = []
-  let running = false
   let cancel: (() => void) | null = null
   let hideBadge: (() => void) | null = null
 
   /**
-   * Claim and transcribe the oldest queued press.
-   *
-   * Re-entrant by design: the tail of one dictation calls it again, so a press
-   * that arrived while the recognizer was thinking is served next rather than
-   * forgotten.
+   * Claim and transcribe one press.
+   * @param episode - the press's number, for claiming its recording.
    */
-  const pump = (): void => {
-    if (running) return
-    const episode = queue.shift()
-    if (episode === undefined) return
-    running = true
+  const runEpisode = async (episode: number): Promise<void> => {
     const own = new AbortController()
     cancel = () => { own.abort() }
-
     // The badge is the only sign the remote is listening: its audio never reaches
     // the browser, so the official capture row cannot show it.
     hideBadge = showRecording(t('remote_recording'), 'recording')
-
-    void runRemoteDictation({
-      speech: () => ({
-        transcribe: async (request: { audioBase64: string }, signal: AbortSignal) => {
-          const result = await speech.transcribe(request, signal)
-          // The host answers with an envelope; the caller wants the value.
-          if (result !== null && typeof result === 'object' && 'ok' in result) {
-            if ((result as { ok: boolean }).ok !== true) throw new Error('speech refused')
-            return (result as unknown as { value: { text: string } }).value
-          }
-          return result as { text: string }
+    try {
+      await runRemoteDictation({
+        speech: () => ({
+          transcribe: async (request: { audioBase64: string }, signal: AbortSignal) => {
+            const result = await speech.transcribe(request, signal)
+            // The host answers with an envelope; the caller wants the value.
+            if (result !== null && typeof result === 'object' && 'ok' in result) {
+              if ((result as { ok: boolean }).ok !== true) throw new Error('speech refused')
+              return (result as unknown as { value: { text: string } }).value
+            }
+            return result as { text: string }
+          },
+        }),
+        span,
+        // Recording is over the moment the audio is handed over. Swapping the
+        // badge here is what keeps "listening" from outliving the recording when
+        // the recognizer is slow or never answers.
+        onRecorded: () => {
+          hideBadge?.()
+          hideBadge = showRecording(t('remote_transcribing'), 'transcribing')
         },
-      }),
-      span,
-      // Recording is over the moment the audio is handed over. Swapping the badge
-      // here is what keeps "listening" from outliving the recording when the
-      // recognizer is slow or never answers.
-      onRecorded: () => {
-        hideBadge?.()
-        hideBadge = showRecording(t('remote_transcribing'), 'transcribing')
-      },
-      notify: (level, key) => { record(level, key); notify(level, key) },
-      say: key => t(key),
-      abort: () => { own.abort() },
-    }, own.signal, episode).finally(() => {
-      running = false
+        notify: (level, key) => { record(level, key); notify(level, key) },
+        say: key => t(key),
+        abort: () => { own.abort() },
+      }, own.signal, episode)
+    } finally {
       cancel = null
       hideBadge?.()
       hideBadge = null
-      pump()
-    })
+    }
   }
+
+  const queue = createSerialQueue<number>(runEpisode)
 
   return {
     /**
@@ -114,7 +105,6 @@ export function createDictation(deps: DictationDeps): {
      */
     start: (episode = 0) => {
       queue.push(episode)
-      pump()
     },
     /**
      * Abandon every pending press and take the badge down.
@@ -123,7 +113,7 @@ export function createDictation(deps: DictationDeps): {
      * leave a badge claiming the remote is listening to nothing.
      */
     stop: () => {
-      queue.length = 0
+      queue.stop()
       cancel?.()
       clearRecording()
     },

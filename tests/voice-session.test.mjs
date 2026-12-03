@@ -1,21 +1,14 @@
 /**
- * How the remote's voice key becomes one capture.
+ * The link layer: connecting, capability exchange, ending, retrying.
  *
- * The transport is stubbed so the rules can be tested without a device: they are
- * about which frame ends an episode and what counts as audio, not bytes. Every
- * fact about the firmware here was measured on a real remote — a press is
- * announced with an increasing session id, audio follows one frame at a time,
- * and the release's stop frame arrives about a second after the last audio frame
- * and carries no session id at all.
- *
- * The previous implementation ended an episode on 300 ms of silence, which cut
- * sentences in half and made the stop frame unreachable. These tests pin the
- * replacement: nothing but the stop frame, the next press, or the link ending may
- * end an episode, and a late stop frame may never end the press that is being
- * spoken now.
+ * What the frames mean is tested in tests/voice-episodes.test.mjs, on the state
+ * machine directly and without waiting. This file keeps the part that only a
+ * session can show: whether a transport is opened and replaced, whether the
+ * capability reply is asked for again when it never came, and whether the debt
+ * deadline is actually armed.
  */
 import assert from 'node:assert/strict'
-import { VoiceSession } from '../host/core/voice-session.ts'
+import { VoiceSession } from '../dist/host/core/voice-session.js'
 
 const CAPS = Uint8Array.from([0x0b, 0x01, 0x00, 0x02, 0x03, 0x00, 0xf7, 0x01, 0x00])
 /** A press announcement; the last byte is the firmware's session id. */
@@ -69,24 +62,20 @@ function harness({ writable = true, closeThrows = false } = {}) {
 }
 
 /**
- * Run a block with one timeout compressed.
+ * Run a block with one timer family compressed.
  *
- * The debt window is two minutes by design, and a test that waited it out would
- * be useless. Only that exact delay is remapped, so every other timer — the
- * reconnect, the idle watchdog, the sleeps in this file — keeps its meaning.
- * @param delay - the timeout to compress.
- * @param to - how long it should take instead.
- * @param run - what to run while it is compressed.
+ * The debt window is two minutes by design; a test that waited it out would be
+ * useless. Only delays between 100 s and 300 s are remapped — the reconnect is
+ * 2 s and the idle watchdog 600 s, so neither can be caught by accident.
+ * @param run - what to run while compressed.
  */
-async function withCompressedTimeout(delay, to, run) {
+async function withCompressedDebt(run) {
   const real = globalThis.setTimeout
-  globalThis.setTimeout = (fn, ms, ...rest) => real(fn, ms === delay ? to : ms, ...rest)
+  globalThis.setTimeout = (fn, ms, ...rest) => real(fn, ms !== undefined && ms >= 100_000 && ms <= 300_000 ? 30 : ms, ...rest)
   try { return await run() } finally { globalThis.setTimeout = real }
 }
 
-// 1. Only the stop frame ends an episode. Audio arriving is not a clock, and
-//    the absence of audio is not a decision: the old 300 ms timer ended this
-//    press long before the release, which is the cut the user reported.
+// 1. A press that arrives over the link reaches the page as one capture.
 {
   const { session, seen, send } = harness()
   await sleep(10)
@@ -94,159 +83,107 @@ async function withCompressedTimeout(delay, to, run) {
   send(START(0x11))
   send(AUDIO)
   send(AUDIO)
-  await sleep(1200)
-  assert.deepEqual(seen.starts, [1], 'the press opens exactly one episode')
-  assert.equal(seen.captures.length, 0, 'no amount of quiet ends it while the key is held')
-  assert.equal(seen.empties.length, 0, 'and it is not written off as a tap either')
   send(STOP)
-  assert.equal(seen.captures.length, 1, 'the stop frame ends it')
-  assert.equal(seen.captures[0].reason, 'remote', 'and names the release as the cause')
-  assert.equal(seen.captures[0].id, 1, 'the capture carries its press')
-  assert.ok(seen.captures[0].seconds > 0, 'with audio in it')
+  assert.deepEqual(seen.starts, [1])
+  assert.equal(seen.captures.length, 1)
+  assert.equal(seen.captures[0].reason, 'remote')
   session.stop()
-  ok('a hold becomes one capture, ended only by the stop frame')
+  ok('a press that arrives over the link becomes one capture')
 }
 
-// 2. A pause in the middle of a sentence is not a stop. The user stops to think
-//    mid-dictation; the firmware keeps streaming through it, and this rules out
-//    the other half of the old behaviour — a gap-based end.
-{
-  const { session, seen, send } = harness()
-  await sleep(10)
-  send(CAPS)
-  send(START(0x11))
-  for (let i = 0; i < 10; i += 1) send(AUDIO)
-  await sleep(700)
-  for (let i = 0; i < 10; i += 1) send(AUDIO)
-  await sleep(700)
-  assert.equal(seen.captures.length, 0, 'the pause does not end the sentence')
-  send(STOP)
-  assert.equal(seen.captures.length, 1, 'one press is still one capture')
-  assert.ok(seen.captures[0].seconds > 0.3, 'and it holds the audio from both sides of the pause')
-  session.stop()
-  ok('a pause in the middle of a sentence does not split it')
-}
-
-// 3. The late stop frame. The firmware reports a release about a second after
-//    the audio stops, so a user who presses again quickly is mid-sentence when
-//    the previous press's stop arrives. It used to end that sentence; it must
-//    now pay the debt of the press it actually belongs to.
-{
-  const { session, seen, send } = harness()
-  await sleep(10)
-  send(CAPS)
-  send(START(0x11))
-  for (let i = 0; i < 20; i += 1) send(AUDIO)
-  // The first press is released, and the next one starts before its stop frame.
-  send(START(0x12))
-  for (let i = 0; i < 30; i += 1) send(AUDIO)
-  assert.equal(seen.captures.length, 1, 'the first press is handed over when the next one begins')
-  assert.equal(seen.captures[0].reason, 'superseded', 'because a press, not a release, ended it')
-  assert.equal(seen.captures[1], undefined, 'and the second press is still open')
-  // The previous release's stop frame lands in the middle of the new sentence.
-  send(STOP)
-  assert.equal(seen.captures.length, 1, 'the late stop frame ends nothing')
-  // The second press is released, and its own stop frame ends it.
-  send(STOP)
-  assert.equal(seen.captures.length, 2, 'the second stop frame ends the second press')
-  assert.equal(seen.captures[1].reason, 'remote', 'and names the release as the cause')
-  assert.ok(seen.captures[1].seconds > seen.captures[0].seconds, 'both recordings are whole, not halves of one')
-  session.stop()
-  ok('a late stop frame cannot cut the press that is being spoken now')
-}
-
-// 4. A tap: press and release with no audio at all. The press still gets an
-//    answer, and it names the press so a request that arrives late can match it.
-{
-  const { session, seen, send } = harness()
-  await sleep(10)
-  send(CAPS)
-  send(START(0x11))
-  send(STOP)
-  assert.deepEqual(seen.starts, [1], 'the press still announces itself')
-  assert.equal(seen.captures.length, 0, 'nothing is handed over')
-  assert.deepEqual(seen.empties, [1], 'the page is told the press carried no audio')
-  session.stop()
-  ok('a tap produces an empty notice, never an empty recording')
-}
-
-// 5. The link going away is the only other ending, and what was received is
-//    real: it is handed over rather than dropped with the connection.
+// 2. A link that ends hands over what arrived, and is reported down.
 {
   const { session, seen, send, endLink } = harness()
   await sleep(10)
   send(CAPS)
   send(START(0x11))
-  for (let i = 0; i < 10; i += 1) send(AUDIO)
+  send(AUDIO)
   endLink()
   await sleep(20)
-  assert.equal(seen.captures.length, 1, 'the link ending hands over what arrived')
-  assert.equal(seen.captures[0].reason, 'ended', 'and says the tail may be missing')
-  assert.ok(seen.links.includes(false), 'and the link is reported down')
+  assert.equal(seen.captures.length, 1, 'the link ending is the only stop this press gets')
+  assert.equal(seen.captures[0].reason, 'ended')
+  assert.ok(seen.links.includes(true), 'the link was reported up')
+  assert.equal(seen.links.at(-1), false, 'and is reported down')
   session.stop()
-  ok('a link that ends hands over the audio it was holding')
+  ok('a link that ends hands over its audio and is reported down')
 }
 
-// 6. A stop frame that never arrives at all. Counting the presses whose frame is
-//    owed is what stops a late frame cutting the next press, but a frame the link
-//    really lost must not swallow the next real release for ever. Two minutes is
-//    the write-off window; the firmware's own input window is one minute.
+// 3. The link state is reported both ways.
 {
-  await withCompressedTimeout(120_000, 40, async () => {
-    const { session, seen, send } = harness()
-    await sleep(10)
-    send(CAPS)
-    send(START(0x11))
-    for (let i = 0; i < 10; i += 1) send(AUDIO)
-    // The next press proves the first one is over; its stop frame never comes.
-    send(START(0x12))
-    for (let i = 0; i < 10; i += 1) send(AUDIO)
-    assert.equal(seen.captures.length, 1, 'the press that lost its stop frame is still handed over')
-    await sleep(80)
-    send(STOP)
-    assert.equal(seen.captures.length, 2, 'once the debt is written off, a real stop closes its press again')
-    assert.equal(seen.captures[1].reason, 'remote', 'and is not treated as a repayment')
-    session.stop()
-  })
-  ok('a lost stop frame is written off, so the next real one still closes a press')
-}
-
-// 7. The Bluetooth stack is known to deliver a notification twice, and a repeated
-//    press announcement would otherwise end the sentence mid-word and start a
-//    fragment. The firmware numbers its presses, so the repeat is recognisable.
-{
-  const { session, seen, send } = harness()
+  const { session, seen } = harness()
   await sleep(10)
-  send(CAPS)
-  send(START(0x11))
-  send(AUDIO)
-  send(START(0x11))
-  send(AUDIO)
-  send(STOP)
-  assert.deepEqual(seen.starts, [1], 'a repeated announcement is not a second press')
-  assert.equal(seen.captures.length, 1, 'and does not split the sentence')
-  assert.ok(seen.captures[0].seconds > 0, 'the audio is all there')
+  assert.deepEqual(seen.links, [true], 'the link is reported up')
   session.stop()
-  ok('a repeated press announcement does not split the sentence')
+  assert.equal(seen.links.at(-1), false, 'and reported down on stop')
+  ok('the link state is reported both ways')
 }
 
-// 8. Nothing is decodable before the capability reply, so audio that arrives
-//    first must not become a capture of noise.
+// 4. A link that ends is replaced without restarting the host.
 {
-  const { session, seen, send } = harness()
+  const { session, seen, endLink } = harness()
   await sleep(10)
-  send(AUDIO)
-  send(AUDIO)
-  await sleep(10)
-  assert.equal(seen.captures.length, 0, 'audio without a negotiated frame size is dropped')
+  assert.equal(seen.opens, 1)
+  endLink()
+  // RETRY_MS is 2 s; give the retry room to fire.
+  await sleep(2300)
+  assert.ok(seen.opens >= 2, 'a new transport is opened')
   session.stop()
-  ok('audio before the capability reply is ignored')
+  ok('a link that ends is replaced without restarting the host')
 }
 
-// 9. The capability reply is sent once per connection and can be lost. With no
-//    frame size every audio frame is dropped, so the page shows a microphone that
-//    can never produce anything — the 'it flashed and went away' symptom. The
-//    request has to be asked for again at the press.
+// 5. Stopping must not leave a retry armed.
+{
+  const { session, seen, endLink } = harness()
+  await sleep(10)
+  endLink()
+  session.stop()
+  const afterStop = seen.opens
+  await sleep(2300)
+  assert.equal(seen.opens, afterStop, 'no attempt is made after stop()')
+  ok('stopping the session cancels the pending retry')
+}
+
+// 6. A transport that refuses the capability request is not a live link.
+{
+  const { session, seen } = harness({ writable: false })
+  await sleep(10)
+  assert.equal(seen.writes, 1)
+  assert.deepEqual(seen.links, [false], 'a refused write is never reported as a live link')
+  assert.equal(seen.closes, 1, 'the link that cannot be written to is closed')
+  session.stop()
+  ok('a refused capability write is not reported as a connected link')
+}
+
+// 7. Refusing the write must schedule the next attempt.
+{
+  const { session, seen } = harness({ writable: false })
+  await sleep(2300)
+  assert.ok(seen.opens >= 2, 'a refused write is retried after RETRY_MS')
+  assert.ok(!seen.links.includes(true), 'and the link is never claimed to be up')
+  session.stop()
+  ok('a refused write reconnects instead of waiting for the watchdog')
+}
+
+// 8. A working link still reports up.
+{
+  const { session, seen } = harness()
+  await sleep(10)
+  assert.deepEqual(seen.links, [true])
+  session.stop()
+  ok('an accepted capability write reports the link up')
+}
+
+// 9. Closing a refused transport may itself fail; the retry must survive it.
+{
+  const { session, seen } = harness({ writable: false, closeThrows: true })
+  await sleep(2300)
+  assert.ok(seen.opens >= 2, 'the retry survives a close() that throws')
+  session.stop()
+  ok('a close() that throws does not stop the reconnect')
+}
+
+// 10. A press before the capability reply asks for it again. Without that, every
+//     audio frame is dropped and the page shows a microphone that records nothing.
 {
   const { session, seen, send } = harness()
   await sleep(10)
@@ -261,110 +198,25 @@ async function withCompressedTimeout(delay, to, run) {
   ok('a press before the capability reply asks for it again')
 }
 
-// 10. The link state is reported both ways, which is what the page shows.
+// 11. The debt deadline is armed by the session and actually fires. If it never
+//     did, one lost stop frame would swallow every later release until a restart.
 {
-  const { session, seen } = harness()
-  await sleep(10)
-  assert.deepEqual(seen.links, [true], 'the link is reported up')
-  session.stop()
-  assert.equal(seen.links.at(-1), false, 'and reported down on stop')
-  ok('the link state is reported both ways')
-}
-
-// 11. A link that ends must be replaced. The remote sleeps and takes the
-//     microphone with it; a session that could not hear that kept believing it
-//     was connected, and the microphone stayed dead until the host restarted.
-{
-  const { session, seen, endLink } = harness()
-  await sleep(10)
-  assert.equal(seen.opens, 1, 'the first attempt opens one transport')
-  assert.deepEqual(seen.links, [true], 'and reports the link up')
-  endLink()
-  // RETRY_MS is 2s; give the retry room to fire.
-  await sleep(2300)
-  assert.ok(seen.opens >= 2, 'the session opens a new transport after the link ends')
-  assert.ok(seen.links.includes(false), 'and reports the link down first')
-  session.stop()
-  ok('a link that ends is replaced without restarting the host')
-}
-
-// 12. Stopping the session must not leave a retry armed: a plugin that unloaded
-//     should not keep opening transports in the background.
-{
-  const { session, seen, endLink } = harness()
-  await sleep(10)
-  endLink()
-  session.stop()
-  const afterStop = seen.opens
-  await sleep(2300)
-  assert.equal(seen.opens, afterStop, 'no attempt is made after stop()')
-  ok('stopping the session cancels the pending retry')
-}
-
-// 13. A transport that refuses the capability request is not a live link. The
-//     write used to be fire-and-forget and the link was announced up anyway: the
-//     remote never got the request, the reply that carries the frame size never
-//     came, and every audio frame was then dropped.
-{
-  const { session, seen } = harness({ writable: false })
-  await sleep(10)
-  assert.equal(seen.opens, 1, 'the attempt opened one transport')
-  assert.equal(seen.writes, 1, 'and sent the capability request once')
-  assert.deepEqual(seen.links, [false], 'a refused write is never reported as a live link')
-  assert.equal(seen.closes, 1, 'the link that cannot be written to is closed')
-  session.stop()
-  ok('a refused capability write is not reported as a connected link')
-}
-
-// 14. Refusing the write must schedule the next attempt, not merely go quiet.
-{
-  const { session, seen } = harness({ writable: false })
-  await sleep(2300)
-  assert.ok(seen.opens >= 2, 'a refused write is retried after RETRY_MS')
-  assert.ok(!seen.links.includes(true), 'and the link is never claimed to be up')
-  session.stop()
-  ok('a refused write reconnects instead of waiting for the watchdog')
-}
-
-// 15. A working link still reports up, so the refusal path cannot have swallowed
-//     the ordinary one.
-{
-  const { session, seen } = harness()
-  await sleep(10)
-  assert.deepEqual(seen.links, [true], 'an accepted write reports the link up')
-  session.stop()
-  ok('an accepted capability write still reports the link up')
-}
-
-// 16. Closing a refused transport may itself fail; that must not take the retry
-//     down with it, or one bad transport ends the microphone for good.
-{
-  const { session, seen } = harness({ writable: false, closeThrows: true })
-  await sleep(2300)
-  assert.ok(seen.opens >= 2, 'the retry survives a close() that throws')
-  session.stop()
-  ok('a close() that throws does not stop the reconnect')
-}
-
-// 17. Audio that arrives before its own announcement: the firmware always
-//     announces first, but if a frame ever arrives early the episode it opens
-//     must be adopted by the announcement rather than split off. The first word
-//     of an utterance is exactly what that fallback exists to keep.
-{
-  const { session, seen, send } = harness()
-  await sleep(10)
-  send(CAPS)
-  send(AUDIO)
-  send(AUDIO)
-  send(START(0x11))
-  send(AUDIO)
-  send(AUDIO)
-  send(STOP)
-  assert.deepEqual(seen.starts, [1], 'the announcement adopts the episode the audio opened')
-  assert.equal(seen.captures.length, 1, 'one capture, not a fragment and a sentence')
-  assert.ok(seen.captures[0].seconds > 0.05, 'and the early audio is in it')
-  session.stop()
-  ok('audio that arrived before its announcement is adopted, not split off')
+  await withCompressedDebt(async () => {
+    const { session, seen, send } = harness()
+    await sleep(10)
+    send(CAPS)
+    send(START(0x11))
+    send(AUDIO)
+    send(START(0x12))
+    send(AUDIO)
+    assert.equal(seen.captures.length, 1, 'the first press is handed over')
+    await sleep(80)
+    send(STOP)
+    assert.equal(seen.captures.length, 2, 'the debt was written off, so the stop closes its press')
+    assert.equal(seen.captures[1].reason, 'remote')
+    session.stop()
+  })
+  ok('the session arms the debt deadline, and it fires')
 }
 
 console.log(`\n${passed} assertions passed`)

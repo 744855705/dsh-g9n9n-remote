@@ -28,8 +28,14 @@ export function parseHostEvent(line) {
         return null;
     const record = value;
     switch (record.kind) {
-        case 'voice':
-            return { kind: 'voice' };
+        case 'voice': {
+            // A host that does not number its presses still announces them; 0 means
+            // "unpaired", which the capture route answers with whatever is ready.
+            const episode = typeof record.episode === 'number' && Number.isInteger(record.episode) && record.episode > 0
+                ? record.episode
+                : 0;
+            return { kind: 'voice', episode };
+        }
         case 'voiceEmpty':
             return { kind: 'voiceEmpty' };
         case 'key': {

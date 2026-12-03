@@ -13,6 +13,15 @@
  *
  * Reconnecting is part of the job, not an error path: the link drops when the
  * remote sleeps, and the microphone has to be there again when it wakes.
+ *
+ * ## What ends an episode
+ *
+ * Only the firmware's own audio-stop frame, or the link going away. There is
+ * deliberately no silence timer and no length cap: a dictation lasts exactly as
+ * long as the key is held, and a pause in the middle of a sentence is not a
+ * stop. Measured on this firmware: the stop frame arrives about a second after
+ * the last audio frame and carries no session id (two bytes, `00 02`), so which
+ * press it belongs to can only be counted, never read.
  */
 import { AdpcmDecoder, FrameAccumulator } from '../devices/adpcm.ts'
 import { getCapabilitiesFrame, parseCapabilities, parseControl } from '../devices/atvv.ts'
@@ -20,14 +29,19 @@ import { classifyFrame } from '../devices/frame-classifier.ts'
 import { encodeWav } from '../devices/wav.ts'
 
 /**
- * Silence after which an episode is over.
+ * How long a missing stop frame is remembered before its debt is written off.
  *
- * The firmware stops the audio itself at release and then sends its stop frame
- * about a second later. Waiting for that frame would keep every dictation open
- * for another second after the user stopped speaking, so the absence of packets
- * is what ends the episode; the frame only confirms it.
+ * Every press costs exactly one stop frame, and the frame carries no session
+ * id, so the only way to tell a late frame from a current one is to count the
+ * presses whose frame has not arrived yet. Counting has one failure mode: a
+ * frame the link really lost would swallow the next press's release, and that
+ * episode would then never end. The firmware's input window is about a minute,
+ * so no stop frame can legitimately arrive more than two minutes late; past
+ * that the debt is a lost frame, and keeping it only costs the next press.
+ *
+ * This is not a recording limit. Recording itself has none.
  */
-const SILENCE_MS = 300
+const OWED_CLEANUP_MS = 120_000
 
 /** Wait between reconnect attempts. */
 const RETRY_MS = 2_000
@@ -45,31 +59,31 @@ const RETRY_MS = 2_000
  */
 const IDLE_WATCHDOG_MS = 10 * 60_000
 
-/**
- * Longest episode this plugin will hold open.
- *
- * The firmware stops streaming on its own after about a minute without ever
- * saying so. Nothing can extend it, so the cap only stops a lost link from
- * leaving a capture open forever.
- */
-const MAX_EPISODE_MS = 70_000
-
 /** One finished utterance. */
 export interface FinishedCapture {
+  /** The press this audio belongs to; the page claims its recording by this. */
+  readonly id: number
   readonly wav: Uint8Array
   readonly seconds: number
-  /** Why it ended; `silence` is the firmware stopping without saying so. */
-  readonly reason: 'remote' | 'silence' | 'cap'
+  /**
+   * How the episode ended.
+   *
+   * `remote` is the firmware saying the key was released. `superseded` is the
+   * next press arriving before this one's stop frame did: the audio is whole,
+   * only the announcement was late. `ended` is the link going away first, and
+   * it is the one reason that means the tail may be missing.
+   */
+  readonly reason: 'remote' | 'superseded' | 'ended'
 }
 
 /** What the session reports. */
 export interface SessionHooks {
-  /** The remote started streaming: an utterance is under way. */
-  readonly onStart: () => void
+  /** The remote started streaming; `id` identifies this press. */
+  readonly onStart: (id: number) => void
   /** An utterance ended and its audio is ready. */
   readonly onCapture: (capture: FinishedCapture) => void
-  /** An utterance ended with nothing worth transcribing. */
-  readonly onEmpty: () => void
+  /** The press with `id` ended without audio worth transcribing. */
+  readonly onEmpty: (id: number) => void
   /** The link is up, or went down. */
   readonly onLink: (connected: boolean) => void
 }
@@ -97,11 +111,17 @@ export class VoiceSession {
   private readonly hooks: SessionHooks
   private transport: { write(data: Uint8Array): boolean; close(): void } | null = null
   private stopped = false
-  private streaming = false
-  private silenceTimer: ReturnType<typeof setTimeout> | null = null
-  private capTimer: ReturnType<typeof setTimeout> | null = null
+  /** The open episode's number, or null when the remote is not streaming. */
+  private episode: number | null = null
+  /** The firmware's own number for the open episode, as its start frame said. */
+  private episodeSession = 0
+  /** Presses whose stop frame has not arrived yet. */
+  private owed = 0
+  private owedTimer: ReturnType<typeof setTimeout> | null = null
   private retryTimer: ReturnType<typeof setTimeout> | null = null
   private watchdogTimer: ReturnType<typeof setTimeout> | null = null
+  /** The last episode number handed out; it only ever grows. */
+  private nextEpisode = 0
   private decoder = new AdpcmDecoder()
   private frames = new FrameAccumulator()
   private chunks: Int16Array[] = []
@@ -130,12 +150,20 @@ export class VoiceSession {
     this.clearTimers()
     try { this.transport?.close() } catch { /* already gone */ }
     this.transport = null
+    // The owner is going away, so an episode still open has nobody left to
+    // hand its audio to; keeping it would make a later start() inherit it.
+    this.episode = null
+    this.episodeSession = 0
+    this.chunks = []
+    this.samples = 0
+    this.frames.reset()
+    this.forgetOwed()
     this.hooks.onLink(false)
   }
 
   /** @returns whether a stream is being received right now. */
   get recording(): boolean {
-    return this.streaming
+    return this.episode !== null
   }
 
   /** @returns whether the capability exchange has completed. */
@@ -166,6 +194,11 @@ export class VoiceSession {
         // Drop the transport first, so a late frame from the old link cannot be
         // decoded into the new episode.
         this.transport = null
+        // The words already received are real, and this is the only stop this
+        // episode will get: delivering it is what keeps a sleeping remote from
+        // silently discarding the sentence it was holding.
+        this.finish('ended')
+        this.forgetOwed()
         this.hooks.onLink(false)
         this.scheduleRetry()
       })
@@ -238,12 +271,10 @@ export class VoiceSession {
 
   /** Drop every pending timer; used by both stop paths. */
   private clearTimers(): void {
-    if (this.silenceTimer !== null) clearTimeout(this.silenceTimer)
-    if (this.capTimer !== null) clearTimeout(this.capTimer)
+    if (this.owedTimer !== null) clearTimeout(this.owedTimer)
     if (this.retryTimer !== null) clearTimeout(this.retryTimer)
     if (this.watchdogTimer !== null) clearTimeout(this.watchdogTimer)
-    this.silenceTimer = null
-    this.capTimer = null
+    this.owedTimer = null
     this.retryTimer = null
     this.watchdogTimer = null
   }
@@ -273,28 +304,103 @@ export class VoiceSession {
       // The firmware announces every press. It also opens its own microphone,
       // so nothing is requested here: a host MIC_OPEN on this firmware only
       // races the stream it is already sending.
-      this.begin()
+      this.onPress(event.sessionId)
       return
     }
     if (event.kind === 'audio-stop') {
-      // A release, arriving about a second after the audio actually stopped.
-      // Anything already collected is complete by now.
-      this.finish('remote')
+      this.onRelease()
       return
     }
     if (event.kind === 'sync') this.decoder.reset(event.predictor, event.stepIndex)
   }
 
-  /** Start a new episode: the firmware opened its own microphone. */
-  private begin(): void {
-    if (this.streaming) return
-    this.streaming = true
+  /**
+   * The firmware says a press began.
+   * @param sessionId - the number it gave this press.
+   */
+  private onPress(sessionId: number): void {
+    if (this.episode !== null) {
+      // Audio that arrived before its announcement opened the episode without
+      // a number. This frame is that press's own announcement, so the number
+      // is adopted rather than the first word split off into its own capture.
+      if (this.episodeSession === 0) {
+        this.episodeSession = sessionId
+        return
+      }
+      // The firmware numbers its presses, and the Bluetooth stack is known to
+      // deliver a notification twice (see the platform notes). A repeated
+      // announcement of the press already open would otherwise end the
+      // sentence mid-word, so the number is compared before splitting.
+      if (sessionId !== 0 && sessionId === this.episodeSession) return
+
+      // The previous release's stop frame has not arrived yet, and this press
+      // is the one it used to cut in half. That earlier audio is complete — the
+      // firmware stops sending at release — so hand it over now and remember
+      // that one stop frame is still owed.
+      this.finish('superseded')
+      this.owe()
+    }
+    this.openEpisode(sessionId)
+  }
+
+  /**
+   * The firmware says a press ended.
+   *
+   * The frame carries no session id, so the presses whose frame has not arrived
+   * are counted rather than read: a frame that lands while one is owed belongs
+   * to that earlier press and must not end the one being spoken now.
+   */
+  private onRelease(): void {
+    if (this.owed > 0) {
+      this.owed -= 1
+      if (this.owed === 0) this.forgetOwed()
+      return
+    }
+    this.finish('remote')
+  }
+
+  /**
+   * Open the episode one press will fill.
+   * @param sessionId - the firmware's number for this press, or 0 when unknown.
+   */
+  private openEpisode(sessionId: number): void {
+    this.nextEpisode += 1
+    this.episode = this.nextEpisode
+    this.episodeSession = sessionId
     this.chunks = []
     this.samples = 0
     this.decoder = new AdpcmDecoder()
     this.frames.reset()
-    this.capTimer = setTimeout(() => { this.finish('cap') }, MAX_EPISODE_MS)
-    this.hooks.onStart()
+    // Without the capability reply every audio frame is dropped, and the page
+    // is told a recording started that can never produce one. The reply is
+    // requested once per connection and can be lost, so it is asked for again
+    // at the press — the one moment the request is certainly relevant.
+    if (this.frameSize === null) this.askCapabilities()
+    this.hooks.onStart(this.episode)
+  }
+
+  /** Ask the firmware what it will send; a link that cannot be written ends itself. */
+  private askCapabilities(): void {
+    try { this.transport?.write(getCapabilitiesFrame()) } catch { /* the link ends itself */ }
+  }
+
+  /** Remember that one press's stop frame has not arrived. */
+  private owe(): void {
+    this.owed += 1
+    // The window is restarted by the newest missing frame: a debt is only worth
+    // keeping for as long as a frame could still be on its way.
+    if (this.owedTimer !== null) clearTimeout(this.owedTimer)
+    this.owedTimer = setTimeout(() => {
+      this.owedTimer = null
+      this.owed = 0
+    }, OWED_CLEANUP_MS)
+  }
+
+  /** Drop every owed stop frame and its window. */
+  private forgetOwed(): void {
+    this.owed = 0
+    if (this.owedTimer !== null) clearTimeout(this.owedTimer)
+    this.owedTimer = null
   }
 
   /**
@@ -304,10 +410,10 @@ export class VoiceSession {
   private onAudio(data: Uint8Array): void {
     // Audio before a start frame would be a firmware oddity; adopting it
     // silently is better than dropping the first word of an utterance.
-    if (!this.streaming) this.begin()
+    if (this.episode === null) this.openEpisode(0)
     if (this.frameSize === null) return
-    if (this.silenceTimer !== null) clearTimeout(this.silenceTimer)
-    this.silenceTimer = setTimeout(() => { this.finish('silence') }, SILENCE_MS)
+    // No timer is touched here: audio arriving is not evidence of anything
+    // except that the key is still held.
     for (const frame of this.frames.append(data, this.frameSize)) {
       const pcm = this.decoder.decode(frame)
       this.chunks.push(pcm)
@@ -319,13 +425,11 @@ export class VoiceSession {
    * End the episode and hand over what arrived.
    * @param reason - why it ended.
    */
-  private finish(reason: 'remote' | 'silence' | 'cap'): void {
-    if (!this.streaming) return
-    this.streaming = false
-    if (this.silenceTimer !== null) clearTimeout(this.silenceTimer)
-    if (this.capTimer !== null) clearTimeout(this.capTimer)
-    this.silenceTimer = null
-    this.capTimer = null
+  private finish(reason: 'remote' | 'superseded' | 'ended'): void {
+    const id = this.episode
+    if (id === null) return
+    this.episode = null
+    this.episodeSession = 0
     const count = this.samples
     const merged = new Int16Array(count)
     let at = 0
@@ -335,8 +439,9 @@ export class VoiceSession {
     this.frames.reset()
     // A tap produces no samples at all; handing the page an empty recording
     // would transcribe to nothing and look like a failure.
-    if (count === 0) { this.hooks.onEmpty(); return }
+    if (count === 0) { this.hooks.onEmpty(id); return }
     this.hooks.onCapture({
+      id,
       wav: encodeWav(merged, this.sampleRate),
       seconds: count / this.sampleRate,
       reason,

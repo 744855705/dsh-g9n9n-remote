@@ -10,8 +10,15 @@
 
 /** What the host tells the page. */
 export type HostEvent =
-  /** The remote opened its microphone: an utterance is starting. */
-  | { readonly kind: 'voice' }
+  /**
+   * The remote opened its microphone: an utterance is starting.
+   *
+   * `episode` is the press's number, assigned by the host in order. The page
+   * sends it back when it claims the recording, because a finished capture can
+   * still be in hand from an earlier press and must never be transcribed as the
+   * sentence being spoken now.
+   */
+  | { readonly kind: 'voice'; readonly episode: number }
   /** The remote stopped without producing any audio: a tap rather than a hold. */
   | { readonly kind: 'voiceEmpty' }
   /** A key was pressed or released; `down` is what acts. */
@@ -62,8 +69,14 @@ export function parseHostEvent(line: string): HostEvent | null {
   if (value === null || typeof value !== 'object') return null
   const record = value as Record<string, unknown>
   switch (record.kind) {
-    case 'voice':
-      return { kind: 'voice' }
+    case 'voice': {
+      // A host that does not number its presses still announces them; 0 means
+      // "unpaired", which the capture route answers with whatever is ready.
+      const episode = typeof record.episode === 'number' && Number.isInteger(record.episode) && record.episode > 0
+        ? record.episode
+        : 0
+      return { kind: 'voice', episode }
+    }
     case 'voiceEmpty':
       return { kind: 'voiceEmpty' }
     case 'key': {

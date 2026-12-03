@@ -38,8 +38,19 @@ const CAPTURE_ROUTE = '/g9n9n-remote/capture'
 /** Server-sent stream of what the remote did. */
 const EVENTS_ROUTE = '/g9n9n-remote/events'
 
-/** How long a page waits for one press to turn into an utterance. */
-const CAPTURE_WAIT_MS = 10_000
+/**
+ * How long a page waits for one press to turn into an utterance.
+ *
+ * The request is made when the press starts, so this covers the whole hold:
+ * the firmware stops streaming at release, and the stop frame that ends the
+ * episode arrives about a second after that. It used to be ten seconds, which
+ * was long enough only because a silence timer cut every episode short; with a
+ * recording that lasts as long as the key is held, a ten-second window would
+ * abandon a press that was still being spoken and leave its audio to be taken
+ * by the next one. The listener's own text window is about a minute, and the
+ * page gives up a dictation at ninety.
+ */
+const CAPTURE_WAIT_MS = 90_000
 
 /** Wait before reopening a key device that went away. */
 const KEY_RETRY_MS = 3_000
@@ -59,6 +70,24 @@ const DEVICES_ROUTE = '/g9n9n-remote/devices'
  * file byte for byte.
  */
 const PROFILE_ROUTE = '/g9n9n-remote/bluetooth-logging.mobileconfig'
+
+/**
+ * The press a capture request names.
+ *
+ * The page sends back the number the host gave the press, so audio that
+ * finished after its request was abandoned is never mistaken for the sentence
+ * spoken now. A request without the number returns whatever is ready, which is
+ * what a hand-made probe can still do.
+ * @param url - the request's target, as Node reports it.
+ * @returns the press number, or 0 for "whichever is next".
+ */
+function episodeOf(url) {
+  if (typeof url !== 'string') return 0
+  const at = url.indexOf('?')
+  if (at < 0) return 0
+  const number = Number(new URLSearchParams(url.slice(at + 1)).get('episode'))
+  return Number.isInteger(number) && number > 0 ? number : 0
+}
 
 /**
  * Keep the key transport open, publishing an edge for every report.
@@ -248,9 +277,10 @@ export function apply(ctx) {
       session = new VoiceSession(
         (handlers) => backend.openVoice(address, handlers),
         {
-          onStart: () => { hub.publish({ kind: 'voice' }) },
+          onStart: (episode) => { hub.publish({ kind: 'voice', episode }) },
           onCapture: (capture) => {
             ready.put({
+              id: capture.id,
               audioBase64: Buffer.from(capture.wav).toString('base64'),
               seconds: capture.seconds,
               reason: capture.reason,
@@ -260,8 +290,8 @@ export function apply(ctx) {
           // page already waiting for it. Without this the request sat on its
           // deadline, and because a waiting request counts as "the microphone is
           // taken", every later press was refused until it expired.
-          onEmpty: () => {
-            ready.abandon()
+          onEmpty: (episode) => {
+            ready.abandon(episode)
             hub.publish({ kind: 'voiceEmpty' })
           },
           onLink: (connected) => { hub.publish({ kind: 'status', connected }) },
@@ -310,12 +340,12 @@ export function apply(ctx) {
       // The listener owns the microphone and finishes an utterance on its own,
       // so this claims the result rather than starting anything.
       //
-      // The wait is short on purpose. It covers one press: the firmware announces
-      // the episode when the key goes down, and the page is already asking by
-      // then. Anything longer only holds the microphone for a recording that is
-      // not going to arrive — the previous ninety seconds meant one missed press
-      // cost eleven more.
-      const outcome = await ready.wait(CAPTURE_WAIT_MS)
+      // The wait is the length of one press, because that is what it covers: the
+      // page asks when the key goes down, and the episode ends at the release.
+      // A request names the press it wants, so a stale or abandoned one can only
+      // ever consume its own recording — it cannot take the next press's, which
+      // is why the window can be generous without one missed press costing more.
+      const outcome = await ready.wait(CAPTURE_WAIT_MS, episodeOf(req.url))
       const result = outcome.kind === 'capture'
         ? {
           ok: true,

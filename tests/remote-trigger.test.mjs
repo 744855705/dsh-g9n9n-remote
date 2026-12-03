@@ -68,17 +68,26 @@ console.log('ok 1 - a clean dictation inserts without a notice')
 
 // A silent press is the common case and must not look like an error.
 const silent = page('   ')
-await withReply({ ok: true, audioBase64: 'AA', seconds: 1, reason: 'silence' }, () =>
+await withReply({ ok: true, audioBase64: 'AA', seconds: 1, reason: 'remote' }, () =>
   runRemoteDictation(silent.hooks, signal))
 assert.deepEqual(silent.notices, [['info', 'remote_mic_empty']])
 console.log('ok 2 - an empty transcript is reported as info, not an error')
 
-// A stream that ended without the remote saying so leaves the words but warns.
+// A stream whose link ended mid-sentence keeps the words but warns that the
+// tail may be gone.
 const cut = page('hello')
-await withReply({ ok: true, audioBase64: 'AA', seconds: 61, reason: 'silence' }, () =>
+await withReply({ ok: true, audioBase64: 'AA', seconds: 61, reason: 'ended' }, () =>
   runRemoteDictation(cut.hooks, signal))
-assert.deepEqual(cut.notices, [['info', 'remote_stopped_silently']])
-console.log('ok 3 - a silent stop is surfaced after the text lands')
+assert.deepEqual(cut.notices, [['info', 'remote_link_lost']])
+console.log('ok 3 - a link that ended is surfaced after the text lands')
+
+// A press whose stop frame arrived late was still recorded whole. Warning about
+// a missing tail there would teach the user to distrust a working dictation.
+const delayed = page('hello')
+await withReply({ ok: true, audioBase64: 'AA', seconds: 2, reason: 'superseded' }, () =>
+  runRemoteDictation(delayed.hooks, signal))
+assert.deepEqual(delayed.notices, [], 'a late stop frame is not a warning')
+console.log('ok 3b - a press that merely waited for its stop frame is not warned about')
 
 // A transport failure is an error, and no text is invented.
 const down = page()

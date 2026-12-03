@@ -26,19 +26,32 @@ export type RemoteCaptureFailure = 'busy' | 'unavailable' | 'timeout' | 'empty'
 export interface RemoteCapture {
   readonly audioBase64: string
   readonly seconds: number
-  /** Why the stream ended; `silence` means the firmware stopped without saying so. */
+  /**
+   * Why the stream ended: `remote` is the firmware reporting the release,
+   * `superseded` is the next press arriving first (the audio is still whole),
+   * and `ended` means the link went away, so the tail may be missing.
+   */
   readonly reason: string
 }
 
 /**
- * Ask the host to arm the remote and wait for one utterance.
+ * Ask the host for one press's recording.
+ *
+ * The request names the press: the host may still be holding a recording from
+ * an earlier one, and an unnamed request would be given that instead of the
+ * sentence just spoken. A press of 0 asks for whichever finishes next.
  * @param signal - cancellation from the caller.
+ * @param episode - the press being claimed, as the host numbered it.
  * @returns the recording, or why there is none.
  */
-export async function captureFromRemote(signal: AbortSignal): Promise<RemoteCapture | RemoteCaptureFailure> {
+export async function captureFromRemote(
+  signal: AbortSignal,
+  episode = 0,
+): Promise<RemoteCapture | RemoteCaptureFailure> {
+  const url = episode > 0 ? `${CAPTURE_URL}?episode=${episode}` : CAPTURE_URL
   let response: Response
   try {
-    response = await fetch(CAPTURE_URL, { method: 'POST', signal })
+    response = await fetch(url, { method: 'POST', signal })
   } catch (error) {
     // A page generating its own local request is not subject to the web fence,
     // so a thrown fetch means the host route is not mounted at all.

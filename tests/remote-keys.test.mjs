@@ -4,8 +4,16 @@
 import assert from 'node:assert/strict'
 import { parseEvent } from '../src/remote/remote-keys.ts'
 
-assert.deepEqual(parseEvent('{"kind":"voice"}'), { kind: 'voice' })
+assert.deepEqual(parseEvent('{"kind":"voice"}'), { kind: 'voice', episode: 0 },
+  'an unnumbered announcement still parses, as the unpaired press')
 console.log('ok 1 - a voice key event parses')
+
+// The number is what lets the page claim the press's own recording; a host that
+// does not send one leaves it unpaired rather than inventing a press.
+assert.deepEqual(parseEvent('{"kind":"voice","episode":7}'), { kind: 'voice', episode: 7 })
+assert.deepEqual(parseEvent('{"kind":"voice","episode":"seven"}'), { kind: 'voice', episode: 0 },
+  'a number that is not one is not guessed at')
+console.log('ok 1b - the press number travels with the announcement')
 
 assert.deepEqual(parseEvent('{"kind":"key","key":"ok","edge":"down"}'),
   { kind: 'key', key: 'ok', edge: 'down' })

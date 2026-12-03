@@ -59,9 +59,14 @@ export interface RemoteDictationHooks {
  * Run one remote dictation and insert what it produced.
  * @param hooks - the page face above.
  * @param signal - cancellation from the page.
+ * @param episode - the press this dictation belongs to, as the host numbered it.
  * @returns after the transcript was inserted or the failure was reported.
  */
-export async function runRemoteDictation(hooks: RemoteDictationHooks, signal: AbortSignal): Promise<void> {
+export async function runRemoteDictation(
+  hooks: RemoteDictationHooks,
+  signal: AbortSignal,
+  episode = 0,
+): Promise<void> {
   // Capture the target before recording: by the end the caret may have moved,
   // and a transcript belongs where the key was pressed.
   const span = hooks.span()
@@ -71,7 +76,7 @@ export async function runRemoteDictation(hooks: RemoteDictationHooks, signal: Ab
     const guard = setTimeout(() => { hooks.abort() }, DICTATION_TIMEOUT_MS)
     let result: Awaited<ReturnType<typeof dictateFromRemote>>
     try {
-      result = await dictateFromRemote(hooks.speech(), signal, { onRecorded: hooks.onRecorded })
+      result = await dictateFromRemote(hooks.speech(), signal, { onRecorded: hooks.onRecorded }, episode)
     } finally {
       clearTimeout(guard)
     }
@@ -94,9 +99,9 @@ export async function runRemoteDictation(hooks: RemoteDictationHooks, signal: Ab
       hooks.notify('error', hooks.say('remote_insert_failed'))
       return
     }
-    // A stream that ended without the remote saying so is worth stating: the
-    // words before it are real, but the user should know the tail may be gone.
-    if (result.stopReason === 'silence') hooks.notify('info', hooks.say('remote_stopped_silently'))
+    // A stream whose link ended mid-sentence is worth stating: the words
+    // already received are real, but the tail may be gone.
+    if (result.stopReason === 'ended') hooks.notify('info', hooks.say('remote_link_lost'))
     note({ remoteDictation: { inserted: result.text.length, seconds: result.seconds, stop: result.stopReason } })
   } catch (error) {
     report('remote-dictation', error)

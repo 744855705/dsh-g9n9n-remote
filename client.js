@@ -15,14 +15,14 @@ let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-
 var _g9n9n_remote_build_default = {
 	"official": "0.2.3-alpha.3",
 	"officialHash": "5003e07f8ca6cdc92cb1647f0841173a7f491fb110071cf26a5e3bbfadca0884",
-	"builtAt": "2026-12-03T16:31:54.408Z",
+	"builtAt": "2026-12-03T17:42:32.996Z",
 	"engines": null,
 	"plugin": "0.2.3-alpha.3.0.2",
 	"basis": {
 		"version": "0.2.3-alpha.3",
 		"commit": "841f76d"
 	},
-	"srcHash": "45b20f11b653531b"
+	"srcHash": "d5a348430916e1d6"
 };
 //#endregion
 //#region src/input/controls.ts
@@ -1191,37 +1191,37 @@ function voiceGuidance(catalog, connected) {
 //#endregion
 //#region \0g9n9n-remote-css:/Users/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
 var VoiceInput_module_default = {
-	"preferences": "DIPF5q_preferences",
-	"deviceSelectMeter": "DIPF5q_deviceSelectMeter",
-	"captureRow": "DIPF5q_captureRow",
-	"billing": "DIPF5q_billing",
-	"roundButton": "DIPF5q_roundButton",
-	"link": "DIPF5q_link",
+	"preparationActions": "DIPF5q_preparationActions",
+	"selectionHint": "DIPF5q_selectionHint",
+	"sourceChoice": "DIPF5q_sourceChoice",
+	"activityMessage": "DIPF5q_activityMessage",
+	"steps": "DIPF5q_steps",
+	"settingsCard": "DIPF5q_settingsCard",
 	"setupEstimate": "DIPF5q_setupEstimate",
-	"summaryTitle": "DIPF5q_summaryTitle",
-	"deviceField": "DIPF5q_deviceField",
-	"deviceError": "DIPF5q_deviceError",
+	"triggerAnchor": "DIPF5q_triggerAnchor",
+	"link": "DIPF5q_link",
+	"preferences": "DIPF5q_preferences",
+	"progress": "DIPF5q_progress",
 	"deviceRow": "DIPF5q_deviceRow",
+	"waveform": "DIPF5q_waveform",
+	"stepBody": "DIPF5q_stepBody",
+	"deviceSelectMeter": "DIPF5q_deviceSelectMeter",
+	"roundButton": "DIPF5q_roundButton",
 	"deviceMeter": "DIPF5q_deviceMeter",
 	"metric": "DIPF5q_metric",
-	"preparationActions": "DIPF5q_preparationActions",
-	"summaryRow": "DIPF5q_summaryRow",
-	"selectionHint": "DIPF5q_selectionHint",
-	"triggerAnchor": "DIPF5q_triggerAnchor",
-	"stepProgress": "DIPF5q_stepProgress",
-	"steps": "DIPF5q_steps",
-	"sourceChoice": "DIPF5q_sourceChoice",
-	"waveform": "DIPF5q_waveform",
-	"settingsCard": "DIPF5q_settingsCard",
-	"stepBody": "DIPF5q_stepBody",
-	"preparation": "DIPF5q_preparation",
-	"activityMessage": "DIPF5q_activityMessage",
+	"inlineAction": "DIPF5q_inlineAction",
+	"captureRow": "DIPF5q_captureRow",
+	"summaryTitle": "DIPF5q_summaryTitle",
 	"preparationError": "DIPF5q_preparationError",
-	"progress": "DIPF5q_progress",
-	"inputLevel": "DIPF5q_inputLevel",
-	"downloadFailure": "DIPF5q_downloadFailure",
 	"trigger": "DIPF5q_trigger",
-	"inlineAction": "DIPF5q_inlineAction"
+	"downloadFailure": "DIPF5q_downloadFailure",
+	"stepProgress": "DIPF5q_stepProgress",
+	"deviceError": "DIPF5q_deviceError",
+	"summaryRow": "DIPF5q_summaryRow",
+	"inputLevel": "DIPF5q_inputLevel",
+	"preparation": "DIPF5q_preparation",
+	"billing": "DIPF5q_billing",
+	"deviceField": "DIPF5q_deviceField"
 };
 //#endregion
 //#region src/vendor/voice-input/Waveform.tsx
@@ -2144,7 +2144,10 @@ function parseHostEvent(line) {
 	if (value === null || typeof value !== "object") return null;
 	const record = value;
 	switch (record.kind) {
-		case "voice": return { kind: "voice" };
+		case "voice": return {
+			kind: "voice",
+			episode: typeof record.episode === "number" && Number.isInteger(record.episode) && record.episode > 0 ? record.episode : 0
+		};
 		case "voiceEmpty": return { kind: "voiceEmpty" };
 		case "key": {
 			const key = record.key;
@@ -2397,14 +2400,20 @@ function clearRecording() {
 /** Where the host serves the capture route. */
 const CAPTURE_URL = "/g9n9n-remote/capture";
 /**
-* Ask the host to arm the remote and wait for one utterance.
+* Ask the host for one press's recording.
+*
+* The request names the press: the host may still be holding a recording from
+* an earlier one, and an unnamed request would be given that instead of the
+* sentence just spoken. A press of 0 asks for whichever finishes next.
 * @param signal - cancellation from the caller.
+* @param episode - the press being claimed, as the host numbered it.
 * @returns the recording, or why there is none.
 */
-async function captureFromRemote(signal) {
+async function captureFromRemote(signal, episode = 0) {
+	const url = episode > 0 ? `${CAPTURE_URL}?episode=${episode}` : CAPTURE_URL;
 	let response;
 	try {
-		response = await fetch(CAPTURE_URL, {
+		response = await fetch(url, {
 			method: "POST",
 			signal
 		});
@@ -2453,11 +2462,12 @@ function isCapture(value) {
 * @param speech - the official speech face, or null when it is not mounted.
 * @param signal - cancellation from the caller.
 * @param hooks - lifecycle notifications; optional so tests stay simple.
+* @param episode - the press to claim, as the host numbered it.
 * @returns the transcript, or why there is none.
 */
-async function dictateFromRemote(speech, signal, hooks = { onRecorded: () => {} }) {
+async function dictateFromRemote(speech, signal, hooks = { onRecorded: () => {} }, episode = 0) {
 	if (speech === null) return "not-ready";
-	const capture = await captureFromRemote(signal);
+	const capture = await captureFromRemote(signal, episode);
 	hooks.onRecorded();
 	if (!isCapture(capture)) return capture;
 	try {
@@ -2513,9 +2523,10 @@ const DICTATION_TIMEOUT_MS = 9e4;
 * Run one remote dictation and insert what it produced.
 * @param hooks - the page face above.
 * @param signal - cancellation from the page.
+* @param episode - the press this dictation belongs to, as the host numbered it.
 * @returns after the transcript was inserted or the failure was reported.
 */
-async function runRemoteDictation(hooks, signal) {
+async function runRemoteDictation(hooks, signal, episode = 0) {
 	const span = hooks.span();
 	note({ remoteDictation: { started: true } });
 	try {
@@ -2524,7 +2535,7 @@ async function runRemoteDictation(hooks, signal) {
 		}, DICTATION_TIMEOUT_MS);
 		let result;
 		try {
-			result = await dictateFromRemote(hooks.speech(), signal, { onRecorded: hooks.onRecorded });
+			result = await dictateFromRemote(hooks.speech(), signal, { onRecorded: hooks.onRecorded }, episode);
 		} finally {
 			clearTimeout(guard);
 		}
@@ -2543,7 +2554,7 @@ async function runRemoteDictation(hooks, signal) {
 			hooks.notify("error", hooks.say("remote_insert_failed"));
 			return;
 		}
-		if (result.stopReason === "silence") hooks.notify("info", hooks.say("remote_stopped_silently"));
+		if (result.stopReason === "ended") hooks.notify("info", hooks.say("remote_link_lost"));
 		note({ remoteDictation: {
 			inserted: result.text.length,
 			seconds: result.seconds,
@@ -2557,24 +2568,32 @@ async function runRemoteDictation(hooks, signal) {
 //#endregion
 //#region src/remote/dictation.ts
 /**
-* Start listening for one utterance.
+* Start listening for presses.
 *
 * The host already has the audio by the time this is called: the remote's
 * microphone streams to it directly, so asking for it means claiming the result
 * rather than opening anything here.
 * @param deps - what the page supplies.
-* @returns how to start one, and how to abandon whatever is running.
+* @returns how to take one press, and how to abandon whatever is running.
 */
 function createDictation(deps) {
 	const { t, speech, span, record, notify } = deps;
+	/** Presses still to be claimed, oldest first. */
+	const queue = [];
 	let running = false;
 	let cancel = null;
 	let hideBadge = null;
 	/**
-	* Ask for the utterance the host just captured.
+	* Claim and transcribe the oldest queued press.
+	*
+	* Re-entrant by design: the tail of one dictation calls it again, so a press
+	* that arrived while the recognizer was thinking is served next rather than
+	* forgotten.
 	*/
-	const start = () => {
+	const pump = () => {
 		if (running) return;
+		const episode = queue.shift();
+		if (episode === void 0) return;
 		running = true;
 		const own = new AbortController();
 		cancel = () => {
@@ -2603,22 +2622,35 @@ function createDictation(deps) {
 			abort: () => {
 				own.abort();
 			}
-		}, own.signal).finally(() => {
+		}, own.signal, episode).finally(() => {
 			running = false;
 			cancel = null;
 			hideBadge?.();
 			hideBadge = null;
+			pump();
 		});
 	};
 	return {
-		start,
 		/**
-		* Abandon the current episode and take the badge down.
+		* Take one press.
+		*
+		* Called for every press the host announces, including one that arrives
+		* while the previous transcript is still running: the recording is already
+		* being made, so dropping the press here would lose it.
+		* @param episode - the press's number, for claiming its recording.
+		*/
+		start: (episode = 0) => {
+			queue.push(episode);
+			pump();
+		},
+		/**
+		* Abandon every pending press and take the badge down.
 		*
 		* Called when the plugin unloads: a recording that outlived its owner would
 		* leave a badge claiming the remote is listening to nothing.
 		*/
 		stop: () => {
+			queue.length = 0;
 			cancel?.();
 			clearRecording();
 		}
@@ -4831,7 +4863,7 @@ const SETTINGS_TEXT = {
 		"remote_mic_unavailable": "无法连接遥控器麦克风，请确认设备已连接。",
 		"remote_mic_timeout": "没有收到声音。",
 		"remote_mic_empty": "没有识别到语音。",
-		"remote_stopped_silently": "遥控器在约 60 秒处停止发送音频（该批次固件限制），请补上后面的内容。",
+		"remote_link_lost": "遥控器连接中断，末尾的话可能缺失。",
 		"remote_insert_failed": "已经识别，但没有可写入的输入框。",
 		"remote_dictation_failed": "遥控器语音输入失败。",
 		"remote_recording": "遥控器录音中…",
@@ -4929,7 +4961,7 @@ const SETTINGS_TEXT = {
 		"remote_mic_unavailable": "Cannot reach the remote microphone; check that the device is connected.",
 		"remote_mic_timeout": "No audio arrived.",
 		"remote_mic_empty": "No speech was recognised.",
-		"remote_stopped_silently": "The remote stopped sending audio after about a minute (a firmware limit of this batch); add the rest of your message.",
+		"remote_link_lost": "The remote link dropped; the end of what you said may be missing.",
 		"remote_insert_failed": "Recognised, but there was no field to write into.",
 		"remote_dictation_failed": "Remote dictation failed.",
 		"remote_recording": "Listening through the remote…",
@@ -6487,7 +6519,7 @@ function apply(ctx) {
 			});
 			const stopWatching = watchRemoteKeys((event) => {
 				if (event.kind === "voice") {
-					dictation.start();
+					dictation.start(event.episode);
 					return;
 				}
 				if (event.kind === "voiceEmpty") {

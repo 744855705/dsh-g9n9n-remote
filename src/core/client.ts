@@ -194,7 +194,7 @@ export function apply(ctx: any): void {
       // remote starts streaming, the stream says so, and the host relays it.
       const stopWatching = watchRemoteKeys(
         (event) => {
-          if (event.kind === 'voice') { dictation.start(); return }
+          if (event.kind === 'voice') { dictation.start(event.episode); return }
           // A tap carries no audio at all; saying so beats an insert of nothing.
           if (event.kind === 'voiceEmpty') { recordRemoteEvent('info', 'remote_mic_empty'); return }
           // A press, not a release: the remote is a pointer, and waiting for

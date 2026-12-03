@@ -1,10 +1,11 @@
 /**
  * The voice key, end to end through the routes the page actually calls.
  *
- * The unit tests pin LatestCapture itself; this one pins the wiring, because the
+ * The unit tests pin LatestCapture itself; this one pins the wiring, because every
  * defect that made the voice key unusable lived in the caller: the capture route
- * waits, and nothing told it that a press had already ended. A unit test on the
- * slot cannot see a missing call.
+ * waits, and nothing told it that a press had already ended; and a request that
+ * did not name its press was handed whatever recording happened to be in hand.
+ * A unit test on the store cannot see a missing call or a dropped number.
  */
 import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -63,7 +64,12 @@ async function mount() {
   })
   return {
     capture,
-    post: async () => { const res = response(); await capture.handler({ method: 'POST' }, res); return JSON.parse(res.body) },
+    post: async (episode = 0) => {
+      const res = response()
+      const url = episode > 0 ? `/g9n9n-remote/capture?episode=${episode}` : '/g9n9n-remote/capture'
+      await capture.handler({ method: 'POST', url }, res)
+      return JSON.parse(res.body)
+    },
     frame: bytes => { globalThis.__voice.onFrame(Uint8Array.from(bytes)) },
     stop: () => { for (const dispose of disposers.reverse()) { try { dispose() } catch { /* partial mount */ } } },
   }
@@ -75,14 +81,14 @@ const STOP = [0x00, 0x02]
 const AUDIO = new Array(128).fill(0)
 
 try {
-  // 1. A tap: the firmware announces an episode and carries no audio. The request
+  // 1. A tap: the firmware announces a press and carries no audio. The request
   //    waiting for it has to end with the press -- not with the deadline, because
   //    that outstanding request is what makes every later press look like a
   //    second one. This is the defect the user reported as "the voice key is
   //    stuck".
   {
     const host = await mount()
-    const pending = host.post()
+    const pending = host.post(1)
     await new Promise(resolve => setTimeout(resolve, 60))
     host.frame(START)
     await new Promise(resolve => setTimeout(resolve, 60))
@@ -93,7 +99,7 @@ try {
     assert.ok(Date.now() - started < 5000, 'and answers it with the press, not with the deadline')
 
     // 2. The next press, this time held and spoken into.
-    const second = host.post()
+    const second = host.post(2)
     await new Promise(resolve => setTimeout(resolve, 60))
     host.frame(START)
     host.frame(CAPS)
@@ -111,16 +117,16 @@ try {
   //    microphone free for the next one.
   {
     const host = await mount()
-    for (let i = 0; i < 3; i += 1) {
-      const pending = host.post()
+    for (let i = 1; i <= 3; i += 1) {
+      const pending = host.post(i)
       await new Promise(resolve => setTimeout(resolve, 40))
       host.frame(START)
       await new Promise(resolve => setTimeout(resolve, 40))
       host.frame(STOP)
       const answer = await pending
-      assert.deepEqual(answer, { ok: false, reason: 'empty' }, `tap ${i + 1} is answered as empty`)
+      assert.deepEqual(answer, { ok: false, reason: 'empty' }, `tap ${i} is answered as empty`)
     }
-    const held = host.post()
+    const held = host.post(4)
     await new Promise(resolve => setTimeout(resolve, 40))
     host.frame(START)
     host.frame(CAPS)
@@ -133,15 +139,15 @@ try {
     ok('several taps in a row leave the microphone usable')
   }
 
-  // 4. Two pages asking at once is still one recording: the second is told so
-  //    immediately. This is the behaviour the earlier fix was aiming at, and it
-  //    has to keep working now that a single page may hold an outstanding wait.
+  // 4. Two pages asking for one press is still one recording: the second is told
+  //    so immediately. This is what keeps two tabs from transcribing the same
+  //    words into different fields.
   {
     const host = await mount()
-    const first = host.post()
+    const first = host.post(1)
     await new Promise(resolve => setTimeout(resolve, 40))
     const started = Date.now()
-    const second = await host.post()
+    const second = await host.post(1)
     assert.deepEqual(second, { ok: false, reason: 'busy' }, 'the second page is refused')
     assert.ok(Date.now() - started < 500, 'at once, not after the deadline')
     host.frame(START)
@@ -153,6 +159,30 @@ try {
     assert.equal(answer.ok, true, 'and the first page still gets the recording')
     host.stop()
     ok('two pages at once are still one recording')
+  }
+
+  // 5. A recording nobody claimed. Press 1 finished while no page was asking;
+  //    press 2's request names press 2 and must wait for press 2's audio, not be
+  //    handed the older recording. That mismatch is what put one sentence's words
+  //    into the next one's place.
+  {
+    const host = await mount()
+    host.frame(START)
+    host.frame(CAPS)
+    for (let i = 0; i < 4; i += 1) host.frame(AUDIO)
+    host.frame(STOP)
+    await new Promise(resolve => setTimeout(resolve, 60))
+
+    const second = host.post(2)
+    await new Promise(resolve => setTimeout(resolve, 40))
+    host.frame(START)
+    for (let i = 0; i < 8; i += 1) host.frame(AUDIO)
+    host.frame(STOP)
+    const answer = await second
+    assert.equal(answer.ok, true, 'the request is answered by its own press')
+    assert.ok(answer.seconds > 0.1, 'with that press\'s audio, not the unclaimed earlier one')
+    host.stop()
+    ok('a recording that finished unclaimed is not handed to the next press')
   }
 } finally {
   delete process.env.G9N9N_PLATFORM_MODULE

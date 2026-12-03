@@ -25,7 +25,12 @@ export type RemoteVoiceFailure =
 export interface Dictation {
   readonly text: string
   readonly seconds: number
-  /** How the audio stream ended, so a silent stop can be surfaced. */
+  /**
+   * How the audio stream ended, so a cut can be surfaced.
+   *
+   * `remote` is the firmware reporting the release. `ended` is the link
+   * going away first, which means the end of the sentence may be missing.
+   */
   readonly stopReason: string
 }
 
@@ -46,15 +51,17 @@ export interface DictationHooks {
  * @param speech - the official speech face, or null when it is not mounted.
  * @param signal - cancellation from the caller.
  * @param hooks - lifecycle notifications; optional so tests stay simple.
+ * @param episode - the press to claim, as the host numbered it.
  * @returns the transcript, or why there is none.
  */
 export async function dictateFromRemote(
   speech: SpeechFace | null,
   signal: AbortSignal,
   hooks: DictationHooks = { onRecorded: () => {} },
+  episode = 0,
 ): Promise<Dictation | RemoteVoiceFailure> {
   if (speech === null) return 'not-ready'
-  const capture = await captureFromRemote(signal)
+  const capture = await captureFromRemote(signal, episode)
   // Whether audio arrived or the attempt failed, the remote has stopped by
   // here: the microphone is released and nothing is being recorded any more.
   hooks.onRecorded()

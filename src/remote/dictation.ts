@@ -2,11 +2,12 @@
  * The remote's dictation, wired to the page.
  *
  * The host hears the remote and streams what it heard; this decides when to ask
- * for the words and where to put them. It is a state machine with one episode at
- * a time — a second press while a transcript is in flight would race the first
- * for the same caret — so it lives on its own rather than inside the composition
- * root, where it was the one part of the wiring that could not be read in
- * isolation.
+ * for the words and where to put them. Transcripts run one at a time — a second
+ * press while a transcript is in flight would race the first for the same caret,
+ * and the loser would write over the winner — but no press may be dropped: its
+ * audio is already recorded on the host, and a press the page ignored was handed
+ * to the next sentence instead. So presses queue and run in order, and every
+ * request names the press it belongs to.
  */
 import type { InsertionSpan } from '../input/insertion.ts'
 import { runRemoteDictation } from './remote-trigger.ts'
@@ -32,30 +33,36 @@ export interface DictationDeps {
 }
 
 /**
- * Start listening for one utterance.
+ * Start listening for presses.
  *
  * The host already has the audio by the time this is called: the remote's
  * microphone streams to it directly, so asking for it means claiming the result
  * rather than opening anything here.
  * @param deps - what the page supplies.
- * @returns how to start one, and how to abandon whatever is running.
+ * @returns how to take one press, and how to abandon whatever is running.
  */
 export function createDictation(deps: DictationDeps): {
-  start: () => void
+  start: (episode?: number) => void
   stop: () => void
 } {
   const { t, speech, span, record, notify } = deps
+  /** Presses still to be claimed, oldest first. */
+  const queue: number[] = []
   let running = false
   let cancel: (() => void) | null = null
   let hideBadge: (() => void) | null = null
 
   /**
-   * Ask for the utterance the host just captured.
+   * Claim and transcribe the oldest queued press.
+   *
+   * Re-entrant by design: the tail of one dictation calls it again, so a press
+   * that arrived while the recognizer was thinking is served next rather than
+   * forgotten.
    */
-  const start = (): void => {
-    // One episode at a time: a second press during a transcript would race the
-    // first for the caret, and the loser would write over the winner.
+  const pump = (): void => {
     if (running) return
+    const episode = queue.shift()
+    if (episode === undefined) return
     running = true
     const own = new AbortController()
     cancel = () => { own.abort() }
@@ -87,27 +94,38 @@ export function createDictation(deps: DictationDeps): {
       notify: (level, key) => { record(level, key); notify(level, key) },
       say: key => t(key),
       abort: () => { own.abort() },
-    }, own.signal).finally(() => {
+    }, own.signal, episode).finally(() => {
       running = false
       cancel = null
       hideBadge?.()
       hideBadge = null
+      pump()
     })
   }
 
   return {
-    start,
     /**
-     * Abandon the current episode and take the badge down.
+     * Take one press.
+     *
+     * Called for every press the host announces, including one that arrives
+     * while the previous transcript is still running: the recording is already
+     * being made, so dropping the press here would lose it.
+     * @param episode - the press's number, for claiming its recording.
+     */
+    start: (episode = 0) => {
+      queue.push(episode)
+      pump()
+    },
+    /**
+     * Abandon every pending press and take the badge down.
      *
      * Called when the plugin unloads: a recording that outlived its owner would
      * leave a badge claiming the remote is listening to nothing.
      */
     stop: () => {
+      queue.length = 0
       cancel?.()
       clearRecording()
     },
   }
 }
-
-

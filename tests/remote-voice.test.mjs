@@ -33,7 +33,7 @@ console.log('ok 1 - a capture is transcribed and trimmed')
 
 // The recognizer answering with whitespace is a failure, not an empty insert.
 const blank = { async transcribe() { return { text: '   ' } } }
-const empty = await withFetch({ ok: true, audioBase64: 'AAAA', seconds: 1, reason: 'silence' }, () =>
+const empty = await withFetch({ ok: true, audioBase64: 'AAAA', seconds: 1, reason: 'remote' }, () =>
   dictateFromRemote(blank, signal))
 assert.equal(empty, 'empty')
 console.log('ok 2 - a blank transcript is reported, never inserted')

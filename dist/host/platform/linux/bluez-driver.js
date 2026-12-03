@@ -10,7 +10,7 @@
 /** Substituted in place of `__UUIDS__` before the driver runs. */
 export const DRIVER_UUID_PLACEHOLDER = '__UUIDS__';
 /** The driver source, in the language BlueZ documents it. */
-export const BLUEZ_DRIVER = String.raw `import sys, json, time, dbus
+export const BLUEZ_DRIVER = String.raw `import sys, json, dbus
 from dbus.mainloop.glib import DBusGMainLoop
 from gi.repository import GLib
 
@@ -48,31 +48,25 @@ tx = dbus.Interface(bus.get_object('org.bluez', chars[TX]), 'org.bluez.GattChara
 audio = dbus.Interface(bus.get_object('org.bluez', chars[AUDIO]), 'org.bluez.GattCharacteristic1')
 ctl = dbus.Interface(bus.get_object('org.bluez', chars[CTL]), 'org.bluez.GattCharacteristic1')
 
-def emit(kind, data):
-    print(json.dumps({'event': kind, 'data': ''.join('%02x' % b for b in data)}), flush=True)
+def emit(kind, data, channel=None):
+    message = {'event': kind, 'data': ''.join('%02x' % b for b in data)}
+    if channel is not None:
+        message['channel'] = channel
+    print(json.dumps(message), flush=True)
 
-# Every notification is forwarded untouched. Audio and control arrive on the
-# same object and audio payloads start with arbitrary bytes, so classification
-# belongs where it can be tested: the JavaScript side decides by frame size.
-# The last value seen, with when it arrived. A BLE stack may deliver one
-# notification twice on the same handle; forwarding both would double every
-# frame and desynchronise anything downstream. Only an identical value inside a
-# few milliseconds is dropped, so genuinely repeated data still passes.
-_last = {}
-
+# Every notification is forwarded untouched, with the handle it arrived on.
+# Audio and control arrive on the same object and audio payloads start with
+# arbitrary bytes, so classification belongs where it can be tested: the
+# JavaScript side decides by frame size. The same is true of dropping a
+# notification a stack delivered twice — that rule is per handle and lives
+# where it can be tested.
 def on_props(_iface, changed, _invalid, path=None):
     if 'Value' not in changed:
         return
     data = bytes(changed['Value'])
     if not data:
         return
-    now = time.monotonic()
-    key = path or ''
-    seen = _last.get(key)
-    if seen is not None and seen[0] == data and (now - seen[1]) < 0.02:
-        return
-    _last[key] = (data, now)
-    emit('frame', data)
+    emit('frame', data, path or '')
 
 # Notifications arrive as PropertiesChanged on the characteristic object.
 # Deduplication is keyed on that path rather than on the payload alone: the

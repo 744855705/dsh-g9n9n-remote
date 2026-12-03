@@ -22,7 +22,7 @@
 | `system_profiler` 解析 | darwin 私有 | `host/platform/darwin/devices.ts` |
 | BlueZ D-Bus 驱动 | linux 私有 | `host/platform/linux/bluez-driver.ts` |
 | hidraw 节点、udev 规则 | linux 私有 | `host/platform/linux/{hidraw,devices,access}.ts` |
-| 20ms 去重 | 平台私有（暂） | helper 内；上移要先给帧事件加通道号 |
+| 20ms 去重 | 共享 | `host/core/link/frame-dedupe.ts`；helper 只转发 handle |
 
 ## 二、平台只实现四个策略
 
@@ -72,23 +72,22 @@ interface Backend extends VoiceLinkFactory, KeyLinkFactory, Discovery, AccessPro
 - 契约拆成四个能力接口（`VoiceLinkFactory` / `KeyLinkFactory` / `Discovery` / `AccessProbe`）。
 - 按键循环从 `index.js` 下沉到 `host/core/keys/key-session.ts`，有自己的测试。
 - Linux 的 BlueZ 驱动独立成 `linux/bluez-driver.ts`，Linux 的分帧改用共享 `parseChunk`。
-
-**C 阶段补上了**：
-
 - `core/link/child-transport.ts`：spawn + ready 握手 + 超时 + stderr 末行 + 退出守卫，
   darwin 与 linux 都改用它；ready 前 / 后的 error 语义以 macOS 那份为准（前者是启动失败，
   后者是链路结束）。Linux 因此第一次获得退出守卫。
 - `core/access-flow.ts`：未连接 / 多台 / 记住的那台不在，三种回答与文案共用，
   两个平台只保留各自的权限探测。
+- `core/link/frame-dedupe.ts`：20ms 去重上移到 Node，按 handle 分槽；
+  两个 helper 只随帧转发 handle（CBUUID / D-Bus path），不再自己丢弃通知。
 
 **没做（下一批）**：
 
 | 项 | 为什么没做 | 做的时候要注意 |
 |---|---|---|
-| `core/frame-dedupe.ts`（20ms 去重上移） | helper 的帧事件不带通道号，上移必须先改 Swift/Python 的协议 | 改协议后再动，否则会把「按通道去重」退化成「全局去重」 |
-| Linux 驱动内部结构调整 | 驱动逻辑已在真机跑通，本次只统一它外面的传输层 | 改 Python 前先按下面清单跑一遍基线 |
+| Linux 驱动内部结构调整 | 驱动逻辑已在真机跑通，本次只统一它外面的传输层 | 改 Python 前先按下面的清单跑一遍基线 |
+| `main.swift` 的死代码清理（`list` / `access` 模式） | 属于另一份清单，与本次分层无关 | 删之前确认没有调用者；`tests/darwin.test.mjs` 里读源码文本的断言是伪测试，删的时候不会红 |
 
-## 八、Linux 真机验收清单
+## 七、Linux 真机验收清单
 
 1. 启动 DSH，打开设置页：`/access` 应显示 ready，或明确给出 udev / 配对 的步骤。
 2. 按住语音键说一句 → 松手 → 约 1 秒后出字，只插入一次。
@@ -98,12 +97,7 @@ interface Backend extends VoiceLinkFactory, KeyLinkFactory, Discovery, AccessPro
 6. 退出 DSH 后 `pgrep -f 'python3 -c'` 不再新增进程（退出守卫生效）。
 7. 若语音失败，先看 `journalctl -b | grep g9n9n` 与进程退出码，再对照 `docs/voice-firmware-test.md` 的判读表。
 
-
-| 项 | 为什么没做 | 做的时候要注意 |
-|---|---|---|
-| `core/frame-dedupe.ts`（20ms 去重上移） | helper 的帧事件不带通道号，上移必须先改 Swift/Python 的协议 | 改协议后再动，否则会把「按通道去重」退化成「全局去重」 |
-
-## 七、测试映射
+## 八、测试映射
 
 | 模块 | 测试 |
 |---|---|
@@ -112,5 +106,8 @@ interface Backend extends VoiceLinkFactory, KeyLinkFactory, Discovery, AccessPro
 | `core/voice-session` | `tests/voice-session.test.mjs` |
 | `core/keys/key-session` | `tests/key-session.test.mjs` |
 | `core/address` / `core/discovery` | `tests/darwin.test.mjs`、`tests/access.test.mjs` |
+| `core/access-flow` | `tests/access-flow.test.mjs` |
 | `core/link/line-protocol` | `tests/darwin.test.mjs`、`tests/log-keys.test.mjs` |
+| `core/link/child-transport` | `tests/child-transport.test.mjs`、`tests/helper-process.test.mjs` |
+| `core/link/frame-dedupe` | `tests/frame-dedupe.test.mjs` |
 | `src/remote/serial-queue` | `tests/serial-queue.test.mjs` |

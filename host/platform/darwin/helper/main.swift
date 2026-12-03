@@ -101,13 +101,6 @@ final class VoiceLink: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate 
   /// The notify characteristics that must be live before readiness is announced.
   private let requiredSubscriptions: Set<CBUUID> = [ATVV_AUDIO, ATVV_CONTROL]
 
-  /// The last value seen on each handle, with when it arrived.
-  ///
-  /// BLE stacks may deliver one notification twice. Forwarding both doubles every
-  /// frame: a repeated start opens an episode that already opened, and a repeated
-  /// stop ends one that was fine. Only an identical value inside a few
-  /// milliseconds is dropped, so genuinely repeated data still passes.
-  private var lastValue: [CBUUID: (data: Data, at: TimeInterval)] = [:]
 
   init(address: String, name: String) {
     self.address = address
@@ -218,7 +211,6 @@ final class VoiceLink: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate 
     // and it keeps the announced-ready state meaningful across a sleep.
     subscribed.removeAll()
     announced = false
-    lastValue.removeAll()
     resubscribes.removeAll()
     emit(["event": "ended", "reason": "the remote disconnected"])
     central.connect(peripheral)
@@ -307,18 +299,12 @@ final class VoiceLink: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate 
 
   func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {
     guard let value = characteristic.value, !value.isEmpty else { return }
-    // A stack may deliver the same notification twice. Deduplicating per handle
-    // rather than by payload alone matters: the audio stream carries identical
-    // silent frames, so a global check would drop every other packet, while a
-    // control frame must not evict an audio frame that happens to match it.
-    let id = characteristic.uuid
-    let now = Date().timeIntervalSince1970
-    if let seen = lastValue[id], seen.data == value, now - seen.at < 0.02 { return }
-    lastValue[id] = (value, now)
     // Audio and control are separate handles here, and both are forwarded: the
     // decoder tells them apart by frame length, which is the one rule that can
-    // be tested without a remote attached.
-    emit(["event": "frame", "data": hex(value)])
+    // be tested without a remote attached. The handle travels with the frame so
+    // the host can drop a notification the stack delivered twice — that rule is
+    // per handle, and it belongs where it can be tested.
+    emit(["event": "frame", "data": hex(value), "channel": characteristic.uuid.uuidString])
   }
 }
 

@@ -314,8 +314,9 @@ Linux 没有这个问题的原因是结构性的：它的 helper 先 `StartNotif
 
 **避免**：去重**必须按 handle**，不能用全局槽位。音频流的静音帧字节完全相同，
 全局去重会把每隔一帧的正常数据当重复丢掉；反过来，控制帧也不能挤掉
-恰好同字节的音频帧。Linux 和 macOS 现在都按 characteristic 路径分槽，
-窗口 20ms。
+恰好同字节的音频帧。这条规则现在只有一份：`host/core/link/frame-dedupe.ts`
+（按 handle 分槽，窗口 20ms）。helper 只随帧转发 handle（CBUUID / D-Bus path），
+去重由 Node 侧做——规则必须可测，而且不能有两份实现。
 
 ### 3. 平台接口能调用 ≠ 语义一致
 

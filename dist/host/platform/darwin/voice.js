@@ -1,4 +1,5 @@
 import { createEndSignal } from "../../core/link/end-signal.js";
+import { createFrameDedupe } from "../../core/link/frame-dedupe.js";
 import { startHelper } from "./helper-process.js";
 /**
  * Open the remote's ATVV endpoints.
@@ -12,10 +13,15 @@ import { startHelper } from "./helper-process.js";
 export async function openAtvv(address, name, handlers) {
     let live = true;
     const signal = createEndSignal();
+    // A notification the stack delivered twice is dropped per handle here, where
+    // the rule is testable, rather than inside the helper.
+    const dedupe = createFrameDedupe();
     const helper = await startHelper('voice', [address, name], (message) => {
-        if (message.event === 'frame' && typeof message.data === 'string') {
-            handlers.onFrame(new Uint8Array(Buffer.from(message.data, 'hex')));
-        }
+        if (message.event !== 'frame' || typeof message.data !== 'string')
+            return;
+        if (!dedupe.accept(message.channel ?? '', message.data))
+            return;
+        handlers.onFrame(new Uint8Array(Buffer.from(message.data, 'hex')));
         // A sleep is reported as an end of the conversation, not of the process. The
         // helper reconnects on its own and announces `ready` again, so nothing here
         // may start a second link: doing so would race the recovering one and leave

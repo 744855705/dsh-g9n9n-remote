@@ -214,7 +214,7 @@ node docs/voice-test/analyze.mjs /tmp/t1.log
 | stop 延迟 | 777~1018ms | `index.js` 的 `CAPTURE_WAIT_MS = 90_000` 余量、徽章「录音中」多停留约 1 秒 | 延迟显著变大（比如 >5 秒）→ 等待窗口与徽章时序要重算；变小 → 徽章更早切「识别中」，不用改代码 |
 | start 与 stop 的次序 | stop 先、start 后（固件排队） | 欠账 `owed` 与 `reason='superseded'` 分支（当前走不到，留作防御） | 若某固件**先发 start 再发 stop**：欠账机制变成必需，必须验证 T4 场景并重跑 `tests/voice-session.test.mjs` 第 3、6 条 |
 | 音频上限 | 59984ms，断流不发 stop | 无（按用户要求不设上限、不加提示逻辑） | 记下新上限；若用户要提示，才需要加额外检测（当前明确不做） |
-| 帧率 / 帧间隔 | 62.5 fps / 16ms | 平台层 20ms 去重窗口（`darwin/helper/main.swift:316`、`linux/atvv-bluez.ts:98`） | 若帧间隔 <20ms，去重会误丢帧 → 调窗口并重测帧数；若帧间隔远大于 16ms，检查 MTU |
+| 帧率 / 帧间隔 | 62.5 fps / 16ms | Node 侧 20ms 去重窗口（`host/core/link/frame-dedupe.ts`，按 handle 分槽） | 若帧间隔 <20ms，去重会误丢帧 → 调窗口并重测帧数；若帧间隔远大于 16ms，检查 MTU |
 | sessionId | start 有、stop 没有 | 去重 + 欠账计数（stop 只能按次数关联） | 若某固件 stop 带 id，可改成按 id 关联（更稳），但要同时改状态机与测试 |
 | 点按 | 一对 start/stop，无音频 | `finish()` 空样本 → `onEmpty` → 页面「没有识别到语音」 | 若某固件点按连 start 都不发，页面要能自己结束等待（现在靠 `abandon` 与超时兜底） |
 
@@ -241,7 +241,7 @@ node docs/voice-test/analyze.mjs /tmp/t1.log
 | 空闲轮出现任何帧 | 有别的进程抢链路（插件的 helper、残留的抓帧进程） | 先杀干净再重测；这一轮作废 |
 | 一段没有 stop 就结束 | 固件不按预期发 stop，或链路断了 | 记下来，按第八节「结束信号」处理 |
 | `between.gapMs` 为负 | 下一段 start 早于上一段 stop | **重要**：固件不排队，欠账机制变必需（第八节） |
-| `maxGapMs` >100ms 且 `frames×16ms` 明显小于 `spanMs` | 丢帧（平台层去重或链路） | 查平台层去重窗口，重测 |
+| `maxGapMs` >100ms 且 `frames×16ms` 明显小于 `spanMs` | 丢帧（去重或链路） | 查 `core/link/frame-dedupe.ts` 的窗口与通道，重测 |
 | stop 在松手前很久就到 | 固件主动断流（常见于长按到上限） | 对照 T5；若提前很多，记录新阈值 |
 
 ## 十、日志、汇总与回写

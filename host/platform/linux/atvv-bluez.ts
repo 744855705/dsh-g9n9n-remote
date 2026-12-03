@@ -11,6 +11,7 @@
  */
 import type { VoiceTransport } from '../backend.ts'
 import { startChildTransport } from '../../core/link/child-transport.ts'
+import { createFrameDedupe } from '../../core/link/frame-dedupe.ts'
 import { ATVV } from '../../devices/atvv.ts'
 import { BLUEZ_DRIVER } from './bluez-driver.ts'
 
@@ -40,6 +41,9 @@ export async function openAtvv(
     .join(', ')
   const source = BLUEZ_DRIVER.replace('__UUIDS__', `(${uuids})`)
 
+  // A notification the stack delivered twice is dropped per handle here, where
+  // the rule is testable, rather than inside the driver.
+  const dedupe = createFrameDedupe()
   const child = await startChildTransport({
     command: 'python3',
     args: ['-c', source, address],
@@ -48,6 +52,7 @@ export async function openAtvv(
     quitCommand: 'quit',
     onMessage: (message) => {
       if (message.event !== 'frame' || typeof message.data !== 'string') return
+      if (!dedupe.accept(message.channel ?? '', message.data)) return
       onFrame(new Uint8Array(Buffer.from(message.data, 'hex')))
     },
   })

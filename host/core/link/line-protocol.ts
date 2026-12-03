@@ -19,6 +19,13 @@ export interface HelperMessage {
   readonly event: 'ready' | 'frame' | 'report' | 'access' | 'ended' | 'error' | 'log'
   /** Hex payload of a frame or report. */
   readonly data?: string
+  /**
+   * Which handle a frame arrived on, for the notification dedupe.
+   *
+   * The rule is per handle, and it lives with the host so it can be tested; the
+   * helper has no business dropping frames on its own.
+   */
+  readonly channel?: string
   /** Why the helper failed, or why the link ended. */
   readonly reason?: string
   /** Input Monitoring, as the system answers it. */

@@ -12,6 +12,7 @@
  * bytes.
  */
 import { spawn } from 'node:child_process';
+import { createEndSignal } from "../../core/link/end-signal.js";
 import { LineSplitter } from "./protocol.js";
 import { isRemoteKeyReport, LogAttributor, parseLogLine } from "./log-recovery.js";
 /**
@@ -54,8 +55,7 @@ export async function openLogKeys(address, handlers) {
         'stream', '--style', 'ndjson', '--level', 'debug', '--predicate', PREDICATE,
     ], { stdio: ['ignore', 'pipe', 'pipe'] });
     const attributor = new LogAttributor();
-    let finish = () => { };
-    const ended = new Promise((resolve) => { finish = resolve; });
+    const signal = createEndSignal();
     let closed = false;
     let overflowReported = false;
     // A stream must not outlive the process that opened it. The plugin stops it on
@@ -108,12 +108,12 @@ export async function openLogKeys(address, handlers) {
     // A stream that dies has to be an end the host can act on, not a silent stop.
     // The guard goes with it: the process it was protecting is already gone, and a
     // listener left behind would accumulate one per reconnect attempt.
-    const finishOnce = () => { release(); finish(); };
+    const finishOnce = () => { release(); signal.end(); };
     child.on('exit', finishOnce);
     child.on('error', finishOnce);
     return {
         path: `log:${address}`,
-        ended,
+        ended: signal.ended,
         close() {
             closed = true;
             try {

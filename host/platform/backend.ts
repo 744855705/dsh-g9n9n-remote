@@ -117,10 +117,8 @@ export interface KeyTransport {
   close(): void
 }
 
-/** What a platform must provide. */
-export interface Backend {
-  /** The OS this backend serves, as `process.platform` spells it. */
-  readonly platform: string
+/** How this platform opens the remote's microphone. */
+export interface VoiceLinkFactory {
   /**
    * Open the audio transport.
    * @param address - Bluetooth address of the remote.
@@ -130,6 +128,10 @@ export interface Backend {
     address: string,
     handlers: { onFrame: (data: Uint8Array) => void },
   ): Promise<VoiceTransport>
+}
+
+/** How this platform opens the remote's keys. */
+export interface KeyLinkFactory {
   /**
    * Open the key transport.
    * @param address - Bluetooth address of the same remote.
@@ -140,35 +142,22 @@ export interface Backend {
     address: string,
     handlers: {
       onReport: (data: Uint8Array) => void
-      /**
-       * Which path is carrying the keys, once one of them starts to.
-       *
-       * Only a platform with more than one path has anything to say here; a
-       * platform with one reports nothing rather than repeating itself. macOS
-       * needs it: the log-recovery path only works once the logging profile is
-       * installed, and telling the user "keys work" without saying "because a
-       * profile is installed" hides the thing they just changed.
-       */
+      /** Which path is carrying the keys, once one of them starts to. */
       onPath?: (path: KeyPath) => void
       /** No path can produce a key on this machine, and why. */
       onSilent?: (reason: string) => void
     },
   ): Promise<KeyTransport>
-  /**
-   * Report whether this account may reach the remote.
-   * @param address - the chosen remote, when one has been chosen.
-   * @param options - `fresh` skips any cached answer, for the settings page's
-   *   own "Check again" button: a user who just installed a profile must not be
-   *   told the old verdict.
-   */
-  access(address?: string | null, options?: { readonly fresh?: boolean }): Promise<AccessState>
+}
+
+/** How this platform answers "which remote". */
+export interface Discovery {
   /**
    * Every remote currently connected, for the settings page.
    *
    * A platform may answer at once, as Linux does from its sysfs walk, or after
    * asking the system, as macOS does. The host awaits either; the union is what
-   * lets a platform whose discovery is a real (slow) question answer without
-   * blocking the event loop, and a platform with a cheap one stay synchronous.
+   * lets a slow source answer without blocking the event loop.
    */
   list(): Remote[] | Promise<Remote[]>
   /**
@@ -179,6 +168,28 @@ export interface Backend {
   choose(chosen: string | null | undefined): string | null | Promise<string | null>
 }
 
+/** How this platform answers "may this account reach the remote". */
+export interface AccessProbe {
+  /**
+   * Report whether this account may reach the remote.
+   * @param address - the chosen remote, when one has been chosen.
+   * @param options - `fresh` skips any cached answer, for the settings page's own
+   *   "Check again" button.
+   */
+  access(address?: string | null, options?: { readonly fresh?: boolean }): Promise<AccessState>
+}
+
+/**
+ * What a platform must provide: four strategies, one per question the host asks.
+ *
+ * The split is the point. A platform file reads as "this is how THIS system
+ * answers these four", the host depends on the whole set, and a capability the
+ * host does not need yet cannot force every platform to stub it.
+ */
+export interface Backend extends VoiceLinkFactory, KeyLinkFactory, Discovery, AccessProbe {
+  /** The OS this backend serves, as `process.platform` spells it. */
+  readonly platform: string
+}
 // ── Constructors a platform uses, so the vocabulary stays in one place ──────
 
 /** Nothing to do. */

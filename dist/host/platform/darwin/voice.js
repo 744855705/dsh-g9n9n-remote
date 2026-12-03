@@ -1,3 +1,4 @@
+import { createEndSignal } from "../../core/link/end-signal.js";
 import { startHelper } from "./helper-process.js";
 /**
  * Open the remote's ATVV endpoints.
@@ -10,8 +11,7 @@ import { startHelper } from "./helper-process.js";
  */
 export async function openAtvv(address, name, handlers) {
     let live = true;
-    let ended = () => { };
-    const finished = new Promise((resolve) => { ended = resolve; });
+    const signal = createEndSignal();
     const helper = await startHelper('voice', [address, name], (message) => {
         if (message.event === 'frame' && typeof message.data === 'string') {
             handlers.onFrame(new Uint8Array(Buffer.from(message.data, 'hex')));
@@ -26,7 +26,7 @@ export async function openAtvv(address, name, handlers) {
         // died. Both mean the conversation is over, and the session learns it from
         // `ended` rather than being left to believe the link is still up.
         live = false;
-        ended();
+        signal.end();
         handlers.onEnd?.();
     });
     return {
@@ -38,11 +38,11 @@ export async function openAtvv(address, name, handlers) {
             helper.send(`write ${Buffer.from(data).toString('hex')}`);
             return true;
         },
-        ended: finished,
+        ended: signal.ended,
         close() {
             live = false;
             helper.stop();
-            ended();
+            signal.end();
         },
     };
 }

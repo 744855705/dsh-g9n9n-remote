@@ -11,6 +11,7 @@
  * bytes and knows nothing about frame sizes, codecs or opcodes.
  */
 import type { VoiceTransport } from '../backend.ts'
+import { createEndSignal } from '../../core/link/end-signal.ts'
 import { startHelper } from './helper-process.ts'
 
 /**
@@ -32,8 +33,7 @@ export async function openAtvv(
   },
 ): Promise<VoiceTransport> {
   let live = true
-  let ended = (): void => {}
-  const finished = new Promise<void>((resolve) => { ended = resolve })
+  const signal = createEndSignal()
 
   const helper = await startHelper('voice', [address, name], (message) => {
     if (message.event === 'frame' && typeof message.data === 'string') {
@@ -49,7 +49,7 @@ export async function openAtvv(
     // died. Both mean the conversation is over, and the session learns it from
     // `ended` rather than being left to believe the link is still up.
     live = false
-    ended()
+    signal.end()
     handlers.onEnd?.()
   })
 
@@ -61,11 +61,11 @@ export async function openAtvv(
       helper.send(`write ${Buffer.from(data).toString('hex')}`)
       return true
     },
-    ended: finished,
+    ended: signal.ended,
     close(): void {
       live = false
       helper.stop()
-      ended()
+      signal.end()
     },
   }
 }

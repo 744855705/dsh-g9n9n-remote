@@ -1,3 +1,4 @@
+import { createEndSignal } from "../../core/link/end-signal.js";
 import { startHelper } from "./helper-process.js";
 import { openLogKeys } from "./log-keys.js";
 import { isProfileInstalled } from "./profile.js";
@@ -28,8 +29,7 @@ const PROFILE_RECHECK_MS = 60_000;
  * @throws when the helper is missing, or Input Monitoring has not been granted.
  */
 export async function openKeys(address, handlers) {
-    let finish = () => { };
-    const ended = new Promise((resolve) => { finish = resolve; });
+    const signal = createEndSignal();
     let closed = false;
     let sawReport = false;
     let active = null;
@@ -74,7 +74,7 @@ export async function openKeys(address, handlers) {
                 return;
             }
             active = logTransport;
-            logTransport.ended.then(() => { finish(); });
+            logTransport.ended.then(() => { signal.end(); });
         }
         catch (error) {
             handlers.onSilent?.(error instanceof Error ? error.message : String(error));
@@ -93,7 +93,7 @@ export async function openKeys(address, handlers) {
         if (fallback !== null)
             clearTimeout(fallback);
         if (!closed && active === null)
-            finish();
+            signal.end();
     });
     const nativeTransport = {
         path: address,
@@ -105,7 +105,7 @@ export async function openKeys(address, handlers) {
     active = nativeTransport;
     return {
         path: address,
-        ended,
+        ended: signal.ended,
         close() {
             closed = true;
             clearTimeout(probe);
@@ -115,7 +115,7 @@ export async function openKeys(address, handlers) {
                 active?.close();
             }
             catch { /* already gone */ }
-            finish();
+            signal.end();
         },
     };
 }

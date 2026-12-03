@@ -15,6 +15,7 @@
  * proves. The caller sees one stream either way.
  */
 import type { KeyTransport } from '../backend.ts'
+import { createEndSignal } from '../../core/link/end-signal.ts'
 import { startHelper } from './helper-process.ts'
 import { openLogKeys } from './log-keys.ts'
 import { isProfileInstalled } from './profile.ts'
@@ -57,8 +58,7 @@ export async function openKeys(
     onSilent?: (reason: string) => void
   },
 ): Promise<KeyTransport> {
-  let finish: () => void = () => {}
-  const ended = new Promise<void>((resolve) => { finish = resolve })
+  const signal = createEndSignal()
   let closed = false
   let sawReport = false
   let active: KeyTransport | null = null
@@ -101,7 +101,7 @@ export async function openKeys(
       })
       if (closed) { logTransport.close(); return }
       active = logTransport
-      logTransport.ended.then(() => { finish() })
+      logTransport.ended.then(() => { signal.end() })
     } catch (error) {
       handlers.onSilent?.(error instanceof Error ? error.message : String(error))
       fallback = setTimeout(() => { void switchToLog() }, PROFILE_RECHECK_MS)
@@ -119,7 +119,7 @@ export async function openKeys(
     // The helper ended before producing anything: nothing left to probe.
     clearTimeout(probe)
     if (fallback !== null) clearTimeout(fallback)
-    if (!closed && active === null) finish()
+    if (!closed && active === null) signal.end()
   })
 
   const nativeTransport: KeyTransport = {
@@ -133,13 +133,13 @@ export async function openKeys(
 
   return {
     path: address,
-    ended,
+    ended: signal.ended,
     close(): void {
       closed = true
       clearTimeout(probe)
       if (fallback !== null) clearTimeout(fallback)
       try { active?.close() } catch { /* already gone */ }
-      finish()
+      signal.end()
     },
   }
 }

@@ -13,6 +13,7 @@
  */
 import { spawn, type ChildProcess } from 'node:child_process'
 import type { KeyTransport } from '../backend.ts'
+import { createEndSignal } from '../../core/link/end-signal.ts'
 import { LineSplitter } from './protocol.ts'
 import { isRemoteKeyReport, LogAttributor, parseLogLine } from './log-recovery.ts'
 
@@ -62,8 +63,7 @@ export async function openLogKeys(
   ], { stdio: ['ignore', 'pipe', 'pipe'] })
 
   const attributor = new LogAttributor()
-  let finish: () => void = () => {}
-  const ended = new Promise<void>((resolve) => { finish = resolve })
+  const signal = createEndSignal()
   let closed = false
   let overflowReported = false
 
@@ -113,13 +113,13 @@ export async function openLogKeys(
   // A stream that dies has to be an end the host can act on, not a silent stop.
   // The guard goes with it: the process it was protecting is already gone, and a
   // listener left behind would accumulate one per reconnect attempt.
-  const finishOnce = (): void => { release(); finish() }
+  const finishOnce = (): void => { release(); signal.end() }
   child.on('exit', finishOnce)
   child.on('error', finishOnce)
 
   return {
     path: `log:${address}`,
-    ended,
+    ended: signal.ended,
     close(): void {
       closed = true
       try { child.kill() } catch { /* already gone */ }

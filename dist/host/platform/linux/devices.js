@@ -12,6 +12,8 @@
  * string is a worse interface than picking a row.
  */
 import { readdirSync, readFileSync } from 'node:fs';
+import { normalizeAddress } from "../../core/address.js";
+import { dedupeByAddress, pickRemote } from "../../core/discovery.js";
 /** The remote's ids, as sysfs prints them in `HID_ID`. */
 export const HID_ID = '0005:000018D1:00009450';
 /** Where sysfs publishes the raw report devices. */
@@ -57,15 +59,13 @@ export function discover() {
         return [];
     }
     const found = [];
-    const seen = new Set();
     for (const entry of entries) {
         const device = identityOf(entry);
-        if (device === null || seen.has(device.address))
+        if (device === null)
             continue;
-        seen.add(device.address);
         found.push(device);
     }
-    return found;
+    return dedupeByAddress(found);
 }
 /**
  * The node for one remote.
@@ -75,9 +75,9 @@ export function discover() {
 export function deviceAt(address) {
     // A caller that forgot the argument should see "not connected", not a crash
     // inside a method call: the message it would produce names the wrong problem.
-    if (typeof address !== 'string' || address === '')
+    const wanted = normalizeAddress(address);
+    if (wanted === null)
         return null;
-    const wanted = address.toUpperCase();
     return discover().find(device => device.address === wanted) ?? null;
 }
 /**
@@ -91,13 +91,5 @@ export function deviceAt(address) {
  * @returns the address to use, or null when a choice is needed.
  */
 export function resolveAddress(chosen) {
-    const remotes = discover();
-    if (chosen !== null && chosen !== undefined) {
-        const match = remotes.find(device => device.address === chosen.toUpperCase());
-        if (match !== undefined)
-            return match.address;
-    }
-    if (remotes.length === 1)
-        return remotes[0].address;
-    return null;
+    return pickRemote(chosen, discover());
 }

@@ -24,6 +24,8 @@
  * and audio packet the host was in the middle of handling.
  */
 import { execFile } from 'node:child_process'
+import { normalizeAddress } from '../../core/address.ts'
+import { dedupeByAddress, pickRemote } from '../../core/discovery.ts'
 
 /** The model's ids, as the system reports them. */
 export const VENDOR_ID = '0x18d1'
@@ -58,10 +60,9 @@ export interface Discovered {
  * @returns the canonical upper-case colon form, or null when unusable.
  */
 export function canonical(raw: unknown): string | null {
-  if (typeof raw !== 'string') return null
-  const hex = raw.replace(/[^0-9a-fA-F]/gu, '').toUpperCase()
-  if (hex.length !== 12) return null
-  return hex.match(/.{2}/gu)?.join(':') ?? null
+  // One implementation lives in core; this name is what the platform's callers
+  // and tests already use.
+  return normalizeAddress(typeof raw === 'string' ? raw : null)
 }
 
 /**
@@ -76,7 +77,6 @@ export function remotesFrom(report: unknown): Discovered[] {
   const controllers = (report as { SPBluetoothDataType?: unknown } | null)?.SPBluetoothDataType
   if (!Array.isArray(controllers)) return []
   const found: Discovered[] = []
-  const seen = new Set<string>()
   for (const controller of controllers) {
     const connected = (controller as { device_connected?: unknown } | null)?.device_connected
     if (!Array.isArray(connected)) continue
@@ -90,15 +90,15 @@ export function remotesFrom(report: unknown): Discovered[] {
         if (String(device.device_vendorID ?? '').toLowerCase() !== VENDOR_ID) continue
         if (String(device.device_productID ?? '').toLowerCase() !== PRODUCT_ID) continue
         const address = canonical(device.device_address)
-        if (address === null || seen.has(address)) continue
-        seen.add(address)
+        if (address === null) continue
         // macOS hands out no hidraw-style node: the address is what every later
         // call is made with, so that is the handle the settings page reports.
         found.push({ address, name: name || FALLBACK_NAME, path: address })
       }
     }
   }
-  return found
+  // A reconnect can list the same remote twice; the shared rule keeps it once.
+  return dedupeByAddress(found)
 }
 
 /**
@@ -164,8 +164,5 @@ export async function resolveAddress(
   available?: readonly Discovered[],
 ): Promise<string | null> {
   const remotes = available ?? await discover()
-  if (remotes.length === 0) return null
-  const wanted = canonical(chosen)
-  if (wanted !== null && remotes.some(remote => remote.address === wanted)) return wanted
-  return remotes.length === 1 ? remotes[0].address : null
+  return pickRemote(chosen, remotes)
 }

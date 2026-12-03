@@ -12,6 +12,7 @@
  * unit the kernel listed first to whichever unit the microphone belongs to.
  */
 import { createReadStream } from 'node:fs';
+import { createEndSignal } from "../../core/link/end-signal.js";
 import { deviceAt } from "./devices.js";
 /**
  * Bytes per consumer report, report id included.
@@ -58,8 +59,7 @@ export async function openReports(address, handlers) {
     if (device === null)
         throw new Error(`the remote ${address} is not connected`);
     const stream = createReadStream(device.path, { highWaterMark: 64 });
-    let finish = () => { };
-    const ended = new Promise((resolve) => { finish = resolve; });
+    const signal = createEndSignal();
     void (async () => {
         try {
             for await (const report of reports(stream))
@@ -70,21 +70,21 @@ export async function openReports(address, handlers) {
             // clean end from the caller's point of view: both need a reconnect.
         }
         finally {
-            finish();
+            signal.end();
         }
     })();
     // The kernel reports a vanished device on the stream; it is the transport's job
     // to turn that into the end signal rather than to swallow it.
-    stream.on('error', () => { finish(); });
+    stream.on('error', () => { signal.end(); });
     return {
         path: device.path,
-        ended,
+        ended: signal.ended,
         close() {
             try {
                 stream.destroy();
             }
             catch { /* already gone */ }
-            finish();
+            signal.end();
         },
     };
 }

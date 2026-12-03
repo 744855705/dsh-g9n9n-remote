@@ -12,6 +12,8 @@
  * string is a worse interface than picking a row.
  */
 import { readdirSync, readFileSync } from 'node:fs'
+import { normalizeAddress } from '../../core/address.ts'
+import { dedupeByAddress, pickRemote } from '../../core/discovery.ts'
 
 /** The remote's ids, as sysfs prints them in `HID_ID`. */
 export const HID_ID = '0005:000018D1:00009450'
@@ -67,14 +69,12 @@ export function discover(): Discovered[] {
     return []
   }
   const found: Discovered[] = []
-  const seen = new Set<string>()
   for (const entry of entries) {
     const device = identityOf(entry)
-    if (device === null || seen.has(device.address)) continue
-    seen.add(device.address)
+    if (device === null) continue
     found.push(device)
   }
-  return found
+  return dedupeByAddress(found)
 }
 
 /**
@@ -85,8 +85,8 @@ export function discover(): Discovered[] {
 export function deviceAt(address: string): Discovered | null {
   // A caller that forgot the argument should see "not connected", not a crash
   // inside a method call: the message it would produce names the wrong problem.
-  if (typeof address !== 'string' || address === '') return null
-  const wanted = address.toUpperCase()
+  const wanted = normalizeAddress(address)
+  if (wanted === null) return null
   return discover().find(device => device.address === wanted) ?? null
 }
 
@@ -101,11 +101,5 @@ export function deviceAt(address: string): Discovered | null {
  * @returns the address to use, or null when a choice is needed.
  */
 export function resolveAddress(chosen: string | null | undefined): string | null {
-  const remotes = discover()
-  if (chosen !== null && chosen !== undefined) {
-    const match = remotes.find(device => device.address === chosen.toUpperCase())
-    if (match !== undefined) return match.address
-  }
-  if (remotes.length === 1) return remotes[0].address
-  return null
+  return pickRemote(chosen, discover())
 }

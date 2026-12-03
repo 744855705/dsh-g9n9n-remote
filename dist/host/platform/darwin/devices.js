@@ -24,6 +24,8 @@
  * and audio packet the host was in the middle of handling.
  */
 import { execFile } from 'node:child_process';
+import { normalizeAddress } from "../../core/address.js";
+import { dedupeByAddress, pickRemote } from "../../core/discovery.js";
 /** The model's ids, as the system reports them. */
 export const VENDOR_ID = '0x18d1';
 export const PRODUCT_ID = '0x9450';
@@ -44,12 +46,9 @@ export const DISCOVERY_TTL_MS = 5_000;
  * @returns the canonical upper-case colon form, or null when unusable.
  */
 export function canonical(raw) {
-    if (typeof raw !== 'string')
-        return null;
-    const hex = raw.replace(/[^0-9a-fA-F]/gu, '').toUpperCase();
-    if (hex.length !== 12)
-        return null;
-    return hex.match(/.{2}/gu)?.join(':') ?? null;
+    // One implementation lives in core; this name is what the platform's callers
+    // and tests already use.
+    return normalizeAddress(typeof raw === 'string' ? raw : null);
 }
 /**
  * Pick the remotes out of one `system_profiler` report.
@@ -64,7 +63,6 @@ export function remotesFrom(report) {
     if (!Array.isArray(controllers))
         return [];
     const found = [];
-    const seen = new Set();
     for (const controller of controllers) {
         const connected = controller?.device_connected;
         if (!Array.isArray(connected))
@@ -83,16 +81,16 @@ export function remotesFrom(report) {
                 if (String(device.device_productID ?? '').toLowerCase() !== PRODUCT_ID)
                     continue;
                 const address = canonical(device.device_address);
-                if (address === null || seen.has(address))
+                if (address === null)
                     continue;
-                seen.add(address);
                 // macOS hands out no hidraw-style node: the address is what every later
                 // call is made with, so that is the handle the settings page reports.
                 found.push({ address, name: name || FALLBACK_NAME, path: address });
             }
         }
     }
-    return found;
+    // A reconnect can list the same remote twice; the shared rule keeps it once.
+    return dedupeByAddress(found);
 }
 /**
  * Ask the system which Bluetooth devices are connected, without blocking.
@@ -150,10 +148,5 @@ export function forgetDiscoveryCache() {
  */
 export async function resolveAddress(chosen, available) {
     const remotes = available ?? await discover();
-    if (remotes.length === 0)
-        return null;
-    const wanted = canonical(chosen);
-    if (wanted !== null && remotes.some(remote => remote.address === wanted))
-        return wanted;
-    return remotes.length === 1 ? remotes[0].address : null;
+    return pickRemote(chosen, remotes);
 }

@@ -13,6 +13,7 @@
  */
 import { createReadStream, type ReadStream } from 'node:fs'
 import type { KeyTransport } from '../backend.ts'
+import { createEndSignal } from '../../core/link/end-signal.ts'
 import { deviceAt } from './devices.ts'
 
 /**
@@ -64,8 +65,7 @@ export async function openReports(
   if (device === null) throw new Error(`the remote ${address} is not connected`)
 
   const stream: ReadStream = createReadStream(device.path, { highWaterMark: 64 })
-  let finish: () => void = () => {}
-  const ended = new Promise<void>((resolve) => { finish = resolve })
+  const signal = createEndSignal()
 
   void (async () => {
     try {
@@ -74,20 +74,20 @@ export async function openReports(
       // A read error means the node went away, which is the same event as a
       // clean end from the caller's point of view: both need a reconnect.
     } finally {
-      finish()
+      signal.end()
     }
   })()
 
   // The kernel reports a vanished device on the stream; it is the transport's job
   // to turn that into the end signal rather than to swallow it.
-  stream.on('error', () => { finish() })
+  stream.on('error', () => { signal.end() })
 
   return {
     path: device.path,
-    ended,
+    ended: signal.ended,
     close() {
       try { stream.destroy() } catch { /* already gone */ }
-      finish()
+      signal.end()
     },
   }
 }

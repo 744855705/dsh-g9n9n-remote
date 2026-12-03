@@ -16,7 +16,7 @@
  */
 import { ensureConfigFile, profileDirOf, readConfigPayload, readRemoteAddress, writeRemoteAddress } from './host/config.mjs'
 import { EventHub, sseMessage } from './dist/host/events.js'
-import { KeySource } from './dist/host/core/key-source.js'
+import { watchKeys } from './dist/host/core/keys/key-session.js'
 import { LatestCapture } from './dist/host/latest-capture.js'
 import { VoiceSession } from './dist/host/core/voice-session.js'
 import { resolveFirmwareProfile } from './dist/host/core/voice-firmware.js'
@@ -53,9 +53,6 @@ const EVENTS_ROUTE = '/g9n9n-remote/events'
  */
 const CAPTURE_WAIT_MS = 90_000
 
-/** Wait before reopening a key device that went away. */
-const KEY_RETRY_MS = 3_000
-
 /** Reports whether the key device is readable, for the settings page. */
 const ACCESS_ROUTE = '/g9n9n-remote/access'
 
@@ -90,98 +87,7 @@ function episodeOf(url) {
   return Number.isInteger(number) && number > 0 ? number : 0
 }
 
-/**
- * Keep the key transport open, publishing an edge for every report.
- *
- * The link drops when the remote sleeps and returns when it wakes, so a closed
- * transport is a normal event rather than a failure: reopen it instead of
- * giving up on the first end.
- * @param backend - the platform's transports.
- * @param address - the remote to read from.
- * @param hub - where edges go.
- * @param isStopped - stops the loop for this remote, whether because the plugin
- *   unloaded or because another remote was chosen. One flag per loop, not one per
- *   process: a loop that outlived its remote would keep publishing that remote's
- *   edges into the same stream as the new one.
- * @param onPath - told which path is carrying the keys, when the platform has a
- *   choice of them. Passed in rather than reached for: this function is declared
- *   outside `apply`, so it cannot see that function's `keyPath` — the first version
- *   of this fix assigned it here, which is a ReferenceError in a module (strict
- *   mode) and would have thrown on the first key press rather than on start-up.
- * @returns the stop function, so the caller can end the loop without unloading.
- */
-function watchKeys(backend, address, hub, isStopped, onPath) {
-  const source = new KeySource()
-  let refused = 0
-  let stopped = false
-  const stop = () => { stopped = true }
-  const done = (async () => {
-    while (!stopped && !isStopped()) {
-      let session
-      // Every report goes through the same folding, whatever carried it.
-      const opened = new Promise((resolve, reject) => {
-        backend.openKeys(address, {
-          onReport: (report) => {
-            if (stopped || isStopped()) return
-            for (const event of source.accept(report)) hub.publish(event)
-          },
-          // Which path is carrying the keys, published once per link. Some macOS
-          // batches only produce reports through the log fallback, so this is the
-          // one signal that tells a user whether installing the profile did
-          // anything — and the page had nothing to show until it was wired up.
-          onPath: (path) => {
-            if (stopped || isStopped()) return
-            onPath?.(path)
-            hub.publish({ kind: 'status', keys: true, keyPath: path })
-          },
-          // A device that opens and then never produces a report is not a link
-          // that dropped; retrying says "still trying" about something that
-          // cannot succeed. The reason is published once.
-          onSilent: (reason) => {
-            if (stopped || isStopped()) return
-            console.warn(`[g9n9n-remote] keys silent: ${reason}`)
-            hub.publish({ kind: 'status', keys: false, reason })
-          },
-        }).then(resolve, reject)
-      })
-      try {
-        session = await opened
-      } catch (error) {
-        const reason = error instanceof Error ? error.message : String(error)
-        console.warn(`[g9n9n-remote] keys unavailable: ${reason}`)
-        hub.publish({ kind: 'status', keys: false })
-        refused += 1
-        // Two attempts tell a flaky link from a missing one; after that the
-        // reason was already reported and retrying would be noise.
-        if (refused > 2) {
-          hub.publish({ kind: 'status', keys: false, reason })
-          return
-        }
-        await new Promise(resolve => setTimeout(resolve, KEY_RETRY_MS))
-        continue
-      }
-      refused = 0
-      hub.publish({ kind: 'status', keys: true })
-      // The transport reports its own end, so the loop waits on that rather than
-      // watching a clock — but a stop that arrives during the wait has to break
-      // it, or choosing another remote would leave this one listening forever.
-      await Promise.race([
-        session.ended,
-        new Promise(resolve => {
-          const tick = setInterval(() => {
-            if (stopped || isStopped()) { clearInterval(tick); resolve() }
-          }, 200)
-          session.ended.then(() => clearInterval(tick))
-        }),
-      ])
-      try { session.close() } catch { /* already gone */ }
-      // The keys were not released by the user, so no release is invented.
-      source.reset()
-      hub.publish({ kind: 'status', keys: false })
-    }
-  })()
-  return { stop, done }
-}
+
 
 /**
  * Create the working directory and register the host routes.
@@ -311,7 +217,11 @@ export function apply(ctx) {
       // The key loop belongs to this remote, so it is stopped by the same call that
       // stops the voice session. Leaving it to the process-wide flag would keep the
       // old remote's edges flowing into the stream after another one was chosen.
-      keys = watchKeys(backend, address, hub, () => cancelled || disposed, (path) => { keyPath = path })
+      keys = watchKeys(backend, address, {
+        publish: (event) => { hub.publish(event) },
+        onPath: (path) => { keyPath = path },
+        isStopped: () => cancelled || disposed,
+      })
       await keys.done
     })().catch((error) => {
       console.warn(`[g9n9n-remote] cannot start the remote: ${error instanceof Error ? error.message : String(error)}`)

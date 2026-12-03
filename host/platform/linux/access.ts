@@ -12,7 +12,8 @@
  * Identity comes from the firmware and cannot be taken by someone else.
  */
 import { needs, READY, type AccessState } from '../backend.ts'
-import { discover, resolveAddress } from './devices.ts'
+import { presenceOf } from '../../core/access-flow.ts'
+import { discover } from './devices.ts'
 
 /**
  * The rule that grants access.
@@ -46,20 +47,9 @@ export const KEYS_COMMAND = [
  * @returns the access state for this platform.
  */
 export async function probeAccess(address?: string | null): Promise<AccessState> {
-  const remotes = discover()
-  if (remotes.length === 0) {
-    return needs('the remote is not connected', [
-      { label: 'Pair and connect the remote in the system Bluetooth settings, then press “Check again”.' },
-    ])
-  }
-  const chosen = resolveAddress(address)
-  if (chosen === null) {
-    return needs('more than one remote is connected', [
-      { label: 'Choose which one to use in the remote selector above.' },
-    ])
-  }
-  const device = remotes.find(item => item.address === chosen)
-  const path = device?.path ?? ''
+  const presence = presenceOf(discover(), address)
+  if (presence.kind !== 'chosen') return presence.state
+  const path = presence.remote.path
   const { access, constants } = await import('node:fs/promises')
   try {
     await access(path, constants.R_OK)

@@ -16,6 +16,7 @@
  * system privacy setting.
  */
 import { needs, READY } from "../backend.js";
+import { presenceOf } from "../../core/access-flow.js";
 import { discover } from "./devices.js";
 import { helperProblem, readInputMonitoring } from "./helper-process.js";
 import { isProfileInstalled, PROFILE_HINT, PROFILE_HREF, profileProblem } from "./profile.js";
@@ -34,18 +35,9 @@ export async function probeAccess(address, options = {}) {
         return needs(missing, [{ label: 'Run npm run build:helper in the plugin directory.' }]);
     }
     const fresh = options.fresh === true;
-    const remotes = await discover({ fresh });
-    if (remotes.length === 0) {
-        return needs('the remote is not connected', [
-            { label: 'Pair and connect the remote in the system Bluetooth settings, then press “Check again”.' },
-        ]);
-    }
-    const chosen = address ?? null;
-    if (chosen !== null && remotes.every(remote => remote.address !== chosen)) {
-        return needs(`the remote ${chosen} is not connected`, [
-            { label: 'Connect that remote, or choose another one above.' },
-        ]);
-    }
+    const presence = presenceOf(await discover({ fresh }), address);
+    if (presence.kind !== 'chosen')
+        return presence.state;
     // The remote is reachable, so the microphone side works. The keys are a
     // separate grant, and the system is the only thing that knows whether it was
     // given: asking beats guessing in both directions.

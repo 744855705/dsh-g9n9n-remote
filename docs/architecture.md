@@ -73,14 +73,35 @@ interface Backend extends VoiceLinkFactory, KeyLinkFactory, Discovery, AccessPro
 - 按键循环从 `index.js` 下沉到 `host/core/keys/key-session.ts`，有自己的测试。
 - Linux 的 BlueZ 驱动独立成 `linux/bluez-driver.ts`，Linux 的分帧改用共享 `parseChunk`。
 
+**C 阶段补上了**：
+
+- `core/link/child-transport.ts`：spawn + ready 握手 + 超时 + stderr 末行 + 退出守卫，
+  darwin 与 linux 都改用它；ready 前 / 后的 error 语义以 macOS 那份为准（前者是启动失败，
+  后者是链路结束）。Linux 因此第一次获得退出守卫。
+- `core/access-flow.ts`：未连接 / 多台 / 记住的那台不在，三种回答与文案共用，
+  两个平台只保留各自的权限探测。
+
 **没做（下一批）**：
 
 | 项 | 为什么没做 | 做的时候要注意 |
 |---|---|---|
-| `core/link/child-transport.ts`（共享 spawn + ready 握手） | 它同时改两平台的子进程生命周期与 ready 语义；macOS 有替身进程测试，Linux 那段 Python 无法单测 | 以 macOS 的语义为准（ready 前的 error = 启动失败，ready 后 = 链路结束），迁移后 Linux 首次获得退出守卫，需要真机观察会不会出现重连风暴 |
-| `core/access-flow.ts`（未连接/多台/未选中的三段式） | 纯文案与流程去重，收益小于风险 | 文案逐字保留，平台只提供「权限探测」结果 |
 | `core/frame-dedupe.ts`（20ms 去重上移） | helper 的帧事件不带通道号，上移必须先改 Swift/Python 的协议 | 改协议后再动，否则会把「按通道去重」退化成「全局去重」 |
-| Linux 真机验收 | 本机是 macOS | 按 README 的 Linux 验收清单跑一遍 |
+| Linux 驱动内部结构调整 | 驱动逻辑已在真机跑通，本次只统一它外面的传输层 | 改 Python 前先按下面清单跑一遍基线 |
+
+## 八、Linux 真机验收清单
+
+1. 启动 DSH，打开设置页：`/access` 应显示 ready，或明确给出 udev / 配对 的步骤。
+2. 按住语音键说一句 → 松手 → 约 1 秒后出字，只插入一次。
+3. 说完立刻再按 → 两段各自完整，不串。
+4. 方向键 / OK / 返回 → 页面有反应。
+5. 遥控器休眠再唤醒 → 不用重启，语音与按键都回来。
+6. 退出 DSH 后 `pgrep -f 'python3 -c'` 不再新增进程（退出守卫生效）。
+7. 若语音失败，先看 `journalctl -b | grep g9n9n` 与进程退出码，再对照 `docs/voice-firmware-test.md` 的判读表。
+
+
+| 项 | 为什么没做 | 做的时候要注意 |
+|---|---|---|
+| `core/frame-dedupe.ts`（20ms 去重上移） | helper 的帧事件不带通道号，上移必须先改 Swift/Python 的协议 | 改协议后再动，否则会把「按通道去重」退化成「全局去重」 |
 
 ## 七、测试映射
 

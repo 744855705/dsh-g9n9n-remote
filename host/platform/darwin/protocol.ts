@@ -9,7 +9,13 @@
 
 /** One decoded message, as the helper sends it. */
 export interface HelperMessage {
-  readonly event: 'ready' | 'frame' | 'report' | 'devices' | 'access' | 'error'
+  /**
+   * `ended` is a link that finished, `error` is a helper that failed.
+   *
+   * The two used to be the same event, which meant a remote going to sleep looked
+   * like a broken helper and had the host kill a process that was working fine.
+   */
+  readonly event: 'ready' | 'frame' | 'report' | 'devices' | 'access' | 'ended' | 'error'
   /** Hex payload of a frame or report. */
   readonly data?: string
   /** Why the helper failed, or why the link ended. */

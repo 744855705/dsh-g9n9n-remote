@@ -55,6 +55,13 @@ declare module 'node:child_process' {
     readonly writable: boolean
     write(text: string): void
     end(): void
+    /**
+     * A write to a closed pipe reports itself here rather than throwing.
+     *
+     * Without a listener the stream raises an unhandled 'error' and takes the
+     * host down, which is too high a price for a helper that only went away.
+     */
+    on(event: 'error', listener: (error: unknown) => void): void
   }
   export interface ReadableLines {
     setEncoding(encoding: 'utf8'): void

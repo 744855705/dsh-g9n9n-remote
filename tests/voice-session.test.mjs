@@ -19,12 +19,19 @@ const AUDIO = new Uint8Array(128)
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms))
 
 function harness() {
-  const seen = { starts: 0, captures: [], empties: 0, links: [] }
+  const seen = { starts: 0, captures: [], empties: 0, links: [], opens: 0 }
   let push = () => {}
+  let killLink = () => {}
   const session = new VoiceSession(
     async (handlers) => {
+      seen.opens += 1
       push = handlers.onFrame
-      return { write: () => true, close: () => {} }
+      // A transport is done when its `ended` resolves, which is what the session
+      // now waits on to start the next attempt.
+      let end = () => {}
+      const ended = new Promise(resolve => { end = resolve })
+      killLink = end
+      return { write: () => true, ended, close: () => { end() } }
     },
     {
       onStart: () => { seen.starts += 1 },
@@ -34,7 +41,7 @@ function harness() {
     },
   )
   session.start()
-  return { session, seen, send: (frame) => { push(frame) } }
+  return { session, seen, send: (frame) => { push(frame) }, endLink: () => { killLink() } }
 }
 
 // A press followed by audio is one capture; the stop frame ends it.
@@ -111,4 +118,37 @@ function harness() {
   console.log('ok 5 - the link state is reported both ways')
 }
 
-console.log('\n5 assertions passed')
+
+// 6. A link that ends must be replaced. The remote sleeps and takes the
+//    microphone with it; a session that could not hear that kept believing it
+//    was connected, and the microphone stayed dead until the host restarted.
+//    This is the defect the contract was missing, so it is pinned here.
+{
+  const { session, seen, endLink } = harness()
+  await sleep(10)
+  assert.equal(seen.opens, 1, 'the first attempt opens one transport')
+  assert.deepEqual(seen.links, [true], 'and reports the link up')
+
+  endLink()
+  // RETRY_MS is 2s; give the retry room to fire.
+  await sleep(2300)
+  assert.ok(seen.opens >= 2, 'the session opens a new transport after the link ends')
+  assert.ok(seen.links.includes(false), 'and reports the link down first')
+  session.stop()
+  console.log('ok 6 - a link that ends is replaced without restarting the host')
+}
+
+// 7. Stopping the session must not leave a retry armed: a plugin that unloaded
+//    should not keep opening transports in the background.
+{
+  const { session, seen, endLink } = harness()
+  await sleep(10)
+  endLink()
+  session.stop()
+  const afterStop = seen.opens
+  await sleep(2300)
+  assert.equal(seen.opens, afterStop, 'no attempt is made after stop()')
+  console.log('ok 7 - stopping the session cancels the pending retry')
+}
+
+console.log('\n7 assertions passed')

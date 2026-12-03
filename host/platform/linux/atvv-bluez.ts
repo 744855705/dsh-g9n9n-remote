@@ -168,15 +168,20 @@ export async function openAtvv(
   let ready = false
   const failure = new Error('ATVV transport did not start')
 
+  let ended = (): void => {}
+  const finished = new Promise<void>((resolve) => { ended = resolve })
+
   const session: VoiceTransport = {
     write(data: Uint8Array): boolean {
       if (!child.stdin.writable) return false
       child.stdin.write(`write ${Buffer.from(data).toString('hex')}\n`)
       return true
     },
+    ended: finished,
     close() {
       try { child.stdin.write('quit\n') } catch { /* already gone */ }
       child.kill()
+      ended()
     },
   }
 
@@ -216,7 +221,13 @@ export async function openAtvv(
       }
     })
     child.stderr.setEncoding('utf8')
-    child.stderr.on('data', (text) => { if (text.trim() !== '') failure.message = text.trim().split('\n')[0] })
+    child.stderr.on('data', (text) => {
+      // The last line, not the first: a helper that warns and then fails should
+      // report the failure rather than whichever notice it printed first.
+      const lines = text.trim().split('\n').filter(line => line !== '')
+      const line = lines[lines.length - 1]
+      if (line !== undefined) failure.message = line
+    })
     child.on('error', (error) => settle(error instanceof Error ? error : failure))
     child.on('exit', () => settle(failure))
   })

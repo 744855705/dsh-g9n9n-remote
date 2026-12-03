@@ -74,10 +74,25 @@ export interface Remote {
   readonly path: string
 }
 
-/** One open ATVV conversation. */
+/**
+ * One open ATVV conversation.
+ *
+ * `ended` is here for the same reason it is on {@link KeyTransport}, and its
+ * absence was a real defect: the remote sleeps, CoreBluetooth drops the link,
+ * and a session that cannot hear that keeps believing it is connected. The two
+ * transports of one platform must not disagree about how they report the end —
+ * when only one of them had the signal, only one of them recovered.
+ */
 export interface VoiceTransport {
   /** Send one command frame to the remote. */
   write(data: Uint8Array): boolean
+  /**
+   * Resolves when the conversation is over, for any reason.
+   *
+   * A sleeping remote is the ordinary cause, so this is a signal rather than an
+   * exception: the caller reconnects instead of treating it as a failure.
+   */
+  readonly ended: Promise<void>
   /** Release the connection. */
   close(): void
 }

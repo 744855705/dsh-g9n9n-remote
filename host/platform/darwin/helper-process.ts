@@ -187,14 +187,21 @@ export async function startHelper(
     if (settled) onEnd?.()
   }
 
+  // Registered once, not per stop. `stop` is reachable from the caller, from the
+  // error path and from the process guard, so a per-call listener accumulated one
+  // per attempt and eventually tripped the max-listeners warning.
+  let backstop: ReturnType<typeof setTimeout> | null = null
+  child.on('exit', () => { if (backstop !== null) clearTimeout(backstop) })
+
   const stop = (): void => {
     stopped = true
     if (child.exitCode !== null || child.killed) return
     // The polite request first, so the helper can release the Bluetooth link;
     // the signal is only the backstop for one that does not answer.
     try { child.stdin.write('quit\n') } catch { /* already gone */ }
-    const backstop = setTimeout(() => { try { child.kill() } catch { /* gone */ } }, 250)
-    child.on('exit', () => { clearTimeout(backstop) })
+    if (backstop === null) {
+      backstop = setTimeout(() => { try { child.kill() } catch { /* gone */ } }, 250)
+    }
   }
 
   const session: HelperProcess = {
@@ -216,9 +223,19 @@ export async function startHelper(
       settled = true
       clearTimeout(deadline)
       child.kill()
-      finish()
+      // The rejection comes first on purpose. `finish()` runs the caller's
+      // onEnd, and an onEnd that throws would skip everything after it — leaving
+      // this promise pending forever and the key loop waiting on an answer that
+      // can never arrive. Settling first makes the outcome independent of what
+      // the callback does.
       reject(error)
+      finish()
     }
+
+    // A write that fails after the helper is gone surfaces as an 'error' event on
+    // the stream, not as a throw from write(). Unhandled it takes the whole host
+    // down, which is a catastrophic outcome for a link that only went to sleep.
+    child.stdin.on('error', () => { /* the exit handler reports the end */ })
 
     child.stdout.setEncoding('utf8')
     child.stdout.on('data', (chunk: string) => {
@@ -230,13 +247,21 @@ export async function startHelper(
           continue
         }
         if (message.event === 'error') {
-          // Before ready an error is why the link cannot open at all; after it,
-          // the link ended, and the caller must hear that as an end rather than
-          // as one quiet line among the frames.
+          // Before ready, an error is why the link cannot open at all.
           if (!settled) { settle(new Error(message.reason ?? 'the macOS helper failed')); continue }
+          // After it, a failure means this helper cannot continue: report it and
+          // let the caller reconnect with a fresh process.
           onMessage(message)
           finish()
           stop()
+          continue
+        }
+        if (message.event === 'ended') {
+          // The link finished but the helper is still healthy — it reconnects by
+          // itself. Passing the line on is all that is needed; killing the process
+          // here is what turned a sleeping remote into a dead microphone.
+          if (!settled) { settle(new Error(message.reason ?? 'the macOS helper stopped')); continue }
+          onMessage(message)
           continue
         }
         onMessage(message)
@@ -246,8 +271,12 @@ export async function startHelper(
     let lastStderr = ''
     child.stderr.setEncoding('utf8')
     child.stderr.on('data', (text: string) => {
-      const line = text.trim().split('\n')[0]
-      if (line !== '' && line !== undefined) lastStderr = line
+      // The last line, not the first: a helper that warns and then fails should
+      // report the failure. Taking the head surfaced whatever unrelated notice
+      // happened to be printed first.
+      const lines = text.trim().split('\n').filter(line => line !== '')
+      const line = lines[lines.length - 1]
+      if (line !== undefined) lastStderr = line
     })
 
     child.on('error', (error) => {

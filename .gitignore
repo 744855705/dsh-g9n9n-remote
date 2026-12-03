@@ -4,6 +4,11 @@ node_modules/
 .DS_Store
 *.tgz
 
+# The macOS helper is compiled by `npm run build:helper`. A release ships it, but
+# a checkout rebuilds it rather than tracking a binary. `client.js` stays tracked:
+# it is what an installed plugin serves, and it is checked by check-build.
+build/
+
 # playwright-cli run artifacts
 .playwright-cli/
 

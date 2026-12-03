@@ -3,7 +3,7 @@ window.__ModuleLoader__.load({
   factory(require) {
     var module = { exports: {} };
     var exports = module.exports;
-    const G9N9N_REMOTE_CSS = ".UOoSYW_trigger {\n  flex: none;\n  width: 28px;\n  padding: 0;\n}\n\n.UOoSYW_triggerAnchor {\n  flex: none;\n  display: inline-flex;\n}\n\n.UOoSYW_captureRow {\n  align-items: center;\n  gap: 12px;\n  width: 100%;\n  min-width: 0;\n  min-height: 34px;\n  display: flex;\n}\n\n.UOoSYW_roundButton {\n  corner-shape: round;\n  background: var(--dsw-specific-selector);\n  border-radius: 50%;\n  flex: none;\n  width: 32px;\n  height: 32px;\n  padding: 0;\n}\n\n@media (hover: hover) {\n  .UOoSYW_roundButton:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover-solid);\n  }\n}\n\n.UOoSYW_waveform {\n  width: 0;\n  min-width: 24px;\n  height: 24px;\n  color: var(--dsw-alias-label-secondary);\n  flex: 1;\n  display: block;\n}\n\n.UOoSYW_activityMessage {\n  min-width: 0;\n  color: var(--dsw-alias-label-secondary);\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  flex: 1;\n  align-items: center;\n  gap: 8px;\n  font-size: 12px;\n  display: flex;\n  overflow: hidden;\n}\n\n.UOoSYW_inlineAction {\n  flex: none;\n}\n\n.UOoSYW_preparation {\n  border: .5px solid var(--dsw-alias-border-l1);\n  border-radius: 10px;\n  flex-direction: column;\n  gap: 10px;\n  margin: 12px 0;\n  padding: 14px;\n  font-size: 13px;\n  display: flex;\n}\n\n.UOoSYW_preparation p {\n  margin: 0;\n}\n\n.UOoSYW_preparationActions {\n  gap: 8px;\n  display: flex;\n}\n\n.UOoSYW_preparationActions:empty {\n  display: none;\n}\n\n.UOoSYW_preparationError {\n  color: var(--dsw-alias-state-error-primary);\n  overflow-wrap: anywhere;\n  font-size: 12px;\n}\n\n.UOoSYW_downloadFailure {\n  overflow-wrap: anywhere;\n  gap: 6px;\n  display: grid;\n}\n\n.UOoSYW_summaryRow {\n  flex-wrap: wrap;\n  gap: 4px;\n  height: auto;\n  min-height: 28px;\n}\n\n.UOoSYW_summaryTitle {\n  flex: 1;\n  min-width: 0;\n}\n\n.UOoSYW_metric {\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 12px;\n}\n\n.UOoSYW_selectionHint {\n  color: var(--dsw-alias-label-secondary);\n  flex-wrap: wrap;\n  gap: 4px 8px;\n  margin: 0;\n  font-size: 12px;\n  display: flex;\n}\n\n.UOoSYW_billing {\n  color: var(--dsw-alias-label-tertiary);\n  gap: 4px;\n  font-size: 12px;\n  display: grid;\n}\n\n.UOoSYW_link {\n  color: var(--dsw-alias-link);\n  justify-self: start;\n  text-decoration: none;\n}\n\n@media (hover: hover) {\n  .UOoSYW_link:hover {\n    text-decoration: underline;\n  }\n}\n\n.UOoSYW_progress {\n  width: 100%;\n  height: 6px;\n  accent-color: var(--dsw-alias-state-business-primary);\n}\n\n.UOoSYW_steps {\n  flex-direction: column;\n  gap: 14px;\n  margin: 0;\n  padding: 16px 0 2px;\n  list-style: none;\n  display: flex;\n}\n\n.UOoSYW_steps li {\n  align-items: flex-start;\n  gap: 10px;\n  line-height: 18px;\n  display: flex;\n}\n\n.UOoSYW_steps li > :first-child {\n  margin-top: 1px;\n}\n\n.UOoSYW_steps li[data-step-state=\"pending\"] {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.UOoSYW_stepBody {\n  flex: 1;\n  min-width: 0;\n}\n\n.UOoSYW_stepProgress {\n  flex-direction: column;\n  gap: 6px;\n  margin-top: 6px;\n  display: flex;\n}\n\n.UOoSYW_stepProgress small {\n  color: var(--dsw-alias-label-tertiary);\n  overflow-wrap: anywhere;\n  font-size: 11px;\n}\n\n.UOoSYW_preferences {\n  gap: 12px;\n  margin: 18px 0;\n  font-size: 13px;\n  display: grid;\n}\n\n.UOoSYW_deviceRow, .UOoSYW_preferences label, .UOoSYW_sourceChoice label {\n  grid-template-columns: 100px minmax(120px, 280px);\n  align-items: center;\n  gap: 12px;\n  display: grid;\n}\n\n.UOoSYW_preferences select, .UOoSYW_sourceChoice select {\n  border: .5px solid var(--dsw-alias-border-l1);\n  color: inherit;\n  font: inherit;\n  background: none;\n  border-radius: 6px;\n  padding: 6px 10px;\n}\n\n.UOoSYW_preferences select:disabled {\n  opacity: .5;\n  cursor: default;\n}\n\n.UOoSYW_sourceChoice {\n  gap: 6px;\n  display: grid;\n}\n\n.UOoSYW_preferences p {\n  margin: 0;\n}\n\n.UOoSYW_settingsCard {\n  border: .5px solid var(--dsw-alias-border-l1);\n  border-radius: 10px;\n  padding: 16px;\n  list-style: none;\n}\n\n.UOoSYW_settingsCard > p {\n  color: var(--dsw-alias-label-secondary);\n  margin: 8px 0 0;\n  font-size: 13px;\n}\n\n.UOoSYW_setupEstimate {\n  background: var(--dsw-alias-interactive-bg-hover);\n  color: var(--dsw-alias-label-secondary);\n  border-radius: 8px;\n  gap: 10px;\n  padding: 12px;\n  line-height: 1.6;\n  display: grid;\n}\n\n.UOoSYW_setupEstimate dl {\n  gap: 6px;\n  margin: 0;\n  display: grid;\n}\n\n.UOoSYW_setupEstimate dl > div {\n  grid-template-columns: 72px minmax(0, 1fr);\n  gap: 10px;\n  display: grid;\n}\n\n.UOoSYW_setupEstimate dt {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.UOoSYW_setupEstimate dd {\n  margin: 0;\n}\n\n.UOoSYW_setupEstimate small {\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 12px;\n}\n\n.UOoSYW_deviceField {\n  min-width: 0;\n  display: block;\n  position: relative;\n}\n\n.UOoSYW_deviceField select {\n  width: 100%;\n}\n\n.UOoSYW_deviceField select.UOoSYW_deviceSelectMeter {\n  padding-right: 72px;\n}\n\n.UOoSYW_deviceMeter {\n  pointer-events: none;\n  display: inline-flex;\n  position: absolute;\n  top: 50%;\n  right: 24px;\n  transform: translateY(-50%);\n}\n\n.UOoSYW_deviceError {\n  min-width: 0;\n  color: var(--dsw-alias-state-error-primary);\n  overflow-wrap: anywhere;\n  grid-column: 2;\n  font-size: 12px;\n}\n\n.UOoSYW_inputLevel {\n  flex: none;\n  align-items: center;\n  gap: 3px;\n  display: inline-flex;\n}\n\n.UOoSYW_inputLevel > span {\n  background: var(--dsw-alias-border-l1);\n  border-radius: 1px;\n  width: 3px;\n  height: 12px;\n}\n\n.UOoSYW_inputLevel > span[data-active=\"true\"] {\n  background: var(--dsw-alias-state-success-primary);\n}\n\n@media (width <= 480px) {\n  .UOoSYW_deviceRow, .UOoSYW_preferences label, .UOoSYW_sourceChoice label {\n    grid-template-columns: minmax(0, 1fr);\n    gap: 6px;\n  }\n\n  .UOoSYW_deviceError {\n    grid-column: 1;\n  }\n}\n";
+    const G9N9N_REMOTE_CSS = ".DIPF5q_trigger {\n  flex: none;\n  width: 28px;\n  padding: 0;\n}\n\n.DIPF5q_triggerAnchor {\n  flex: none;\n  display: inline-flex;\n}\n\n.DIPF5q_captureRow {\n  align-items: center;\n  gap: 12px;\n  width: 100%;\n  min-width: 0;\n  min-height: 34px;\n  display: flex;\n}\n\n.DIPF5q_roundButton {\n  corner-shape: round;\n  background: var(--dsw-specific-selector);\n  border-radius: 50%;\n  flex: none;\n  width: 32px;\n  height: 32px;\n  padding: 0;\n}\n\n@media (hover: hover) {\n  .DIPF5q_roundButton:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover-solid);\n  }\n}\n\n.DIPF5q_waveform {\n  width: 0;\n  min-width: 24px;\n  height: 24px;\n  color: var(--dsw-alias-label-secondary);\n  flex: 1;\n  display: block;\n}\n\n.DIPF5q_activityMessage {\n  min-width: 0;\n  color: var(--dsw-alias-label-secondary);\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  flex: 1;\n  align-items: center;\n  gap: 8px;\n  font-size: 12px;\n  display: flex;\n  overflow: hidden;\n}\n\n.DIPF5q_inlineAction {\n  flex: none;\n}\n\n.DIPF5q_preparation {\n  border: .5px solid var(--dsw-alias-border-l1);\n  border-radius: 10px;\n  flex-direction: column;\n  gap: 10px;\n  margin: 12px 0;\n  padding: 14px;\n  font-size: 13px;\n  display: flex;\n}\n\n.DIPF5q_preparation p {\n  margin: 0;\n}\n\n.DIPF5q_preparationActions {\n  gap: 8px;\n  display: flex;\n}\n\n.DIPF5q_preparationActions:empty {\n  display: none;\n}\n\n.DIPF5q_preparationError {\n  color: var(--dsw-alias-state-error-primary);\n  overflow-wrap: anywhere;\n  font-size: 12px;\n}\n\n.DIPF5q_downloadFailure {\n  overflow-wrap: anywhere;\n  gap: 6px;\n  display: grid;\n}\n\n.DIPF5q_summaryRow {\n  flex-wrap: wrap;\n  gap: 4px;\n  height: auto;\n  min-height: 28px;\n}\n\n.DIPF5q_summaryTitle {\n  flex: 1;\n  min-width: 0;\n}\n\n.DIPF5q_metric {\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 12px;\n}\n\n.DIPF5q_selectionHint {\n  color: var(--dsw-alias-label-secondary);\n  flex-wrap: wrap;\n  gap: 4px 8px;\n  margin: 0;\n  font-size: 12px;\n  display: flex;\n}\n\n.DIPF5q_billing {\n  color: var(--dsw-alias-label-tertiary);\n  gap: 4px;\n  font-size: 12px;\n  display: grid;\n}\n\n.DIPF5q_link {\n  color: var(--dsw-alias-link);\n  justify-self: start;\n  text-decoration: none;\n}\n\n@media (hover: hover) {\n  .DIPF5q_link:hover {\n    text-decoration: underline;\n  }\n}\n\n.DIPF5q_progress {\n  width: 100%;\n  height: 6px;\n  accent-color: var(--dsw-alias-state-business-primary);\n}\n\n.DIPF5q_steps {\n  flex-direction: column;\n  gap: 14px;\n  margin: 0;\n  padding: 16px 0 2px;\n  list-style: none;\n  display: flex;\n}\n\n.DIPF5q_steps li {\n  align-items: flex-start;\n  gap: 10px;\n  line-height: 18px;\n  display: flex;\n}\n\n.DIPF5q_steps li > :first-child {\n  margin-top: 1px;\n}\n\n.DIPF5q_steps li[data-step-state=\"pending\"] {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.DIPF5q_stepBody {\n  flex: 1;\n  min-width: 0;\n}\n\n.DIPF5q_stepProgress {\n  flex-direction: column;\n  gap: 6px;\n  margin-top: 6px;\n  display: flex;\n}\n\n.DIPF5q_stepProgress small {\n  color: var(--dsw-alias-label-tertiary);\n  overflow-wrap: anywhere;\n  font-size: 11px;\n}\n\n.DIPF5q_preferences {\n  gap: 12px;\n  margin: 18px 0;\n  font-size: 13px;\n  display: grid;\n}\n\n.DIPF5q_deviceRow, .DIPF5q_preferences label, .DIPF5q_sourceChoice label {\n  grid-template-columns: 100px minmax(120px, 280px);\n  align-items: center;\n  gap: 12px;\n  display: grid;\n}\n\n.DIPF5q_preferences select, .DIPF5q_sourceChoice select {\n  border: .5px solid var(--dsw-alias-border-l1);\n  color: inherit;\n  font: inherit;\n  background: none;\n  border-radius: 6px;\n  padding: 6px 10px;\n}\n\n.DIPF5q_preferences select:disabled {\n  opacity: .5;\n  cursor: default;\n}\n\n.DIPF5q_sourceChoice {\n  gap: 6px;\n  display: grid;\n}\n\n.DIPF5q_preferences p {\n  margin: 0;\n}\n\n.DIPF5q_settingsCard {\n  border: .5px solid var(--dsw-alias-border-l1);\n  border-radius: 10px;\n  padding: 16px;\n  list-style: none;\n}\n\n.DIPF5q_settingsCard > p {\n  color: var(--dsw-alias-label-secondary);\n  margin: 8px 0 0;\n  font-size: 13px;\n}\n\n.DIPF5q_setupEstimate {\n  background: var(--dsw-alias-interactive-bg-hover);\n  color: var(--dsw-alias-label-secondary);\n  border-radius: 8px;\n  gap: 10px;\n  padding: 12px;\n  line-height: 1.6;\n  display: grid;\n}\n\n.DIPF5q_setupEstimate dl {\n  gap: 6px;\n  margin: 0;\n  display: grid;\n}\n\n.DIPF5q_setupEstimate dl > div {\n  grid-template-columns: 72px minmax(0, 1fr);\n  gap: 10px;\n  display: grid;\n}\n\n.DIPF5q_setupEstimate dt {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.DIPF5q_setupEstimate dd {\n  margin: 0;\n}\n\n.DIPF5q_setupEstimate small {\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 12px;\n}\n\n.DIPF5q_deviceField {\n  min-width: 0;\n  display: block;\n  position: relative;\n}\n\n.DIPF5q_deviceField select {\n  width: 100%;\n}\n\n.DIPF5q_deviceField select.DIPF5q_deviceSelectMeter {\n  padding-right: 72px;\n}\n\n.DIPF5q_deviceMeter {\n  pointer-events: none;\n  display: inline-flex;\n  position: absolute;\n  top: 50%;\n  right: 24px;\n  transform: translateY(-50%);\n}\n\n.DIPF5q_deviceError {\n  min-width: 0;\n  color: var(--dsw-alias-state-error-primary);\n  overflow-wrap: anywhere;\n  grid-column: 2;\n  font-size: 12px;\n}\n\n.DIPF5q_inputLevel {\n  flex: none;\n  align-items: center;\n  gap: 3px;\n  display: inline-flex;\n}\n\n.DIPF5q_inputLevel > span {\n  background: var(--dsw-alias-border-l1);\n  border-radius: 1px;\n  width: 3px;\n  height: 12px;\n}\n\n.DIPF5q_inputLevel > span[data-active=\"true\"] {\n  background: var(--dsw-alias-state-success-primary);\n}\n\n@media (width <= 480px) {\n  .DIPF5q_deviceRow, .DIPF5q_preferences label, .DIPF5q_sourceChoice label {\n    grid-template-columns: minmax(0, 1fr);\n    gap: 6px;\n  }\n\n  .DIPF5q_deviceError {\n    grid-column: 1;\n  }\n}\n";
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 let react = require("react");
 let _deepseek_ai_dsh_client_store = require("@deepseek-ai/dsh-client-store");
@@ -15,14 +15,14 @@ let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-
 var _g9n9n_remote_build_default = {
 	"official": "0.2.3-alpha.3",
 	"officialHash": "5003e07f8ca6cdc92cb1647f0841173a7f491fb110071cf26a5e3bbfadca0884",
-	"builtAt": "2026-12-02T23:07:33.462Z",
+	"builtAt": "2026-12-03T04:06:32.087Z",
 	"engines": null,
 	"plugin": "0.2.3-alpha.3.0.2",
 	"basis": {
 		"version": "0.2.3-alpha.3",
 		"commit": "841f76d"
 	},
-	"srcHash": "ddd07d12628d0bdf"
+	"srcHash": "5c807b958db729b4"
 };
 //#endregion
 //#region src/input/controls.ts
@@ -1189,39 +1189,39 @@ function voiceGuidance(catalog, connected) {
 	return catalog.selection.mode === "auto" && catalog.providers.some((row) => row.location === "cloud" && needsSignIn(row)) ? "install-or-sign-in" : "install";
 }
 //#endregion
-//#region \0g9n9n-remote-css:/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
+//#region \0g9n9n-remote-css:/Users/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
 var VoiceInput_module_default = {
-	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
-	"preparation": "UOoSYW_preparation",
-	"summaryRow": "UOoSYW_summaryRow",
-	"billing": "UOoSYW_billing",
-	"inputLevel": "UOoSYW_inputLevel",
-	"settingsCard": "UOoSYW_settingsCard",
-	"preferences": "UOoSYW_preferences",
-	"preparationError": "UOoSYW_preparationError",
-	"steps": "UOoSYW_steps",
-	"deviceError": "UOoSYW_deviceError",
-	"activityMessage": "UOoSYW_activityMessage",
-	"stepBody": "UOoSYW_stepBody",
-	"preparationActions": "UOoSYW_preparationActions",
-	"link": "UOoSYW_link",
-	"stepProgress": "UOoSYW_stepProgress",
-	"captureRow": "UOoSYW_captureRow",
-	"metric": "UOoSYW_metric",
-	"selectionHint": "UOoSYW_selectionHint",
-	"summaryTitle": "UOoSYW_summaryTitle",
-	"triggerAnchor": "UOoSYW_triggerAnchor",
-	"inlineAction": "UOoSYW_inlineAction",
-	"setupEstimate": "UOoSYW_setupEstimate",
-	"roundButton": "UOoSYW_roundButton",
-	"deviceRow": "UOoSYW_deviceRow",
-	"progress": "UOoSYW_progress",
-	"deviceMeter": "UOoSYW_deviceMeter",
-	"sourceChoice": "UOoSYW_sourceChoice",
-	"deviceField": "UOoSYW_deviceField",
-	"waveform": "UOoSYW_waveform",
-	"downloadFailure": "UOoSYW_downloadFailure",
-	"trigger": "UOoSYW_trigger"
+	"deviceField": "DIPF5q_deviceField",
+	"summaryTitle": "DIPF5q_summaryTitle",
+	"preferences": "DIPF5q_preferences",
+	"settingsCard": "DIPF5q_settingsCard",
+	"inputLevel": "DIPF5q_inputLevel",
+	"waveform": "DIPF5q_waveform",
+	"preparationActions": "DIPF5q_preparationActions",
+	"trigger": "DIPF5q_trigger",
+	"downloadFailure": "DIPF5q_downloadFailure",
+	"steps": "DIPF5q_steps",
+	"progress": "DIPF5q_progress",
+	"stepProgress": "DIPF5q_stepProgress",
+	"preparationError": "DIPF5q_preparationError",
+	"deviceSelectMeter": "DIPF5q_deviceSelectMeter",
+	"sourceChoice": "DIPF5q_sourceChoice",
+	"captureRow": "DIPF5q_captureRow",
+	"link": "DIPF5q_link",
+	"selectionHint": "DIPF5q_selectionHint",
+	"roundButton": "DIPF5q_roundButton",
+	"preparation": "DIPF5q_preparation",
+	"billing": "DIPF5q_billing",
+	"triggerAnchor": "DIPF5q_triggerAnchor",
+	"activityMessage": "DIPF5q_activityMessage",
+	"inlineAction": "DIPF5q_inlineAction",
+	"stepBody": "DIPF5q_stepBody",
+	"deviceMeter": "DIPF5q_deviceMeter",
+	"setupEstimate": "DIPF5q_setupEstimate",
+	"metric": "DIPF5q_metric",
+	"deviceRow": "DIPF5q_deviceRow",
+	"deviceError": "DIPF5q_deviceError",
+	"summaryRow": "DIPF5q_summaryRow"
 };
 //#endregion
 //#region src/vendor/voice-input/Waveform.tsx
@@ -2326,6 +2326,18 @@ function showRecording(label, phase = "recording") {
 	if (typeof document === "undefined") return () => {};
 	ensureStyle();
 	if (mounted === null) {
+		const existing = document.getElementById(ID);
+		if (existing !== null) {
+			const dot = existing.firstElementChild;
+			const text = existing.lastElementChild;
+			if (dot instanceof HTMLElement && text instanceof HTMLElement && dot !== text) mounted = {
+				dot,
+				text
+			};
+			else existing.remove();
+		}
+	}
+	if (mounted === null) {
 		const badge = document.createElement("div");
 		badge.id = ID;
 		badge.setAttribute("role", "status");
@@ -2354,9 +2366,8 @@ function showRecording(label, phase = "recording") {
 	return () => {
 		if (removed) return;
 		removed = true;
-		if (mounted !== own) return;
-		mounted = null;
 		own.dot.parentElement?.remove();
+		if (mounted === own) mounted = null;
 	};
 }
 /**
@@ -4769,6 +4780,8 @@ const SETTINGS_TEXT = {
 		"settings.accessCopy": "复制命令",
 		"settings.accessCopied": "已复制",
 		"settings.accessRecheck": "重新检测",
+		"settings.accessProfileDownload": "下载按键兼容性描述文件（.mobileconfig）",
+		"settings.accessProfileHint": "安装后 macOS 才会记录这台遥控器被丢弃的短报文。可在「系统设置 → 通用 → 设备管理」随时移除。",
 		"settings.remoteKeys": "遥控器按键",
 		"settings.remoteKeysReady": "已就绪",
 		"settings.remoteKeysAttention": "需要配置",
@@ -4862,6 +4875,8 @@ const SETTINGS_TEXT = {
 		"settings.accessCopy": "Copy command",
 		"settings.accessCopied": "Copied",
 		"settings.accessRecheck": "Check again",
+		"settings.accessProfileDownload": "Download the key compatibility profile (.mobileconfig)",
+		"settings.accessProfileHint": "macOS only records the short reports it drops once this is installed. It can be removed at any time in System Settings → General → Device Management.",
 		"settings.remoteKeys": "Remote keys",
 		"settings.remoteKeysReady": "Ready",
 		"settings.remoteKeysAttention": "Setup required",
@@ -5238,7 +5253,14 @@ function AccessBlock(props) {
 	} }, `${platform} · ${verdict}`)), state.detail === void 0 ? null : (0, react.createElement)("p", { style: STYLE.hint }, state.detail), ...(state.steps ?? []).map((step, index) => (0, react.createElement)("div", {
 		key: step.label + String(index),
 		style: STYLE.list
-	}, (0, react.createElement)("p", { style: STYLE.hint }, step.label), step.command === void 0 ? null : (0, react.createElement)("pre", { style: {
+	}, (0, react.createElement)("p", { style: STYLE.hint }, step.label), step.file === void 0 ? null : (0, react.createElement)("div", { style: STYLE.actions }, (0, react.createElement)("a", {
+		href: step.file.href,
+		download: step.file.name,
+		style: {
+			...STYLE.hint,
+			textDecoration: "underline"
+		}
+	}, t("settings.accessProfileDownload"))), step.file === void 0 ? null : (0, react.createElement)("p", { style: STYLE.hint }, step.file.hint), step.command === void 0 ? null : (0, react.createElement)("pre", { style: {
 		margin: 0,
 		padding: "8px 10px",
 		borderRadius: "6px",

@@ -7,6 +7,7 @@
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
+    "./dist/*": "./dist/*",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
@@ -15,6 +16,7 @@
     "README.md",
     "index.js",
     "host",
+    "dist",
     "client.js",
     "build.mjs",
     "cordis.patch.yml",
@@ -24,6 +26,7 @@
     "src",
     "scripts",
     "tsconfig.json",
+    "tsconfig.build.json",
     "types",
     "shared",
     "src/vendor"
@@ -41,7 +44,7 @@
     }
   },
   "devDependencies": {
-    "typescript": "5.9"
+    "typescript": "5.9.3"
   },
   "license": "Apache-2.0",
   "repository": {
@@ -63,11 +66,13 @@
     "remote"
   ],
   "scripts": {
-    "build": "node build.mjs",
+    "build": "node build.mjs && tsc -p tsconfig.build.json && npm run build:helper",
+    "build:host": "tsc -p tsconfig.build.json",
+    "build:helper": "node scripts/build-helper.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "node scripts/run-tests.mjs",
     "check-build": "node scripts/check-build.mjs",
-    "verify": "npm run typecheck && npm test && npm run check-vendor && npm run check-build",
+    "verify": "npm run typecheck && npm run check-build && npm test && npm run check-vendor",
     "vendor": "node scripts/vendor.mjs",
     "check-vendor": "node scripts/check-vendor.mjs"
   }

@@ -80,6 +80,26 @@ export function showRecording(label: string, phase: BadgePhase = 'recording'): (
   ensureStyle()
 
   if (mounted === null) {
+    // The module variable is not the only source of truth: a page that reloaded
+    // the plugin, or a remover that ran while this module was being re-evaluated,
+    // leaves the variable null while the node is still in the document. Trusting
+    // the variable alone appended a second badge on top of the first, and each
+    // one animates forever, so the page kept compositing until it locked up.
+    const existing = document.getElementById(ID)
+    if (existing !== null) {
+      const dot = existing.firstElementChild
+      const text = existing.lastElementChild
+      if (dot instanceof HTMLElement && text instanceof HTMLElement && dot !== text) {
+        mounted = { dot, text }
+      } else {
+        // A node this id but not this shape is a leftover worth replacing rather
+        // than reusing.
+        existing.remove()
+      }
+    }
+  }
+
+  if (mounted === null) {
     const badge = document.createElement('div')
     badge.id = ID
     badge.setAttribute('role', 'status')
@@ -111,11 +131,16 @@ export function showRecording(label: string, phase: BadgePhase = 'recording'): (
   return () => {
     if (removed) return
     removed = true
-    if (mounted !== own) return
-    mounted = null
+    // This remover owns one node and always takes it down. Skipping when the
+    // module variable points elsewhere left that node in the document forever:
+    // onRecorded swaps the handle, so the recording badge's remover was dropped
+    // on the floor and every episode left one more permanently animated node
+    // behind.
+    //
     // The badge is the dot's parent. Removing one level further would take the
     // body with it, so the parent is named rather than walked to.
     own.dot.parentElement?.remove()
+    if (mounted === own) mounted = null
   }
 }
 

@@ -18,6 +18,12 @@ const ACCESS_URL = '/g9n9n-remote/access'
 interface AccessStep {
   readonly label: string
   readonly command?: string
+  /** A file the user installs through the system UI, when that is the fix. */
+  readonly file?: {
+    readonly href: string
+    readonly name: string
+    readonly hint: string
+  }
 }
 
 /** What the host answers. */
@@ -86,6 +92,20 @@ export function AccessBlock(props: { t: (key: string) => string }) {
     // the line that announced them rather than in a separate panel.
     ...(state.steps ?? []).map((step, index) => h('div', { key: step.label + String(index), style: STYLE.list },
       h('p', { style: STYLE.hint }, step.label),
+
+      // A step is fixed either by running a command or by installing a file,
+      // and the two are rendered differently on purpose: a file that has to be
+      // accepted in System Settings cannot be reduced to a copyable line, and a
+      // command offered where none will be accepted sends the user to a failure.
+      step.file === undefined ? null : h('div', { style: STYLE.actions },
+        h('a', {
+          href: step.file.href,
+          download: step.file.name,
+          style: { ...STYLE.hint, textDecoration: 'underline' },
+        }, t('settings.accessProfileDownload'))),
+
+      step.file === undefined ? null : h('p', { style: STYLE.hint }, step.file.hint),
+
       step.command === undefined ? null : h('pre', {
         style: {
           margin: 0, padding: '8px 10px', borderRadius: '6px',

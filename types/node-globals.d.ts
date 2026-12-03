@@ -10,6 +10,13 @@
 declare const process: {
   readonly platform: string
   readonly env: Record<string, string | undefined>
+  /** Register a listener that runs when the host is about to exit. */
+  once(event: 'exit', listener: () => void): void
+  /** Register a listener for a termination signal. */
+  once(event: 'SIGTERM' | 'SIGINT' | 'SIGHUP', listener: () => void): void
+  /** Remove a listener registered above, so repeated attempts do not accumulate. */
+  removeListener(event: 'exit', listener: () => void): void
+  exit(code?: number): never
 }
 
 declare class Buffer extends Uint8Array {
@@ -28,6 +35,9 @@ declare module 'node:fs/promises' {
 
 // The host lists sysfs to find a remote, and streams a device node to read it.
 declare module 'node:fs' {
+  export function existsSync(path: string): boolean
+  export function accessSync(path: string, mode?: number): void
+  export const constants: { readonly X_OK: number; readonly R_OK: number }
   export function readdirSync(path: string): string[]
   export function readFileSync(path: string, encoding: 'utf8'): string
   export function writeFileSync(path: string, data: string): void
@@ -55,6 +65,8 @@ declare module 'node:child_process' {
     readonly stdout: ReadableLines
     readonly stderr: ReadableLines
     readonly stdin: WritableEnd
+    readonly exitCode: number | null
+    readonly killed: boolean
     on(event: 'error', listener: (error: unknown) => void): void
     on(event: 'exit', listener: (code: number | null) => void): void
     kill(signal?: string): void
@@ -64,4 +76,27 @@ declare module 'node:child_process' {
     args?: readonly string[],
     options?: { stdio?: readonly string[] },
   ): ChildProcess
+}
+
+// One question, asked once: which Bluetooth devices the system says are
+// connected. macOS has no sysfs to read, and this is the system's own answer.
+declare module 'node:child_process' {
+  export function execFileSync(
+    file: string,
+    args: readonly string[],
+    options: { encoding: 'utf8'; timeout?: number; stdio?: readonly string[] },
+  ): string
+}
+// The helper lives beside the package, and the host has to find it by path.
+declare module 'node:path' {
+  export function dirname(path: string): string
+  export function join(...parts: string[]): string
+  export function basename(path: string): string
+  export function resolve(...parts: string[]): string
+}
+
+// The helper is located from this module's own URL.
+declare module 'node:url' {
+  export function fileURLToPath(url: string | URL): string
+  export function pathToFileURL(path: string): URL
 }

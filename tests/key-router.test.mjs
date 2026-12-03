@@ -2,7 +2,7 @@
  * Reports are snapshots; the router turns them into edges, once each.
  */
 import assert from 'node:assert/strict'
-import { KeySource as KeyRouter } from '../host/core/key-source.ts'
+import { KeySource as KeyRouter } from '../dist/host/core/key-source.js'
 
 const report = (...bytes) => Uint8Array.from(bytes)
 

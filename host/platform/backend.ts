@@ -21,7 +21,7 @@
  * the settings page renders it verbatim.
  */
 export interface AccessStep {
-  /** Sentence describing the step, shown above the command. */
+  /** Sentence describing the step, shown above whatever it offers. */
   readonly label: string
   /**
    * Shell command to run, when the fix is one.
@@ -31,6 +31,27 @@ export interface AccessStep {
    * exist.
    */
   readonly command?: string
+  /**
+   * A file the user must install themselves, when that is the fix.
+   *
+   * Some fixes are a file the system has to accept through its own interface:
+   * macOS no longer installs a configuration profile from the command line, and
+   * a profile that lowers a privacy setting should be the user's own deliberate
+   * act anyway. Offering the file is the whole of the step — there is no command
+   * to copy, and offering one sends people to a `sudo` invocation the system
+   * rejects.
+   */
+  readonly file?: AccessFile
+}
+
+/** A file the settings page offers for download. */
+export interface AccessFile {
+  /** Where the host serves it. */
+  readonly href: string
+  /** What to save it as. */
+  readonly name: string
+  /** How the user installs it, in the platform's own words. */
+  readonly hint: string
 }
 
 /** What the settings page is told about this platform. */

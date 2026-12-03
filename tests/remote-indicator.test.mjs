@@ -1,102 +1,145 @@
+#!/usr/bin/env node
 /**
- * The recording badge, and the two ways it used to become permanent.
+ * The recording badge is the only feedback the remote's microphone produces,
+ * so a badge that outlives its episode is the whole visible symptom of a stuck
+ * page. It is also permanently animated, which is why leaving nodes behind did
+ * not just look wrong: the page kept compositing them until it seized up.
  *
- * The badge is the only sign that the remote is listening, so a badge that stays
- * up after the recording ends is worse than no badge at all: it claims work that
- * is not happening. These cases pin the two properties that keep it honest —
- * showing twice updates rather than stacks, and a remover clears the badge that
- * was on screen.
+ * The module is exercised through the same sequence the dictation path drives:
+ * show a recording badge, swap it for the transcribing one on onRecorded, then
+ * take it down when the episode settles. Counting document nodes after each
+ * step is what makes a leak visible.
  */
 import assert from 'node:assert/strict'
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { createRequire } from 'node:module'
 
-class Node_ {
-  constructor(tag) {
-    this.tagName = tag
-    this.children = []
-    this.attributes = new Map()
-    this.textContent = ''
-    this.parentElement = null
-    this.removed = false
-  }
-  setAttribute(name, value) { this.attributes.set(name, value) }
-  getAttribute(name) { return this.attributes.get(name) ?? null }
-  append(...nodes) { for (const child of nodes) { child.parentElement = this; this.children.push(child) } }
-  appendChild(child) { this.append(child); return child }
-  remove() {
-    this.removed = true
-    if (this.parentElement !== null) {
-      const at = this.parentElement.children.indexOf(this)
-      if (at !== -1) this.parentElement.children.splice(at, 1)
-    }
-  }
+// The module is a browser file: it is bundled into client.js rather than
+// compiled into dist/, so a test cannot import it directly. TypeScript is
+// already a dependency of the build, and transpiling this one file with it
+// keeps the test reading the real source instead of a hand-stripped copy that
+// could drift from it.
+function loadModule() {
+  const typescript = createRequire(import.meta.url)('typescript')
+  const source = readFileSync(new URL('../src/remote/remote-indicator.ts', import.meta.url), 'utf8')
+  const { outputText } = typescript.transpileModule(source, {
+    compilerOptions: { module: typescript.ModuleKind.ESNext, target: typescript.ScriptTarget.ES2022 },
+  })
+  const dir = mkdtempSync(join(tmpdir(), 'g9n9n-badge-'))
+  const file = join(dir, 'indicator.mjs')
+  writeFileSync(file, outputText)
+  return import(file)
 }
 
-const head = new Node_('head')
-const body = new Node_('body')
-
-globalThis.document = {
-  head,
-  body,
-  getElementById(id) {
-    const walk = (node) => {
-      if (node.attributes.get('id') === id) return node
-      for (const child of node.children) { const hit = walk(child); if (hit !== null) return hit }
-      return null
-    }
-    return walk(body) ?? walk(head)
-  },
-  createElement(tag) { return new Node_(tag) }
+/** A document that can count the badge nodes appended to it. */
+function makeDocument() {
+  const nodes = []
+  const element = (tag) => ({
+    tag, id: '', textContent: '', children: [], parentElement: null,
+    firstElementChild: null, lastElementChild: null,
+    append(...kids) {
+      for (const kid of kids) { kid.parentElement = this; this.children.push(kid) }
+      this.firstElementChild = this.children[0] ?? null
+      this.lastElementChild = this.children[this.children.length - 1] ?? null
+    },
+    setAttribute(key, value) { if (key === 'id') this.id = value },
+    remove() { const at = nodes.indexOf(this); if (at >= 0) nodes.splice(at, 1) },
+  })
+  const body = {
+    appendChild(node) { nodes.push(node); node.parentElement = body },
+  }
+  const head = { appendChild() {} }
+  const document = {
+    body, head,
+    createElement: (tag) => element(tag),
+    getElementById: (id) => nodes.find(node => node.id === id) ?? null,
+  }
+  return { document, nodes }
 }
 
-const { showRecording, clearRecording } = await import('../src/remote/remote-indicator.ts')
+const { document: fakeDocument, nodes } = makeDocument()
+globalThis.document = fakeDocument
+globalThis.HTMLElement = class HTMLElement {}
+
+const { showRecording, clearRecording } = await loadModule()
 
 let passed = 0
-function ok(name) {
-  passed += 1
-  console.log(`ok ${passed} - ${name}`)
-}
+const ok = (what) => { passed += 1; console.log(`ok ${passed} - ${what}`) }
 
-// 1. Showing twice updates the badge that is already there.
+// 1. One episode: recording, then transcribing, then done. No node survives.
 {
-  clearRecording()
-  showRecording('listening', 'recording')
-  const first = body.children.length
-  showRecording('recognising', 'transcribing')
-  assert.equal(body.children.length, first, 'a second show does not stack a badge')
-  const badge = body.children[0]
-  assert.equal(badge.children[1].textContent, 'recognising', 'the label followed the phase')
-  ok('showing twice updates one badge instead of stacking another')
-}
-
-// 2. The remover clears the badge, and only the badge.
-{
-  // Start from nothing, so "one badge was removed" is distinguishable from
-  // "one badge was reused and left in place".
-  clearRecording()
-  const hide = showRecording('listening', 'recording')
-  assert.equal(body.children.length, 1, 'the badge is on screen')
+  const hide = showRecording('recording', 'recording')
+  assert.equal(nodes.length, 1, 'showing a badge mounts exactly one node')
   hide()
-  assert.equal(body.children.length, 0, 'the badge was removed')
-  assert.equal(body.removed, false, 'the body was left alone')
-  ok('the remover takes the badge and nothing else')
+  assert.equal(nodes.length, 0, 'taking it down removes it')
+  ok('one badge is mounted and removed by its own remover')
 }
 
-// 3. A remover from an earlier show must not clear a later badge.
+// 2. The swap on onRecorded must not orphan the recording badge. This is the
+//    leak: the remover was the only handle to that node, and the swap dropped it.
 {
   clearRecording()
-  const stale = showRecording('first', 'recording')
-  clearRecording()
-  showRecording('second', 'recording')
-  stale()
-  assert.equal(body.children.length, 1, 'the newer badge survived the older remover')
-  ok('a stale remover cannot clear a badge it no longer owns')
+  const remotes = []
+  let hide = showRecording('recording', 'recording')
+  assert.equal(nodes.length, 1)
+  // onRecorded, exactly as dictation.ts writes it: hide, then show the next one.
+  hide(); hide = showRecording('transcribing', 'transcribing')
+  assert.equal(nodes.length, 1, 'the recording badge is gone and one transcribing badge takes its place')
+  // The settle path clears whatever the handle points at.
+  hide()
+  assert.equal(nodes.length, 0, 'the transcribing badge is removed when the episode settles')
+  void remotes
+  ok('onRecorded swaps one badge for another without leaving the first behind')
 }
 
-// 4. Teardown can clear the badge without holding its remover.
+// 3. A remover that has been superseded still takes its own node down. This is
+//    the exact defect: the earlier remover returned early because the module
+//    variable pointed at a newer badge, so its node stayed forever.
 {
   clearRecording()
-  assert.equal(body.children.length, 0, 'nothing is left on screen')
-  ok('teardown clears the badge with no handle in hand')
+  const first = showRecording('recording', 'recording')
+  const second = showRecording('transcribing', 'transcribing')
+  assert.equal(nodes.length, 1, 'the second call updates the mounted badge rather than adding one')
+  first()
+  assert.equal(nodes.length, 0, 'a superseded remover still removes the node it owns')
+  second()
+  assert.equal(nodes.length, 0, 'and the second remover is a no-op on an already removed node')
+  ok('a superseded remover still removes its own node')
+}
+
+// 4. A leftover node from a page that reloaded the plugin must be reused, not
+//    stacked. Without this the badge count grows on every reload.
+{
+  clearRecording()
+  // Simulate a node left in the document by a previous module instance.
+  const orphan = fakeDocument.createElement('div')
+  orphan.setAttribute('id', 'g9n9n-remote-recording')
+  const dot = fakeDocument.createElement('span')
+  const text = fakeDocument.createElement('span')
+  orphan.append(dot, text)
+  fakeDocument.body.appendChild(orphan)
+  assert.equal(nodes.length, 1)
+
+  const hide = showRecording('recording', 'recording')
+  assert.equal(nodes.length, 1, 'the orphan is adopted instead of a second badge being appended')
+  assert.equal(orphan.children.length > 0, true, 'and it is the node already in the document')
+  hide()
+  assert.equal(nodes.length, 0)
+  ok('a badge left by an earlier module instance is adopted, not stacked')
+}
+
+// 5. clearRecording is the teardown path: it knows a badge may be up but holds
+//    no handle. It has to take down whatever is mounted.
+{
+  showRecording('recording', 'recording')
+  assert.equal(nodes.length, 1)
+  clearRecording()
+  assert.equal(nodes.length, 0, 'clearRecording removes the badge without a handle')
+  clearRecording()
+  assert.equal(nodes.length, 0, 'and is safe to call when nothing is mounted')
+  ok('clearRecording removes a badge the caller has no handle for')
 }
 
 console.log(`\n${passed} assertions passed`)

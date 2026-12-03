@@ -8,9 +8,9 @@ import {
   microphoneOpenFrame,
   parseCapabilities,
   parseControl,
-} from '../host/devices/atvv.ts'
-import { AdpcmDecoder, FrameAccumulator } from '../host/devices/adpcm.ts'
-import { decodeWav, encodeWav } from '../host/devices/wav.ts'
+} from '../dist/host/devices/atvv.js'
+import { AdpcmDecoder, FrameAccumulator } from '../dist/host/devices/adpcm.js'
+import { decodeWav, encodeWav } from '../dist/host/devices/wav.js'
 
 // What this unit actually answered, captured from the device.
 const REPLY = Uint8Array.from([0x0b, 0x01, 0x00, 0x02, 0x03, 0x00, 0xf7, 0x01, 0x00])

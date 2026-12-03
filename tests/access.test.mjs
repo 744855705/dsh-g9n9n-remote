@@ -8,10 +8,10 @@
  */
 import assert from 'node:assert/strict'
 
-const { needs, unsupported, READY } = await import('../host/platform/backend.ts')
-const { probeAccess, KEYS_COMMAND } = await import('../host/platform/linux/access.ts')
-const { discover, resolveAddress, HID_ID } = await import('../host/platform/linux/devices.ts')
-const { loadBackend, accessFor } = await import('../host/platform/index.ts')
+const { needs, unsupported, READY } = await import('../dist/host/platform/backend.js')
+const { probeAccess, KEYS_COMMAND } = await import('../dist/host/platform/linux/access.js')
+const { discover, resolveAddress, HID_ID } = await import('../dist/host/platform/linux/devices.js')
+const { loadBackend, accessFor } = await import('../dist/host/platform/index.js')
 
 let passed = 0
 function ok(name) {
@@ -56,12 +56,14 @@ if (measured.state === 'needs') {
 }
 ok('the Linux probe reports what it actually found')
 
-// 6. Dispatch: Linux has a backend, the others say so honestly.
+// 6. Dispatch: Linux has a backend, and a platform with none says so honestly.
 const linux = await loadBackend('linux')
 assert.equal(linux?.platform, 'linux')
 assert.equal(typeof linux?.access, 'function', 'the backend answers the permission question')
-assert.equal(await loadBackend('darwin'), null)
-assert.equal(accessFor('darwin').state, 'unsupported')
+// macOS has a directory of its own now, so the platform with no backend at all
+// is Windows: that is the answer this assertion is actually about.
+assert.equal(await loadBackend('win32'), null)
+assert.equal(accessFor('win32').state, 'unsupported')
 ok('a backend carries its own permission probe, a missing one does not')
 
 // 7. Discovery names the remote by address, and the rule carries no name to clash.

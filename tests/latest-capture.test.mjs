@@ -2,7 +2,7 @@
  * The one-slot handoff between the listener and a page.
  */
 import assert from 'node:assert/strict'
-import { LatestCapture } from '../host/latest-capture.ts'
+import { LatestCapture } from '../dist/host/latest-capture.js'
 
 const slot = new LatestCapture()
 const a = { audioBase64: 'AA', seconds: 1, reason: 'remote' }

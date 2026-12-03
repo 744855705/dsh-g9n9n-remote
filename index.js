@@ -5,14 +5,23 @@
  * remote, which no browser can reach. The remote arrives twice and both are
  * mounted here: its microphone over a vendor GATT service, its ordinary keys
  * over the kernel HID device. The page learns about both through one stream.
+ *
+ * The TypeScript sources are imported through `dist/`, not in place. A plugin is
+ * always installed under a `node_modules` directory — a real one when it was
+ * fetched, a symlink to the checkout when it was installed from a directory —
+ * and Node refuses to strip types from any file under such a path. `npm run
+ * build` compiles `host/` and `shared/` with `tsc`, so what the host imports is
+ * already JavaScript and the loader's path never matters. `host/config.mjs` is
+ * JavaScript to begin with and is imported where it sits.
  */
 import { ensureConfigFile, profileDirOf, readConfigPayload, readRemoteAddress, writeRemoteAddress } from './host/config.mjs'
-import { EventHub, sseMessage } from './host/events.ts'
-import { KeySource } from './host/core/key-source.ts'
-import { LatestCapture } from './host/latest-capture.ts'
-import { VoiceSession } from './host/core/voice-session.ts'
-import { DEFAULT_ADDRESS, normalizeAddress } from './host/device.ts'
-import { accessFor, loadBackend } from './host/platform/index.ts'
+import { EventHub, sseMessage } from './dist/host/events.js'
+import { KeySource } from './dist/host/core/key-source.js'
+import { LatestCapture } from './dist/host/latest-capture.js'
+import { VoiceSession } from './dist/host/core/voice-session.js'
+import { DEFAULT_ADDRESS, normalizeAddress } from './dist/host/device.js'
+import { accessFor, loadBackend } from './dist/host/platform/index.js'
+import { readProfile } from './dist/host/platform/darwin/profile.js'
 
 export const name = 'g9n9n-remote'
 
@@ -40,6 +49,16 @@ const ACCESS_ROUTE = '/g9n9n-remote/access'
 /** Lists the remotes that are connected, and lets the page choose one. */
 const DEVICES_ROUTE = '/g9n9n-remote/devices'
 
+/**
+ * The configuration profile that unlocks the dropped key reports.
+ *
+ * Served rather than copied by hand because it has to be installable exactly as
+ * built: a profile edited on the way to disk is one the plugin can no longer
+ * reason about. The page offers it as a download, and the body is the shipped
+ * file byte for byte.
+ */
+const PROFILE_ROUTE = '/g9n9n-remote/bluetooth-logging.mobileconfig'
+
 
 /**
  * Keep the key transport open, publishing an edge for every report.
@@ -50,40 +69,74 @@ const DEVICES_ROUTE = '/g9n9n-remote/devices'
  * @param backend - the platform's transports.
  * @param address - the remote to read from.
  * @param hub - where edges go.
- * @param isDisposed - stops the loop when the plugin unloads.
- * @returns after the loop ends, which is when the plugin unloads.
+ * @param isStopped - stops the loop for this remote, whether because the plugin
+ *   unloaded or because another remote was chosen. One flag per loop, not one per
+ *   process: a loop that outlived its remote would keep publishing that remote's
+ *   edges into the same stream as the new one.
+ * @returns the stop function, so the caller can end the loop without unloading.
  */
-async function watchKeys(backend, address, hub, isDisposed) {
+function watchKeys(backend, address, hub, isStopped) {
   const source = new KeySource()
-  while (!isDisposed()) {
-    let session
-    // Every report goes through the same folding, whatever carried it.
-    const opened = new Promise((resolve, reject) => {
-      backend.openKeys(address, {
-        onReport: (report) => {
-          if (isDisposed()) return
-          for (const event of source.accept(report)) hub.publish(event)
-        },
-      }).then(resolve, reject)
-    })
-    try {
-      session = await opened
-    } catch (error) {
-      console.warn(`[g9n9n-remote] keys unavailable: ${error instanceof Error ? error.message : String(error)}`)
+  let refused = 0
+  let stopped = false
+  const stop = () => { stopped = true }
+  const done = (async () => {
+    while (!stopped && !isStopped()) {
+      let session
+      // Every report goes through the same folding, whatever carried it.
+      const opened = new Promise((resolve, reject) => {
+        backend.openKeys(address, {
+          onReport: (report) => {
+            if (stopped || isStopped()) return
+            for (const event of source.accept(report)) hub.publish(event)
+          },
+          // A device that opens and then never produces a report is not a link
+          // that dropped; retrying says "still trying" about something that
+          // cannot succeed. The reason is published once.
+          onSilent: (reason) => {
+            if (stopped || isStopped()) return
+            console.warn(`[g9n9n-remote] keys silent: ${reason}`)
+            hub.publish({ kind: 'status', keys: false, reason })
+          },
+        }).then(resolve, reject)
+      })
+      try {
+        session = await opened
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error)
+        console.warn(`[g9n9n-remote] keys unavailable: ${reason}`)
+        hub.publish({ kind: 'status', keys: false })
+        refused += 1
+        // Two attempts tell a flaky link from a missing one; after that the
+        // reason was already reported and retrying would be noise.
+        if (refused > 2) {
+          hub.publish({ kind: 'status', keys: false, reason })
+          return
+        }
+        await new Promise(resolve => setTimeout(resolve, KEY_RETRY_MS))
+        continue
+      }
+      refused = 0
+      hub.publish({ kind: 'status', keys: true })
+      // The transport reports its own end, so the loop waits on that rather than
+      // watching a clock — but a stop that arrives during the wait has to break
+      // it, or choosing another remote would leave this one listening forever.
+      await Promise.race([
+        session.ended,
+        new Promise(resolve => {
+          const tick = setInterval(() => {
+            if (stopped || isStopped()) { clearInterval(tick); resolve() }
+          }, 200)
+          session.ended.then(() => clearInterval(tick))
+        }),
+      ])
+      try { session.close() } catch { /* already gone */ }
+      // The keys were not released by the user, so no release is invented.
+      source.reset()
       hub.publish({ kind: 'status', keys: false })
-      await new Promise(resolve => setTimeout(resolve, KEY_RETRY_MS))
-      continue
     }
-    hub.publish({ kind: 'status', keys: true })
-    // The transport reports its own end, so the loop waits on that rather than
-    // watching a clock: a remote that sleeps closes its node, and polling could
-    // not notice — it would sit on the dead handle until the plugin unloaded.
-    await session.ended
-    try { session.close() } catch { /* already gone */ }
-    // The keys were not released by the user, so no release is invented.
-    source.reset()
-    hub.publish({ kind: 'status', keys: false })
-  }
+  })()
+  return { stop, done }
 }
 
 /**
@@ -137,9 +190,11 @@ export function apply(ctx) {
     const isDisposed = () => disposed
     let session = null
     let cancelled = false
+    let keys = null
     stopRemote = () => {
       cancelled = true
       session?.stop()
+      void keys?.stop()
       ready.clear()
     }
     void (async () => {
@@ -151,6 +206,18 @@ export function apply(ctx) {
         const state = accessFor(process.platform)
         console.warn(`[g9n9n-remote] ${state.detail ?? state.state}`)
         hub.publish({ kind: 'status', connected: false, reason: state.detail })
+        return
+      }
+      // The platform is asked before anything is opened. A backend that says this
+      // build cannot reach a remote has no transport to retry, and starting the
+      // session anyway would make the page report an unplugged remote forever —
+      // the difference between "pair it" and "this build cannot do it" is exactly
+      // what the settings page is there to state.
+      const access = await backend.access(address).catch(() => null)
+      if (cancelled) return
+      if (access !== null && access.state === 'unsupported') {
+        console.warn(`[g9n9n-remote] ${access.detail ?? access.state}`)
+        hub.publish({ kind: 'status', connected: false, keys: false, reason: access.detail })
         return
       }
       // The remote may have been chosen between the first load and now.
@@ -175,7 +242,11 @@ export function apply(ctx) {
         },
       )
       session.start()
-      await watchKeys(backend, address, hub, isDisposed)
+      // The key loop belongs to this remote, so it is stopped by the same call that
+      // stops the voice session. Leaving it to the process-wide flag would keep the
+      // old remote's edges flowing into the stream after another one was chosen.
+      keys = watchKeys(backend, address, hub, () => cancelled || disposed)
+      await keys.done
     })().catch((error) => {
       console.warn(`[g9n9n-remote] cannot start the remote: ${error instanceof Error ? error.message : String(error)}`)
     })
@@ -272,6 +343,32 @@ export function apply(ctx) {
       send({ available: backend.list(), chosen: address })
     },
   }), 'g9n9n-remote: device list')
+
+  // The profile is only useful on macOS, but the route is registered everywhere:
+  // a page that offers a download link must not 404 on the platform where it is
+  // not needed, or the link looks broken rather than inapplicable.
+  ctx.effect(() => ctx.webServer.register({
+    kind: 'exact',
+    path: PROFILE_ROUTE,
+    auth: 'anonymous',
+    handler: async (req, res) => {
+      if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return }
+      const body = readProfile()
+      if (body === null) {
+        res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' })
+        res.end('this build does not ship the configuration profile')
+        return
+      }
+      // Downloaded, not rendered: a browser that displays it would invite the user
+      // to save a copy that no longer matches the file the plugin checks for.
+      res.writeHead(200, {
+        'content-type': 'application/x-apple-aspen-config',
+        'content-disposition': 'attachment; filename="g9n9n-remote-bluetooth-logging.mobileconfig"',
+        'cache-control': 'no-store',
+      })
+      res.end(body)
+    },
+  }), 'g9n9n-remote: logging profile')
 
   // One long-lived stream rather than polling: a key press acted on a second
   // late is worse than one that never arrives.

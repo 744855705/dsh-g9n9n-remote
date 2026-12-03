@@ -1,0 +1,40 @@
+/**
+ * The macOS backend.
+ *
+ * Same shape as every other platform: one `create()` returning a `Backend`,
+ * assembled from the transport modules and the permission probe. Nothing above
+ * this directory knows that CoreBluetooth and IOHID are involved, and nothing
+ * here knows what an ATVV frame or a consumer usage code is — the protocol lives
+ * in `host/devices/`, which both platforms share byte for byte.
+ *
+ * Both transports run through one Swift helper (`helper/main.swift`), because
+ * neither API is callable from Node. The helper forwards bytes; this layer owns
+ * everything else.
+ */
+import type { Backend, KeyTransport, Remote, VoiceTransport } from '../backend.ts'
+import { probeAccess } from './access.ts'
+import { discover, resolveAddress } from './devices.ts'
+import { openKeys } from './keys.ts'
+import { openAtvv } from './voice.ts'
+
+/**
+ * Build the backend.
+ * @param platform - the platform name, echoed back for diagnostics.
+ * @returns the backend the host drives.
+ */
+export async function create(platform: string): Promise<Backend> {
+  return {
+    platform,
+    openVoice: (address, handlers): Promise<VoiceTransport> => {
+      // CoreBluetooth identifies a peripheral by a per-host UUID, so the helper
+      // needs the name the system reports as well as the address the profile
+      // kept. Both come from discovery, which is the module that reads them.
+      const found = discover().find(remote => remote.address === address)
+      return openAtvv(address, found?.name ?? '', handlers)
+    },
+    openKeys: (address, handlers): Promise<KeyTransport> => openKeys(address, handlers),
+    access: address => probeAccess(address),
+    list: (): Remote[] => discover(),
+    choose: chosen => resolveAddress(chosen),
+  }
+}

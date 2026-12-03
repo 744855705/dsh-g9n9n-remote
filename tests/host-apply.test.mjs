@@ -30,15 +30,16 @@ try {
     webServer: { register: route => { routes.push(route); return () => {} } },
   }
   apply(ctx)
-  assert.equal(effects, 6, 'five routes plus the remote mount, which is off here')
-  assert.equal(routes.length, 5)
+  assert.equal(effects, 7, 'six routes plus the remote mount, which is off here')
+  assert.equal(routes.length, 6)
   assert.equal(routes[0].kind, 'exact')
   assert.equal(routes[0].path, '/g9n9n-remote/config.json')
   assert.equal(routes[1].path, '/g9n9n-remote/capture')
   assert.equal(routes[2].path, '/g9n9n-remote/access')
   assert.equal(routes[3].path, '/g9n9n-remote/devices')
-  assert.equal(routes[4].path, '/g9n9n-remote/events')
-  ok('apply registers the configuration, capture, access, devices and event routes')
+  assert.equal(routes[4].path, '/g9n9n-remote/bluetooth-logging.mobileconfig')
+  assert.equal(routes[5].path, '/g9n9n-remote/events')
+  ok('apply registers the configuration, capture, access, devices, profile and event routes')
 
   // The access route forwards the backend's declaration, nothing else.
   const access = await (await routes[2].resource()).json()

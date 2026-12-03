@@ -1,0 +1,267 @@
+/**
+ * The Swift helper, driven over one newline-delimited JSON protocol.
+ *
+ * Both macOS transports need APIs Node cannot call: CoreBluetooth for the
+ * remote's microphone, IOHIDManager for its keys. Rather than two child
+ * processes with two protocols, one binary serves both modes and this file owns
+ * the conversation — the same split the Linux transport uses with its Python
+ * helper, so a reader who knows one knows the other.
+ *
+ * The helper is compiled from `helper/main.swift` by `npm run build:helper`.
+ * A missing helper is reported as exactly that, not as a remote that went quiet:
+ * the two need different fixes.
+ */
+import { spawn, type ChildProcess } from 'node:child_process'
+import { accessSync, constants, existsSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { parseChunk, type HelperMessage } from './protocol.ts'
+
+/**
+ * The package root.
+ *
+ * This module is compiled into `dist/`, one level deeper than the source it was
+ * written in, so counting `..` segments would point at the wrong place in one of
+ * the two layouts. Walking up to the manifest is layout-independent and says what
+ * it means.
+ * @returns the directory holding package.json.
+ */
+function packageRoot(): string {
+  let directory = dirname(fileURLToPath(import.meta.url))
+  for (let depth = 0; depth < 8; depth += 1) {
+    if (existsSync(join(directory, 'package.json'))) return directory
+    const parent = dirname(directory)
+    if (parent === directory) break
+    directory = parent
+  }
+  return directory
+}
+
+/** Where the compiled helper sits, relative to the package root. */
+const HELPER = join(packageRoot(), 'build', 'darwin', 'g9n9n-helper')
+
+/** How long a helper may take to report itself ready. */
+const READY_TIMEOUT_MS = 20_000
+
+/** How long an `access` probe may take; it answers immediately when it can. */
+const PROBE_TIMEOUT_MS = 5_000
+
+// The message shape lives with the parser that produces it, so a test can check
+// the framing without starting a subprocess.
+export type { HelperMessage } from './protocol.ts'
+
+/** One running helper. */
+export interface HelperProcess {
+  /** Send one command line. */
+  send(command: string): void
+  /** Stop the helper. */
+  stop(): void
+  /**
+   * Resolves when the helper is gone, for any reason.
+   *
+   * A helper that dies after it became ready used to be invisible: the caller
+   * went on writing into a closed pipe while the page showed a live link. The
+   * end has to be reportable, not inferred.
+   */
+  readonly ended: Promise<void>
+}
+
+/**
+ * The path this module expects the compiled helper at.
+ * @returns the absolute path, whether or not it exists.
+ */
+export function helperPath(): string {
+  return HELPER
+}
+
+/**
+ * Describe why the helper cannot run, in the user's terms.
+ *
+ * Existing is not the same as runnable: a copy built for another architecture,
+ * or one whose executable bit was lost in a copy, passes an existence check and
+ * then fails as "could not start" — which reads as a broken remote. Both are
+ * checked here so the message names the real problem.
+ * @returns the reason, or null when the helper is present and runnable.
+ */
+export function helperProblem(): string | null {
+  if (!existsSync(HELPER)) {
+    return 'the macOS helper is not built; run npm run build:helper (needs the Xcode command line tools)'
+  }
+  try {
+    accessSync(HELPER, constants.X_OK)
+  } catch {
+    return `${HELPER} is not executable; run npm run build:helper to rebuild it`
+  }
+  return null
+}
+
+/**
+ * Ask the helper what the system says about Input Monitoring.
+ *
+ * The answer is measured rather than assumed: whether keys can be read is a TCC
+ * decision only the system can report. The probe also *asks* the system for the
+ * grant once, which is what puts this application in the Input Monitoring list
+ * in the first place — a settings page that only checked would send the user to
+ * a list their app never joined.
+ * @returns the state, or `unknown` when the helper could not be asked.
+ */
+export async function readInputMonitoring(): Promise<'granted' | 'denied' | 'undecided' | 'unknown'> {
+  if (helperProblem() !== null) return 'unknown'
+  let answer: 'granted' | 'denied' | 'undecided' | 'unknown' = 'unknown'
+  const child: ChildProcess = spawn(HELPER, ['access'], { stdio: ['pipe', 'pipe', 'pipe'] })
+  await new Promise<void>((resolve) => {
+    let done = false
+    const finish = (): void => {
+      if (done) return
+      done = true
+      clearTimeout(timer)
+      resolve()
+    }
+    // The deadline is cleared on the normal path: leaving it armed would keep a
+    // timer alive for every settings-page open, and five seconds of a pending
+    // timer per open is a leak the test process would show.
+    const timer = setTimeout(finish, PROBE_TIMEOUT_MS)
+    let buffer = ''
+    child.stdout.setEncoding('utf8')
+    child.stdout.on('data', (chunk: string) => {
+      const parsed = parseChunk(buffer + chunk)
+      buffer = parsed.rest
+      for (const message of parsed.messages) {
+        if (message.inputMonitoring !== undefined) answer = message.inputMonitoring
+        finish()
+      }
+    })
+    child.on('error', finish)
+    child.on('exit', finish)
+  })
+  try { child.kill() } catch { /* already gone */ }
+  return answer
+}
+
+/**
+ * Start the helper and wait until it says it is ready.
+ *
+ * A helper that starts but never becomes ready would leave the caller — and with
+ * it the whole voice session — pending forever, with no log line to explain why.
+ * The deadline turns that silence into an ordinary failure the session retries.
+ * @param mode - which link to own: `voice` or `keys`.
+ * @param args - address and, for voice, the name the system reports.
+ * @param onMessage - receives every line after `ready`.
+ * @param onEnd - called once if the helper disappears after becoming ready.
+ * @returns the running helper.
+ */
+export async function startHelper(
+  mode: 'voice' | 'keys',
+  args: readonly string[],
+  onMessage: (message: HelperMessage) => void,
+  onEnd?: () => void,
+): Promise<HelperProcess> {
+  const missing = helperProblem()
+  if (missing !== null) throw new Error(missing)
+
+  const child: ChildProcess = spawn(HELPER, [mode, ...args], { stdio: ['pipe', 'pipe', 'pipe'] })
+  let stopped = false
+  let settled = false
+  let finished = false
+  let buffer = ''
+
+  let announceEnd: () => void = () => {}
+  const ended = new Promise<void>((resolve) => { announceEnd = resolve })
+
+  // A helper must not outlive the process that owns it: the plugin stops it on
+  // unload and on every reconnect, but a crash or a supervisor kill would
+  // otherwise leave the child holding the remote's link open.
+  const guard = (): void => {
+    try { child.kill() } catch { /* already gone */ }
+  }
+  process.once('exit', guard)
+
+  /** Report the end exactly once, whichever path noticed it. */
+  const finish = (): void => {
+    if (finished) return
+    finished = true
+    // The listener is removed rather than left behind: a voice link that
+    // reconnects every few seconds would otherwise add one per attempt.
+    process.removeListener('exit', guard)
+    announceEnd()
+    if (settled) onEnd?.()
+  }
+
+  const stop = (): void => {
+    stopped = true
+    if (child.exitCode !== null || child.killed) return
+    // The polite request first, so the helper can release the Bluetooth link;
+    // the signal is only the backstop for one that does not answer.
+    try { child.stdin.write('quit\n') } catch { /* already gone */ }
+    const backstop = setTimeout(() => { try { child.kill() } catch { /* gone */ } }, 250)
+    child.on('exit', () => { clearTimeout(backstop) })
+  }
+
+  const session: HelperProcess = {
+    send(command: string): void {
+      if (stopped || finished || !child.stdin.writable) return
+      try { child.stdin.write(command + '\n') } catch { /* the exit handler reports it */ }
+    },
+    stop,
+    ended,
+  }
+
+  return await new Promise<HelperProcess>((resolve, reject) => {
+    const deadline = setTimeout(() => {
+      settle(new Error(`the macOS helper did not become ready within ${READY_TIMEOUT_MS}ms`))
+    }, READY_TIMEOUT_MS)
+
+    const settle = (error: Error): void => {
+      if (settled) return
+      settled = true
+      clearTimeout(deadline)
+      child.kill()
+      finish()
+      reject(error)
+    }
+
+    child.stdout.setEncoding('utf8')
+    child.stdout.on('data', (chunk: string) => {
+      const parsed = parseChunk(buffer + chunk)
+      buffer = parsed.rest
+      for (const message of parsed.messages) {
+        if (message.event === 'ready') {
+          if (!settled) { settled = true; clearTimeout(deadline); resolve(session) }
+          continue
+        }
+        if (message.event === 'error') {
+          // Before ready an error is why the link cannot open at all; after it,
+          // the link ended, and the caller must hear that as an end rather than
+          // as one quiet line among the frames.
+          if (!settled) { settle(new Error(message.reason ?? 'the macOS helper failed')); continue }
+          onMessage(message)
+          finish()
+          stop()
+          continue
+        }
+        onMessage(message)
+      }
+    })
+
+    let lastStderr = ''
+    child.stderr.setEncoding('utf8')
+    child.stderr.on('data', (text: string) => {
+      const line = text.trim().split('\n')[0]
+      if (line !== '' && line !== undefined) lastStderr = line
+    })
+
+    child.on('error', (error) => {
+      const detail = error instanceof Error ? error.message : String(error)
+      settle(new Error(`the macOS helper could not start: ${detail}`))
+    })
+    child.on('exit', () => {
+      if (!settled) {
+        settle(new Error(lastStderr === '' ? 'the macOS helper exited' : lastStderr))
+        return
+      }
+      // Ready, then gone: a killed helper or a dropped link. Either way the
+      // stream the caller believes it has is over.
+      finish()
+    })
+  })
+}

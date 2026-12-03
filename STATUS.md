@@ -38,9 +38,13 @@ host/
 └── events.ts  SSE 事件通道
 ```
 
-新增平台只需实现 `loadBackend` 的新分支返回 `openVoice` 与 `openKeys`，
-`devices/` 与 `core/` 无需改动。macOS 与 Windows 目前返回 null，
-插件在该平台不启动遥控器链路，浮动麦克风照常工作。
+新增平台只需新建 `host/platform/<platform>/` 并导出 `create()`，`devices/` 与 `core/` 无需改动。
+macOS 已有骨架（契约齐备、传输层抛「未实现」）；Windows 仍无目录，`loadBackend` 返回 null。
+插件在这些平台不启动遥控器链路，浮动麦克风照常工作。
+
+宿主运行时读的是 `tsc` 编出的 `dist/`，不是 `host/` 里的 `.ts`：插件总是装在 `node_modules`
+下（从 GitHub 装是真实目录，从本地目录装是软链），而 Node 拒绝对该路径下的文件剥离类型。
+改了 `host/` 或 `shared/` 要跑 `npm run build:host`；`npm run check-build` 会比对 `dist/`。
 
 ## 已实测
 
@@ -53,7 +57,30 @@ host/
 ## 未实测
 
 - `volume_up` / `volume_down` 两颗键（其余 12 颗已实测 down/up）。
-- macOS 与 Windows 后端（未实现，`loadBackend` 返回 null）。
+- **macOS 按键**：IOHID 打开了设备、权限已授予、设备在 `hidutil list` 里可见，
+  但 manager 级与 device 级的报告回调、以及 IOHIDEventSystemClient 都收不到任何报告。
+  多种监听累计数分钟稳定为 0，是系统对该描述符的处理结果，不是代码缺陷。
+- Windows 后端（无目录，`loadBackend` 返回 null）。
+
+## macOS 实测（2026-12-03）
+
+- 语音：`CoreBluetooth` 经 Swift 辅助进程连上遥控器，GET_CAPS 回包
+  `0b0100020300f70100`，与 Linux 逐字节一致；音频帧 120 字节 ADPCM，
+  一次 6 秒会话收到 14 帧。
+- 语音会话：`VoiceSession` 走通，`onLink true` + `ready true`（能力协商完成）。
+- 设备发现：`retrieveConnectedPeripherals` 拿到遥控器；设置页显示「已连接（唯一）」。
+- 权限：`IOHIDCheckAccess(kIOHIDRequestTypeListenEvent)` = granted，探测如实上报。
+- 按键：见「未实测」第一条。
+
+## macOS 侧结构
+
+`host/platform/darwin/helper/main.swift` 编译成 `build/darwin/g9n9n-helper`
+（`npm run build:helper`），四种模式：`voice` / `keys` / `list` / `access`。
+Node 侧 `helper-process.ts` 只负责行协议，`voice.ts` 与 `keys.ts` 各自适配成
+`VoiceTransport` / `KeyTransport`。ATVV 帧、ADPCM、consumer usage 仍在
+`host/devices/`，两个平台逐字节共用。
 ## 安装状态
 
-插件安装在 profile `web`，版本 `0.2.3-alpha.3.0.2`。
+插件安装在 profile `web`，版本 `0.2.3-alpha.3.0.2`；安装形态是**指向本仓库的软链**
+（`~/.dsh/profiles/web/node_modules/dsh-g9n9n-remote -> ~/dsh-plugin/dsh-g9n9n-remote`），
+所以 `npm run build` 之后刷新页面即生效，只有改宿主侧代码才需要重启 DSH 进程。

@@ -9,9 +9,14 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
 /** Files whose content can change behaviour, relative to the package root. */
-const ROOTS = ['src', 'host']
+// `shared/` is built into `dist/` and also imported by the client bundle, so a
+// change there has to invalidate both artifacts' hashes.
+const ROOTS = ['src', 'host', 'shared']
 const MANIFESTS = ['package.json', 'cordis.patch.yml']
-const EXTENSIONS = /\.(ts|mjs|js|json|yml|css)$/u
+// `swift` is here because the macOS helper is compiled from it: a change to that
+// file that was never rebuilt would otherwise leave every check green while the
+// shipped binary still behaved like the old source.
+const EXTENSIONS = /\.(ts|mjs|js|json|yml|css|swift)$/u
 
 /**
  * Compute the hash.

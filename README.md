@@ -16,7 +16,8 @@
 > 🎯 **核心目标**：按遥控器语音键 → 走遥控器麦克风；按系统麦克风键 → 走系统麦克风。
 > 两条路径互不干扰，识别出的文字都落进同一个输入框。
 
-**当前平台：仅 Linux。** Windows 与 macOS 的入口已留好，见 [扩展新平台](#扩展新平台)。
+**平台状态：Linux 全部功能完成并实测；macOS 语音与设备发现完成并实测，按键受系统限制；Windows 只有入口。**
+见 [扩展新平台](#扩展新平台) 与 [docs/platform-support.md](docs/platform-support.md)。
 
 ## 功能
 
@@ -30,6 +31,18 @@
 
 ## 安装
 
+开发机上推荐**本地目录 + 软链**：装进去的是指向本仓库的软链，之后每次 `npm run build`
+都直接生效，刷新页面即可，不必重装。
+
+```bash
+npm install && npm run build                      # 先产出 client.js 与 dist/
+dsh plugin install /绝对路径/dsh-g9n9n-remote    # 装成软链，不复制文件
+```
+
+也可以在 DSH 的「插件 → 添加插件」里填同一个绝对路径。
+
+发布版则用：
+
 ```bash
 dsh plugin install github:744855705/dsh-g9n9n-remote#master
 ```
@@ -41,6 +54,8 @@ dsh plugin install github:744855705/dsh-g9n9n-remote#master
 在系统蓝牙设置里配对并连接 G9N9N。遥控器名称为 `Chromecast Remote`。
 
 ### 2. 授予按键读取权限
+
+（以下为 Linux 的按键权限步骤；macOS 的按键尚不可用，见文末「已知限制」。）
 
 按键走 `/dev/hidraw*` 原始报告，需要一条 udev 规则。进「设置 → G9N9N 遥控器」，
 「权限」一栏会显示当前状态与**可直接复制的命令**：
@@ -115,11 +130,12 @@ Web 版本即 `~/.dsh/profiles/web/g9n9n-remote/config.json`。
 ```bash
 npm install          # 只装 devDependencies（typescript）
 npm run vendor       # 从本机官方包复制 UI 源码到 src/vendor（显式、可审、带哈希）
-npm run build        # 产出 client.js（不读官方包，只编译本仓库源码）
+npm run build        # 产出 client.js 与 dist/（不读官方包，只编译本仓库源码）
+npm run build:host   # 只重新编译 dist/（改了 host/ 或 shared/ 的 .ts 时）
 npm run typecheck    # tsc --noEmit
 npm test             # 逐个跑 tests/*.test.mjs
 npm run check-vendor # 校验 vendored 代码与本机官方包是否一致
-npm run check-build  # 校验 client.js 与源码一致（防止改了没重建）
+npm run check-build  # 校验 client.js 与 dist/ 都与源码一致（防止改了没重建）
 npm run verify       # 以上串起来，CI 跑的就是它
 ```
 
@@ -127,6 +143,19 @@ npm run verify       # 以上串起来，CI 跑的就是它
 `check-build` 会在 `verify` 里拦住忘记重建的情况。
 
 改 `host/` 或 `index.js` 属于宿主侧代码，**需要重启 DSH 进程**才生效，刷新页面不够。
+
+### 为什么会有 `dist/`
+
+Node 拒绝为 `node_modules` 下的文件剥离 TypeScript 类型
+（`ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING`，见 Node 文档 “Type stripping in dependencies”），
+而插件总是装在某个 `node_modules` 里：从 GitHub 装是真实目录，从本地目录装是指向
+本仓库的软链——**两条路都落在 `node_modules` 之下**，连 `--preserve-symlinks` 也救不了。
+
+所以宿主运行时读的是 `tsc` 编译出的 `dist/`。`host/`、`shared/` 仍是源码与类型检查的对象，
+`dist/` 是构建产物，由 `check-build` 重新编译一份逐字节比对。
+
+> `host/config.mjs` 本来就是 JavaScript，不经过编译，`index.js` 直接原位导入。
+> 页面侧不受影响：`client.js` 一直是构建产物。
 
 ## 项目结构
 
@@ -185,7 +214,7 @@ host/platform/
 ├── backend.ts     契约，所有平台共用
 ├── index.ts       发现逻辑，无平台名字
 ├── linux/         ✅ 已完成
-├── darwin/        ⬜ 待实现
+├── darwin/        🟢 语音 + 发现已完成；按键受 macOS 限制
 └── win32/         ⬜ 待实现
 ```
 
@@ -199,7 +228,7 @@ host/platform/
 | `list()` / `choose()` | 设备发现与选择 |
 
 **详细的移植指引见 [docs/platform-support.md](docs/platform-support.md)**，
-里面有每个平台的坑：macOS 需要描述文件才能拿到短报文、Windows 用 HID API 通常无需提权，
+里面有每个平台的坑：macOS 的 IOHID 拿不到这台遥控器的按键、语音要走 `retrieveConnectedPeripherals`、Windows 用 HID API 通常无需提权，
 以及完成后的自检清单。
 
 分支约定：各平台在自己的分支上开发（`platform/linux`、`platform/win32`、`platform/darwin`），
@@ -229,7 +258,9 @@ npm run build    # 重新产出 client.js
 
 ## 已知限制
 
-- **仅 Linux**。Windows / macOS 后端未实现，但入口已留好。
+- **Linux 全部可用；macOS 语音可用、按键不可用；Windows 未实现。**
+  macOS 的限制是系统性的（IOHID 必然过描述符解析，这台遥控器的 consumer 设备不产生投递），
+  实测细节与剩余方案见 [docs/platform-support.md](docs/platform-support.md) 第三节。
 - **不分片、不做续流**：该批次固件约 60 秒静默断流且忽略保活，断流即结束并提示，已收到的内容照常转写。
 - **不自动提交**：文字只插入输入框，提交始终由你决定。
 - **语音键**（`0x00cd`）不进 usage 表：按下它时固件会顺带把之前按住的键标记为松开。

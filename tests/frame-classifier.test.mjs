@@ -2,7 +2,7 @@
  * Audio and control share one object; only length separates them.
  */
 import assert from 'node:assert/strict'
-import { classifyFrame, MAX_CONTROL_BYTES } from '../host/devices/frame-classifier.ts'
+import { classifyFrame, MAX_CONTROL_BYTES } from '../dist/host/devices/frame-classifier.js'
 
 const bytes = (n, fill = 0x04) => Uint8Array.from({ length: n }, () => fill)
 

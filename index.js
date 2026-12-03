@@ -253,6 +253,17 @@ export function apply(ctx) {
   }
 
   ctx.effect(() => {
+    // `disposed` belongs to this mount, not to the process. It used to be set on
+    // cleanup and never cleared, so the effect's next run returned at the first
+    // line of connectRemote and the remote silently stopped existing: the helper
+    // processes stayed, no status was ever published, and the page sat on
+    // whatever it last showed. Clearing it here is what makes unmount and
+    // remount behave like the reload it is.
+    //
+    // The reset honours the opt-out: a test that only inspects the wiring must
+    // not open a Bluetooth process, and clearing the flag unconditionally put
+    // that back on.
+    disposed = process.env.G9N9N_NO_LISTENER === '1'
     connectRemote()
     return () => {
       disposed = true

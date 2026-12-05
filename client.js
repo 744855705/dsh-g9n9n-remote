@@ -15,14 +15,14 @@ let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-
 var _g9n9n_remote_build_default = {
 	"official": "0.2.3-alpha.3",
 	"officialHash": "5003e07f8ca6cdc92cb1647f0841173a7f491fb110071cf26a5e3bbfadca0884",
-	"builtAt": "2026-12-03T19:50:05.829Z",
+	"builtAt": "2026-12-05T13:35:45.582Z",
 	"engines": null,
 	"plugin": "0.2.3-alpha.3.0.2",
 	"basis": {
 		"version": "0.2.3-alpha.3",
 		"commit": "841f76d"
 	},
-	"srcHash": "802de8375c7b48c3"
+	"srcHash": "cce400afc786f1ce"
 };
 //#endregion
 //#region src/input/controls.ts
@@ -1191,37 +1191,37 @@ function voiceGuidance(catalog, connected) {
 //#endregion
 //#region \0g9n9n-remote-css:/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
 var VoiceInput_module_default = {
-	"progress": "UOoSYW_progress",
-	"waveform": "UOoSYW_waveform",
-	"summaryRow": "UOoSYW_summaryRow",
-	"stepBody": "UOoSYW_stepBody",
-	"setupEstimate": "UOoSYW_setupEstimate",
-	"trigger": "UOoSYW_trigger",
-	"summaryTitle": "UOoSYW_summaryTitle",
-	"triggerAnchor": "UOoSYW_triggerAnchor",
-	"preparationError": "UOoSYW_preparationError",
-	"link": "UOoSYW_link",
-	"stepProgress": "UOoSYW_stepProgress",
-	"preferences": "UOoSYW_preferences",
-	"sourceChoice": "UOoSYW_sourceChoice",
-	"deviceError": "UOoSYW_deviceError",
-	"metric": "UOoSYW_metric",
-	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
-	"settingsCard": "UOoSYW_settingsCard",
-	"deviceField": "UOoSYW_deviceField",
-	"preparation": "UOoSYW_preparation",
-	"deviceRow": "UOoSYW_deviceRow",
 	"selectionHint": "UOoSYW_selectionHint",
-	"preparationActions": "UOoSYW_preparationActions",
 	"activityMessage": "UOoSYW_activityMessage",
+	"preparationError": "UOoSYW_preparationError",
+	"trigger": "UOoSYW_trigger",
+	"deviceRow": "UOoSYW_deviceRow",
+	"deviceField": "UOoSYW_deviceField",
 	"billing": "UOoSYW_billing",
-	"roundButton": "UOoSYW_roundButton",
-	"deviceMeter": "UOoSYW_deviceMeter",
-	"captureRow": "UOoSYW_captureRow",
-	"downloadFailure": "UOoSYW_downloadFailure",
-	"inlineAction": "UOoSYW_inlineAction",
+	"deviceError": "UOoSYW_deviceError",
 	"inputLevel": "UOoSYW_inputLevel",
-	"steps": "UOoSYW_steps"
+	"deviceMeter": "UOoSYW_deviceMeter",
+	"roundButton": "UOoSYW_roundButton",
+	"triggerAnchor": "UOoSYW_triggerAnchor",
+	"link": "UOoSYW_link",
+	"preferences": "UOoSYW_preferences",
+	"waveform": "UOoSYW_waveform",
+	"metric": "UOoSYW_metric",
+	"setupEstimate": "UOoSYW_setupEstimate",
+	"preparation": "UOoSYW_preparation",
+	"captureRow": "UOoSYW_captureRow",
+	"settingsCard": "UOoSYW_settingsCard",
+	"steps": "UOoSYW_steps",
+	"summaryTitle": "UOoSYW_summaryTitle",
+	"inlineAction": "UOoSYW_inlineAction",
+	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
+	"sourceChoice": "UOoSYW_sourceChoice",
+	"summaryRow": "UOoSYW_summaryRow",
+	"progress": "UOoSYW_progress",
+	"stepBody": "UOoSYW_stepBody",
+	"stepProgress": "UOoSYW_stepProgress",
+	"preparationActions": "UOoSYW_preparationActions",
+	"downloadFailure": "UOoSYW_downloadFailure"
 };
 //#endregion
 //#region src/vendor/voice-input/Waveform.tsx
@@ -4834,6 +4834,8 @@ const SETTINGS_TEXT = {
 		"settings.deviceOnly": "已连接（唯一）",
 		"settings.deviceMany": "有多只，请选择",
 		"settings.deviceChoose": "请选择一只",
+		"settings.deviceStale": "已记住的那只不在线，请选择",
+		"settings.deviceGone": "不在线",
 		"settings.access": "权限",
 		"settings.accessGranted": "已授权",
 		"settings.accessMissing": "未授权",
@@ -4932,6 +4934,8 @@ const SETTINGS_TEXT = {
 		"settings.deviceOnly": "Connected (the only one)",
 		"settings.deviceMany": "Several connected; choose one",
 		"settings.deviceChoose": "Choose one",
+		"settings.deviceStale": "The remembered one is not connected; choose one",
+		"settings.deviceGone": "not connected",
 		"settings.access": "Permission",
 		"settings.accessGranted": "Granted",
 		"settings.accessMissing": "Not granted",
@@ -5418,7 +5422,9 @@ function DeviceBlock(props) {
 	};
 	const none = state.available.length === 0;
 	const single = state.available.length === 1;
-	return (0, react.createElement)("section", { style: STYLE.list }, (0, react.createElement)("div", { style: STYLE.row }, (0, react.createElement)("strong", null, t("settings.device")), (0, react.createElement)("span", { style: STYLE.hint }, none ? t("settings.deviceNone") : single ? t("settings.deviceOnly") : t("settings.deviceMany"))), none || single ? null : (0, react.createElement)("select", {
+	const chosenHere = state.chosen !== null && state.available.some((found) => found.address === state.chosen);
+	const needsChoice = !none && !chosenHere;
+	return (0, react.createElement)("section", { style: STYLE.list }, (0, react.createElement)("div", { style: STYLE.row }, (0, react.createElement)("strong", null, t("settings.device")), (0, react.createElement)("span", { style: STYLE.hint }, none ? t("settings.deviceNone") : needsChoice ? single ? t("settings.deviceStale") : t("settings.deviceMany") : single ? t("settings.deviceOnly") : t("settings.deviceMany"))), !needsChoice ? null : (0, react.createElement)("select", {
 		value: state.chosen ?? "",
 		disabled: busy,
 		onChange: (event) => {
@@ -5432,13 +5438,14 @@ function DeviceBlock(props) {
 			color: "inherit",
 			border: "1px solid rgba(128,128,128,0.4)"
 		}
-	}, state.chosen === null ? (0, react.createElement)("option", {
-		value: "",
+	}, state.chosen === null || chosenHere ? null : (0, react.createElement)("option", {
+		key: state.chosen,
+		value: state.chosen,
 		disabled: true
-	}, t("settings.deviceChoose")) : null, ...state.available.map((found) => (0, react.createElement)("option", {
+	}, `${state.chosen} · ${t("settings.deviceGone")}`), ...state.available.map((found) => (0, react.createElement)("option", {
 		key: found.address,
 		value: found.address
-	}, `${found.name} · ${found.address}`))), single ? (0, react.createElement)("p", { style: STYLE.hint }, `${state.available[0].name} · ${state.available[0].address}`) : null);
+	}, `${found.name} · ${found.address}`))), single && !needsChoice ? (0, react.createElement)("p", { style: STYLE.hint }, `${state.available[0].name} · ${state.available[0].address}`) : null);
 }
 //#endregion
 //#region src/settings/key-inspector.ts

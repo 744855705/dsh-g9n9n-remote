@@ -20,7 +20,7 @@ import { watchKeys } from './dist/host/core/keys/key-session.js'
 import { LatestCapture } from './dist/host/latest-capture.js'
 import { VoiceSession } from './dist/host/core/voice-session.js'
 import { resolveFirmwareProfile } from './dist/host/core/voice-firmware.js'
-import { DEFAULT_ADDRESS, normalizeAddress } from './dist/host/device.js'
+import { normalizeAddress } from './dist/host/device.js'
 import { accessFor, loadBackend } from './dist/host/platform/index.js'
 import { readAddressBody } from './dist/host/devices-body.js'
 import { readProfile } from './dist/host/platform/darwin/profile.js'
@@ -119,7 +119,13 @@ export function apply(ctx) {
 
   // The remote is a choice this profile keeps, not a constant: a second remote
   // with the same ids would otherwise be silently interchangeable.
-  let address = normalizeAddress(readRemoteAddress(profileDir) ?? process.env.G9N9N_ADDRESS ?? DEFAULT_ADDRESS)
+  //
+  // A profile that has never chosen one starts with none — not with a built-in
+  // address. `null` is what lets discovery answer: one connected remote is
+  // adopted, several are a question for the settings page, none means none.
+  // A built-in address would suppress that question and keep pointing at a unit
+  // this machine may no longer have.
+  let address = normalizeAddress(readRemoteAddress(profileDir) ?? process.env.G9N9N_ADDRESS)
   // Which path is carrying the keys right now, for the settings page. It belongs
   // to the connection, so it is cleared whenever the remote is reopened: a value
   // left over from the previous link would describe a device that is gone.
@@ -171,6 +177,21 @@ export function apply(ctx) {
         hub.publish({ kind: 'status', connected: false, reason: state.detail })
         return
       }
+      // Which remote this run is about. A profile that never chose one has none,
+      // so discovery answers: one connected remote is adopted, several stay a
+      // question only the settings page may ask, none means none. This has to
+      // happen before the probe — a probe without an address can only report
+      // "pick one", which is the answer after the choice, not instead of it.
+      if (address === null) address = normalizeAddress(await backend.choose(null))
+      if (cancelled) return
+      if (address === null) {
+        // Nothing is openable: either none is connected or several are and none
+        // was chosen. The presence rule already words both cases, so the reason
+        // comes from it rather than from a second copy of the same sentences.
+        const why = await backend.access(null).catch(() => null)
+        hub.publish({ kind: 'status', connected: false, reason: why?.detail })
+        return
+      }
       // The platform is asked before anything is opened. A backend that says this
       // build cannot reach a remote has no transport to retry, and starting the
       // session anyway would make the page report an unplugged remote forever —
@@ -181,12 +202,6 @@ export function apply(ctx) {
       if (access !== null && access.state === 'unsupported') {
         console.warn(`[g9n9n-remote] ${access.detail ?? access.state}`)
         hub.publish({ kind: 'status', connected: false, keys: false, reason: access.detail })
-        return
-      }
-      // The remote may have been chosen between the first load and now.
-      if (address === null) address = normalizeAddress(await backend.choose(null))
-      if (address === null) {
-        hub.publish({ kind: 'status', connected: false, reason: 'no remote chosen' })
         return
       }
       session = new VoiceSession(

@@ -79,18 +79,26 @@ export function DeviceBlock(props: { t: (key: string) => string }) {
 
   const none = state.available.length === 0
   const single = state.available.length === 1
+  // Whether the remote in use is among the connected ones. A remembered address
+  // that is not here — a unit replaced, a paired-then-removed remote, and on
+  // macOS a peripheral whose per-host identifier changed — is a selection that
+  // has to be makeable, however few remotes are connected right now.
+  const chosenHere = state.chosen !== null && state.available.some(found => found.address === state.chosen)
+  const needsChoice = !none && !chosenHere
 
   return h('section', { style: STYLE.list },
     h('div', { style: STYLE.row },
       h('strong', null, t('settings.device')),
       h('span', { style: STYLE.hint },
         none ? t('settings.deviceNone')
-          : single ? t('settings.deviceOnly')
-            : t('settings.deviceMany'))),
+          : needsChoice ? (single ? t('settings.deviceStale') : t('settings.deviceMany'))
+            : single ? t('settings.deviceOnly')
+              : t('settings.deviceMany'))),
 
-    // A list with one entry is not a choice, so a remote that is alone is
-    // reported as in use rather than offered as an option to be picked.
-    none || single ? null : h('select', {
+    // One connected remote that is also the one in use is not a choice. One
+    // connected remote that is *not* the one in use is: the selector has to be
+    // there, or the only remote on the machine cannot be picked at all.
+    !needsChoice ? null : h('select', {
       value: state.chosen ?? '',
       disabled: busy,
       onChange: (event: { target: { value: string } }) => { choose(event.target.value) },
@@ -100,11 +108,16 @@ export function DeviceBlock(props: { t: (key: string) => string }) {
         border: '1px solid rgba(128,128,128,0.4)',
       },
     },
-      state.chosen === null ? h('option', { value: '', disabled: true }, t('settings.deviceChoose')) : null,
+      // The remembered remote is offered as a selectable-but-disabled entry so the
+      // list does not silently claim the first connected one is what is in use.
+      state.chosen === null || chosenHere
+        ? null
+        : h('option', { key: state.chosen, value: state.chosen, disabled: true },
+          `${state.chosen} · ${t('settings.deviceGone')}`),
       ...state.available.map(found => h('option', { key: found.address, value: found.address },
         `${found.name} · ${found.address}`))),
 
-    single
+    single && !needsChoice
       ? h('p', { style: STYLE.hint }, `${state.available[0].name} · ${state.available[0].address}`)
       : null,
   )

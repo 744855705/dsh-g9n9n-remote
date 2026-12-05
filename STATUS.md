@@ -31,12 +31,19 @@ host/
 │   └── g9n9n.ts           14 键的 usage 映射
 ├── core/      平台无关的编排
 │   ├── voice-session.ts   长按语音会话状态机
+│   ├── transcriber.ts     串行转写队列（音频不出进程）
 │   └── key-source.ts      报文快照转按键边沿
 ├── platform/  平台专属传输
 │   ├── index.mjs          按 process.platform 选择后端
 │   └── linux/             BlueZ + hidraw
-└── events.ts  SSE 事件通道
+├── events.ts  SSE 事件通道（广播 + 定向投递）
+└── text-bucket.ts 还没被页面取走的文字（按编号，取走即删）
 ```
+
+转写在宿主进程里完成（`core/transcriber.ts` 读 `ctx.get('speechToText')`），音频只活在宿主，
+用完即弃。页面只做两件事：`POST /g9n9n-remote/focus?page=…&focused=1|0` 报告哪个窗口在前台，
+`POST /g9n9n-remote/text?episode=N` 按编号取走一段文字。取不到的文字存进 `text-bucket`（最多
+16 条、5 分钟），页面连上或报焦点时补发。
 
 新增平台只需新建 `host/platform/<platform>/` 并导出 `create()`，`devices/` 与 `core/` 无需改动。
 macOS 已有骨架（契约齐备、传输层抛「未实现」）；Windows 仍无目录，`loadBackend` 返回 null。

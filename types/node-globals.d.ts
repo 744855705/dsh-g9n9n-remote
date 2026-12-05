@@ -40,19 +40,34 @@ declare module 'node:fs/promises' {
   export const constants: { readonly R_OK: number }
 }
 
-// The host lists sysfs to find a remote, and streams a device node to read it.
+// The host lists sysfs to find a remote, and polls a device node to read it.
+// Polling, not streaming: a blocking read on a quiet character device holds a
+// libuv pool thread — and an outstanding blocking read is also what made
+// `process.exit()` hang on Ctrl+C.
 declare module 'node:fs' {
   export function existsSync(path: string): boolean
   export function accessSync(path: string, mode?: number): void
-  export const constants: { readonly X_OK: number; readonly R_OK: number }
+  export const constants: {
+    readonly X_OK: number
+    readonly R_OK: number
+    /** Open for reading only. */
+    readonly O_RDONLY: number
+    /** Return immediately instead of waiting for data. */
+    readonly O_NONBLOCK: number
+  }
   export function readdirSync(path: string): string[]
   export function readFileSync(path: string, encoding: 'utf8'): string
   export function writeFileSync(path: string, data: string): void
-  export interface ReadStream extends AsyncIterable<Buffer> {
-    destroy(): void
-    on(event: 'error', listener: (error: unknown) => void): void
-  }
-  export function createReadStream(path: string, options?: { highWaterMark?: number }): ReadStream
+  /** Open a file or device node. @returns the file descriptor. */
+  export function openSync(path: string, flags: number | string): number
+  /**
+   * Read once from an open descriptor.
+   * @returns how many bytes were read; a non-blocking descriptor throws `EAGAIN`
+   *   when there is nothing yet, which is the ordinary quiet-device case.
+   */
+  export function readSync(fd: number, buffer: Buffer, offset?: number, length?: number, position?: number | null): number
+  /** Release a descriptor opened by {@link openSync}. */
+  export function closeSync(fd: number): void
 }
 
 // The ATVV transport drives a small Python helper: it writes lines to the child

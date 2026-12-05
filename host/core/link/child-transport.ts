@@ -17,6 +17,7 @@
  */
 import { spawn, type ChildProcess } from 'node:child_process'
 import { parseChunk, type HelperMessage } from './line-protocol.ts'
+import { unrefTimeout } from '../timers.ts'
 
 export type { HelperMessage } from './line-protocol.ts'
 
@@ -109,7 +110,7 @@ export async function startChildTransport(options: ChildTransportOptions): Promi
       try { child.stdin.write(`${quitCommand}\n`) } catch { /* already gone */ }
     }
     if (backstop === null) {
-      backstop = setTimeout(() => { try { child.kill() } catch { /* gone */ } }, STOP_TIMEOUT_MS)
+      backstop = unrefTimeout(() => { try { child.kill() } catch { /* gone */ } }, STOP_TIMEOUT_MS)
     }
   }
 
@@ -123,7 +124,7 @@ export async function startChildTransport(options: ChildTransportOptions): Promi
   }
 
   return await new Promise<ChildTransport>((resolve, reject) => {
-    const deadline = setTimeout(() => {
+    const deadline = unrefTimeout(() => {
       settle(new Error(`${label} did not become ready within ${readyTimeoutMs}ms`))
     }, readyTimeoutMs)
 

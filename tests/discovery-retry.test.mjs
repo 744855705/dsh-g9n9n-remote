@@ -43,7 +43,12 @@ try {
     export function create(platform) {
       return {
         platform,
-        list: async () => (state.connected
+        // Synchronous on purpose: this is the shape the Linux backend really
+        // has (it walks sysfs and answers at once). The host used to call
+        // catch() on this value, which only exists on the promise half of the
+        // contract — an async stand-in here hid that for a whole release,
+        // because the fake was more capable than the implementation.
+        list: () => (state.connected
           ? [{ address: ADDRESS, name: 'Chromecast Remote', path: '/dev/fake' }]
           : []),
         choose: async () => (state.connected ? ADDRESS : null),

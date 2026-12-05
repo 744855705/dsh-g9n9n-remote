@@ -59,6 +59,12 @@ globalThis.document = {
   querySelector: () => null,
   querySelectorAll: () => [],
   activeElement: null,
+  // The remote reports which window is in front, and a page that cannot answer
+  // would look permanently unfocused; the real document always has this.
+  hasFocus: () => true,
+  // The dictation's teardown clears its notice, so the stub must answer lookups
+  // the way a real document does.
+  getElementById: () => null,
 }
 Object.defineProperty(globalThis, 'navigator', { value: {}, configurable: true })
 globalThis.localStorage = { getItem: () => null, setItem: () => {} }

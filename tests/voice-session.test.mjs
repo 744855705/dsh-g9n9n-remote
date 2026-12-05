@@ -61,20 +61,6 @@ function harness({ writable = true, closeThrows = false } = {}) {
   return { session, seen, send: (frame) => { push(frame) }, endLink: () => { endLink() } }
 }
 
-/**
- * Run a block with one timer family compressed.
- *
- * The debt window is two minutes by design; a test that waited it out would be
- * useless. Only delays between 100 s and 300 s are remapped — the reconnect is
- * 2 s and the idle watchdog 600 s, so neither can be caught by accident.
- * @param run - what to run while compressed.
- */
-async function withCompressedDebt(run) {
-  const real = globalThis.setTimeout
-  globalThis.setTimeout = (fn, ms, ...rest) => real(fn, ms !== undefined && ms >= 100_000 && ms <= 300_000 ? 30 : ms, ...rest)
-  try { return await run() } finally { globalThis.setTimeout = real }
-}
-
 // 1. A press that arrives over the link reaches the page as one capture.
 {
   const { session, seen, send } = harness()
@@ -198,25 +184,24 @@ async function withCompressedDebt(run) {
   ok('a press before the capability reply asks for it again')
 }
 
-// 11. The debt deadline is armed by the session and actually fires. If it never
-//     did, one lost stop frame would swallow every later release until a restart.
+// 11. A press whose stop frame never arrives does not swallow the next one. This
+//     is the phantom press this firmware emits; counting its missing frame made
+//     every later sentence stay unaired.
 {
-  await withCompressedDebt(async () => {
-    const { session, seen, send } = harness()
-    await sleep(10)
-    send(CAPS)
-    send(START(0x11))
-    send(AUDIO)
-    send(START(0x12))
-    send(AUDIO)
-    assert.equal(seen.captures.length, 1, 'the first press is handed over')
-    await sleep(80)
-    send(STOP)
-    assert.equal(seen.captures.length, 2, 'the debt was written off, so the stop closes its press')
-    assert.equal(seen.captures[1].reason, 'remote')
-    session.stop()
-  })
-  ok('the session arms the debt deadline, and it fires')
+  const { session, seen, send } = harness()
+  await sleep(10)
+  send(CAPS)
+  send(START(0x11))
+  send(AUDIO)
+  send(START(0x12))   // phantom: no audio, and its stop never comes
+  send(START(0x13))   // the user speaks again
+  send(AUDIO)
+  send(STOP)
+  assert.equal(seen.captures.length, 2, 'the phantom is handed over, and the new press ends')
+  assert.equal(seen.empties.length, 1, 'the phantom carried no audio')
+  assert.equal(seen.captures[1].reason, 'remote', 'the real stop closed the real press')
+  session.stop()
+  ok('a stop that never arrives does not swallow the next press')
 }
 
 console.log(`\n${passed} assertions passed`)

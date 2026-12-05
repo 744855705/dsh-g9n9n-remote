@@ -50,7 +50,11 @@ function harness({ failures = 0 } = {}) {
 async function withCompressedRetry(run) {
   const real = globalThis.setTimeout
   globalThis.setTimeout = (fn, ms, ...rest) => real(fn, ms === 3_000 ? 20 : ms, ...rest)
-  try { return await run() } finally { globalThis.setTimeout = real }
+  // The retry pause is unreferenced in production so it can never keep the host
+  // alive; in a test it is the only pending work, so the test holds the loop
+  // itself and the wait is real.
+  const keepAlive = real(() => {}, 30_000)
+  try { return await run() } finally { globalThis.setTimeout = real; clearTimeout(keepAlive) }
 }
 
 // 1. Opening publishes the link, and stopping ends the loop.

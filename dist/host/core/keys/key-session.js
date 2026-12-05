@@ -1,4 +1,5 @@
 import { KeySource } from "../key-source.js";
+import { unrefTimeout } from "../timers.js";
 /** Wait before reopening a key device that went away. */
 const KEY_RETRY_MS = 3_000;
 /** How often a stopped loop checks whether it should give up. */
@@ -60,7 +61,9 @@ export function watchKeys(backend, address, hooks) {
                     publish({ kind: 'status', keys: false, reason });
                     return;
                 }
-                await new Promise(resolve => setTimeout(resolve, KEY_RETRY_MS));
+                // Unreferenced: a pause between two attempts is not a reason to keep the
+                // host alive after it has decided to stop.
+                await new Promise(resolve => { unrefTimeout(resolve, KEY_RETRY_MS); });
                 continue;
             }
             refused = 0;

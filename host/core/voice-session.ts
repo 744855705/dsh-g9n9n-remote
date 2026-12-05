@@ -1,10 +1,10 @@
 /**
  * The always-on ear on the remote.
  *
- * This file owns one link: connecting, reconnecting, the capability exchange, the
- * idle watchdog, and the clock for the debt of missing stop frames. What the
- * frames *mean* lives in `voice-episodes.ts`, and what a particular firmware
- * does lives in `voice-firmware.ts` — neither of which knows a transport exists.
+ * This file owns one link: connecting, reconnecting, the capability exchange and
+ * the idle watchdog. What the frames *mean* lives in `voice-episodes.ts`, and
+ * what a particular firmware does lives in `voice-firmware.ts` — neither of which
+ * knows a transport exists.
  *
  * A capture cannot be started before the key is pressed: the key press is only
  * visible once audio is streaming. So the transport stays open, and every
@@ -17,6 +17,7 @@ import { getCapabilitiesFrame, parseCapabilities, parseControl } from '../device
 import { classifyFrame } from '../devices/frame-classifier.ts'
 import { VoiceEpisodes, type FinishedEpisode } from './voice-episodes.ts'
 import { REFERENCE_FIRMWARE, type FirmwareProfile } from './voice-firmware.ts'
+import { unrefTimeout } from './timers.ts'
 
 /** One finished utterance. */
 export type FinishedCapture = FinishedEpisode
@@ -79,7 +80,6 @@ export class VoiceSession {
   private stopped = false
   private retryTimer: ReturnType<typeof setTimeout> | null = null
   private watchdogTimer: ReturnType<typeof setTimeout> | null = null
-  private debtTimer: ReturnType<typeof setTimeout> | null = null
   private frameSize: number | null = null
 
   /**
@@ -91,7 +91,7 @@ export class VoiceSession {
     this.open = open
     this.hooks = hooks
     this.profile = profile
-    this.episodes = new VoiceEpisodes(profile, {
+    this.episodes = new VoiceEpisodes({
       onStart: (id) => {
         // Without the capability reply every audio frame is dropped, and the page
         // is told a recording started that can never produce one. Asking again at
@@ -101,7 +101,6 @@ export class VoiceSession {
       },
       onCapture: (episode) => { this.hooks.onCapture(episode) },
       onEmpty: (id) => { this.hooks.onEmpty(id) },
-      onDebtDeadline: (at) => { this.armDebt(at) },
     })
   }
 
@@ -203,7 +202,7 @@ export class VoiceSession {
   /** Try again after {@link RETRY_MS}. */
   private scheduleRetry(): void {
     if (this.stopped || this.retryTimer !== null) return
-    this.retryTimer = setTimeout(() => {
+    this.retryTimer = unrefTimeout(() => {
       this.retryTimer = null
       void this.connect()
       // A fresh connection must re-state what the previous one negotiated.
@@ -223,7 +222,7 @@ export class VoiceSession {
    */
   private armWatchdog(transport: { close(): void }): void {
     if (this.watchdogTimer !== null) clearTimeout(this.watchdogTimer)
-    this.watchdogTimer = setTimeout(() => {
+    this.watchdogTimer = unrefTimeout(() => {
       this.watchdogTimer = null
       if (this.stopped || this.transport !== transport) return
       // Close it so the ended handler takes over and the retry path runs.
@@ -231,27 +230,12 @@ export class VoiceSession {
     }, IDLE_WATCHDOG_MS)
   }
 
-  /**
-   * Arm, move or cancel the debt deadline.
-   * @param at - the instant the debt should be written off, or null for none.
-   */
-  private armDebt(at: number | null): void {
-    if (this.debtTimer !== null) { clearTimeout(this.debtTimer); this.debtTimer = null }
-    if (at === null || this.stopped) return
-    this.debtTimer = setTimeout(() => {
-      this.debtTimer = null
-      this.episodes.expireDebt()
-    }, Math.max(0, at - Date.now()))
-  }
-
   /** Drop every pending timer; used by both stop paths. */
   private clearTimers(): void {
     if (this.retryTimer !== null) clearTimeout(this.retryTimer)
     if (this.watchdogTimer !== null) clearTimeout(this.watchdogTimer)
-    if (this.debtTimer !== null) clearTimeout(this.debtTimer)
     this.retryTimer = null
     this.watchdogTimer = null
-    this.debtTimer = null
   }
 
   /**

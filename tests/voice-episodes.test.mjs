@@ -5,11 +5,10 @@
  * came out. They are the contract the voice pipeline is frozen on — the seven
  * rules in docs/voice-pipeline.md — and they include the firmware variants the
  * reference remote does not have (a stop frame that names its press, a link that
- * dies mid-sentence, a lost stop frame).
+ * dies mid-sentence, a stop frame that never arrives at all).
  */
 import assert from 'node:assert/strict'
-import { VoiceEpisodes, OWED_CLEANUP_MS } from '../dist/host/core/voice-episodes.js'
-import { REFERENCE_FIRMWARE } from '../dist/host/core/voice-firmware.js'
+import { VoiceEpisodes } from '../dist/host/core/voice-episodes.js'
 
 let passed = 0
 function ok(name) {
@@ -21,19 +20,16 @@ function ok(name) {
 const AUDIO = new Uint8Array(128)
 
 /**
- * A tracker with a fake clock and a recording sink.
- * @param profile - the firmware to run.
+ * A tracker with a recording sink.
  * @param options - `capabilities: false` leaves the audio format unknown.
  */
-function harness(profile = REFERENCE_FIRMWARE, { capabilities = true } = {}) {
-  const seen = { starts: [], captures: [], empties: [], deadlines: [] }
-  let clock = 1_000_000
-  const episodes = new VoiceEpisodes(profile, {
+function harness({ capabilities = true } = {}) {
+  const seen = { starts: [], captures: [], empties: [] }
+  const episodes = new VoiceEpisodes({
     onStart: id => { seen.starts.push(id) },
     onCapture: capture => { seen.captures.push(capture) },
     onEmpty: id => { seen.empties.push(id) },
-    onDebtDeadline: at => { seen.deadlines.push(at) },
-  }, () => clock)
+  })
   if (capabilities) episodes.setCapabilities(247, 16_000)
   return {
     episodes,
@@ -41,7 +37,6 @@ function harness(profile = REFERENCE_FIRMWARE, { capabilities = true } = {}) {
     press: (session = 0x11) => episodes.accept({ kind: 'audio-start', sessionId: session }),
     release: (session = null) => episodes.accept({ kind: 'audio-stop', sessionId: session }),
     feed: (count = 1) => { for (let i = 0; i < count; i += 1) episodes.audio(AUDIO) },
-    advance: ms => { clock += ms },
   }
 }
 
@@ -60,15 +55,13 @@ function harness(profile = REFERENCE_FIRMWARE, { capabilities = true } = {}) {
   ok('a press becomes one capture, ended by its stop frame')
 }
 
-// 2. No amount of quiet ends an episode. The clock moves; nothing else does.
+// 2. No amount of quiet ends an episode: nothing is ended by the absence of data.
 {
   const h = harness()
   h.press()
   h.feed(3)
-  h.advance(5_000)
   assert.equal(h.seen.captures.length, 0, 'five seconds of nothing is not a stop')
   h.feed(3)
-  h.advance(5_000)
   assert.equal(h.episodes.open, true, 'the episode is still open')
   h.release()
   assert.equal(h.seen.captures.length, 1, 'and it keeps everything that arrived')
@@ -76,7 +69,11 @@ function harness(profile = REFERENCE_FIRMWARE, { capabilities = true } = {}) {
   ok('silence neither ends nor splits an episode')
 }
 
-// 3. The late stop frame: a press during the previous press's stop delay.
+// 3. A stop always closes the press that is open. When a press starts before the
+//    previous press's stop arrives, that late stop lands on the new press, which
+//    is handed over empty — the cost of not counting frames, and the firmware in
+//    use sends its stop before the next start (measured 15 ms apart), so this
+//    ordering only happens when a frame was lost.
 {
   const h = harness()
   h.press(0x11)
@@ -85,34 +82,33 @@ function harness(profile = REFERENCE_FIRMWARE, { capabilities = true } = {}) {
   assert.equal(h.seen.captures.length, 1, 'the new press hands over the old episode')
   assert.equal(h.seen.captures[0].reason, 'superseded', 'and says why it ended')
   assert.deepEqual(h.seen.starts, [1, 2])
-  assert.equal(h.episodes.owedStopFrames, 1, 'one stop frame is now owed')
-  assert.equal(h.seen.deadlines.at(-1), 1_000_000 + OWED_CLEANUP_MS, 'and its deadline is known')
   h.release()
-  assert.equal(h.seen.captures.length, 1, 'the late stop frame ends nothing')
-  assert.equal(h.episodes.owedStopFrames, 0, 'it pays the debt instead')
+  assert.equal(h.episodes.open, false, 'the stop closes the press that is open')
+  assert.deepEqual(h.seen.empties, [2], 'which carried no audio, so it is reported empty')
+  assert.equal(h.seen.captures.length, 1)
   h.feed(2)
   h.release()
-  assert.equal(h.seen.captures.length, 2, 'the second press ends on its own stop frame')
-  assert.equal(h.seen.captures[1].reason, 'remote')
-  ok('a late stop frame pays its debt instead of cutting the next press')
+  assert.equal(h.seen.captures.length, 2, 'and the press after it works normally')
+  ok('a stop closes whichever press is open')
 }
 
-// 4. A stop frame the link really lost must not swallow the next release for ever.
+// 4. The regression: a press whose stop frame never arrives. This firmware emits
+//    phantom presses, and counting the missing frame made the NEXT press's stop
+//    pay for it — so that sentence never ended, and neither did the ones after.
 {
   const h = harness()
   h.press(0x11)
-  h.feed(1)
-  h.press(0x12)
-  assert.equal(h.episodes.owedStopFrames, 1)
-  h.advance(OWED_CLEANUP_MS + 1)
-  h.episodes.expireDebt()
-  assert.equal(h.episodes.owedStopFrames, 0, 'the debt was written off')
-  assert.equal(h.seen.deadlines.at(-1), null, 'and the deadline cancelled')
-  h.feed(1)
+  h.feed(2)
+  h.press(0x12)   // the phantom: no audio, and its stop never comes
+  assert.equal(h.seen.captures.length, 1, 'the first press is handed over as it was')
+  h.press(0x13)   // the user speaks again
+  assert.deepEqual(h.seen.empties, [2], 'the phantom is handed over as empty')
+  h.feed(2)
   h.release()
   assert.equal(h.seen.captures.length, 2, 'the next real stop closes its own press')
   assert.equal(h.seen.captures[1].reason, 'remote')
-  ok('a lost stop frame is written off, so the next real one still closes a press')
+  assert.equal(h.seen.captures[1].id, 3)
+  ok('a press whose stop never arrives does not swallow the next stop')
 }
 
 // 5. The link ending is the only other ending, and what arrived is real.
@@ -166,14 +162,9 @@ function harness(profile = REFERENCE_FIRMWARE, { capabilities = true } = {}) {
   ok('audio that arrives before its announcement is adopted, not split off')
 }
 
-// 9. A firmware whose stop frame names its press: correlation is exact, no debt.
+// 9. A firmware whose stop frame names its press: correlation is exact.
 {
-  const numbered = {
-    ...REFERENCE_FIRMWARE,
-    id: 'numbered-stop',
-    control: { ...REFERENCE_FIRMWARE.control, stopEpisodeOffset: 1 },
-  }
-  const h = harness(numbered)
+  const h = harness()
   h.press(0x11)
   h.feed(1)
   h.release(0x12)
@@ -181,19 +172,17 @@ function harness(profile = REFERENCE_FIRMWARE, { capabilities = true } = {}) {
   h.release(0x11)
   assert.equal(h.seen.captures.length, 1, 'the matching stop ends it')
   assert.equal(h.seen.captures[0].reason, 'remote')
-  assert.deepEqual(h.seen.deadlines, [], 'no debt is ever owed when frames carry numbers')
   h.press(0x21)
   h.feed(1)
   h.press(0x22)
   assert.equal(h.seen.captures.length, 2, 'a new press still ends the open one')
   assert.equal(h.seen.captures[1].reason, 'superseded')
-  assert.equal(h.episodes.owedStopFrames, 0, 'and owes nothing')
-  ok('a numbered stop frame is matched exactly, with no debt')
+  ok('a numbered stop frame is matched exactly')
 }
 
 // 10. Without the capability reply nothing decodes, and the press is reported empty.
 {
-  const h = harness(REFERENCE_FIRMWARE, { capabilities: false })
+  const h = harness({ capabilities: false })
   h.press()
   h.feed(4)
   h.release()
@@ -210,9 +199,7 @@ function harness(profile = REFERENCE_FIRMWARE, { capabilities = true } = {}) {
   h.episodes.reset()
   assert.equal(h.episodes.open, false)
   assert.equal(h.seen.captures.length, 0, 'teardown is not an utterance')
-  assert.equal(h.episodes.owedStopFrames, 0)
-  assert.equal(h.seen.deadlines.at(-1), null, 'and the deadline is cancelled')
-  ok('reset forgets the episode and the debt without reporting either')
+  ok('reset forgets the open episode without reporting it')
 }
 
 // 12. A link that ends with nothing open says nothing.

@@ -425,6 +425,9 @@ resolver，**但没清第一个的定时器**——第一个请求的 Promise �
 - 测试要并发起来测：两个 `wait()` 同时挂着，断言第二个「1 秒内」得到 `busy`，
   而不是「90 秒后」得到 `timeout`。
 
+> 2026-12-06：转写移到宿主后，页面不再等音频，`LatestCapture` 与这个 waiter 一起删掉了。
+> 这一节保留为教训——「单槽位资源要么答忙、要么别排队」对以后的任何等待仍然成立。
+
 ### 10. `process.on('exit')` 覆盖不了 SIGKILL，别把它写成能覆盖
 
 **症状**：`kill -9` 宿主后，`log stream` 子进程留在系统里。
@@ -614,8 +617,10 @@ if (this.waiter !== null) return Promise.resolve({ kind: 'busy' })
 | `log stream` 的解析、归属窗口、退出守卫、缓冲上限 | `tests/log-keys.test.mjs` |
 | 语音只由 stop 帧结束、句中停顿不断句、迟到 stop 不切新句 | `tests/voice-session.test.mjs` |
 | 欠账计数与 120 秒清理、链路结束交付、能力帧补发、重复 start 去重 | 同上 |
-| 按键编号配对交付：旧录音拒收、同一按键 busy、不同按键互不阻塞 | `tests/latest-capture.test.mjs` |
-| 语音路由端到端：点按释放等待、未领取的录音不交给下一次按键 | `tests/capture-flow.test.mjs` |
+| 文字按编号交付一次、超时过期、超过上限丢最旧 | `tests/text-bucket.test.mjs` |
+| 串行转写、失败分类（缺服务 / 未就绪 / 空 / 超时 / 失败）、清理后不回调 | `tests/transcriber.test.mjs` |
+| 领取文字的成功 / 已取走 / 不可达、重复通知只领一次 | `tests/remote-text.test.mjs`、`tests/dictation.test.mjs` |
+| 语音路由端到端：定向投递、无页面入桶、焦点补发、三种失败映射 | `tests/transcript-flow.test.mjs` |
 | 请求体上限、探测缓存与事件循环不被阻塞 | `tests/probe-cache.test.mjs` |
 | 按键通道（hid/log）的契约与解析，以及注入假后端时的端到端接线 | `tests/key-path.test.mjs`、`tests/remote-keys.test.mjs` |
 | 双编码报告解码、地址规范化、设备发现解析 | `tests/darwin.test.mjs` |

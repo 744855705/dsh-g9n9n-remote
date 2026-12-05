@@ -15,14 +15,14 @@ let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-
 var _g9n9n_remote_build_default = {
 	"official": "0.2.3-alpha.3",
 	"officialHash": "5003e07f8ca6cdc92cb1647f0841173a7f491fb110071cf26a5e3bbfadca0884",
-	"builtAt": "2026-12-05T16:08:00.090Z",
+	"builtAt": "2026-12-05T21:35:17.670Z",
 	"engines": null,
 	"plugin": "0.2.3-alpha.3.0.2",
 	"basis": {
 		"version": "0.2.3-alpha.3",
 		"commit": "841f76d"
 	},
-	"srcHash": "cce400afc786f1ce"
+	"srcHash": "a3487510cccfa747"
 };
 //#endregion
 //#region src/input/controls.ts
@@ -1191,37 +1191,37 @@ function voiceGuidance(catalog, connected) {
 //#endregion
 //#region \0g9n9n-remote-css:/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
 var VoiceInput_module_default = {
-	"metric": "UOoSYW_metric",
-	"settingsCard": "UOoSYW_settingsCard",
-	"roundButton": "UOoSYW_roundButton",
-	"stepProgress": "UOoSYW_stepProgress",
-	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
-	"triggerAnchor": "UOoSYW_triggerAnchor",
-	"deviceField": "UOoSYW_deviceField",
-	"setupEstimate": "UOoSYW_setupEstimate",
-	"activityMessage": "UOoSYW_activityMessage",
-	"preparationError": "UOoSYW_preparationError",
-	"downloadFailure": "UOoSYW_downloadFailure",
-	"billing": "UOoSYW_billing",
-	"stepBody": "UOoSYW_stepBody",
-	"deviceRow": "UOoSYW_deviceRow",
-	"selectionHint": "UOoSYW_selectionHint",
-	"link": "UOoSYW_link",
-	"trigger": "UOoSYW_trigger",
+	"summaryRow": "UOoSYW_summaryRow",
 	"waveform": "UOoSYW_waveform",
-	"inlineAction": "UOoSYW_inlineAction",
-	"preparationActions": "UOoSYW_preparationActions",
-	"captureRow": "UOoSYW_captureRow",
+	"steps": "UOoSYW_steps",
+	"settingsCard": "UOoSYW_settingsCard",
+	"sourceChoice": "UOoSYW_sourceChoice",
+	"deviceError": "UOoSYW_deviceError",
+	"triggerAnchor": "UOoSYW_triggerAnchor",
+	"deviceMeter": "UOoSYW_deviceMeter",
+	"downloadFailure": "UOoSYW_downloadFailure",
+	"progress": "UOoSYW_progress",
+	"preparation": "UOoSYW_preparation",
+	"preparationError": "UOoSYW_preparationError",
 	"inputLevel": "UOoSYW_inputLevel",
 	"summaryTitle": "UOoSYW_summaryTitle",
-	"deviceMeter": "UOoSYW_deviceMeter",
+	"link": "UOoSYW_link",
+	"trigger": "UOoSYW_trigger",
+	"activityMessage": "UOoSYW_activityMessage",
+	"metric": "UOoSYW_metric",
+	"roundButton": "UOoSYW_roundButton",
+	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
+	"deviceRow": "UOoSYW_deviceRow",
+	"billing": "UOoSYW_billing",
+	"captureRow": "UOoSYW_captureRow",
 	"preferences": "UOoSYW_preferences",
-	"deviceError": "UOoSYW_deviceError",
-	"progress": "UOoSYW_progress",
-	"sourceChoice": "UOoSYW_sourceChoice",
-	"steps": "UOoSYW_steps",
-	"preparation": "UOoSYW_preparation",
-	"summaryRow": "UOoSYW_summaryRow"
+	"deviceField": "UOoSYW_deviceField",
+	"inlineAction": "UOoSYW_inlineAction",
+	"stepBody": "UOoSYW_stepBody",
+	"stepProgress": "UOoSYW_stepProgress",
+	"setupEstimate": "UOoSYW_setupEstimate",
+	"preparationActions": "UOoSYW_preparationActions",
+	"selectionHint": "UOoSYW_selectionHint"
 };
 //#endregion
 //#region src/vendor/voice-input/Waveform.tsx
@@ -2125,6 +2125,25 @@ function FloatingMic(props) {
 }
 //#endregion
 //#region shared/protocol.ts
+/** The failure values a page accepts; the parser rebuilds the event from this. */
+const FAILURES = [
+	"unavailable",
+	"not-ready",
+	"empty",
+	"timeout",
+	"failed"
+];
+/**
+* Read a press number.
+*
+* Every press event carries one. A host that does not number its presses is an
+* older host; 0 is what the page treats as "unpaired" rather than inventing one.
+* @param value - the field as it arrived.
+* @returns the number, or 0 when it is not a press number.
+*/
+function pressOf(value) {
+	return typeof value === "number" && Number.isInteger(value) && value > 0 ? value : 0;
+}
 /**
 * Read one event off the wire.
 *
@@ -2146,9 +2165,44 @@ function parseHostEvent(line) {
 	switch (record.kind) {
 		case "voice": return {
 			kind: "voice",
-			episode: typeof record.episode === "number" && Number.isInteger(record.episode) && record.episode > 0 ? record.episode : 0
+			episode: pressOf(record.episode)
 		};
-		case "voiceEmpty": return { kind: "voiceEmpty" };
+		case "voiceEmpty": return {
+			kind: "voiceEmpty",
+			episode: pressOf(record.episode)
+		};
+		case "transcribing": {
+			const episode = pressOf(record.episode);
+			if (episode === 0) return null;
+			const phase = record.phase === "waking" || record.phase === "recognizing" ? record.phase : void 0;
+			return {
+				kind: "transcribing",
+				episode,
+				...phase === void 0 ? {} : { phase }
+			};
+		}
+		case "textReady": {
+			const episode = pressOf(record.episode);
+			const seconds = record.seconds;
+			if (episode === 0) return null;
+			if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds < 0) return null;
+			return {
+				kind: "textReady",
+				episode,
+				seconds
+			};
+		}
+		case "textFailed": {
+			const episode = pressOf(record.episode);
+			const reason = record.reason;
+			if (episode === 0) return null;
+			if (typeof reason !== "string" || !FAILURES.includes(reason)) return null;
+			return {
+				kind: "textFailed",
+				episode,
+				reason
+			};
+		}
 		case "key": {
 			const key = record.key;
 			const edge = record.edge;
@@ -2194,6 +2248,18 @@ function parseHostEvent(line) {
 */
 /** Where the host streams decoded key events. */
 const KEY_EVENTS_URL = "/g9n9n-remote/events";
+/**
+* The same stream, addressed to one page.
+*
+* The host sends a press's words to one page only, so it has to know which
+* connection belongs to which page. The id is the page's own, generated when the
+* plugin mounts; two tabs are two pages, and that is the point.
+* @param pageId - the page's id.
+* @returns the stream URL.
+*/
+function eventsUrl(pageId) {
+	return `${KEY_EVENTS_URL}?page=${encodeURIComponent(pageId)}`;
+}
 /** How long to wait before reconnecting after the stream drops. */
 const RETRY_MS = 3e3;
 const parseEvent = parseHostEvent;
@@ -2201,16 +2267,17 @@ const parseEvent = parseHostEvent;
 * Subscribe to the host's key stream.
 * @param onEvent - receives every decoded event.
 * @param onStatus - receives connection changes, including failed attempts.
+* @param pageId - this page's id, so the host can address it alone.
 * @returns the unsubscribe function.
 */
-function watchRemoteKeys(onEvent, onStatus) {
+function watchRemoteKeys(onEvent, onStatus, pageId) {
 	let source = null;
 	let retry = null;
 	let closed = false;
 	const connect = () => {
 		if (closed) return;
 		try {
-			source = new EventSource(KEY_EVENTS_URL);
+			source = new EventSource(eventsUrl(pageId));
 		} catch {
 			onStatus(false);
 			return;
@@ -2237,6 +2304,105 @@ function watchRemoteKeys(onEvent, onStatus) {
 		if (retry !== null) clearTimeout(retry);
 		source?.close();
 		source = null;
+	};
+}
+//#endregion
+//#region src/remote/remote-page.ts
+/**
+* This page's identity, and whether it is the one in front.
+*
+* A press's words go to one window, because two tabs writing the same sentence
+* into two different fields is not twice as useful. The host cannot see the
+* window's focus — that is a fact only the page has — so the page reports it,
+* under an id it makes up for itself. The id is the page's own and is dropped
+* when the page stops: two tabs are two pages, and a reload is a third.
+*
+* Reporting is best effort by design. The host may not be mounted yet, the route
+* may be about to disappear, and a failure here must never affect dictation: the
+* host falls back to the page that connected last, which is still usable.
+*/
+/** Where the host records which page is in front. */
+const FOCUS_URL = "/g9n9n-remote/focus";
+/**
+* Make up an id for this page.
+*
+* `randomUUID` needs a secure context, which `ws://` and plain `http://` on a
+* non-localhost origin do not provide, so the fallback matters in a real install
+* rather than only in old browsers.
+* @returns an id the host's route accepts.
+*/
+function pageId() {
+	try {
+		const uuid = crypto.randomUUID();
+		if (typeof uuid === "string" && uuid.length > 0) return uuid;
+	} catch {}
+	return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+}
+/**
+* Observe this page.
+* @returns the id to address the page by, and how to start and stop reporting.
+*/
+function createPage() {
+	const id = pageId();
+	let attached = false;
+	/**
+	* Report the current focus, ignoring a host that is not there.
+	* @param focused - whether this page is the one in front.
+	*/
+	const report = (focused) => {
+		try {
+			fetch(`${FOCUS_URL}?page=${encodeURIComponent(id)}&focused=${focused ? "1" : "0"}`, { method: "POST" }).catch(() => {});
+		} catch {}
+	};
+	/** @returns whether this page is in front right now. */
+	const hasFocus = () => {
+		try {
+			return document.hasFocus();
+		} catch {
+			return false;
+		}
+	};
+	const onFocus = () => {
+		report(true);
+	};
+	const onBlur = () => {
+		report(false);
+	};
+	const onVisibility = () => {
+		if (document.visibilityState === "hidden") {
+			report(false);
+			return;
+		}
+		if (hasFocus()) report(true);
+	};
+	return {
+		id,
+		/**
+		* Start observing, and report where this page stands.
+		*
+		* Safe to call again: the listeners are attached once, and the report is
+		* repeated. That is how a reconnected stream recovers a focus report the
+		* host never saw — after it was reloaded, or before its route existed.
+		*/
+		start() {
+			if (!attached) {
+				attached = true;
+				window.addEventListener("focus", onFocus);
+				window.addEventListener("blur", onBlur);
+				document.addEventListener("visibilitychange", onVisibility);
+			}
+			report(hasFocus());
+		},
+		/** Stop observing, and tell the host this page is no longer in front. */
+		stop() {
+			if (attached) {
+				attached = false;
+				window.removeEventListener("focus", onFocus);
+				window.removeEventListener("blur", onBlur);
+				document.removeEventListener("visibilitychange", onVisibility);
+			}
+			report(false);
+		}
 	};
 }
 //#endregion
@@ -2387,38 +2553,115 @@ function clearRecording() {
 	mounted = null;
 	own.dot.parentElement?.remove();
 }
+/**
+* The one-line message a dictation owes the user when it produced no words.
+*
+* It is drawn as the same pill as the badge — same shape, size, colours and
+* place, one step higher so the two never overlap — because it is the same kind
+* of statement: what the remote is doing with this press. A bordered box of its
+* own read as a different feature, and a message that looks like another feature
+* is one people learn to ignore.
+*/
+/** The notice's element id, separate from the badge so both can exist. */
+const NOTICE_ID = "g9n9n-remote-notice";
+/** Same pill, lifted clear of the badge. */
+const NOTICE_STYLE = STYLE$1.replace("bottom:96px", "bottom:148px");
+/** How long a message stays before it takes itself down. */
+const NOTICE_MS = 4e3;
+const NOTICE_DOT = {
+	info: "#a1a1aa",
+	error: "#ef4444"
+};
+/** The message currently on screen, if any. */
+let notice = null;
+/** The pending removal, so a second message restarts the clock instead of stacking. */
+let noticeTimer = null;
+/**
+* Remove the message, if one is showing.
+*
+* Safe from any teardown path: an effect being disposed knows a message may be
+* up but no longer holds anything that owns it.
+*/
+function clearNotice() {
+	if (noticeTimer !== null) {
+		clearTimeout(noticeTimer);
+		noticeTimer = null;
+	}
+	const own = notice;
+	notice = null;
+	own?.dot.parentElement?.remove();
+}
+/**
+* Show one sentence, replacing whatever was there.
+* @param label - the sentence, already translated.
+* @param level - a failure is drawn differently from a remark.
+*/
+function showNotice(label, level = "info") {
+	if (typeof document === "undefined" || typeof document.getElementById !== "function") return;
+	if (notice === null) {
+		const existing = document.getElementById(NOTICE_ID);
+		if (existing !== null) {
+			const dot = existing.firstElementChild;
+			const text = existing.lastElementChild;
+			if (dot instanceof HTMLElement && text instanceof HTMLElement && dot !== text) notice = {
+				dot,
+				text
+			};
+			else existing.remove();
+		}
+	}
+	if (notice === null) {
+		const box = document.createElement("div");
+		box.id = NOTICE_ID;
+		box.setAttribute("role", "status");
+		box.setAttribute("aria-live", "polite");
+		box.setAttribute("style", NOTICE_STYLE);
+		const dot = document.createElement("span");
+		const text = document.createElement("span");
+		box.append(dot, text);
+		document.body.appendChild(box);
+		notice = {
+			dot,
+			text
+		};
+	}
+	const { dot, text } = notice;
+	dot.setAttribute("style", `width:8px;height:8px;border-radius:50%;background:${NOTICE_DOT[level]}`);
+	text.textContent = label;
+	if (noticeTimer !== null) clearTimeout(noticeTimer);
+	noticeTimer = setTimeout(() => {
+		clearNotice();
+	}, NOTICE_MS);
+}
 //#endregion
-//#region src/remote/remote-capture.ts
+//#region src/remote/remote-text.ts
 /**
-* Asking the host for one recording from the remote.
+* Claiming the words the host produced for one press.
 *
-* The remote's microphone is a vendor GATT characteristic, unreachable from a
-* page. The host armed it and returns canonical WAV; this turns that into the
-* same shape the speech service already accepts, so both microphones share
-* one transcription path.
+* The audio never reaches the page any more: the host records and recognizes it,
+* and what is left is a sentence waiting to be taken. Taking is atomic on the
+* host — the text is removed when it is read — so "exactly once" is decided
+* there rather than by making the page careful. What this file adds is the two
+* answers a caller must tell apart: nothing there yet (probably already taken,
+* or older than the age limit), and the host could not be asked at all.
 */
-/** Where the host serves the capture route. */
-const CAPTURE_URL = "/g9n9n-remote/capture";
+/** Where the host hands over one finished transcript. */
+const TEXT_URL = "/g9n9n-remote/text";
 /**
-* Ask the host for one press's recording.
-*
-* The request names the press: the host may still be holding a recording from
-* an earlier one, and an unnamed request would be given that instead of the
-* sentence just spoken. A press of 0 asks for whichever finishes next.
-* @param signal - cancellation from the caller.
-* @param episode - the press being claimed, as the host numbered it.
-* @returns the recording, or why there is none.
+* Claim the text of one press.
+* @param episode - the press to claim, as the host numbered it.
+* @param signal - cancellation; an aborted claim is reported as unreachable.
+* @returns the transcript, or why there is none.
 */
-async function captureFromRemote(signal, episode = 0) {
-	const url = episode > 0 ? `${CAPTURE_URL}?episode=${episode}` : CAPTURE_URL;
+async function claimText(episode, signal) {
 	let response;
 	try {
-		response = await fetch(url, {
+		response = await fetch(`${TEXT_URL}?episode=${episode}`, {
 			method: "POST",
 			signal
 		});
-	} catch (error) {
-		return signal.aborted ? "timeout" : "unavailable";
+	} catch {
+		return "unavailable";
 	}
 	if (!response.ok) return "unavailable";
 	let reply;
@@ -2427,259 +2670,169 @@ async function captureFromRemote(signal, episode = 0) {
 	} catch {
 		return "unavailable";
 	}
-	if (reply.ok !== true) {
-		const reason = reply.reason;
-		return reason === "busy" || reason === "timeout" || reason === "unavailable" ? reason : "empty";
-	}
-	const audioBase64 = reply.audioBase64 ?? "";
-	const seconds = reply.seconds ?? 0;
-	if (audioBase64 === "" || seconds <= 0) return "empty";
+	if (reply === null || typeof reply !== "object") return "unavailable";
+	const record = reply;
+	if (record.ok !== true) return "not-ready";
+	if (typeof record.text !== "string") return "not-ready";
+	const claimed = typeof record.episode === "number" && Number.isInteger(record.episode) && record.episode > 0 ? record.episode : episode;
+	const seconds = typeof record.seconds === "number" && Number.isFinite(record.seconds) ? record.seconds : 0;
+	const reason = typeof record.reason === "string" ? record.reason : "remote";
 	return {
-		audioBase64,
+		episode: claimed,
+		text: record.text,
 		seconds,
-		reason: reply.reason ?? "remote"
-	};
-}
-/**
-* Tell the difference between a recording and a reason.
-* @param value - result of {@link captureFromRemote}.
-* @returns whether a recording came back.
-*/
-function isCapture(value) {
-	return typeof value === "object";
-}
-//#endregion
-//#region src/remote/remote-voice.ts
-/**
-* One dictation taken from the remote's microphone.
-*
-* The browser cannot record it, so this asks the host, then hands the audio to
-* the same speech service the official button uses. Nothing about the
-* recognizer changes between microphones: only where the bytes came from.
-*/
-/**
-* Record from the remote and transcribe the result.
-* @param speech - the official speech face, or null when it is not mounted.
-* @param signal - cancellation from the caller.
-* @param hooks - lifecycle notifications; optional so tests stay simple.
-* @param episode - the press to claim, as the host numbered it.
-* @returns the transcript, or why there is none.
-*/
-async function dictateFromRemote(speech, signal, hooks = { onRecorded: () => {} }, episode = 0) {
-	if (speech === null) return "not-ready";
-	const capture = await captureFromRemote(signal, episode);
-	hooks.onRecorded();
-	if (!isCapture(capture)) return capture;
-	try {
-		const text = (await speech.transcribe({ audioBase64: capture.audioBase64 }, signal)).text.trim();
-		if (text === "") return "empty";
-		return {
-			text,
-			seconds: capture.seconds,
-			stopReason: capture.reason
-		};
-	} catch {
-		return "speech-failed";
-	}
-}
-/**
-* Say what a failure means, in the plugin's own words.
-* @param failure - the reason a dictation produced nothing.
-* @returns a message suitable for the feedback row.
-*/
-function describeFailure(failure) {
-	switch (failure) {
-		case "busy": return "remote_mic_busy";
-		case "unavailable": return "remote_mic_unavailable";
-		case "timeout": return "remote_mic_timeout";
-		case "empty": return "remote_mic_empty";
-		case "not-ready": return "speech_not_ready";
-		case "speech-failed": return "speech_failed";
-	}
-}
-//#endregion
-//#region src/remote/remote-trigger.ts
-/**
-* The remote's voice key, as a trigger.
-*
-* The browser never sees this key. Its only job here is to ask the host for a
-* recording at the right moment and to route the result the way the keyboard
-* trigger already routes: into whichever field currently takes dictation.
-*
-* Hold-to-talk is the default because the hardware reports press and release as
-* separate HID reports; a click-to-toggle mode would have to invent a stop edge
-* that the remote does not send when its own key is released mid-silence.
-*/
-/**
-* How long a dictation may take before it is abandoned.
-*
-* The page locks the voice key while a dictation runs, so a recognizer that
-* never answers would leave the remote unable to start another one — a silent
-* failure that looks like the hardware stopped working. The wait is far longer
-* than a normal transcription, so this only ever fires on a stuck request.
-*/
-const DICTATION_TIMEOUT_MS = 9e4;
-/**
-* Run one remote dictation and insert what it produced.
-* @param hooks - the page face above.
-* @param signal - cancellation from the page.
-* @param episode - the press this dictation belongs to, as the host numbered it.
-* @returns after the transcript was inserted or the failure was reported.
-*/
-async function runRemoteDictation(hooks, signal, episode = 0) {
-	const span = hooks.span();
-	note({ remoteDictation: { started: true } });
-	try {
-		const guard = setTimeout(() => {
-			hooks.abort();
-		}, DICTATION_TIMEOUT_MS);
-		let result;
-		try {
-			result = await dictateFromRemote(hooks.speech(), signal, { onRecorded: hooks.onRecorded }, episode);
-		} finally {
-			clearTimeout(guard);
-		}
-		if (typeof result === "string") {
-			note({ remoteDictation: { failure: result } });
-			hooks.notify(result === "empty" ? "info" : "error", hooks.say(describeFailure(result)));
-			return;
-		}
-		let inserted = false;
-		try {
-			inserted = insertTranscript(result.text, span);
-		} catch (error) {
-			report("remote-dictation:insert", error);
-		}
-		if (!inserted) {
-			hooks.notify("error", hooks.say("remote_insert_failed"));
-			return;
-		}
-		if (result.stopReason === "ended") hooks.notify("info", hooks.say("remote_link_lost"));
-		note({ remoteDictation: {
-			inserted: result.text.length,
-			seconds: result.seconds,
-			stop: result.stopReason
-		} });
-	} catch (error) {
-		report("remote-dictation", error);
-		hooks.notify("error", hooks.say("remote_dictation_failed"));
-	}
-}
-//#endregion
-//#region src/remote/serial-queue.ts
-/**
-* Build a serial queue.
-* @param run - does one job; a rejection is the job's own business and must not
-*   stall the queue.
-* @returns the queue.
-*/
-function createSerialQueue(run) {
-	const waiting = [];
-	let running = false;
-	let stopped = false;
-	const pump = () => {
-		if (running || stopped) return;
-		const job = waiting.shift();
-		if (job === void 0) return;
-		running = true;
-		run(job).catch(() => {}).finally(() => {
-			running = false;
-			pump();
-		});
-	};
-	return {
-		push(job) {
-			if (stopped) return;
-			waiting.push(job);
-			pump();
-		},
-		stop() {
-			stopped = true;
-			waiting.length = 0;
-		},
-		get depth() {
-			return waiting.length + (running ? 1 : 0);
-		}
+		reason
 	};
 }
 //#endregion
 //#region src/remote/dictation.ts
 /**
-* Start listening for presses.
+* How long one claim may take.
 *
-* The host already has the audio by the time this is called: the remote's
-* microphone streams to it directly, so asking for it means claiming the result
-* rather than opening anything here.
+* Claiming is a local request for data that already exists, so this only ever
+* fires when the host is gone. It exists because claims are serialized: a claim
+* that never settled would hold every later sentence behind it.
+*/
+const CLAIM_TIMEOUT_MS = 1e4;
+/**
+* The locale key for one failure.
+* @param reason - what the host reported.
+* @returns the key of a sentence to show.
+*/
+function keyOf(reason) {
+	switch (reason) {
+		case "unavailable": return "speech_missing";
+		case "not-ready": return "speech_not_ready";
+		case "empty": return "remote_mic_empty";
+		case "timeout": return "remote_mic_timeout";
+		case "failed": return "speech_failed";
+	}
+}
+/**
+* A deadline for one claim, when the runtime can make one.
+* @returns a signal that aborts after {@link CLAIM_TIMEOUT_MS}, or undefined.
+*/
+function claimDeadline() {
+	try {
+		return typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(CLAIM_TIMEOUT_MS) : void 0;
+	} catch {
+		return;
+	}
+}
+/**
+* Start receiving the remote's dictation.
 * @param deps - what the page supplies.
-* @returns how to take one press, and how to abandon whatever is running.
+* @returns how to report each step of a press, and how to tear down.
 */
 function createDictation(deps) {
-	const { t, speech, span, record, notify } = deps;
-	let cancel = null;
-	let hideBadge = null;
+	const { t, span, record, notify } = deps;
+	/** The caret each press belongs to, captured when the key went down. */
+	const spans = /* @__PURE__ */ new Map();
+	/** Presses whose claim is queued or running, so a repeated notice is harmless. */
+	const inFlight = /* @__PURE__ */ new Set();
+	/** The newest press this page has heard about. */
+	let latest = 0;
+	/** Whether the owner has gone away; an answer after that is nobody's. */
+	let stopped = false;
+	/** Claims, in press order: each waits for the one before it. */
+	let chain = Promise.resolve();
 	/**
-	* Claim and transcribe one press.
-	* @param episode - the press's number, for claiming its recording.
+	* Say something once, to diagnostics and to the user.
+	* @param level - whether it is a failure.
+	* @param key - the locale key of the sentence.
 	*/
-	const runEpisode = async (episode) => {
-		const own = new AbortController();
-		cancel = () => {
-			own.abort();
-		};
-		hideBadge = showRecording(t("remote_recording"), "recording");
+	const say = (level, key) => {
+		record(level, key);
+		notify(level, key);
+	};
+	/**
+	* Claim one press's text and insert it.
+	* @param episode - the press to claim.
+	* @param replayed - whether this page never saw the press itself.
+	*/
+	const deliver = async (episode, replayed) => {
 		try {
-			await runRemoteDictation({
-				speech: () => ({ transcribe: async (request, signal) => {
-					const result = await speech.transcribe(request, signal);
-					if (result !== null && typeof result === "object" && "ok" in result) {
-						if (result.ok !== true) throw new Error("speech refused");
-						return result.value;
-					}
-					return result;
-				} }),
-				span,
-				onRecorded: () => {
-					hideBadge?.();
-					hideBadge = showRecording(t("remote_transcribing"), "transcribing");
-				},
-				notify: (level, key) => {
-					record(level, key);
-					notify(level, key);
-				},
-				say: (key) => t(key),
-				abort: () => {
-					own.abort();
-				}
-			}, own.signal, episode);
+			if (stopped) return;
+			const claimed = await claimText(episode, claimDeadline());
+			if (stopped) return;
+			if (claimed === "not-ready") return;
+			if (claimed === "unavailable") {
+				say("error", "remote_dictation_failed");
+				return;
+			}
+			const target = spans.get(episode) ?? null;
+			let inserted = false;
+			try {
+				inserted = insertTranscript(claimed.text, target);
+			} catch {
+				inserted = false;
+			}
+			if (!inserted) {
+				say("error", "remote_insert_failed");
+				return;
+			}
+			if (claimed.reason === "ended") say("info", "remote_link_lost");
+			if (replayed) say("info", "remote_replay");
 		} finally {
-			cancel = null;
-			hideBadge?.();
-			hideBadge = null;
+			spans.delete(episode);
+			inFlight.delete(episode);
 		}
 	};
-	const queue = createSerialQueue(runEpisode);
 	return {
 		/**
-		* Take one press.
-		*
-		* Called for every press the host announces, including one that arrives
-		* while the previous transcript is still running: the recording is already
-		* being made, so dropping the press here would lose it.
-		* @param episode - the press's number, for claiming its recording.
+		* The remote started recording this press.
+		* @param episode - the press's number.
 		*/
-		start: (episode = 0) => {
-			queue.push(episode);
+		voice(episode) {
+			latest = episode;
+			spans.set(episode, span());
+			showRecording(t("remote_recording"), "recording");
 		},
 		/**
-		* Abandon every pending press and take the badge down.
-		*
-		* Called when the plugin unloads: a recording that outlived its owner would
-		* leave a badge claiming the remote is listening to nothing.
+		* The recording ended and the host is recognizing it.
+		* @param episode - the press's number.
+		* @param phase - whether the recognizer is still loading or working.
 		*/
-		stop: () => {
-			queue.stop();
-			cancel?.();
+		transcribing(episode, phase) {
+			if (episode !== latest) return;
+			showRecording(t(phase === "waking" ? "remote_waking" : "remote_transcribing"), "transcribing");
+		},
+		/**
+		* The press carried no audio.
+		* @param episode - the press's number.
+		*/
+		empty(episode) {
+			if (episode === latest) clearRecording();
+			spans.delete(episode);
+			record("info", "remote_mic_empty");
+		},
+		/**
+		* The host produced no words, and said why.
+		* @param episode - the press's number.
+		* @param reason - why it produced none.
+		*/
+		failed(episode, reason) {
+			if (episode === latest) clearRecording();
+			spans.delete(episode);
+			say(reason === "empty" ? "info" : "error", keyOf(reason));
+		},
+		/**
+		* The words are ready to be claimed.
+		* @param episode - the press whose text is waiting.
+		*/
+		ready(episode) {
+			if (inFlight.has(episode)) return;
+			const replayed = !spans.has(episode);
+			inFlight.add(episode);
+			if (episode === latest) clearRecording();
+			chain = chain.then(() => deliver(episode, replayed)).catch(() => {});
+		},
+		/** Abandon everything: the owner is going away. */
+		stop() {
+			stopped = true;
 			clearRecording();
+			spans.clear();
+			inFlight.clear();
 		}
 	};
 }
@@ -4888,8 +5041,6 @@ const SETTINGS_TEXT = {
 		"settings.key.input": "输入源",
 		"settings.key.power": "电源",
 		"settings.remoteNone": "还没有触发记录。",
-		"remote_mic_busy": "遥控器麦克风正被占用，请稍后再试。",
-		"remote_mic_unavailable": "无法连接遥控器麦克风，请确认设备已连接。",
 		"remote_mic_timeout": "没有收到声音。",
 		"remote_mic_empty": "没有识别到语音。",
 		"remote_link_lost": "遥控器连接中断，末尾的话可能缺失。",
@@ -4897,7 +5048,10 @@ const SETTINGS_TEXT = {
 		"remote_dictation_failed": "遥控器语音输入失败。",
 		"remote_recording": "遥控器录音中…",
 		"remote_transcribing": "识别中…",
+		"remote_waking": "唤醒语音模型…",
+		"remote_replay": "这次录音是在页面断开期间完成的，文字已插入。",
 		"speech_not_ready": "语音识别服务尚未就绪。",
+		"speech_missing": "没有可用的语音识别服务。",
 		"speech_failed": "语音识别失败。",
 		"settings.version": "插件版本",
 		"settings.versionBuilt": "构建基准",
@@ -4988,8 +5142,6 @@ const SETTINGS_TEXT = {
 		"settings.key.input": "Input",
 		"settings.key.power": "Power",
 		"settings.remoteNone": "Nothing triggered yet.",
-		"remote_mic_busy": "The remote microphone is busy; try again shortly.",
-		"remote_mic_unavailable": "Cannot reach the remote microphone; check that the device is connected.",
 		"remote_mic_timeout": "No audio arrived.",
 		"remote_mic_empty": "No speech was recognised.",
 		"remote_link_lost": "The remote link dropped; the end of what you said may be missing.",
@@ -4997,7 +5149,10 @@ const SETTINGS_TEXT = {
 		"remote_dictation_failed": "Remote dictation failed.",
 		"remote_recording": "Listening through the remote…",
 		"remote_transcribing": "Recognising…",
+		"remote_waking": "Waking the speech model…",
+		"remote_replay": "That recording finished while this page was disconnected; its words were inserted.",
 		"speech_not_ready": "Speech recognition is not ready yet.",
+		"speech_missing": "No speech recognition service is available.",
 		"speech_failed": "Speech recognition failed.",
 		"settings.version": "Plugin version",
 		"settings.versionBuilt": "Built against",
@@ -6546,9 +6701,9 @@ function apply(ctx) {
 			};
 		});
 		ctx.effect(() => {
+			const page = createPage();
 			const dictation = createDictation({
 				t,
-				speech,
 				span: () => {
 					const target = liveTarget();
 					return target === null ? null : {
@@ -6557,17 +6712,31 @@ function apply(ctx) {
 					};
 				},
 				record: recordRemoteEvent,
-				notify: (_level, key) => {
+				notify: (level, key) => {
 					note({ remoteNotice: key });
+					showNotice(t(key), level);
 				}
 			});
+			page.start();
 			const stopWatching = watchRemoteKeys((event) => {
 				if (event.kind === "voice") {
-					dictation.start(event.episode);
+					dictation.voice(event.episode);
+					return;
+				}
+				if (event.kind === "transcribing") {
+					dictation.transcribing(event.episode);
 					return;
 				}
 				if (event.kind === "voiceEmpty") {
-					recordRemoteEvent("info", "remote_mic_empty");
+					dictation.empty(event.episode);
+					return;
+				}
+				if (event.kind === "textReady") {
+					dictation.ready(event.episode);
+					return;
+				}
+				if (event.kind === "textFailed") {
+					dictation.failed(event.episode, event.reason);
 					return;
 				}
 				if (event.kind === "key" && event.edge === "down") {
@@ -6591,10 +6760,13 @@ function apply(ctx) {
 				});
 			}, (connected) => {
 				note({ remoteLink: connected });
-			});
+				if (connected) page.start();
+			}, page.id);
 			return () => {
+				page.stop();
 				dictation.stop();
 				stopWatching();
+				clearNotice();
 				releaseAll();
 				clearRecording();
 			};

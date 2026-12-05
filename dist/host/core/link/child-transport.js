@@ -17,6 +17,7 @@
  */
 import { spawn } from 'node:child_process';
 import { parseChunk } from "./line-protocol.js";
+import { unrefTimeout } from "../timers.js";
 /** How long the polite stop request may take before the signal. */
 const STOP_TIMEOUT_MS = 250;
 /**
@@ -79,7 +80,7 @@ export async function startChildTransport(options) {
             catch { /* already gone */ }
         }
         if (backstop === null) {
-            backstop = setTimeout(() => { try {
+            backstop = unrefTimeout(() => { try {
                 child.kill();
             }
             catch { /* gone */ } }, STOP_TIMEOUT_MS);
@@ -101,7 +102,7 @@ export async function startChildTransport(options) {
         ended,
     };
     return await new Promise((resolve, reject) => {
-        const deadline = setTimeout(() => {
+        const deadline = unrefTimeout(() => {
             settle(new Error(`${label} did not become ready within ${readyTimeoutMs}ms`));
         }, readyTimeoutMs);
         const settle = (error) => {

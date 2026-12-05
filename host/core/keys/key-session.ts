@@ -12,6 +12,7 @@
  */
 import type { KeyLinkFactory, KeyPath } from '../../platform/backend.ts'
 import { KeySource } from '../key-source.ts'
+import { unrefTimeout } from '../timers.ts'
 
 /** Wait before reopening a key device that went away. */
 const KEY_RETRY_MS = 3_000
@@ -89,7 +90,9 @@ export function watchKeys(backend: KeyLinkFactory, address: string, hooks: KeySe
           publish({ kind: 'status', keys: false, reason })
           return
         }
-        await new Promise(resolve => setTimeout(resolve, KEY_RETRY_MS))
+        // Unreferenced: a pause between two attempts is not a reason to keep the
+        // host alive after it has decided to stop.
+        await new Promise<void>(resolve => { unrefTimeout(resolve, KEY_RETRY_MS) })
         continue
       }
       refused = 0

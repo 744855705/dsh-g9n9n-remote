@@ -21,8 +21,9 @@ import { createFace } from '../dsh/face.ts'
 import { FloatingMic } from '../floating/view.ts'
 import { liveTarget } from '../input/insertion.ts'
 import { watchRemoteKeys } from '../remote/remote-keys.ts'
+import { createPage } from '../remote/remote-page.ts'
 import { recordRemoteEvent } from '../remote/remote-status.ts'
-import { clearRecording } from '../remote/remote-indicator.ts'
+import { clearNotice, clearRecording, showNotice } from '../remote/remote-indicator.ts'
 import { createDictation } from '../remote/dictation.ts'
 import { runFixedKey } from '../remote/key-actions.ts'
 import { pressAndHold, release, releaseAll } from '../remote/key-repeat.ts'
@@ -172,31 +173,48 @@ export function apply(ctx: any): void {
       }
     })
     // The remote's voice key never reaches the browser, so it cannot be a
-    // keyboard trigger. The host owns the microphone; this only decides when to
-    // ask, and where the words go.
+    // keyboard trigger. The host owns the microphone and does the recognition;
+    // this only decides which window the words belong to and where they land.
     ctx.effect(() => {
+      // This page's own identity, and its report of whether it is in front. A
+      // press's words go to one page, and only the page knows which one is being
+      // looked at.
+      const page = createPage()
       // The same resolution the shortcut uses, so the two microphones cannot
       // disagree about where a transcript belongs. It never returns null while
       // the composer is mounted, which is what lets the remote work when no field
       // has focus at all.
       const dictation = createDictation({
         t,
-        speech,
         span: () => {
           const target = liveTarget()
           return target === null ? null : { element: target.element, kind: target.kind }
         },
         record: recordRemoteEvent,
-        notify: (_level, key) => { note({ remoteNotice: key }) },
+        // Two audiences: the diagnostics object keeps the last notice for a
+        // field report, and the page shows it, because a press that produced no
+        // words used to change nothing at all.
+        notify: (level, key) => {
+          note({ remoteNotice: key })
+          showNotice(t(key), level)
+        },
       })
+
+      // Reported before the stream exists on purpose: the host holds the words
+      // until a page can take them, and the stream's own open reports again.
+      page.start()
 
       // The host learns about the voice key from the firmware itself: when the
       // remote starts streaming, the stream says so, and the host relays it.
       const stopWatching = watchRemoteKeys(
         (event) => {
-          if (event.kind === 'voice') { dictation.start(event.episode); return }
+          if (event.kind === 'voice') { dictation.voice(event.episode); return }
+          if (event.kind === 'transcribing') { dictation.transcribing(event.episode); return }
           // A tap carries no audio at all; saying so beats an insert of nothing.
-          if (event.kind === 'voiceEmpty') { recordRemoteEvent('info', 'remote_mic_empty'); return }
+          if (event.kind === 'voiceEmpty') { dictation.empty(event.episode); return }
+          // The host already recognized it; claim the words it is holding.
+          if (event.kind === 'textReady') { dictation.ready(event.episode); return }
+          if (event.kind === 'textFailed') { dictation.failed(event.episode, event.reason); return }
           // A press, not a release: the remote is a pointer, and waiting for
           // the release would make every caret move feel a beat late.
           if (event.kind === 'key' && event.edge === 'down') {
@@ -215,11 +233,22 @@ export function apply(ctx: any): void {
           if (event.kind === 'key' && event.edge === 'up') { release(event.key); return }
           if (event.kind === 'status') { note({ remoteLink: event.connected, remoteKeys: event.keys }) }
         },
-        (connected) => { note({ remoteLink: connected }) },
+        (connected) => {
+          note({ remoteLink: connected })
+          // A reconnection is also how a focus report the host never saw gets
+          // recovered: the host may have been reloaded, or mounted after this
+          // page, and until it is told it answers from the connection order.
+          if (connected) page.start()
+        },
+        page.id,
       )
       return () => {
+        page.stop()
         dictation.stop()
         stopWatching()
+        // A message left behind by a dictation that was itself torn down would
+        // describe something that no longer exists.
+        clearNotice()
         // A hold that outlived the plugin would keep moving a caret that no
         // longer has a listener watching for its release.
         releaseAll()

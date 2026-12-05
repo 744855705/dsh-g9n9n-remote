@@ -9,6 +9,19 @@
 /** Where the host streams decoded key events. */
 export const KEY_EVENTS_URL = '/g9n9n-remote/events'
 
+/**
+ * The same stream, addressed to one page.
+ *
+ * The host sends a press's words to one page only, so it has to know which
+ * connection belongs to which page. The id is the page's own, generated when the
+ * plugin mounts; two tabs are two pages, and that is the point.
+ * @param pageId - the page's id.
+ * @returns the stream URL.
+ */
+export function eventsUrl(pageId: string): string {
+  return `${KEY_EVENTS_URL}?page=${encodeURIComponent(pageId)}`
+}
+
 /** How long to wait before reconnecting after the stream drops. */
 const RETRY_MS = 3_000
 
@@ -29,11 +42,13 @@ export const parseEvent = parseHostEvent
  * Subscribe to the host's key stream.
  * @param onEvent - receives every decoded event.
  * @param onStatus - receives connection changes, including failed attempts.
+ * @param pageId - this page's id, so the host can address it alone.
  * @returns the unsubscribe function.
  */
 export function watchRemoteKeys(
   onEvent: (event: HostEvent) => void,
   onStatus: (connected: boolean) => void,
+  pageId: string,
 ): () => void {
   let source: EventSource | null = null
   let retry: ReturnType<typeof setTimeout> | null = null
@@ -42,7 +57,7 @@ export function watchRemoteKeys(
   const connect = (): void => {
     if (closed) return
     try {
-      source = new EventSource(KEY_EVENTS_URL)
+      source = new EventSource(eventsUrl(pageId))
     } catch {
       onStatus(false)
       return

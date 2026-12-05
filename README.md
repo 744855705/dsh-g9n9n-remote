@@ -166,15 +166,15 @@ index.js              宿主入口：注册路由、拉起两条链路
 client.js             浏览器入口（构建产物，勿手改）
 
 host/                 宿主侧（Node）
-├── core/             会话状态机（voice-session）与按键折边（key-source）
+├── core/             会话状态机（voice-session）、转写队列（transcriber）与按键折边（key-source）
 ├── devices/          协议与解码：atvv / adpcm / wav / frame-classifier / g9n9n
 ├── platform/         ★ 平台扩展点
 │   ├── backend.ts      契约：Backend / AccessState / KeyTransport
 │   ├── index.ts        按目录名发现平台，不含任何平台名字
 │   └── linux/          Linux 实现
 ├── config.mjs        profile 工作目录与配置读写
-├── events.ts         SSE 事件中心
-└── latest-capture.ts 最近一次采集的槽位
+├── events.ts         SSE 事件中心（广播 + 定向投递）
+└── text-bucket.ts    页面还没取走的文字（按编号，取走即删）
 
 shared/protocol.ts    两边共用的唯一契约：HostEvent 及其解析
 

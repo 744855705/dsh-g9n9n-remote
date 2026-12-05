@@ -16,7 +16,8 @@
 | 按键会话（重连、放弃、路径上报） | 共享 | `host/core/keys/key-session.ts` |
 | 按键快照折叠成边沿 | 共享 | `host/core/key-source.ts` |
 | ATVV 帧格式 / ADPCM / WAV | 共享 | `host/devices/` |
-| 页面领取、串行队列 | 共享 | `host/latest-capture.ts`、`src/remote/serial-queue.ts` |
+| 按编号交付文字、串行转写 | 共享 | `host/text-bucket.ts`、`host/core/transcriber.ts` |
+| 页面领取文字、焦点上报 | 共享 | `src/remote/remote-text.ts`、`src/remote/remote-page.ts` |
 | CoreBluetooth / IOHID 访问 | darwin 私有 | `host/platform/darwin/helper/main.swift` |
 | 蓝牙日志恢复、mobileconfig、TCC 判据 | darwin 私有 | `host/platform/darwin/{log-*,profile,access}.ts` |
 | `system_profiler` 解析 | darwin 私有 | `host/platform/darwin/devices.ts` |
@@ -110,4 +111,5 @@ interface Backend extends VoiceLinkFactory, KeyLinkFactory, Discovery, AccessPro
 | `core/link/line-protocol` | `tests/darwin.test.mjs`、`tests/log-keys.test.mjs` |
 | `core/link/child-transport` | `tests/child-transport.test.mjs`、`tests/helper-process.test.mjs` |
 | `core/link/frame-dedupe` | `tests/frame-dedupe.test.mjs` |
-| `src/remote/serial-queue` | `tests/serial-queue.test.mjs` |
+| `host/text-bucket` | `tests/text-bucket.test.mjs` |
+| `host/core/transcriber` | `tests/transcriber.test.mjs` |

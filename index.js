@@ -17,7 +17,8 @@
 import { ensureConfigFile, profileDirOf, readConfigPayload, readRemoteAddress, writeRemoteAddress } from './host/config.mjs'
 import { EventHub, sseMessage } from './dist/host/events.js'
 import { watchKeys } from './dist/host/core/keys/key-session.js'
-import { LatestCapture } from './dist/host/latest-capture.js'
+import { TextBucket } from './dist/host/text-bucket.js'
+import { Transcriber } from './dist/host/core/transcriber.js'
 import { VoiceSession } from './dist/host/core/voice-session.js'
 import { resolveFirmwareProfile } from './dist/host/core/voice-firmware.js'
 import { normalizeAddress } from './dist/host/device.js'
@@ -33,25 +34,26 @@ export const inject = ['webServer', 'profileContext']
 /** Public route; the body is the plugin's allowlist, never a secret. */
 const ROUTE = '/g9n9n-remote/config.json'
 
-/** Claims the recording the listener finished. */
-const CAPTURE_ROUTE = '/g9n9n-remote/capture'
+/** Hands the page the words one press produced, exactly once. */
+const TEXT_ROUTE = '/g9n9n-remote/text'
+
+/** Records which page is in front, so one press's words go to one window. */
+const FOCUS_ROUTE = '/g9n9n-remote/focus'
+
+/**
+ * Shortest press worth recognizing, in seconds of audio.
+ *
+ * Measured on the reference remote: a click carries 30–150 ms of audio, while
+ * the shortest spoken word ("OK", "你好") carried 540 ms. Anything under this
+ * line is not a word, and handing it to the recognizer only buys a round trip
+ * that can come back empty — which, when the key is clicked a few times, keeps
+ * the local model's worker busy enough that the toolbar microphone asks to be
+ * woken again.
+ */
+const MIN_UTTERANCE_SECONDS = 0.3
 
 /** Server-sent stream of what the remote did. */
 const EVENTS_ROUTE = '/g9n9n-remote/events'
-
-/**
- * How long a page waits for one press to turn into an utterance.
- *
- * The request is made when the press starts, so this covers the whole hold:
- * the firmware stops streaming at release, and the stop frame that ends the
- * episode arrives about a second after that. It used to be ten seconds, which
- * was long enough only because a silence timer cut every episode short; with a
- * recording that lasts as long as the key is held, a ten-second window would
- * abandon a press that was still being spoken and leave its audio to be taken
- * by the next one. The listener's own text window is about a minute, and the
- * page gives up a dictation at ninety.
- */
-const CAPTURE_WAIT_MS = 90_000
 
 /** Reports whether the key device is readable, for the settings page. */
 const ACCESS_ROUTE = '/g9n9n-remote/access'
@@ -70,24 +72,43 @@ const DEVICES_ROUTE = '/g9n9n-remote/devices'
 const PROFILE_ROUTE = '/g9n9n-remote/bluetooth-logging.mobileconfig'
 
 /**
- * The press a capture request names.
+ * The query of a request, as Node reports its target.
+ * @param url - the request's target.
+ * @returns the parameters; empty when the target carries no query.
+ */
+function paramsOf(url) {
+  if (typeof url !== 'string') return new URLSearchParams()
+  const at = url.indexOf('?')
+  return new URLSearchParams(at < 0 ? '' : url.slice(at + 1))
+}
+
+/** A page id the routes and the stream both accept. */
+const PAGE_ID = /^[A-Za-z0-9_-]{1,64}$/u
+
+/**
+ * The press a text request names.
  *
- * The page sends back the number the host gave the press, so audio that
- * finished after its request was abandoned is never mistaken for the sentence
- * spoken now. A request without the number returns whatever is ready, which is
- * what a hand-made probe can still do.
+ * The page sends back the number the host gave the press, so words that became
+ * ready later are never mistaken for the sentence spoken now. A request without
+ * the number claims the oldest one waiting, which is what a hand-made probe can
+ * still do.
  * @param url - the request's target, as Node reports it.
- * @returns the press number, or 0 for "whichever is next".
+ * @returns the press number, or 0 for "the oldest one waiting".
  */
 function episodeOf(url) {
-  if (typeof url !== 'string') return 0
-  const at = url.indexOf('?')
-  if (at < 0) return 0
-  const number = Number(new URLSearchParams(url.slice(at + 1)).get('episode'))
+  const number = Number(paramsOf(url).get('episode'))
   return Number.isInteger(number) && number > 0 ? number : 0
 }
 
-
+/**
+ * The page a request names, when it names a well-formed one.
+ * @param url - the request's target, as Node reports it.
+ * @returns the page id, or null when there is no usable one.
+ */
+function pageOf(url) {
+  const page = (paramsOf(url).get('page') ?? '').trim()
+  return PAGE_ID.test(page) ? page : null
+}
 
 /**
  * Create the working directory and register the host routes.
@@ -131,7 +152,14 @@ export function apply(ctx) {
   // left over from the previous link would describe a device that is gone.
   let keyPath = null
   const hub = new EventHub()
-  const ready = new LatestCapture()
+  // What the host holds for a page that has not asked yet, and which page each
+  // press belongs to. Both are session state: episode numbers restart at 1 on a
+  // new link, so text left by the old one must never be claimable by the new.
+  const bucket = new TextBucket()
+  const owners = new Map()
+  let focusedPage = null
+  let lastPage = null
+  const OWNER_LIMIT = 64
   // What this firmware is assumed to do. The measured profile is the default;
   // the override exists for a batch whose frames are laid out differently, so a
   // new firmware is data rather than a change to the state machine. A broken
@@ -140,6 +168,134 @@ export function apply(ctx) {
   if (firmware.problems.length > 0) {
     console.warn(`[g9n9n-remote] voice profile: ${firmware.problems.join('; ')}`)
   }
+
+  /**
+   * Remember which page one press belongs to.
+   * @param episode - the press.
+   * @param page - the page that took it.
+   */
+  const remember = (episode, page) => {
+    owners.set(episode, page)
+    // Press numbers only grow within one session, so the oldest entry is the
+    // least likely to be asked for again; the cap is what keeps a long session
+    // from turning this bookkeeping map into a leak.
+    while (owners.size > OWNER_LIMIT) owners.delete(owners.keys().next().value)
+  }
+
+  /**
+   * Forget one press's page.
+   * @param episode - the press whose words are done with.
+   */
+  const forget = (episode) => { owners.delete(episode) }
+
+  /**
+   * Determine which page a press belongs to.
+   *
+   * Decided when the press starts and not re-decided afterwards: a caret that
+   * moves mid-recording must not send the words to the window the user has just
+   * switched to. The id is remembered so a later page cannot take them over.
+   * @param episode - the press.
+   * @returns the page, or null when there is no page to give it to.
+   */
+  const ownerOf = (episode) => {
+    const known = owners.get(episode)
+    if (known !== undefined) return known
+    const chosen = focusedPage ?? lastPage
+    if (chosen !== null) remember(episode, chosen)
+    return chosen
+  }
+
+  /**
+   * Send one press's event to one page.
+   *
+   * The owner first, then the page in front, then the page that connected last.
+   * `publishTo` answers false for a page whose stream has ended, so a dead
+   * connection is skipped instead of swallowing the event.
+   * @param episode - the press.
+   * @param event - what the page is told.
+   */
+  const sendEpisode = (episode, event) => {
+    const owner = ownerOf(episode)
+    if (owner !== null && hub.publishTo(owner, event)) return
+    for (const page of [focusedPage, lastPage]) {
+      if (page === null || page === owner) continue
+      if (hub.publishTo(page, event)) { remember(episode, page); return }
+    }
+  }
+
+  /**
+   * Tell one page about every transcript still waiting.
+   *
+   * A page that arrives late — a reload, a reconnect, a window opened after the
+   * press — learns what it missed here rather than by asking the host.
+   * @param page - the page to tell.
+   */
+  const flushText = (page) => {
+    if (page === null) return
+    for (const item of bucket.peek()) {
+      hub.publishTo(page, { kind: 'textReady', episode: item.episode, seconds: item.seconds })
+    }
+  }
+
+  /** Drop everything that belongs to the current remote session. */
+  const resetDelivery = () => {
+    bucket.clear()
+    transcriber.clear()
+    owners.clear()
+    focusedPage = null
+    lastPage = null
+  }
+
+  /**
+   * Whether the recognizer can take a recording right now.
+   *
+   * A local model is loaded in a worker process and is not ready for the first
+   * press after a restart. The page says so instead of pretending the request
+   * failed; this file just reports what the service's own snapshot says.
+   * @returns `waking` while a recognizer is still loading, otherwise `recognizing`.
+   */
+  const recognitionPhase = () => {
+    let service
+    try {
+      service = ctx.get('speechToText')
+    } catch {
+      return 'recognizing'
+    }
+    if (service === null || service === undefined || typeof service.snapshot !== 'function') return 'recognizing'
+    try {
+      const view = service.snapshot()
+      const id = view?.selection?.providerId
+      const provider = view?.providers?.find?.(item => item.info?.id === id)
+      const phase = provider?.preparation?.phase
+      // No preparation step at all means the recognizer is usable as it stands.
+      return phase === undefined || phase === 'ready' || phase === 'standby' ? 'recognizing' : 'waking'
+    } catch {
+      return 'recognizing'
+    }
+  }
+
+  // Transcription runs beside the audio instead of in the page. The service is
+  // read by name on every press — never declared in `inject` — because a profile
+  // without a speech plugin has none, and that must cost the recognizer only,
+  // not the keys and not the whole mount.
+  const transcriber = new Transcriber(
+    () => ctx.get('speechToText'),
+    {
+      text: (capture, text) => {
+        bucket.put({ episode: capture.id, text, seconds: capture.seconds, reason: capture.reason })
+        sendEpisode(capture.id, { kind: 'textReady', episode: capture.id, seconds: capture.seconds })
+      },
+      failed: (capture, reason) => {
+        sendEpisode(capture.id, { kind: 'textFailed', episode: capture.id, reason })
+        forget(capture.id)
+      },
+      // The model finished loading: the press moves from "waking" to
+      // "recognizing", which is the only phase change the page cannot see.
+      phase: (capture, phase) => {
+        sendEpisode(capture.id, { kind: 'transcribing', episode: capture.id, phase })
+      },
+    },
+  )
 
   // The remote opens its own microphone when its voice key is pressed, so the
   // host has to be listening before the press, not after.
@@ -181,7 +337,7 @@ export function apply(ctx) {
       if (discoveryRetry !== null) { clearTimeout(discoveryRetry); discoveryRetry = null }
       session?.stop()
       void keys?.stop()
-      ready.clear()
+      resetDelivery()
       keyPath = null
     }
     void (async () => {
@@ -219,7 +375,17 @@ export function apply(ctx) {
         // address": nothing found means it may yet appear, more than one found
         // means the page has to be asked. Reading that off the detail sentence
         // would make the retry depend on the wording of a user-facing string.
-        const seen = await backend.list().catch(() => [])
+        //
+        // `list` may answer at once or after asking the system, and the contract
+        // allows both: Linux walks sysfs, macOS asks. Awaiting covers either, but
+        // `.catch` only exists on the promise half — calling it on an array threw
+        // here, which aborted the whole mount before the retry below was armed.
+        let seen = []
+        try {
+          seen = await backend.list()
+        } catch {
+          seen = []
+        }
         if (cancelled || disposed || seen.length > 0) return
         discoveryRetry = setTimeout(() => {
           discoveryRetry = null
@@ -245,22 +411,28 @@ export function apply(ctx) {
       session = new VoiceSession(
         (handlers) => backend.openVoice(address, handlers),
         {
-          onStart: (episode) => { hub.publish({ kind: 'voice', episode }) },
+          onStart: (episode) => { sendEpisode(episode, { kind: 'voice', episode }) },
           onCapture: (capture) => {
-            ready.put({
-              id: capture.id,
-              audioBase64: Buffer.from(capture.wav).toString('base64'),
-              seconds: capture.seconds,
-              reason: capture.reason,
-            })
+            // A click is not a word: it is ended here rather than sent on, so a
+            // run of clicks costs the recognizer nothing and the page still
+            // gets the one event that clears its badge.
+            if (capture.seconds < MIN_UTTERANCE_SECONDS) {
+              sendEpisode(capture.id, { kind: 'voiceEmpty', episode: capture.id })
+              forget(capture.id)
+              console.log(`[g9n9n-remote] skipped a ${Math.round(capture.seconds * 1000)}ms press (episode ${capture.id})`)
+              return
+            }
+            // The page is told which of the two things is happening: waiting
+            // for a model, or recognizing. The host keeps the audio either way.
+            const phase = recognitionPhase()
+            sendEpisode(capture.id, { kind: 'transcribing', episode: capture.id, phase })
+            transcriber.enqueue(capture, phase === 'waking')
           },
-          // A press that carried no audio ends that press, and it also ends any
-          // page already waiting for it. Without this the request sat on its
-          // deadline, and because a waiting request counts as "the microphone is
-          // taken", every later press was refused until it expired.
           onEmpty: (episode) => {
-            ready.abandon(episode)
-            hub.publish({ kind: 'voiceEmpty' })
+            // A tap ends that press and nothing else: the page is told which
+            // one, so a newer recording keeps its badge.
+            sendEpisode(episode, { kind: 'voiceEmpty', episode })
+            forget(episode)
           },
           onLink: (connected) => { hub.publish({ kind: 'status', connected }) },
         },
@@ -294,46 +466,79 @@ export function apply(ctx) {
     // that back on.
     disposed = process.env.G9N9N_NO_LISTENER === '1'
     connectRemote()
+    // A helper child owns a pipe, and a pipe keeps Node's event loop alive: the
+    // process can be asked to stop and still sit there because of this plugin.
+    // Killing our own child is all this handler does — the host still owns the
+    // decision, and its own signal handlers keep running.
+    const stopOnSignal = () => {
+      try { stopRemote() } catch { /* already down */ }
+    }
+    process.on('SIGINT', stopOnSignal)
+    process.on('SIGTERM', stopOnSignal)
     return () => {
+      process.off('SIGINT', stopOnSignal)
+      process.off('SIGTERM', stopOnSignal)
       disposed = true
       stopRemote()
-      ready.clear()
+      resetDelivery()
     }
   }, 'g9n9n-remote: remote')
 
-  // Anonymous for the same reason as the configuration: the answer is audio the
+  // Anonymous for the same reason as the configuration: the answer is words the
   // local user just spoke, and a session check here would make the remote work
   // only while the page happened to be admitted.
+  //
+  // Claiming is atomic: the text is removed here, so a second tab — or the same
+  // tab asking twice — is told there is nothing left instead of writing the same
+  // sentence a second time.
   ctx.effect(() => ctx.webServer.register({
     kind: 'exact',
-    path: CAPTURE_ROUTE,
+    path: TEXT_ROUTE,
     auth: 'anonymous',
     handler: async (req, res) => {
       if (req.method !== 'POST') { res.writeHead(405).end(); return }
-      // The listener owns the microphone and finishes an utterance on its own,
-      // so this claims the result rather than starting anything.
-      //
-      // The wait is the length of one press, because that is what it covers: the
-      // page asks when the key goes down, and the episode ends at the release.
-      // A request names the press it wants, so a stale or abandoned one can only
-      // ever consume its own recording — it cannot take the next press's, which
-      // is why the window can be generous without one missed press costing more.
-      const outcome = await ready.wait(CAPTURE_WAIT_MS, episodeOf(req.url))
-      const result = outcome.kind === 'capture'
-        ? {
-          ok: true,
-          audioBase64: outcome.capture.audioBase64,
-          seconds: outcome.capture.seconds,
-          reason: outcome.capture.reason,
-        }
-        // `empty` and `busy` are answers the page acts on differently: the first
-        // means this press carried nothing, the second means another page is
-        // already holding it. Collapsing them hid which had happened.
-        : { ok: false, reason: outcome.kind }
+      const episode = episodeOf(req.url)
+      const claimed = bucket.take(episode === 0 ? undefined : episode)
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
-      res.end(JSON.stringify(result))
+      if (claimed === null) {
+        // Nothing for that press: already taken, or older than the age limit.
+        res.end(JSON.stringify({ ok: false, reason: 'not-ready' }))
+        return
+      }
+      forget(claimed.episode)
+      res.end(JSON.stringify({
+        ok: true,
+        episode: claimed.episode,
+        text: claimed.text,
+        seconds: claimed.seconds,
+        reason: claimed.reason,
+      }))
     },
-  }), 'g9n9n-remote: capture route')
+  }), 'g9n9n-remote: text route')
+
+  // Which page is in front is a fact only the page can report, and it decides
+  // where the next sentence lands. Anonymous for the same reason as the others:
+  // the answer is this machine's own state, and a session check would make the
+  // remote stop working whenever the page happened not to be admitted.
+  ctx.effect(() => ctx.webServer.register({
+    kind: 'exact',
+    path: FOCUS_ROUTE,
+    auth: 'anonymous',
+    handler: (req, res) => {
+      if (req.method !== 'POST') { res.writeHead(405).end(); return }
+      const page = pageOf(req.url)
+      if (page === null) { res.writeHead(400).end(); return }
+      if (paramsOf(req.url).get('focused') === '1') {
+        focusedPage = page
+        // Whatever is waiting belongs to whoever is in front now: the page that
+        // owned it may be gone, and this one can still put it where the caret is.
+        flushText(page)
+      } else if (focusedPage === page) {
+        focusedPage = null
+      }
+      res.writeHead(204, { 'cache-control': 'no-store' }).end()
+    },
+  }), 'g9n9n-remote: focus route')
 
   // The settings page asks this before showing its permission hint, so the
   // rule never has to be described from memory: the answer comes from the
@@ -458,12 +663,29 @@ export function apply(ctx) {
       // hold the response until the first real event, which breaks the
       // reconnect timing the page relies on.
       res.write(': open\n\n')
+      const page = pageOf(req.url)
       const unsubscribe = hub.subscribe((event) => {
-        if (res.writableEnded) return
+        // Throwing rather than returning is deliberate: the hub drops a
+        // subscriber that throws, and `publishTo` can then answer false for a
+        // page it could not reach. A silent return would count as a delivery and
+        // leave the words in the bucket forever.
+        if (res.writableEnded) throw new Error('the page stream has ended')
         res.write(sseMessage(event))
-      })
+      }, page)
+      // The page may have reported its focus before this stream existed: it
+      // starts reporting as soon as the plugin mounts, and it reopens the stream
+      // after the host has forgotten. Handing it what is waiting here is the one
+      // chance those words have to arrive.
+      if (page !== null) {
+        lastPage = page
+        if (focusedPage === null || focusedPage === page) flushText(page)
+      }
       const close = () => {
         unsubscribe()
+        // Both records describe a connection that is now gone; a page that
+        // reconnects reports its focus again.
+        if (lastPage === page) lastPage = null
+        if (focusedPage === page) focusedPage = null
         if (!res.writableEnded) res.end()
       }
       req.on('close', close)

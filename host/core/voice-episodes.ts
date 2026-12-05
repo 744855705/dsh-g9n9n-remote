@@ -11,18 +11,20 @@
  *    sends none — and ends on the stop frame, on the link ending, or on the next
  *    press. **Nothing is ended by the absence of data**: the customer measured
  *    continuous audio through three-second pauses and fifteen seconds of silence.
- * 2. On the reference firmware a stop frame carries no press number, so a stop
- *    that lands while a press is owed belongs to that earlier press. That is the
- *    only reason a stop frame is ever ignored.
+ * 2. A stop frame closes whatever is open, and is ignored when nothing is. It used
+ *    to be counted instead — a stop arriving while a press was "owed" one was
+ *    taken as that earlier press's late frame. The guess cost the sentence after
+ *    it: the next press's stop paid the debt and its own episode never ended, so
+ *    every following press was one frame behind. The firmware in use never sends
+ *    a late stop — every release measured arrived within 24 ms of the last audio
+ *    frame — while a stop it never sends at all (a phantom press) is exactly the
+ *    case that debt turned into a permanent stall.
  * 3. A press that arrives while an episode is open ends it: the audio already
  *    sent is complete, and the new press is what the user is speaking now.
- * 4. When a firmware does number its stop frames, correlation is exact and no
- *    debt is needed at all.
  */
 import { AdpcmDecoder, FrameAccumulator } from '../devices/adpcm.ts'
 import type { ControlEvent } from '../devices/atvv.ts'
 import { encodeWav } from '../devices/wav.ts'
-import type { FirmwareProfile } from './voice-firmware.ts'
 
 /** Why an episode ended. */
 export type EpisodeEnd =
@@ -50,30 +52,7 @@ export interface EpisodeSink {
   readonly onCapture: (episode: FinishedEpisode) => void
   /** The press with `id` ended without audio worth transcribing. */
   readonly onEmpty: (id: number) => void
-  /**
-   * When the debt of missing stop frames should be written off, or null when
-   * nothing is owed.
-   *
-   * The state machine owns the rule; the caller owns the timer. That split is
-   * what keeps this file synchronous and testable without waiting two minutes.
-   */
-  readonly onDebtDeadline: (at: number | null) => void
 }
-
-/**
- * How long a stop frame the link really lost is remembered.
- *
- * Every press costs exactly one stop frame, and on the reference firmware the
- * frame carries no press number, so the way to tell a late frame from a current
- * one is to count the presses whose frame has not arrived. Counting has one
- * failure mode: a frame the link lost would swallow the next press's release, and
- * that episode would then never end. The firmware's input window is about a
- * minute, so no stop frame can legitimately be more than two minutes late; past
- * that the debt is a lost frame.
- *
- * This is not a recording limit. Recording has none.
- */
-export const OWED_CLEANUP_MS = 120_000
 
 /** One episode in progress. */
 interface OpenEpisode {
@@ -88,37 +67,24 @@ interface OpenEpisode {
  * Turn a firmware's frames into numbered episodes.
  */
 export class VoiceEpisodes {
-  private readonly profile: FirmwareProfile
   private readonly sink: EpisodeSink
-  private readonly now: () => number
   private frameSize: number | null = null
   private sampleRate = 16_000
   private decoder = new AdpcmDecoder()
   private frames = new FrameAccumulator()
   private episode: OpenEpisode | null = null
-  private owed = 0
-  private owedAt: number | null = null
   private nextId = 0
 
   /**
-   * @param profile - the firmware this remote runs.
-   * @param sink - where starts, captures, empties and the debt deadline go.
-   * @param now - the clock, injected so a test can age the debt without waiting.
+   * @param sink - where starts, captures and empties go.
    */
-  constructor(profile: FirmwareProfile, sink: EpisodeSink, now: () => number = Date.now) {
-    this.profile = profile
+  constructor(sink: EpisodeSink) {
     this.sink = sink
-    this.now = now
   }
 
   /** @returns whether a press is being recorded right now. */
   get open(): boolean {
     return this.episode !== null
-  }
-
-  /** @returns how many presses are still owed their stop frame. */
-  get owedStopFrames(): number {
-    return this.owed
   }
 
   /**
@@ -158,15 +124,9 @@ export class VoiceEpisodes {
     }
   }
 
-  /** The link is gone: hand over what arrived, and forget the debt. */
+  /** The link is gone: hand over what arrived. */
   linkEnded(): void {
     this.close('ended')
-    this.clearDebt()
-  }
-
-  /** The debt deadline passed: write the missing stop frames off. */
-  expireDebt(): void {
-    this.clearDebt()
   }
 
   /**
@@ -176,7 +136,6 @@ export class VoiceEpisodes {
     this.episode = null
     this.decoder = new AdpcmDecoder()
     this.frames.reset()
-    this.clearDebt()
   }
 
   /**
@@ -193,8 +152,6 @@ export class VoiceEpisodes {
       // A duplicated notification would otherwise end the sentence mid-word.
       if (session !== null && session === current.session) return
       this.close('superseded')
-      // A numbered stop frame needs no counting: it names the press it ends.
-      if (this.profile.control.stopEpisodeOffset === null) this.owe()
     }
     this.startEpisode(session)
   }
@@ -214,11 +171,8 @@ export class VoiceEpisodes {
       this.close('remote')
       return
     }
-    if (this.owed > 0) {
-      this.owed -= 1
-      this.emitDeadline()
-      return
-    }
+    // A stop with no press open is the tail of one already delivered; it cannot
+    // name a press, so there is nothing for it to end.
     this.close('remote')
   }
 
@@ -258,22 +212,4 @@ export class VoiceEpisodes {
     })
   }
 
-  /** Remember that one press's stop frame has not arrived. */
-  private owe(): void {
-    this.owed += 1
-    this.owedAt = this.now()
-    this.emitDeadline()
-  }
-
-  /** Drop every owed stop frame. */
-  private clearDebt(): void {
-    this.owed = 0
-    this.owedAt = null
-    this.emitDeadline()
-  }
-
-  /** Tell the caller when the debt should be written off, if it is owed. */
-  private emitDeadline(): void {
-    this.sink.onDebtDeadline(this.owed > 0 && this.owedAt !== null ? this.owedAt + OWED_CLEANUP_MS : null)
-  }
 }

@@ -10,10 +10,19 @@
  * The device is chosen by address, not by model. Every unit of this remote
  * reports the same ids, so matching on those would attach the keys of whichever
  * unit the kernel listed first to whichever unit the microphone belongs to.
+ *
+ * The device is opened non-blocking and polled, not streamed. A character device
+ * with nothing to say makes a blocking read sit inside libuv's thread pool until
+ * a key is pressed — one pool thread of four, held for the entire time the remote
+ * is idle, and worse: `process.exit()` cannot settle that outstanding read, so
+ * the host hung on Ctrl+C with the main thread in `futex_wait` and no signal
+ * handler left able to run. Polling costs one `read(2)` every {@link POLL_MS} and
+ * holds nothing outside this file.
  */
-import { createReadStream, type ReadStream } from 'node:fs'
+import { closeSync, constants, openSync, readSync } from 'node:fs'
 import type { KeyTransport } from '../backend.ts'
 import { createEndSignal } from '../../core/link/end-signal.ts'
+import { unrefInterval } from '../../core/timers.ts'
 import { deviceAt, discover, HID_ID } from './devices.ts'
 
 /**
@@ -25,25 +34,95 @@ import { deviceAt, discover, HID_ID } from './devices.ts'
 export const REPORT_BYTES = 3
 
 /**
- * Split a byte stream into whole reports.
+ * How often the device is asked whether a report arrived.
+ *
+ * The firmware sends a key report within milliseconds of the press, and a human
+ * cannot tell a 16 ms delay from none, so this trades a negligible cost for
+ * never holding a thread. Reads are non-blocking, so a quiet device costs one
+ * syscall and returns at once.
+ */
+const POLL_MS = 16
+
+/** Largest chunk one poll takes; the kernel never delivers more than a report. */
+const READ_BYTES = 64
+
+/** An open key device being polled. */
+export interface KeyWatch extends KeyTransport {
+  /** The path it was opened from, for diagnostics. */
+  readonly path: string
+}
+
+/**
+ * Split the bytes that arrived into whole reports.
  *
  * Reads are not framed: the kernel hands over whatever arrived, so cuts only
  * happen on a report boundary. A partial tail is carried to the next read —
  * dropping it would shift every report after the loss.
- * @param stream - the open device.
- * @yields one complete report per iteration.
+ * @param pending - the partial report carried from the previous read.
+ * @param chunk - the bytes just read.
+ * @returns the whole reports, and what is left over.
  */
-export async function* reports(stream: AsyncIterable<Buffer>): AsyncGenerator<Buffer> {
-  let pending = Buffer.alloc(0)
-  for await (const chunk of stream) {
-    pending = pending.length === 0 ? chunk : Buffer.concat([pending, chunk])
-    let offset = 0
-    while (pending.length - offset >= REPORT_BYTES) {
-      yield pending.subarray(offset, offset + REPORT_BYTES)
-      offset += REPORT_BYTES
-    }
-    if (offset > 0) pending = pending.subarray(offset)
+export function takeReports(pending: Buffer, chunk: Buffer): { pending: Buffer; reports: Buffer[] } {
+  const merged = pending.length === 0 ? chunk : Buffer.concat([pending, chunk])
+  const whole = Math.floor(merged.length / REPORT_BYTES)
+  const reports: Buffer[] = []
+  for (let index = 0; index < whole; index += 1) {
+    reports.push(merged.subarray(index * REPORT_BYTES, (index + 1) * REPORT_BYTES))
   }
+  return { pending: merged.subarray(whole * REPORT_BYTES), reports }
+}
+
+/**
+ * Open one path non-blocking and report every whole report that arrives.
+ *
+ * The fd is closed by {@link KeyWatch.close} and by the first read error: a node
+ * that went away is the normal end of a sleeping remote, not an exception.
+ * @param path - the device node to read.
+ * @param onReport - receives each complete report.
+ * @returns the running watch.
+ */
+export function watchDevice(path: string, onReport: (data: Uint8Array) => void): KeyWatch {
+  const fd = openSync(path, constants.O_RDONLY | constants.O_NONBLOCK)
+  const signal = createEndSignal()
+  const buffer = Buffer.alloc(READ_BYTES)
+  let pending = Buffer.alloc(0)
+  let closed = false
+
+  const finish = (): void => {
+    if (closed) return
+    closed = true
+    clearInterval(timer)
+    try {
+      closeSync(fd)
+    } catch {
+      // The node is already gone, which is the same end state.
+    }
+    signal.end()
+  }
+
+  const timer = unrefInterval(() => {
+    let read = 0
+    try {
+      read = readSync(fd, buffer, 0, READ_BYTES, null)
+    } catch (error) {
+      const code = (error as { code?: unknown }).code
+      // This is what "nothing has happened yet" looks like on a non-blocking
+      // character device; anything else is the device going away.
+      if (code === 'EAGAIN' || code === 'EWOULDBLOCK' || code === 'EINTR') return
+      finish()
+      return
+    }
+    if (read <= 0) {
+      // A closed node reads as end of file.
+      finish()
+      return
+    }
+    const split = takeReports(pending, buffer.subarray(0, read))
+    pending = Buffer.from(split.pending)
+    for (const report of split.reports) onReport(Uint8Array.from(report))
+  }, POLL_MS)
+
+  return { path, ended: signal.ended, close: finish }
 }
 
 /**
@@ -71,31 +150,5 @@ export async function openReports(
       ? `the remote ${address} has no hidraw node: no device with HID_ID ${HID_ID} is present`
       : `the remote ${address} has no hidraw node; connected: ${seen.join(', ')}`)
   }
-
-  const stream: ReadStream = createReadStream(device.path, { highWaterMark: 64 })
-  const signal = createEndSignal()
-
-  void (async () => {
-    try {
-      for await (const report of reports(stream)) handlers.onReport(Uint8Array.from(report))
-    } catch {
-      // A read error means the node went away, which is the same event as a
-      // clean end from the caller's point of view: both need a reconnect.
-    } finally {
-      signal.end()
-    }
-  })()
-
-  // The kernel reports a vanished device on the stream; it is the transport's job
-  // to turn that into the end signal rather than to swallow it.
-  stream.on('error', () => { signal.end() })
-
-  return {
-    path: device.path,
-    ended: signal.ended,
-    close() {
-      try { stream.destroy() } catch { /* already gone */ }
-      signal.end()
-    },
-  }
+  return watchDevice(device.path, handlers.onReport)
 }

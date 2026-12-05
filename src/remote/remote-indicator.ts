@@ -156,3 +156,94 @@ export function clearRecording(): void {
   mounted = null
   own.dot.parentElement?.remove()
 }
+
+/**
+ * The one-line message a dictation owes the user when it produced no words.
+ *
+ * It is drawn as the same pill as the badge — same shape, size, colours and
+ * place, one step higher so the two never overlap — because it is the same kind
+ * of statement: what the remote is doing with this press. A bordered box of its
+ * own read as a different feature, and a message that looks like another feature
+ * is one people learn to ignore.
+ */
+
+/** The notice's element id, separate from the badge so both can exist. */
+const NOTICE_ID = 'g9n9n-remote-notice'
+
+/** Same pill, lifted clear of the badge. */
+const NOTICE_STYLE = STYLE.replace('bottom:96px', 'bottom:148px')
+
+/** How long a message stays before it takes itself down. */
+const NOTICE_MS = 4_000
+
+/** Which colour the dot takes: a failure is worth noticing, a remark is not. */
+export type NoticeLevel = 'info' | 'error'
+
+const NOTICE_DOT: Record<NoticeLevel, string> = {
+  info: '#a1a1aa',
+  error: '#ef4444',
+}
+
+/** The message currently on screen, if any. */
+let notice: { dot: HTMLElement; text: HTMLElement } | null = null
+
+/** The pending removal, so a second message restarts the clock instead of stacking. */
+let noticeTimer: ReturnType<typeof setTimeout> | null = null
+
+/**
+ * Remove the message, if one is showing.
+ *
+ * Safe from any teardown path: an effect being disposed knows a message may be
+ * up but no longer holds anything that owns it.
+ */
+export function clearNotice(): void {
+  if (noticeTimer !== null) {
+    clearTimeout(noticeTimer)
+    noticeTimer = null
+  }
+  const own = notice
+  notice = null
+  own?.dot.parentElement?.remove()
+}
+
+/**
+ * Show one sentence, replacing whatever was there.
+ * @param label - the sentence, already translated.
+ * @param level - a failure is drawn differently from a remark.
+ */
+export function showNotice(label: string, level: NoticeLevel = 'info'): void {
+  if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return
+
+  if (notice === null) {
+    // The node may outlive the module variable after a reload, exactly like the
+    // badge: trusting the variable alone appended a second pill on top.
+    const existing = document.getElementById(NOTICE_ID)
+    if (existing !== null) {
+      const dot = existing.firstElementChild
+      const text = existing.lastElementChild
+      if (dot instanceof HTMLElement && text instanceof HTMLElement && dot !== text) notice = { dot, text }
+      else existing.remove()
+    }
+  }
+
+  if (notice === null) {
+    const box = document.createElement('div')
+    box.id = NOTICE_ID
+    box.setAttribute('role', 'status')
+    box.setAttribute('aria-live', 'polite')
+    box.setAttribute('style', NOTICE_STYLE)
+    const dot = document.createElement('span')
+    const text = document.createElement('span')
+    box.append(dot, text)
+    document.body.appendChild(box)
+    notice = { dot, text }
+  }
+
+  const { dot, text } = notice
+  dot.setAttribute('style', `width:8px;height:8px;border-radius:50%;background:${NOTICE_DOT[level]}`)
+  text.textContent = label
+  // One message at a time: the newest describes what just happened, and the
+  // clock restarts so it is readable in full.
+  if (noticeTimer !== null) clearTimeout(noticeTimer)
+  noticeTimer = setTimeout(() => { clearNotice() }, NOTICE_MS)
+}

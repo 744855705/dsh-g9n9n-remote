@@ -8,19 +8,68 @@
  * drift is silent — the host goes on sending a field the page quietly drops.
  */
 
+/**
+ * Why a press produced no text.
+ *
+ * The page turns each value into its own sentence, because they mean different
+ * things to the user: a recognizer that is not installed is a setup problem, an
+ * empty take is silence, and a failure is worth retrying.
+ */
+export type TranscriptFailure = 'unavailable' | 'not-ready' | 'empty' | 'timeout' | 'failed'
+
+/** The failure values a page accepts; the parser rebuilds the event from this. */
+const FAILURES: readonly TranscriptFailure[] = ['unavailable', 'not-ready', 'empty', 'timeout', 'failed']
+
+/**
+ * What the host is doing with one finished recording.
+ *
+ * `waking` is the local recognizer loading its model — a first press after a
+ * restart can wait there for a long time, and the page has to say so rather than
+ * leave the user staring at a badge that never changes.
+ */
+export type TranscribingPhase = 'waking' | 'recognizing'
+
+/**
+ * Read a press number.
+ *
+ * Every press event carries one. A host that does not number its presses is an
+ * older host; 0 is what the page treats as "unpaired" rather than inventing one.
+ * @param value - the field as it arrived.
+ * @returns the number, or 0 when it is not a press number.
+ */
+function pressOf(value: unknown): number {
+  return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : 0
+}
+
 /** What the host tells the page. */
 export type HostEvent =
   /**
    * The remote opened its microphone: an utterance is starting.
    *
-   * `episode` is the press's number, assigned by the host in order. The page
-   * sends it back when it claims the recording, because a finished capture can
-   * still be in hand from an earlier press and must never be transcribed as the
-   * sentence being spoken now.
+   * `episode` is the press's number, assigned by the host in order. It comes back
+   * as the name of the words this press produced, because one press can finish
+   * long after the next one was spoken.
    */
   | { readonly kind: 'voice'; readonly episode: number }
-  /** The remote stopped without producing any audio: a tap rather than a hold. */
-  | { readonly kind: 'voiceEmpty' }
+  /**
+   * The recording ended and the host is turning it into words.
+   *
+   * `phase` separates "waiting for the recognizer" from "recognizing": the first
+   * is a model load, the second is a short request. Absent means recognizing,
+   * which is what a host older than this field reports.
+   */
+  | { readonly kind: 'transcribing'; readonly episode: number; readonly phase?: TranscribingPhase }
+  /**
+   * The remote stopped without producing any audio: a tap rather than a hold.
+   *
+   * `episode` says which press ended, so a page listening to the next one does
+   * not tear down the badge that press is still using.
+   */
+  | { readonly kind: 'voiceEmpty'; readonly episode: number }
+  /** The words are ready, and the page can claim them exactly once by number. */
+  | { readonly kind: 'textReady'; readonly episode: number; readonly seconds: number }
+  /** The press produced no words, and this is why. */
+  | { readonly kind: 'textFailed'; readonly episode: number; readonly reason: TranscriptFailure }
   /** A key was pressed or released; `down` is what acts. */
   | { readonly kind: 'key'; readonly key: string; readonly edge: 'down' | 'up' }
   /** The links changed state; `reason` explains a disconnect in words. */
@@ -71,14 +120,39 @@ export function parseHostEvent(line: string): HostEvent | null {
   switch (record.kind) {
     case 'voice': {
       // A host that does not number its presses still announces them; 0 means
-      // "unpaired", which the capture route answers with whatever is ready.
-      const episode = typeof record.episode === 'number' && Number.isInteger(record.episode) && record.episode > 0
-        ? record.episode
-        : 0
-      return { kind: 'voice', episode }
+      // "unpaired", which the page treats as a press it cannot match to text.
+      return { kind: 'voice', episode: pressOf(record.episode) }
     }
     case 'voiceEmpty':
-      return { kind: 'voiceEmpty' }
+      // An older host sends no number; 0 tells the page to take down whatever
+      // badge is showing, which is the best it can do without one.
+      return { kind: 'voiceEmpty', episode: pressOf(record.episode) }
+    case 'transcribing': {
+      // Never guessed at: an unnumbered "recognizing" cannot be matched to a
+      // badge, so showing it would be showing something unknown.
+      const episode = pressOf(record.episode)
+      if (episode === 0) return null
+      // Only the two phases the page has words for; a host from the future
+      // naming a third must not make it render an empty sentence.
+      const phase = record.phase === 'waking' || record.phase === 'recognizing' ? record.phase : undefined
+      return { kind: 'transcribing', episode, ...(phase === undefined ? {} : { phase }) }
+    }
+    case 'textReady': {
+      const episode = pressOf(record.episode)
+      const seconds = record.seconds
+      if (episode === 0) return null
+      if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds < 0) return null
+      return { kind: 'textReady', episode, seconds }
+    }
+    case 'textFailed': {
+      const episode = pressOf(record.episode)
+      const reason = record.reason
+      if (episode === 0) return null
+      // Only the five values a page has words for: a host from the future naming
+      // a sixth must not make this page render an empty sentence.
+      if (typeof reason !== 'string' || !FAILURES.includes(reason as TranscriptFailure)) return null
+      return { kind: 'textFailed', episode, reason: reason as TranscriptFailure }
+    }
     case 'key': {
       const key = record.key
       const edge = record.edge

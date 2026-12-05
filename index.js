@@ -151,6 +151,20 @@ export function apply(ctx) {
   // it had switched while the streams stayed on the old device.
   let stopRemote = () => {}
   let disposed = process.env.G9N9N_NO_LISTENER === '1'
+  // How long to wait before asking discovery again when it had no answer.
+  //
+  // The host starts when the page or the process does, which is almost never
+  // the moment the remote connects: a remote that is switched on a minute later
+  // was invisible to the first look, and returning there left the microphone
+  // dead until the host was restarted. An absent remote is a state that
+  // changes, so it is re-asked on this interval rather than given up on.
+  //
+  // Several connected and none chosen is deliberately NOT retried: that is a
+  // question for the settings page, and polling would not answer it. The
+  // interval only covers the empty case, which the user fixes by pairing.
+  const DISCOVERY_RETRY_MS = 5_000
+  /** Pending re-discovery, so a stop or a new choice cancels it. */
+  let discoveryRetry = null
 
   const connectRemote = () => {
     stopRemote()
@@ -159,8 +173,12 @@ export function apply(ctx) {
     let session = null
     let cancelled = false
     let keys = null
+    // A re-discovery scheduled by the previous attempt would run against this
+    // one's guards, so it is cancelled here rather than left to fire.
+    if (discoveryRetry !== null) { clearTimeout(discoveryRetry); discoveryRetry = null }
     stopRemote = () => {
       cancelled = true
+      if (discoveryRetry !== null) { clearTimeout(discoveryRetry); discoveryRetry = null }
       session?.stop()
       void keys?.stop()
       ready.clear()
@@ -185,11 +203,31 @@ export function apply(ctx) {
       if (address === null) address = normalizeAddress(await backend.choose(null))
       if (cancelled) return
       if (address === null) {
-        // Nothing is openable: either none is connected or several are and none
-        // was chosen. The presence rule already words both cases, so the reason
-        // comes from it rather than from a second copy of the same sentences.
+        // Nothing is openable yet. Which of the two reasons it is decides
+        // whether waiting can help:
+        //
+        // - none connected: the remote is switched off or out of range. It can
+        //   appear at any moment, and the host started whenever the process
+        //   did, so this is re-asked on an interval. Without that, a remote
+        //   that connected after start-up stayed invisible until a restart.
+        // - several connected, none chosen: only the settings page can answer,
+        //   and polling would never change it. Reported once, then left alone.
         const why = await backend.access(null).catch(() => null)
         hub.publish({ kind: 'status', connected: false, reason: why?.detail })
+        if (cancelled || disposed) return
+        // Asking discovery again is the structural answer to "why is there no
+        // address": nothing found means it may yet appear, more than one found
+        // means the page has to be asked. Reading that off the detail sentence
+        // would make the retry depend on the wording of a user-facing string.
+        const seen = await backend.list().catch(() => [])
+        if (cancelled || disposed || seen.length > 0) return
+        discoveryRetry = setTimeout(() => {
+          discoveryRetry = null
+          if (!disposed) connectRemote()
+        }, DISCOVERY_RETRY_MS)
+        // A pending retry is a live timer; the process should not be held open
+        // by it, and neither should a test that is only checking the wiring.
+        discoveryRetry.unref?.()
         return
       }
       // The platform is asked before anything is opened. A backend that says this

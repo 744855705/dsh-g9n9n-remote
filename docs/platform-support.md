@@ -200,6 +200,29 @@ payload，而 2 字节的 report 1 索引对和 2 字节的 report 2 用法在�
 本项目只取协议事实（报文格式、日志字段、100 ms 关联窗口），**未复制其代码**
 （本仓库为 Apache-2.0）。
 
+### 媒体键：只在实测档案上提供开关
+
+macOS 会把遥控器 OK 键产生的媒体事件交给 `com.apple.rcd`（用户级 LaunchAgent）——
+没有正在播放的应用时，它启动 Music。两条更细的路已实测排除：
+
+- `hidutil property --set '{"UserKeyMapping":…}'`：属性确实落在设备上（回读可见），
+  但 Consumer 页的源用法不经过它——映射到 `0x0C000079`、`0x70000028` 都不生效；
+- `CGEventTap`（HID 层 + 会话层）：对照组的键盘按键可见，这颗键的媒体事件不可见。
+
+所以设置页只给一条**命令**，由用户复制执行，插件不代跑：停用用
+`launchctl disable gui/$(id -u)/com.apple.rcd && launchctl bootout …`，恢复用
+`launchctl enable … && launchctl bootstrap …`。命令是终端、SSH 与脚本都成立的载体；
+真需要密码时也在用户自己的 shell 里输入，凭据不经过插件。该命令在本机无需 sudo。
+
+**影响范围是会话级的，不是设备级**：停用后本机所有媒体键（播放/暂停、上一首/下一首）
+失效，不只是这只遥控器；音量与静音走另一条路径，不受影响（实测 50 → 56 → 69 → 100）。
+`launchctl disable` 是持久覆盖，重启后仍保持，必须显式恢复。
+
+**门禁**：只有 `host/platform/darwin/media-keys.ts` 登记的这一组才提供——
+设备固件 `26.5` + macOS `15.8.3`。命中时 `/g9n9n-remote/media-keys` 返回 200，
+否则 404；设置页拿不到就整块不渲染。其他平台的后端根本不带 `mediaKeys` 成员，
+所以页面上不会出现「别的系统的命令」。
+
 ### 权限
 
 读原始 HID 需要「输入监控」（Input Monitoring）授权，在

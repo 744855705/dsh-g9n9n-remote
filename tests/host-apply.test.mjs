@@ -30,19 +30,43 @@ try {
     webServer: { register: route => { routes.push(route); return () => {} } },
   }
   apply(ctx)
-  // Seven routes plus the remote mount, which is off here. The capture route is
+  // Eight routes plus the remote mount, which is off here. The capture route is
   // gone: the page asks for words now, and for nothing else.
-  assert.equal(effects, 8, 'seven routes plus the remote mount, which is off here')
-  assert.equal(routes.length, 7)
+  assert.equal(effects, 9, 'eight routes plus the remote mount, which is off here')
+  assert.equal(routes.length, 8)
   assert.equal(routes[0].kind, 'exact')
   assert.equal(routes[0].path, '/g9n9n-remote/config.json')
   assert.equal(routes[1].path, '/g9n9n-remote/text')
   assert.equal(routes[2].path, '/g9n9n-remote/focus')
   assert.equal(routes[3].path, '/g9n9n-remote/access')
-  assert.equal(routes[4].path, '/g9n9n-remote/devices')
-  assert.equal(routes[5].path, '/g9n9n-remote/bluetooth-logging.mobileconfig')
-  assert.equal(routes[6].path, '/g9n9n-remote/events')
-  ok('apply registers the configuration, text, focus, access, devices, profile and event routes')
+  // The media-key switch sits beside the permission answer: both are readings of
+  // the system the page takes before it offers anything.
+  assert.equal(routes[4].path, '/g9n9n-remote/media-keys')
+  assert.equal(routes[5].path, '/g9n9n-remote/devices')
+  assert.equal(routes[6].path, '/g9n9n-remote/bluetooth-logging.mobileconfig')
+  assert.equal(routes[7].path, '/g9n9n-remote/events')
+  ok('apply registers the configuration, text, focus, access, media-key, devices, profile and event routes')
+
+  // The media-key route answers 200 only where the switch was measured, and 404
+  // everywhere else. That 404 is the whole isolation: the settings page renders
+  // nothing for it, so another OS or another remote batch is never offered the
+  // command. Both outcomes are valid here, so what is pinned is the shape.
+  const mediaAnswer = await new Promise((resolve) => {
+    const res = {
+      status: 0,
+      body: '',
+      writeHead(status) { this.status = status; return this },
+      end(body) { this.body = body ?? ''; resolve(this) },
+    }
+    routes[4].handler({ method: 'GET', url: '/g9n9n-remote/media-keys' }, res)
+  })
+  assert.ok([200, 404].includes(mediaAnswer.status), 'the route answers 200 or 404, never an error page')
+  if (mediaAnswer.status === 200) {
+    const payload = JSON.parse(mediaAnswer.body)
+    assert.ok(['on', 'off'].includes(payload.state), 'the state is one the page knows')
+    assert.ok(payload.command.includes('launchctl'), 'and the action is a command the user runs')
+  }
+  ok('the media-key route offers the switch only where it was measured')
 
   // The access route forwards the backend's declaration, nothing else.
   const access = await (await routes[3].resource()).json()

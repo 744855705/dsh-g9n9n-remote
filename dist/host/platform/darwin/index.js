@@ -1,6 +1,7 @@
 import { probeAccess } from "./access.js";
 import { discover, resolveAddress } from "./devices.js";
 import { openKeys } from "./keys.js";
+import { describe as describeMediaKeys } from "./media-keys.js";
 import { openAtvv } from "./voice.js";
 /**
  * Build the backend.
@@ -19,6 +20,7 @@ export async function create(platform) {
         },
         openKeys: (address, handlers) => openKeys(address, handlers),
         access: (address, options) => probeAccess(address, options),
+        mediaKeys: { describe: describeMediaKeys },
         // Discovery asks the system, which takes a fraction of a second: it answers
         // through the contract's asynchronous half rather than blocking the host.
         list: () => discover(),

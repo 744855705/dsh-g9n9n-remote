@@ -15,6 +15,7 @@ import type { Backend, KeyTransport, Remote, VoiceTransport } from '../backend.t
 import { probeAccess } from './access.ts'
 import { discover, resolveAddress } from './devices.ts'
 import { openKeys } from './keys.ts'
+import { describe as describeMediaKeys } from './media-keys.ts'
 import { openAtvv } from './voice.ts'
 
 /**
@@ -34,6 +35,7 @@ export async function create(platform: string): Promise<Backend> {
     },
     openKeys: (address, handlers): Promise<KeyTransport> => openKeys(address, handlers),
     access: (address, options) => probeAccess(address, options),
+    mediaKeys: { describe: describeMediaKeys },
     // Discovery asks the system, which takes a fraction of a second: it answers
     // through the contract's asynchronous half rather than blocking the host.
     list: (): Promise<Remote[]> => discover(),

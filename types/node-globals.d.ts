@@ -16,6 +16,8 @@ declare const process: {
   once(event: 'SIGTERM' | 'SIGINT' | 'SIGHUP', listener: () => void): void
   /** Remove a listener registered above, so repeated attempts do not accumulate. */
   removeListener(event: 'exit', listener: () => void): void
+  /** The calling process's user id. POSIX only, which is where launchctl is. */
+  readonly getuid?: () => number
   exit(code?: number): never
 }
 

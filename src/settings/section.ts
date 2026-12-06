@@ -15,6 +15,7 @@ import { expressionOf } from '../trigger/expression.ts'
 import { Notice } from '../components/notice.ts'
 import { AccessBlock } from './access-block.ts'
 import { DeviceBlock } from './device-block.ts'
+import { MediaKeyBlock } from './media-key-block.ts'
 import { KeyInspector } from './key-inspector.ts'
 import { RemoteMap } from './remote-map.ts'
 import { versionRows } from './version-rows.ts'
@@ -147,6 +148,7 @@ export function SettingsSection(props: any) {
 
     h(DeviceBlock, { t }),
     h(AccessBlock, { t }),
+    h(MediaKeyBlock, { t }),
 
     h(TriggerColumn, {
       t,

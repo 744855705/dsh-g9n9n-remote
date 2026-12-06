@@ -62,6 +62,13 @@ const ACCESS_ROUTE = '/g9n9n-remote/access'
 const DEVICES_ROUTE = '/g9n9n-remote/devices'
 
 /**
+ * The system media-key switch, on the one device and system profile it was
+ * measured on. Everywhere else the route answers 404, which is what keeps the
+ * settings page from offering a command whose effect there was never checked.
+ */
+const MEDIA_KEYS_ROUTE = '/g9n9n-remote/media-keys'
+
+/**
  * The configuration profile that unlocks the dropped key reports.
  *
  * Served rather than copied by hand because it has to be installable exactly as
@@ -572,6 +579,25 @@ export function apply(ctx) {
       })
     },
   }), 'g9n9n-remote: access route')
+
+  ctx.effect(() => ctx.webServer.register({
+    kind: 'exact',
+    path: MEDIA_KEYS_ROUTE,
+    auth: 'anonymous',
+    handler: async (req, res) => {
+      if (req.method !== 'GET') { res.writeHead(405).end(); return }
+      const backend = await loadBackend().catch(() => null)
+      const mediaKeys = backend?.mediaKeys
+      // Absent on every platform but the one that implements it, and null on a
+      // machine whose profile was not measured. Both are 404: an inapplicable
+      // instruction is worse than none.
+      if (mediaKeys === undefined) { res.writeHead(404).end(); return }
+      const answer = await mediaKeys.describe().catch(() => null)
+      if (answer === null) { res.writeHead(404).end(); return }
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
+      res.end(JSON.stringify(answer))
+    },
+  }), 'g9n9n-remote: media key switch')
 
   // Discovery and choice for the page. Reading lists, writing selects: a remote
   // is chosen once and remembered, so the settings page can offer the list and

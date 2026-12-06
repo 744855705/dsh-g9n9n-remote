@@ -64,6 +64,28 @@ export interface AccessState {
   readonly steps?: readonly AccessStep[]
 }
 
+/** Whether the system still hands media keys to a player. */
+export type MediaKeyState = 'on' | 'off'
+
+/**
+ * A switch that lives in the system rather than in the remote.
+ *
+ * The action is a command, not a call this process makes: a command is the one
+ * form a terminal, an SSH session and a script all understand, and one that
+ * needs a password asks for it in the user's own shell instead of through the
+ * host. The platform decides whether the switch exists at all — its effect is
+ * not scoped to the remote, so a machine whose device and system profile was
+ * never measured must not offer it.
+ */
+export interface MediaKeySwitch {
+  /**
+   * Read the current state and the single command that changes it.
+   * @returns the state and its command, or null when this machine has no
+   *   measured switch to offer.
+   */
+  describe(): Promise<{ readonly state: MediaKeyState; readonly command: string } | null>
+}
+
 /** How a key report reached the host. */
 export type KeyPath = 'hid' | 'log'
 
@@ -189,6 +211,13 @@ export interface AccessProbe {
 export interface Backend extends VoiceLinkFactory, KeyLinkFactory, Discovery, AccessProbe {
   /** The OS this backend serves, as `process.platform` spells it. */
   readonly platform: string
+  /**
+   * The system media-key switch, when this machine was measured to have one.
+   *
+   * Optional on purpose: a platform without it offers nothing to the settings
+   * page, so the page cannot show an instruction that belongs to another OS.
+   */
+  readonly mediaKeys?: MediaKeySwitch
 }
 // ── Constructors a platform uses, so the vocabulary stays in one place ──────
 

@@ -3,7 +3,7 @@ window.__ModuleLoader__.load({
   factory(require) {
     var module = { exports: {} };
     var exports = module.exports;
-    const G9N9N_REMOTE_CSS = ".UOoSYW_trigger {\n  flex: none;\n  width: 28px;\n  padding: 0;\n}\n\n.UOoSYW_triggerAnchor {\n  flex: none;\n  display: inline-flex;\n}\n\n.UOoSYW_captureRow {\n  align-items: center;\n  gap: 12px;\n  width: 100%;\n  min-width: 0;\n  min-height: 34px;\n  display: flex;\n}\n\n.UOoSYW_roundButton {\n  corner-shape: round;\n  background: var(--dsw-specific-selector);\n  border-radius: 50%;\n  flex: none;\n  width: 32px;\n  height: 32px;\n  padding: 0;\n}\n\n@media (hover: hover) {\n  .UOoSYW_roundButton:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover-solid);\n  }\n}\n\n.UOoSYW_waveform {\n  width: 0;\n  min-width: 24px;\n  height: 24px;\n  color: var(--dsw-alias-label-secondary);\n  flex: 1;\n  display: block;\n}\n\n.UOoSYW_activityMessage {\n  min-width: 0;\n  color: var(--dsw-alias-label-secondary);\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  flex: 1;\n  align-items: center;\n  gap: 8px;\n  font-size: 12px;\n  display: flex;\n  overflow: hidden;\n}\n\n.UOoSYW_inlineAction {\n  flex: none;\n}\n\n.UOoSYW_preparation {\n  border: .5px solid var(--dsw-alias-border-l1);\n  border-radius: 10px;\n  flex-direction: column;\n  gap: 10px;\n  margin: 12px 0;\n  padding: 14px;\n  font-size: 13px;\n  display: flex;\n}\n\n.UOoSYW_preparation p {\n  margin: 0;\n}\n\n.UOoSYW_preparationActions {\n  gap: 8px;\n  display: flex;\n}\n\n.UOoSYW_preparationActions:empty {\n  display: none;\n}\n\n.UOoSYW_preparationError {\n  color: var(--dsw-alias-state-error-primary);\n  overflow-wrap: anywhere;\n  font-size: 12px;\n}\n\n.UOoSYW_downloadFailure {\n  overflow-wrap: anywhere;\n  gap: 6px;\n  display: grid;\n}\n\n.UOoSYW_summaryRow {\n  flex-wrap: wrap;\n  gap: 4px;\n  height: auto;\n  min-height: 28px;\n}\n\n.UOoSYW_summaryTitle {\n  flex: 1;\n  min-width: 0;\n}\n\n.UOoSYW_metric {\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 12px;\n}\n\n.UOoSYW_selectionHint {\n  color: var(--dsw-alias-label-secondary);\n  flex-wrap: wrap;\n  gap: 4px 8px;\n  margin: 0;\n  font-size: 12px;\n  display: flex;\n}\n\n.UOoSYW_billing {\n  color: var(--dsw-alias-label-tertiary);\n  gap: 4px;\n  font-size: 12px;\n  display: grid;\n}\n\n.UOoSYW_link {\n  color: var(--dsw-alias-link);\n  justify-self: start;\n  text-decoration: none;\n}\n\n@media (hover: hover) {\n  .UOoSYW_link:hover {\n    text-decoration: underline;\n  }\n}\n\n.UOoSYW_progress {\n  width: 100%;\n  height: 6px;\n  accent-color: var(--dsw-alias-state-business-primary);\n}\n\n.UOoSYW_steps {\n  flex-direction: column;\n  gap: 14px;\n  margin: 0;\n  padding: 16px 0 2px;\n  list-style: none;\n  display: flex;\n}\n\n.UOoSYW_steps li {\n  align-items: flex-start;\n  gap: 10px;\n  line-height: 18px;\n  display: flex;\n}\n\n.UOoSYW_steps li > :first-child {\n  margin-top: 1px;\n}\n\n.UOoSYW_steps li[data-step-state=\"pending\"] {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.UOoSYW_stepBody {\n  flex: 1;\n  min-width: 0;\n}\n\n.UOoSYW_stepProgress {\n  flex-direction: column;\n  gap: 6px;\n  margin-top: 6px;\n  display: flex;\n}\n\n.UOoSYW_stepProgress small {\n  color: var(--dsw-alias-label-tertiary);\n  overflow-wrap: anywhere;\n  font-size: 11px;\n}\n\n.UOoSYW_preferences {\n  gap: 12px;\n  margin: 18px 0;\n  font-size: 13px;\n  display: grid;\n}\n\n.UOoSYW_deviceRow, .UOoSYW_preferences label, .UOoSYW_sourceChoice label {\n  grid-template-columns: 100px minmax(120px, 280px);\n  align-items: center;\n  gap: 12px;\n  display: grid;\n}\n\n.UOoSYW_preferences select, .UOoSYW_sourceChoice select {\n  border: .5px solid var(--dsw-alias-border-l1);\n  color: inherit;\n  font: inherit;\n  background: none;\n  border-radius: 6px;\n  padding: 6px 10px;\n}\n\n.UOoSYW_preferences select:disabled {\n  opacity: .5;\n  cursor: default;\n}\n\n.UOoSYW_sourceChoice {\n  gap: 6px;\n  display: grid;\n}\n\n.UOoSYW_preferences p {\n  margin: 0;\n}\n\n.UOoSYW_settingsCard {\n  border: .5px solid var(--dsw-alias-border-l1);\n  border-radius: 10px;\n  padding: 16px;\n  list-style: none;\n}\n\n.UOoSYW_settingsCard > p {\n  color: var(--dsw-alias-label-secondary);\n  margin: 8px 0 0;\n  font-size: 13px;\n}\n\n.UOoSYW_setupEstimate {\n  background: var(--dsw-alias-interactive-bg-hover);\n  color: var(--dsw-alias-label-secondary);\n  border-radius: 8px;\n  gap: 10px;\n  padding: 12px;\n  line-height: 1.6;\n  display: grid;\n}\n\n.UOoSYW_setupEstimate dl {\n  gap: 6px;\n  margin: 0;\n  display: grid;\n}\n\n.UOoSYW_setupEstimate dl > div {\n  grid-template-columns: 72px minmax(0, 1fr);\n  gap: 10px;\n  display: grid;\n}\n\n.UOoSYW_setupEstimate dt {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.UOoSYW_setupEstimate dd {\n  margin: 0;\n}\n\n.UOoSYW_setupEstimate small {\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 12px;\n}\n\n.UOoSYW_deviceField {\n  min-width: 0;\n  display: block;\n  position: relative;\n}\n\n.UOoSYW_deviceField select {\n  width: 100%;\n}\n\n.UOoSYW_deviceField select.UOoSYW_deviceSelectMeter {\n  padding-right: 72px;\n}\n\n.UOoSYW_deviceMeter {\n  pointer-events: none;\n  display: inline-flex;\n  position: absolute;\n  top: 50%;\n  right: 24px;\n  transform: translateY(-50%);\n}\n\n.UOoSYW_deviceError {\n  min-width: 0;\n  color: var(--dsw-alias-state-error-primary);\n  overflow-wrap: anywhere;\n  grid-column: 2;\n  font-size: 12px;\n}\n\n.UOoSYW_inputLevel {\n  flex: none;\n  align-items: center;\n  gap: 3px;\n  display: inline-flex;\n}\n\n.UOoSYW_inputLevel > span {\n  background: var(--dsw-alias-border-l1);\n  border-radius: 1px;\n  width: 3px;\n  height: 12px;\n}\n\n.UOoSYW_inputLevel > span[data-active=\"true\"] {\n  background: var(--dsw-alias-state-success-primary);\n}\n\n@media (width <= 480px) {\n  .UOoSYW_deviceRow, .UOoSYW_preferences label, .UOoSYW_sourceChoice label {\n    grid-template-columns: minmax(0, 1fr);\n    gap: 6px;\n  }\n\n  .UOoSYW_deviceError {\n    grid-column: 1;\n  }\n}\n";
+    const G9N9N_REMOTE_CSS = ".DIPF5q_trigger {\n  flex: none;\n  width: 28px;\n  padding: 0;\n}\n\n.DIPF5q_triggerAnchor {\n  flex: none;\n  display: inline-flex;\n}\n\n.DIPF5q_captureRow {\n  align-items: center;\n  gap: 12px;\n  width: 100%;\n  min-width: 0;\n  min-height: 34px;\n  display: flex;\n}\n\n.DIPF5q_roundButton {\n  corner-shape: round;\n  background: var(--dsw-specific-selector);\n  border-radius: 50%;\n  flex: none;\n  width: 32px;\n  height: 32px;\n  padding: 0;\n}\n\n@media (hover: hover) {\n  .DIPF5q_roundButton:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover-solid);\n  }\n}\n\n.DIPF5q_waveform {\n  width: 0;\n  min-width: 24px;\n  height: 24px;\n  color: var(--dsw-alias-label-secondary);\n  flex: 1;\n  display: block;\n}\n\n.DIPF5q_activityMessage {\n  min-width: 0;\n  color: var(--dsw-alias-label-secondary);\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  flex: 1;\n  align-items: center;\n  gap: 8px;\n  font-size: 12px;\n  display: flex;\n  overflow: hidden;\n}\n\n.DIPF5q_inlineAction {\n  flex: none;\n}\n\n.DIPF5q_preparation {\n  border: .5px solid var(--dsw-alias-border-l1);\n  border-radius: 10px;\n  flex-direction: column;\n  gap: 10px;\n  margin: 12px 0;\n  padding: 14px;\n  font-size: 13px;\n  display: flex;\n}\n\n.DIPF5q_preparation p {\n  margin: 0;\n}\n\n.DIPF5q_preparationActions {\n  gap: 8px;\n  display: flex;\n}\n\n.DIPF5q_preparationActions:empty {\n  display: none;\n}\n\n.DIPF5q_preparationError {\n  color: var(--dsw-alias-state-error-primary);\n  overflow-wrap: anywhere;\n  font-size: 12px;\n}\n\n.DIPF5q_downloadFailure {\n  overflow-wrap: anywhere;\n  gap: 6px;\n  display: grid;\n}\n\n.DIPF5q_summaryRow {\n  flex-wrap: wrap;\n  gap: 4px;\n  height: auto;\n  min-height: 28px;\n}\n\n.DIPF5q_summaryTitle {\n  flex: 1;\n  min-width: 0;\n}\n\n.DIPF5q_metric {\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 12px;\n}\n\n.DIPF5q_selectionHint {\n  color: var(--dsw-alias-label-secondary);\n  flex-wrap: wrap;\n  gap: 4px 8px;\n  margin: 0;\n  font-size: 12px;\n  display: flex;\n}\n\n.DIPF5q_billing {\n  color: var(--dsw-alias-label-tertiary);\n  gap: 4px;\n  font-size: 12px;\n  display: grid;\n}\n\n.DIPF5q_link {\n  color: var(--dsw-alias-link);\n  justify-self: start;\n  text-decoration: none;\n}\n\n@media (hover: hover) {\n  .DIPF5q_link:hover {\n    text-decoration: underline;\n  }\n}\n\n.DIPF5q_progress {\n  width: 100%;\n  height: 6px;\n  accent-color: var(--dsw-alias-state-business-primary);\n}\n\n.DIPF5q_steps {\n  flex-direction: column;\n  gap: 14px;\n  margin: 0;\n  padding: 16px 0 2px;\n  list-style: none;\n  display: flex;\n}\n\n.DIPF5q_steps li {\n  align-items: flex-start;\n  gap: 10px;\n  line-height: 18px;\n  display: flex;\n}\n\n.DIPF5q_steps li > :first-child {\n  margin-top: 1px;\n}\n\n.DIPF5q_steps li[data-step-state=\"pending\"] {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.DIPF5q_stepBody {\n  flex: 1;\n  min-width: 0;\n}\n\n.DIPF5q_stepProgress {\n  flex-direction: column;\n  gap: 6px;\n  margin-top: 6px;\n  display: flex;\n}\n\n.DIPF5q_stepProgress small {\n  color: var(--dsw-alias-label-tertiary);\n  overflow-wrap: anywhere;\n  font-size: 11px;\n}\n\n.DIPF5q_preferences {\n  gap: 12px;\n  margin: 18px 0;\n  font-size: 13px;\n  display: grid;\n}\n\n.DIPF5q_deviceRow, .DIPF5q_preferences label, .DIPF5q_sourceChoice label {\n  grid-template-columns: 100px minmax(120px, 280px);\n  align-items: center;\n  gap: 12px;\n  display: grid;\n}\n\n.DIPF5q_preferences select, .DIPF5q_sourceChoice select {\n  border: .5px solid var(--dsw-alias-border-l1);\n  color: inherit;\n  font: inherit;\n  background: none;\n  border-radius: 6px;\n  padding: 6px 10px;\n}\n\n.DIPF5q_preferences select:disabled {\n  opacity: .5;\n  cursor: default;\n}\n\n.DIPF5q_sourceChoice {\n  gap: 6px;\n  display: grid;\n}\n\n.DIPF5q_preferences p {\n  margin: 0;\n}\n\n.DIPF5q_settingsCard {\n  border: .5px solid var(--dsw-alias-border-l1);\n  border-radius: 10px;\n  padding: 16px;\n  list-style: none;\n}\n\n.DIPF5q_settingsCard > p {\n  color: var(--dsw-alias-label-secondary);\n  margin: 8px 0 0;\n  font-size: 13px;\n}\n\n.DIPF5q_setupEstimate {\n  background: var(--dsw-alias-interactive-bg-hover);\n  color: var(--dsw-alias-label-secondary);\n  border-radius: 8px;\n  gap: 10px;\n  padding: 12px;\n  line-height: 1.6;\n  display: grid;\n}\n\n.DIPF5q_setupEstimate dl {\n  gap: 6px;\n  margin: 0;\n  display: grid;\n}\n\n.DIPF5q_setupEstimate dl > div {\n  grid-template-columns: 72px minmax(0, 1fr);\n  gap: 10px;\n  display: grid;\n}\n\n.DIPF5q_setupEstimate dt {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.DIPF5q_setupEstimate dd {\n  margin: 0;\n}\n\n.DIPF5q_setupEstimate small {\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 12px;\n}\n\n.DIPF5q_deviceField {\n  min-width: 0;\n  display: block;\n  position: relative;\n}\n\n.DIPF5q_deviceField select {\n  width: 100%;\n}\n\n.DIPF5q_deviceField select.DIPF5q_deviceSelectMeter {\n  padding-right: 72px;\n}\n\n.DIPF5q_deviceMeter {\n  pointer-events: none;\n  display: inline-flex;\n  position: absolute;\n  top: 50%;\n  right: 24px;\n  transform: translateY(-50%);\n}\n\n.DIPF5q_deviceError {\n  min-width: 0;\n  color: var(--dsw-alias-state-error-primary);\n  overflow-wrap: anywhere;\n  grid-column: 2;\n  font-size: 12px;\n}\n\n.DIPF5q_inputLevel {\n  flex: none;\n  align-items: center;\n  gap: 3px;\n  display: inline-flex;\n}\n\n.DIPF5q_inputLevel > span {\n  background: var(--dsw-alias-border-l1);\n  border-radius: 1px;\n  width: 3px;\n  height: 12px;\n}\n\n.DIPF5q_inputLevel > span[data-active=\"true\"] {\n  background: var(--dsw-alias-state-success-primary);\n}\n\n@media (width <= 480px) {\n  .DIPF5q_deviceRow, .DIPF5q_preferences label, .DIPF5q_sourceChoice label {\n    grid-template-columns: minmax(0, 1fr);\n    gap: 6px;\n  }\n\n  .DIPF5q_deviceError {\n    grid-column: 1;\n  }\n}\n";
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 let react = require("react");
 let _deepseek_ai_dsh_client_store = require("@deepseek-ai/dsh-client-store");
@@ -15,14 +15,14 @@ let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-
 var _g9n9n_remote_build_default = {
 	"official": "0.2.3-alpha.3",
 	"officialHash": "5003e07f8ca6cdc92cb1647f0841173a7f491fb110071cf26a5e3bbfadca0884",
-	"builtAt": "2026-12-05T21:35:17.670Z",
+	"builtAt": "2026-12-06T15:08:04.661Z",
 	"engines": null,
 	"plugin": "0.2.3-alpha.3.0.2",
 	"basis": {
 		"version": "0.2.3-alpha.3",
 		"commit": "841f76d"
 	},
-	"srcHash": "a3487510cccfa747"
+	"srcHash": "0a3f3cd0c029f123"
 };
 //#endregion
 //#region src/input/controls.ts
@@ -1189,39 +1189,39 @@ function voiceGuidance(catalog, connected) {
 	return catalog.selection.mode === "auto" && catalog.providers.some((row) => row.location === "cloud" && needsSignIn(row)) ? "install-or-sign-in" : "install";
 }
 //#endregion
-//#region \0g9n9n-remote-css:/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
+//#region \0g9n9n-remote-css:/Users/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
 var VoiceInput_module_default = {
-	"summaryRow": "UOoSYW_summaryRow",
-	"waveform": "UOoSYW_waveform",
-	"steps": "UOoSYW_steps",
-	"settingsCard": "UOoSYW_settingsCard",
-	"sourceChoice": "UOoSYW_sourceChoice",
-	"deviceError": "UOoSYW_deviceError",
-	"triggerAnchor": "UOoSYW_triggerAnchor",
-	"deviceMeter": "UOoSYW_deviceMeter",
-	"downloadFailure": "UOoSYW_downloadFailure",
-	"progress": "UOoSYW_progress",
-	"preparation": "UOoSYW_preparation",
-	"preparationError": "UOoSYW_preparationError",
-	"inputLevel": "UOoSYW_inputLevel",
-	"summaryTitle": "UOoSYW_summaryTitle",
-	"link": "UOoSYW_link",
-	"trigger": "UOoSYW_trigger",
-	"activityMessage": "UOoSYW_activityMessage",
-	"metric": "UOoSYW_metric",
-	"roundButton": "UOoSYW_roundButton",
-	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
-	"deviceRow": "UOoSYW_deviceRow",
-	"billing": "UOoSYW_billing",
-	"captureRow": "UOoSYW_captureRow",
-	"preferences": "UOoSYW_preferences",
-	"deviceField": "UOoSYW_deviceField",
-	"inlineAction": "UOoSYW_inlineAction",
-	"stepBody": "UOoSYW_stepBody",
-	"stepProgress": "UOoSYW_stepProgress",
-	"setupEstimate": "UOoSYW_setupEstimate",
-	"preparationActions": "UOoSYW_preparationActions",
-	"selectionHint": "UOoSYW_selectionHint"
+	"preparation": "DIPF5q_preparation",
+	"link": "DIPF5q_link",
+	"steps": "DIPF5q_steps",
+	"summaryTitle": "DIPF5q_summaryTitle",
+	"trigger": "DIPF5q_trigger",
+	"selectionHint": "DIPF5q_selectionHint",
+	"billing": "DIPF5q_billing",
+	"captureRow": "DIPF5q_captureRow",
+	"roundButton": "DIPF5q_roundButton",
+	"preferences": "DIPF5q_preferences",
+	"stepProgress": "DIPF5q_stepProgress",
+	"settingsCard": "DIPF5q_settingsCard",
+	"progress": "DIPF5q_progress",
+	"setupEstimate": "DIPF5q_setupEstimate",
+	"downloadFailure": "DIPF5q_downloadFailure",
+	"inlineAction": "DIPF5q_inlineAction",
+	"activityMessage": "DIPF5q_activityMessage",
+	"inputLevel": "DIPF5q_inputLevel",
+	"stepBody": "DIPF5q_stepBody",
+	"deviceRow": "DIPF5q_deviceRow",
+	"deviceField": "DIPF5q_deviceField",
+	"metric": "DIPF5q_metric",
+	"sourceChoice": "DIPF5q_sourceChoice",
+	"deviceMeter": "DIPF5q_deviceMeter",
+	"preparationActions": "DIPF5q_preparationActions",
+	"deviceError": "DIPF5q_deviceError",
+	"preparationError": "DIPF5q_preparationError",
+	"triggerAnchor": "DIPF5q_triggerAnchor",
+	"waveform": "DIPF5q_waveform",
+	"summaryRow": "DIPF5q_summaryRow",
+	"deviceSelectMeter": "DIPF5q_deviceSelectMeter"
 };
 //#endregion
 //#region src/vendor/voice-input/Waveform.tsx
@@ -4998,6 +4998,13 @@ const SETTINGS_TEXT = {
 		"settings.accessRecheck": "重新检测",
 		"settings.accessProfileDownload": "下载按键兼容性描述文件（.mobileconfig）",
 		"settings.accessProfileHint": "安装后 macOS 才会记录这台遥控器被丢弃的短报文。可在「系统设置 → 通用 → 设备管理」随时移除。",
+		"settings.mediaKeys": "媒体键",
+		"settings.mediaKeysOn": "系统仍在把媒体键交给播放器",
+		"settings.mediaKeysOff": "已停用",
+		"settings.mediaKeysHint": "停用后：本机所有媒体键（播放/暂停、上一首/下一首）失效，不只是这只遥控器；音量与静音不受影响；重启后仍保持，需用下面的命令恢复。",
+		"settings.mediaKeysDisable": "停用媒体键服务（复制到终端执行）",
+		"settings.mediaKeysRestore": "恢复媒体键服务（复制到终端执行）",
+		"settings.mediaKeysCheck": "重新检查",
 		"settings.keyPath": "按键通道",
 		"settings.keyPathHid": "原生 HID（未使用描述文件）",
 		"settings.keyPathLog": "蓝牙日志恢复（描述文件生效中）",
@@ -5099,6 +5106,13 @@ const SETTINGS_TEXT = {
 		"settings.accessRecheck": "Check again",
 		"settings.accessProfileDownload": "Download the key compatibility profile (.mobileconfig)",
 		"settings.accessProfileHint": "macOS only records the short reports it drops once this is installed. It can be removed at any time in System Settings → General → Device Management.",
+		"settings.mediaKeys": "Media keys",
+		"settings.mediaKeysOn": "the system still hands media keys to a player",
+		"settings.mediaKeysOff": "disabled",
+		"settings.mediaKeysHint": "While disabled, every media key on this Mac (play/pause, previous/next) stops working — not just this remote. Volume and mute are unaffected. The setting survives a restart; the command below restores it.",
+		"settings.mediaKeysDisable": "Disable the media-key agent (copy into a terminal)",
+		"settings.mediaKeysRestore": "Restore the media-key agent (copy into a terminal)",
+		"settings.mediaKeysCheck": "Check again",
 		"settings.keyPath": "Key path",
 		"settings.keyPathHid": "native HID (the profile is not in use)",
 		"settings.keyPathLog": "Bluetooth log recovery (the profile is doing the work)",
@@ -5601,6 +5615,82 @@ function DeviceBlock(props) {
 		key: found.address,
 		value: found.address
 	}, `${found.name} · ${found.address}`))), single && !needsChoice ? (0, react.createElement)("p", { style: STYLE.hint }, `${state.available[0].name} · ${state.available[0].address}`) : null);
+}
+//#endregion
+//#region src/settings/media-key-block.ts
+/**
+* The system switch that decides whether a media key launches a player.
+*
+* The command is the whole control: a terminal, an SSH session and a script all
+* understand one, and a command that needs a password asks for it in the user's
+* own shell instead of through this process. Only the direction that applies is
+* shown — the command that disables while the system still hands media keys to a
+* player, and the command that restores once it does not.
+*
+* The block renders nothing when the host has no route for it. That is the
+* isolation: the switch affects every media key of the session, not just this
+* remote, so a machine whose device and system profile was never measured is
+* never offered it.
+*/
+/** Where the host reports the switch, when this machine has one. */
+const MEDIA_KEYS_URL = "/g9n9n-remote/media-keys";
+/**
+* Read the switch.
+* @returns the reply, or null when this machine has none.
+*/
+async function readMediaKeys() {
+	try {
+		const response = await fetch(MEDIA_KEYS_URL, { cache: "no-store" });
+		if (!response.ok) return null;
+		return await response.json();
+	} catch {
+		return null;
+	}
+}
+/**
+* Render the media-key switch.
+* @param props - translator.
+* @returns the block, or null when this machine has no switch.
+*/
+function MediaKeyBlock(props) {
+	const { t } = props;
+	const [state, setState] = (0, react.useState)(null);
+	const [copied, setCopied] = (0, react.useState)(false);
+	const refresh = () => {
+		readMediaKeys().then(setState);
+	};
+	(0, react.useEffect)(() => {
+		refresh();
+	}, []);
+	if (state === null) return null;
+	const disabled = state.state === "off";
+	return (0, react.createElement)("section", { style: STYLE.list }, (0, react.createElement)("div", { style: STYLE.row }, (0, react.createElement)("strong", null, t("settings.mediaKeys")), (0, react.createElement)("span", { style: {
+		...STYLE.hint,
+		color: disabled ? "#3fb950" : "#d29922"
+	} }, disabled ? t("settings.mediaKeysOff") : t("settings.mediaKeysOn"))), (0, react.createElement)("p", { style: STYLE.hint }, t("settings.mediaKeysHint")), (0, react.createElement)("p", { style: STYLE.hint }, disabled ? t("settings.mediaKeysRestore") : t("settings.mediaKeysDisable")), (0, react.createElement)("pre", { style: {
+		margin: 0,
+		padding: "8px 10px",
+		borderRadius: "6px",
+		background: "rgba(128,128,128,0.12)",
+		overflowX: "auto",
+		font: "12px/1.5 ui-monospace,monospace",
+		whiteSpace: "pre"
+	} }, state.command), (0, react.createElement)("div", { style: STYLE.actions }, (0, react.createElement)(_deepseek_ai_dsh_client_ui_primitives.Button, {
+		variant: "primary",
+		onClick: () => {
+			navigator.clipboard?.writeText(state.command).then(() => {
+				setCopied(true);
+				setTimeout(() => {
+					setCopied(false);
+				}, 2e3);
+			});
+		}
+	}, copied ? t("settings.accessCopied") : t("settings.accessCopy")), (0, react.createElement)(_deepseek_ai_dsh_client_ui_primitives.Button, {
+		variant: "outline",
+		onClick: () => {
+			refresh();
+		}
+	}, t("settings.mediaKeysCheck"))));
 }
 //#endregion
 //#region src/settings/key-inspector.ts
@@ -6217,7 +6307,7 @@ function SettingsSection(props) {
 		t,
 		selected,
 		name: nameKey === void 0 ? selected : t(nameKey)
-	}), (0, react.createElement)(DeviceBlock, { t }), (0, react.createElement)(AccessBlock, { t }), (0, react.createElement)(TriggerColumn, {
+	}), (0, react.createElement)(DeviceBlock, { t }), (0, react.createElement)(AccessBlock, { t }), (0, react.createElement)(MediaKeyBlock, { t }), (0, react.createElement)(TriggerColumn, {
 		t,
 		title: t("settings.voice"),
 		hint: t("settings.voiceHint"),

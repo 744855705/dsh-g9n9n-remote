@@ -141,12 +141,19 @@ final class VoiceLink: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate 
     DispatchQueue.main.async { exit(2) }
   }
 
+  /// Write one command to the remote.
+  ///
+  /// The write type is a property of the characteristic, not a constant. The
+  /// reference remote accepted write-with-response; the 26.5 batch exposes
+  /// write-without-response only, and CoreBluetooth rejects the other type with
+  /// "Writing is not permitted" before the bytes ever reach the remote. Asking
+  /// for what the characteristic declares is what lets the capability request
+  /// reach either batch.
   func write(_ data: Data) {
     guard let peripheral = peripheral, let transmit = transmit else { return }
-    // The characteristic declares write-with-response. The reply only says the
-    // remote took the bytes; a failure is reported by the link, not by blocking
-    // the caller here.
-    peripheral.writeValue(data, for: transmit, type: .withResponse)
+    let type: CBCharacteristicWriteType =
+      transmit.properties.contains(.write) ? .withResponse : .withoutResponse
+    peripheral.writeValue(data, for: transmit, type: type)
   }
 
   func centralManagerDidUpdateState(_ central: CBCentralManager) {
@@ -305,6 +312,22 @@ final class VoiceLink: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate 
     // the host can drop a notification the stack delivered twice — that rule is
     // per handle, and it belongs where it can be tested.
     emit(["event": "frame", "data": hex(value), "channel": characteristic.uuid.uuidString])
+  }
+
+  /// Report a write the stack or the remote refused.
+  ///
+  /// A rejected capability request used to be invisible: the host kept waiting
+  /// for a reply that could never come, and every audio frame was then dropped
+  /// for want of a frame size. `log` rather than `error` on purpose — an
+  /// `error` after ready tears the link down, and a write this characteristic
+  /// cannot accept is a bug to report, not a reason to lose the remote.
+  func peripheral(
+    _ peripheral: CBPeripheral,
+    didWriteValueFor characteristic: CBCharacteristic,
+    error: Error?
+  ) {
+    guard let error = error else { return }
+    emit(["event": "log", "reason": "write to \(characteristic.uuid.uuidString.prefix(8)) failed: \(error.localizedDescription)"])
   }
 }
 

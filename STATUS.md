@@ -88,6 +88,6 @@ Node 侧 `helper-process.ts` 只负责行协议，`voice.ts` 与 `keys.ts` 各�
 `host/devices/`，两个平台逐字节共用。
 ## 安装状态
 
-插件安装在 profile `web`，版本 `0.2.3-alpha.3.0.2`；安装形态是**指向本仓库的软链**
+插件安装在 profile `web`，版本 `0.2.3-alpha.4.0.1`；安装形态是**指向本仓库的软链**
 （`~/.dsh/profiles/web/node_modules/dsh-g9n9n-remote -> ~/dsh-plugin/dsh-g9n9n-remote`），
 所以 `npm run build` 之后刷新页面即生效，只有改宿主侧代码才需要重启 DSH 进程。

@@ -3,7 +3,7 @@ window.__ModuleLoader__.load({
   factory(require) {
     var module = { exports: {} };
     var exports = module.exports;
-    const G9N9N_REMOTE_CSS = ".DIPF5q_trigger {\n  flex: none;\n  width: 28px;\n  padding: 0;\n}\n\n.DIPF5q_triggerAnchor {\n  flex: none;\n  display: inline-flex;\n}\n\n.DIPF5q_captureRow {\n  align-items: center;\n  gap: 12px;\n  width: 100%;\n  min-width: 0;\n  min-height: 34px;\n  display: flex;\n}\n\n.DIPF5q_roundButton {\n  corner-shape: round;\n  background: var(--dsw-specific-selector);\n  border-radius: 50%;\n  flex: none;\n  width: 32px;\n  height: 32px;\n  padding: 0;\n}\n\n@media (hover: hover) {\n  .DIPF5q_roundButton:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover-solid);\n  }\n}\n\n.DIPF5q_waveform {\n  width: 0;\n  min-width: 24px;\n  height: 24px;\n  color: var(--dsw-alias-label-secondary);\n  flex: 1;\n  display: block;\n}\n\n.DIPF5q_activityMessage {\n  min-width: 0;\n  color: var(--dsw-alias-label-secondary);\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  flex: 1;\n  align-items: center;\n  gap: 8px;\n  font-size: 12px;\n  display: flex;\n  overflow: hidden;\n}\n\n.DIPF5q_inlineAction {\n  flex: none;\n}\n\n.DIPF5q_preparation {\n  border: .5px solid var(--dsw-alias-border-l1);\n  border-radius: 10px;\n  flex-direction: column;\n  gap: 10px;\n  margin: 12px 0;\n  padding: 14px;\n  font-size: 13px;\n  display: flex;\n}\n\n.DIPF5q_preparation p {\n  margin: 0;\n}\n\n.DIPF5q_preparationActions {\n  gap: 8px;\n  display: flex;\n}\n\n.DIPF5q_preparationActions:empty {\n  display: none;\n}\n\n.DIPF5q_preparationError {\n  color: var(--dsw-alias-state-error-primary);\n  overflow-wrap: anywhere;\n  font-size: 12px;\n}\n\n.DIPF5q_downloadFailure {\n  overflow-wrap: anywhere;\n  gap: 6px;\n  display: grid;\n}\n\n.DIPF5q_summaryRow {\n  flex-wrap: wrap;\n  gap: 4px;\n  height: auto;\n  min-height: 28px;\n}\n\n.DIPF5q_summaryTitle {\n  flex: 1;\n  min-width: 0;\n}\n\n.DIPF5q_metric {\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 12px;\n}\n\n.DIPF5q_selectionHint {\n  color: var(--dsw-alias-label-secondary);\n  flex-wrap: wrap;\n  gap: 4px 8px;\n  margin: 0;\n  font-size: 12px;\n  display: flex;\n}\n\n.DIPF5q_billing {\n  color: var(--dsw-alias-label-tertiary);\n  gap: 4px;\n  font-size: 12px;\n  display: grid;\n}\n\n.DIPF5q_link {\n  color: var(--dsw-alias-link);\n  justify-self: start;\n  text-decoration: none;\n}\n\n@media (hover: hover) {\n  .DIPF5q_link:hover {\n    text-decoration: underline;\n  }\n}\n\n.DIPF5q_progress {\n  width: 100%;\n  height: 6px;\n  accent-color: var(--dsw-alias-state-business-primary);\n}\n\n.DIPF5q_steps {\n  flex-direction: column;\n  gap: 14px;\n  margin: 0;\n  padding: 16px 0 2px;\n  list-style: none;\n  display: flex;\n}\n\n.DIPF5q_steps li {\n  align-items: flex-start;\n  gap: 10px;\n  line-height: 18px;\n  display: flex;\n}\n\n.DIPF5q_steps li > :first-child {\n  margin-top: 1px;\n}\n\n.DIPF5q_steps li[data-step-state=\"pending\"] {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.DIPF5q_stepBody {\n  flex: 1;\n  min-width: 0;\n}\n\n.DIPF5q_stepProgress {\n  flex-direction: column;\n  gap: 6px;\n  margin-top: 6px;\n  display: flex;\n}\n\n.DIPF5q_stepProgress small {\n  color: var(--dsw-alias-label-tertiary);\n  overflow-wrap: anywhere;\n  font-size: 11px;\n}\n\n.DIPF5q_preferences {\n  gap: 12px;\n  margin: 18px 0;\n  font-size: 13px;\n  display: grid;\n}\n\n.DIPF5q_deviceRow, .DIPF5q_preferences label, .DIPF5q_sourceChoice label {\n  grid-template-columns: 100px minmax(120px, 280px);\n  align-items: center;\n  gap: 12px;\n  display: grid;\n}\n\n.DIPF5q_preferences select, .DIPF5q_sourceChoice select {\n  border: .5px solid var(--dsw-alias-border-l1);\n  color: inherit;\n  font: inherit;\n  background: none;\n  border-radius: 6px;\n  padding: 6px 10px;\n}\n\n.DIPF5q_preferences select:disabled {\n  opacity: .5;\n  cursor: default;\n}\n\n.DIPF5q_sourceChoice {\n  gap: 6px;\n  display: grid;\n}\n\n.DIPF5q_preferences p {\n  margin: 0;\n}\n\n.DIPF5q_settingsCard {\n  border: .5px solid var(--dsw-alias-border-l1);\n  border-radius: 10px;\n  padding: 16px;\n  list-style: none;\n}\n\n.DIPF5q_settingsCard > p {\n  color: var(--dsw-alias-label-secondary);\n  margin: 8px 0 0;\n  font-size: 13px;\n}\n\n.DIPF5q_setupEstimate {\n  background: var(--dsw-alias-interactive-bg-hover);\n  color: var(--dsw-alias-label-secondary);\n  border-radius: 8px;\n  gap: 10px;\n  padding: 12px;\n  line-height: 1.6;\n  display: grid;\n}\n\n.DIPF5q_setupEstimate dl {\n  gap: 6px;\n  margin: 0;\n  display: grid;\n}\n\n.DIPF5q_setupEstimate dl > div {\n  grid-template-columns: 72px minmax(0, 1fr);\n  gap: 10px;\n  display: grid;\n}\n\n.DIPF5q_setupEstimate dt {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.DIPF5q_setupEstimate dd {\n  margin: 0;\n}\n\n.DIPF5q_setupEstimate small {\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 12px;\n}\n\n.DIPF5q_deviceField {\n  min-width: 0;\n  display: block;\n  position: relative;\n}\n\n.DIPF5q_deviceField select {\n  width: 100%;\n}\n\n.DIPF5q_deviceField select.DIPF5q_deviceSelectMeter {\n  padding-right: 72px;\n}\n\n.DIPF5q_deviceMeter {\n  pointer-events: none;\n  display: inline-flex;\n  position: absolute;\n  top: 50%;\n  right: 24px;\n  transform: translateY(-50%);\n}\n\n.DIPF5q_deviceError {\n  min-width: 0;\n  color: var(--dsw-alias-state-error-primary);\n  overflow-wrap: anywhere;\n  grid-column: 2;\n  font-size: 12px;\n}\n\n.DIPF5q_inputLevel {\n  flex: none;\n  align-items: center;\n  gap: 3px;\n  display: inline-flex;\n}\n\n.DIPF5q_inputLevel > span {\n  background: var(--dsw-alias-border-l1);\n  border-radius: 1px;\n  width: 3px;\n  height: 12px;\n}\n\n.DIPF5q_inputLevel > span[data-active=\"true\"] {\n  background: var(--dsw-alias-state-success-primary);\n}\n\n@media (width <= 480px) {\n  .DIPF5q_deviceRow, .DIPF5q_preferences label, .DIPF5q_sourceChoice label {\n    grid-template-columns: minmax(0, 1fr);\n    gap: 6px;\n  }\n\n  .DIPF5q_deviceError {\n    grid-column: 1;\n  }\n}\n";
+    const G9N9N_REMOTE_CSS = ".UOoSYW_trigger {\n  flex: none;\n  width: 28px;\n  padding: 0;\n}\n\n.UOoSYW_triggerAnchor {\n  flex: none;\n  display: inline-flex;\n}\n\n.UOoSYW_captureRow {\n  align-items: center;\n  gap: 12px;\n  width: 100%;\n  min-width: 0;\n  min-height: 34px;\n  display: flex;\n}\n\n.UOoSYW_roundButton {\n  corner-shape: round;\n  background: var(--dsw-specific-selector);\n  border-radius: 50%;\n  flex: none;\n  width: 32px;\n  height: 32px;\n  padding: 0;\n}\n\n@media (hover: hover) {\n  .UOoSYW_roundButton:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover-solid);\n  }\n}\n\n.UOoSYW_waveform {\n  width: 0;\n  min-width: 24px;\n  height: 24px;\n  color: var(--dsw-alias-label-secondary);\n  flex: 1;\n  display: block;\n}\n\n.UOoSYW_activityMessage {\n  min-width: 0;\n  color: var(--dsw-alias-label-secondary);\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  flex: 1;\n  align-items: center;\n  gap: 8px;\n  font-size: 12px;\n  display: flex;\n  overflow: hidden;\n}\n\n.UOoSYW_inlineAction {\n  flex: none;\n}\n\n.UOoSYW_preparation {\n  border: .5px solid var(--dsw-alias-border-l1);\n  border-radius: 10px;\n  flex-direction: column;\n  gap: 10px;\n  margin: 12px 0;\n  padding: 14px;\n  font-size: 13px;\n  display: flex;\n}\n\n.UOoSYW_preparation p {\n  margin: 0;\n}\n\n.UOoSYW_preparationActions {\n  gap: 8px;\n  display: flex;\n}\n\n.UOoSYW_preparationActions:empty {\n  display: none;\n}\n\n.UOoSYW_preparationError {\n  color: var(--dsw-alias-state-error-primary);\n  overflow-wrap: anywhere;\n  font-size: 12px;\n}\n\n.UOoSYW_downloadFailure {\n  overflow-wrap: anywhere;\n  gap: 6px;\n  display: grid;\n}\n\n.UOoSYW_summaryRow {\n  flex-wrap: wrap;\n  gap: 4px;\n  height: auto;\n  min-height: 28px;\n}\n\n.UOoSYW_summaryTitle {\n  flex: 1;\n  min-width: 0;\n}\n\n.UOoSYW_metric {\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 12px;\n}\n\n.UOoSYW_selectionHint {\n  color: var(--dsw-alias-label-secondary);\n  flex-wrap: wrap;\n  gap: 4px 8px;\n  margin: 0;\n  font-size: 12px;\n  display: flex;\n}\n\n.UOoSYW_billing {\n  color: var(--dsw-alias-label-tertiary);\n  gap: 4px;\n  font-size: 12px;\n  display: grid;\n}\n\n.UOoSYW_link {\n  color: var(--dsw-alias-link);\n  justify-self: start;\n  text-decoration: none;\n}\n\n@media (hover: hover) {\n  .UOoSYW_link:hover {\n    text-decoration: underline;\n  }\n}\n\n.UOoSYW_progress {\n  width: 100%;\n  height: 6px;\n  accent-color: var(--dsw-alias-state-business-primary);\n}\n\n.UOoSYW_steps {\n  flex-direction: column;\n  gap: 14px;\n  margin: 0;\n  padding: 16px 0 2px;\n  list-style: none;\n  display: flex;\n}\n\n.UOoSYW_steps li {\n  align-items: flex-start;\n  gap: 10px;\n  line-height: 18px;\n  display: flex;\n}\n\n.UOoSYW_steps li > :first-child {\n  margin-top: 1px;\n}\n\n.UOoSYW_steps li[data-step-state=\"pending\"] {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.UOoSYW_stepBody {\n  flex: 1;\n  min-width: 0;\n}\n\n.UOoSYW_stepProgress {\n  flex-direction: column;\n  gap: 6px;\n  margin-top: 6px;\n  display: flex;\n}\n\n.UOoSYW_stepProgress small {\n  color: var(--dsw-alias-label-tertiary);\n  overflow-wrap: anywhere;\n  font-size: 11px;\n}\n\n.UOoSYW_preferences {\n  gap: 12px;\n  margin: 18px 0;\n  font-size: 13px;\n  display: grid;\n}\n\n.UOoSYW_deviceRow, .UOoSYW_preferences label, .UOoSYW_sourceChoice label {\n  grid-template-columns: 100px minmax(120px, 280px);\n  align-items: center;\n  gap: 12px;\n  display: grid;\n}\n\n.UOoSYW_preferences select, .UOoSYW_sourceChoice select {\n  border: .5px solid var(--dsw-alias-border-l1);\n  color: inherit;\n  font: inherit;\n  background: none;\n  border-radius: 6px;\n  padding: 6px 10px;\n}\n\n.UOoSYW_preferences select:disabled {\n  opacity: .5;\n  cursor: default;\n}\n\n.UOoSYW_sourceChoice {\n  gap: 6px;\n  display: grid;\n}\n\n.UOoSYW_preferences p {\n  margin: 0;\n}\n\n.UOoSYW_settingsCard {\n  border: .5px solid var(--dsw-alias-border-l1);\n  border-radius: 10px;\n  padding: 16px;\n  list-style: none;\n}\n\n.UOoSYW_settingsCard > p {\n  color: var(--dsw-alias-label-secondary);\n  margin: 8px 0 0;\n  font-size: 13px;\n}\n\n.UOoSYW_setupEstimate {\n  background: var(--dsw-alias-interactive-bg-hover);\n  color: var(--dsw-alias-label-secondary);\n  border-radius: 8px;\n  gap: 10px;\n  padding: 12px;\n  line-height: 1.6;\n  display: grid;\n}\n\n.UOoSYW_setupEstimate dl {\n  gap: 6px;\n  margin: 0;\n  display: grid;\n}\n\n.UOoSYW_setupEstimate dl > div {\n  grid-template-columns: 72px minmax(0, 1fr);\n  gap: 10px;\n  display: grid;\n}\n\n.UOoSYW_setupEstimate dt {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.UOoSYW_setupEstimate dd {\n  margin: 0;\n}\n\n.UOoSYW_setupEstimate small {\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 12px;\n}\n\n.UOoSYW_deviceField {\n  min-width: 0;\n  display: block;\n  position: relative;\n}\n\n.UOoSYW_deviceField select {\n  width: 100%;\n}\n\n.UOoSYW_deviceField select.UOoSYW_deviceSelectMeter {\n  padding-right: 72px;\n}\n\n.UOoSYW_deviceMeter {\n  pointer-events: none;\n  display: inline-flex;\n  position: absolute;\n  top: 50%;\n  right: 24px;\n  transform: translateY(-50%);\n}\n\n.UOoSYW_deviceError {\n  min-width: 0;\n  color: var(--dsw-alias-state-error-primary);\n  overflow-wrap: anywhere;\n  grid-column: 2;\n  font-size: 12px;\n}\n\n.UOoSYW_inputLevel {\n  flex: none;\n  align-items: center;\n  gap: 3px;\n  display: inline-flex;\n}\n\n.UOoSYW_inputLevel > span {\n  background: var(--dsw-alias-border-l1);\n  border-radius: 1px;\n  width: 3px;\n  height: 12px;\n}\n\n.UOoSYW_inputLevel > span[data-active=\"true\"] {\n  background: var(--dsw-alias-state-success-primary);\n}\n\n@media (width <= 480px) {\n  .UOoSYW_deviceRow, .UOoSYW_preferences label, .UOoSYW_sourceChoice label {\n    grid-template-columns: minmax(0, 1fr);\n    gap: 6px;\n  }\n\n  .UOoSYW_deviceError {\n    grid-column: 1;\n  }\n}\n";
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 let react = require("react");
 let _deepseek_ai_dsh_client_store = require("@deepseek-ai/dsh-client-store");
@@ -13,16 +13,16 @@ let _deepseek_ai_dsh_client_ui_primitives_client = require("@deepseek-ai/dsh-cli
 let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-primitives");
 //#region \0g9n9n-remote:build
 var _g9n9n_remote_build_default = {
-	"official": "0.2.3-alpha.3",
-	"officialHash": "5003e07f8ca6cdc92cb1647f0841173a7f491fb110071cf26a5e3bbfadca0884",
-	"builtAt": "2026-12-06T15:08:04.661Z",
+	"official": "0.2.3-alpha.4",
+	"officialHash": "0804ca324504d7a0de6a76cb402ef517f6ddfab58d745657c0b7a5b3f28c6aae",
+	"builtAt": "2026-12-06T16:59:35.828Z",
 	"engines": null,
-	"plugin": "0.2.3-alpha.3.0.2",
+	"plugin": "0.2.3-alpha.4.0.1",
 	"basis": {
-		"version": "0.2.3-alpha.3",
-		"commit": "841f76d"
+		"version": "0.2.3-alpha.4",
+		"commit": "da0d984"
 	},
-	"srcHash": "0a3f3cd0c029f123"
+	"srcHash": "bd8d732d4eeb04f7"
 };
 //#endregion
 //#region src/input/controls.ts
@@ -1189,39 +1189,39 @@ function voiceGuidance(catalog, connected) {
 	return catalog.selection.mode === "auto" && catalog.providers.some((row) => row.location === "cloud" && needsSignIn(row)) ? "install-or-sign-in" : "install";
 }
 //#endregion
-//#region \0g9n9n-remote-css:/Users/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
+//#region \0g9n9n-remote-css:/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
 var VoiceInput_module_default = {
-	"preparation": "DIPF5q_preparation",
-	"link": "DIPF5q_link",
-	"steps": "DIPF5q_steps",
-	"summaryTitle": "DIPF5q_summaryTitle",
-	"trigger": "DIPF5q_trigger",
-	"selectionHint": "DIPF5q_selectionHint",
-	"billing": "DIPF5q_billing",
-	"captureRow": "DIPF5q_captureRow",
-	"roundButton": "DIPF5q_roundButton",
-	"preferences": "DIPF5q_preferences",
-	"stepProgress": "DIPF5q_stepProgress",
-	"settingsCard": "DIPF5q_settingsCard",
-	"progress": "DIPF5q_progress",
-	"setupEstimate": "DIPF5q_setupEstimate",
-	"downloadFailure": "DIPF5q_downloadFailure",
-	"inlineAction": "DIPF5q_inlineAction",
-	"activityMessage": "DIPF5q_activityMessage",
-	"inputLevel": "DIPF5q_inputLevel",
-	"stepBody": "DIPF5q_stepBody",
-	"deviceRow": "DIPF5q_deviceRow",
-	"deviceField": "DIPF5q_deviceField",
-	"metric": "DIPF5q_metric",
-	"sourceChoice": "DIPF5q_sourceChoice",
-	"deviceMeter": "DIPF5q_deviceMeter",
-	"preparationActions": "DIPF5q_preparationActions",
-	"deviceError": "DIPF5q_deviceError",
-	"preparationError": "DIPF5q_preparationError",
-	"triggerAnchor": "DIPF5q_triggerAnchor",
-	"waveform": "DIPF5q_waveform",
-	"summaryRow": "DIPF5q_summaryRow",
-	"deviceSelectMeter": "DIPF5q_deviceSelectMeter"
+	"summaryTitle": "UOoSYW_summaryTitle",
+	"summaryRow": "UOoSYW_summaryRow",
+	"progress": "UOoSYW_progress",
+	"deviceError": "UOoSYW_deviceError",
+	"downloadFailure": "UOoSYW_downloadFailure",
+	"preferences": "UOoSYW_preferences",
+	"deviceField": "UOoSYW_deviceField",
+	"billing": "UOoSYW_billing",
+	"roundButton": "UOoSYW_roundButton",
+	"stepBody": "UOoSYW_stepBody",
+	"waveform": "UOoSYW_waveform",
+	"metric": "UOoSYW_metric",
+	"link": "UOoSYW_link",
+	"sourceChoice": "UOoSYW_sourceChoice",
+	"steps": "UOoSYW_steps",
+	"captureRow": "UOoSYW_captureRow",
+	"selectionHint": "UOoSYW_selectionHint",
+	"inlineAction": "UOoSYW_inlineAction",
+	"preparationActions": "UOoSYW_preparationActions",
+	"activityMessage": "UOoSYW_activityMessage",
+	"trigger": "UOoSYW_trigger",
+	"settingsCard": "UOoSYW_settingsCard",
+	"preparation": "UOoSYW_preparation",
+	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
+	"triggerAnchor": "UOoSYW_triggerAnchor",
+	"deviceMeter": "UOoSYW_deviceMeter",
+	"deviceRow": "UOoSYW_deviceRow",
+	"setupEstimate": "UOoSYW_setupEstimate",
+	"preparationError": "UOoSYW_preparationError",
+	"inputLevel": "UOoSYW_inputLevel",
+	"stepProgress": "UOoSYW_stepProgress"
 };
 //#endregion
 //#region src/vendor/voice-input/Waveform.tsx
@@ -1362,7 +1362,7 @@ function VoiceInput({ sessionId, inputActions, locked, onActiveChange, createRec
 			onActiveChange(false);
 		};
 	}, [expanded, onActiveChange]);
-	const cancel = () => {
+	const cancel = (0, react.useCallback)(() => {
 		generation.current++;
 		const active = current.current;
 		current.current = void 0;
@@ -1376,7 +1376,7 @@ function VoiceInput({ sessionId, inputActions, locked, onActiveChange, createRec
 		setAction(void 0);
 		setPhase("idle");
 		setSetupOpen(false);
-	};
+	}, []);
 	(0, react.useEffect)(() => {
 		setPending("");
 		setMessage("");
@@ -1411,13 +1411,13 @@ function VoiceInput({ sessionId, inputActions, locked, onActiveChange, createRec
 				disposeRecording(active.capture);
 			}
 		};
-	}, [sessionId]);
-	const feedback = (text, recovery) => {
+	}, [cancel, sessionId]);
+	const feedback = (0, react.useCallback)((text, recovery) => {
 		setMessage(text);
 		setAction(recovery);
 		setPhase("feedback");
-	};
-	const finish = async () => {
+	}, []);
+	const finish = (0, react.useCallback)(async () => {
 		const active = current.current;
 		if (!active || active.phase !== "recording") return;
 		active.phase = "transcribing";
@@ -1465,8 +1465,15 @@ function VoiceInput({ sessionId, inputActions, locked, onActiveChange, createRec
 		} finally {
 			if (run === generation.current) current.current = void 0;
 		}
-	};
-	const start = async () => {
+	}, [
+		feedback,
+		inputActions,
+		local,
+		signInPresent,
+		t,
+		transcribe
+	]);
+	const start = (0, react.useCallback)(async () => {
 		if (!catalog || !usable || locked || current.current) return;
 		const run = ++generation.current;
 		const active = {
@@ -1505,9 +1512,19 @@ function VoiceInput({ sessionId, inputActions, locked, onActiveChange, createRec
 				feedback(failureText(failure, t));
 			}
 		}
-	};
+	}, [
+		catalog,
+		cloud,
+		createRecording,
+		feedback,
+		finish,
+		inputActions,
+		locked,
+		t,
+		usable
+	]);
 	const guidance = voiceGuidance(catalog, readiness.connected);
-	const useLocal = (target) => {
+	const applyLocalProvider = (0, react.useCallback)((target) => {
 		setSetupOpen(false);
 		setAction(void 0);
 		setPhase("idle");
@@ -1518,13 +1535,55 @@ function VoiceInput({ sessionId, inputActions, locked, onActiveChange, createRec
 			setSwitching(void 0);
 			feedback(failureText(failure, t));
 		});
-	};
+	}, [
+		configure,
+		feedback,
+		navigable,
+		openSettings,
+		t
+	]);
 	const requestSignIn = () => {
 		setSetupOpen(false);
 		setAction(void 0);
 		setPhase("idle");
 		signIn();
 	};
+	const preventTriggerMouseDown = (0, react.useCallback)((event) => {
+		event.preventDefault();
+	}, []);
+	const startOrSetup = (0, react.useCallback)(() => {
+		if (usable) start();
+		else setSetupOpen(true);
+	}, [start, usable]);
+	const dismissSetup = (0, react.useCallback)(() => {
+		setSetupOpen(false);
+	}, []);
+	const openSetupDetails = (0, react.useCallback)(() => {
+		setSetupOpen(false);
+		openSettings();
+	}, [openSettings]);
+	const stopRecording = (0, react.useCallback)(() => {
+		finish();
+	}, [finish]);
+	const insertPending = (0, react.useCallback)(() => {
+		if (inputActions.insertText(pending, inputActions.captureInsertion())) {
+			setPending("");
+			setPhase("idle");
+		}
+	}, [inputActions, pending]);
+	const retryRecording = (0, react.useCallback)(() => {
+		start();
+	}, [start]);
+	const applyLocal = (0, react.useCallback)(() => {
+		/* v8 ignore next -- the setup dialog offers this only while a local provider is installed */
+		if (local === void 0) return;
+		applyLocalProvider(local);
+	}, [applyLocalProvider, local]);
+	const applyActionProvider = (0, react.useCallback)(() => {
+		/* v8 ignore next -- the button renders only for a feedback action that names a local provider */
+		if (action === void 0 || action.kind === "sign-in") return;
+		applyLocalProvider(action.provider);
+	}, [action, applyLocalProvider]);
 	if (!expanded) return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.Tooltip, {
 		label: t(cloud ? "dictateCloud" : "dictate"),
 		disabled: !usable,
@@ -1538,30 +1597,18 @@ function VoiceInput({ sessionId, inputActions, locked, onActiveChange, createRec
 				disabled: locked,
 				"aria-label": t(usable ? "start" : "setupPrompt.trigger"),
 				"aria-haspopup": usable ? void 0 : "dialog",
-				onMouseDown: (event) => {
-					event.preventDefault();
-				},
-				onClick: () => {
-					if (usable) start();
-					else setSetupOpen(true);
-				},
+				onMouseDown: preventTriggerMouseDown,
+				onClick: startOrSetup,
 				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.IconMicrophoneOutlineRegular, { size: 18 })
 			})
 		})
 	}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(VoiceSetupDialog, {
 		open: setupOpen && guidance !== null,
 		kind: guidance ?? "unavailable",
-		onDismiss: () => {
-			setSetupOpen(false);
-		},
-		onOpenDetails: navigable ? () => {
-			setSetupOpen(false);
-			openSettings();
-		} : void 0,
+		onDismiss: dismissSetup,
+		onOpenDetails: navigable ? openSetupDetails : void 0,
 		onSignIn: signInPresent ? requestSignIn : void 0,
-		onUseLocal: local === void 0 ? void 0 : () => {
-			useLocal(local);
-		},
+		onUseLocal: local === void 0 ? void 0 : applyLocal,
 		t
 	})] });
 	return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
@@ -1590,30 +1637,21 @@ function VoiceInput({ sessionId, inputActions, locked, onActiveChange, createRec
 				className: VoiceInput_module_default.roundButton,
 				size: "sm",
 				"aria-label": t("stop"),
-				onClick: () => {
-					finish();
-				},
+				onClick: stopRecording,
 				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.IconStopFillRegular, { size: 14 })
 			}),
 			phase === "feedback" && action !== void 0 && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.Button, {
 				className: VoiceInput_module_default.inlineAction,
 				size: "sm",
 				type: "button",
-				onClick: action.kind === "sign-in" ? requestSignIn : () => {
-					useLocal(action.provider);
-				},
+				onClick: action.kind === "sign-in" ? requestSignIn : applyActionProvider,
 				children: t(action.kind === "sign-in" ? "signIn" : "useLocal")
 			}),
 			phase === "feedback" && (pending ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.Button, {
 				className: VoiceInput_module_default.inlineAction,
 				size: "sm",
 				type: "button",
-				onClick: () => {
-					if (inputActions.insertText(pending, inputActions.captureInsertion())) {
-						setPending("");
-						setPhase("idle");
-					}
-				},
+				onClick: insertPending,
 				children: t("insert")
 			}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.Button, {
 				className: VoiceInput_module_default.roundButton,
@@ -1621,9 +1659,7 @@ function VoiceInput({ sessionId, inputActions, locked, onActiveChange, createRec
 				type: "button",
 				"aria-label": t("retryRecording"),
 				disabled: !usable || locked,
-				onClick: () => {
-					start();
-				},
+				onClick: retryRecording,
 				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.IconMicrophoneOutlineRegular, { size: 18 })
 			}))
 		]

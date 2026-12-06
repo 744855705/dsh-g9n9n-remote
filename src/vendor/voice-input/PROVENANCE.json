@@ -1,8 +1,8 @@
 {
   "package": "@deepseek-ai/dsh-experimental-client-ui-voice-input",
-  "version": "0.2.3-alpha.3",
+  "version": "0.2.3-alpha.4",
   "license": "MIT",
-  "hash": "5003e07f8ca6cdc92cb1647f0841173a7f491fb110071cf26a5e3bbfadca0884",
+  "hash": "0804ca324504d7a0de6a76cb402ef517f6ddfab58d745657c0b7a5b3f28c6aae",
   "files": {
     "audio.ts": "890d7cf703ad664fc9aeb763ff6cd8d9baafc90e9ebae08d354c3f9458bf1b27",
     "failure-text.ts": "c082c699cba928a3851f550fb72fd6e93e6c092486b463827418a1537381a524",
@@ -11,12 +11,12 @@
     "readiness.ts": "d48196cd76e59e5e739aaa839458ec6a697c2b8499cb5d87a855571d3f9450ac",
     "locales.ts": "b5a87ecab483bff24f44076b69ea0d7bbb56ee015ae606cea1c6fea785b5d674",
     "MicrophonePicker.tsx": "7a2529fc1a4759555bf8a633409f3588c0867d733016f3ed1c353207328b2474",
-    "PreparationCard.tsx": "aae65e5c86d15772fadc17f3d9805ed6df44064a943c91cced530c964a689930",
+    "PreparationCard.tsx": "66a06989ace819b830f21b0b077466a1b5c7515d946d2cd4bd98bedcd09158dc",
     "VoiceInput.module.css": "c4e297dcd6c7a9bece4c860393fc73ae3262eb2e71e64334e3ccb5c652f8f621",
-    "VoiceInput.tsx": "0f61362d12e83f664a84ad7ed5925f928a5d515b3519e72d7005645d62ef5c5f",
+    "VoiceInput.tsx": "a36e7f697a26454f28779899452df52d547b5e352b35bc3ac666e6e9722aece6",
     "VoiceSetupDialog.tsx": "32071a767031dc270cd2ad1b58f013fcd751e7064ca38c43c5c22a81b9a3853e",
-    "VoiceSetupPrompt.tsx": "0d5aaf3d02ff81a2c9d645f6813f21f08679e41492c18c2c4dae8accbec0669e",
+    "VoiceSetupPrompt.tsx": "7b25310f910264d4a83b748a4cd34944053c3cfd5bc1eb05202e27d032b61843",
     "Waveform.tsx": "c4c6adfa8b60dd5193de92a325d2ba07d670e5021cd7607e3501f843e3b767d3"
   },
-  "vendoredAt": "2026-11-28T19:49:24.203Z"
+  "vendoredAt": "2026-12-06T16:58:56.669Z"
 }

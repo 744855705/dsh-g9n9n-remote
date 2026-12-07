@@ -15,14 +15,14 @@ let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-
 var _g9n9n_remote_build_default = {
 	"official": "0.2.3-alpha.4",
 	"officialHash": "0804ca324504d7a0de6a76cb402ef517f6ddfab58d745657c0b7a5b3f28c6aae",
-	"builtAt": "2026-12-07T16:23:58.667Z",
+	"builtAt": "2026-12-07T19:03:50.381Z",
 	"engines": null,
 	"plugin": "0.2.3-alpha.4.0.1",
 	"basis": {
 		"version": "0.2.3-alpha.4",
 		"commit": "da0d984"
 	},
-	"srcHash": "495ad54c5cba8707"
+	"srcHash": "1176e5d4856a1baf"
 };
 //#endregion
 //#region src/input/controls.ts
@@ -1218,37 +1218,37 @@ function voiceGuidance(catalog, connected) {
 //#endregion
 //#region \0g9n9n-remote-css:/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
 var VoiceInput_module_default = {
-	"preparationActions": "UOoSYW_preparationActions",
-	"stepBody": "UOoSYW_stepBody",
-	"metric": "UOoSYW_metric",
-	"captureRow": "UOoSYW_captureRow",
-	"link": "UOoSYW_link",
-	"downloadFailure": "UOoSYW_downloadFailure",
-	"steps": "UOoSYW_steps",
-	"waveform": "UOoSYW_waveform",
 	"preparationError": "UOoSYW_preparationError",
+	"stepBody": "UOoSYW_stepBody",
+	"waveform": "UOoSYW_waveform",
+	"billing": "UOoSYW_billing",
+	"roundButton": "UOoSYW_roundButton",
+	"setupEstimate": "UOoSYW_setupEstimate",
 	"stepProgress": "UOoSYW_stepProgress",
+	"preparationActions": "UOoSYW_preparationActions",
+	"link": "UOoSYW_link",
+	"metric": "UOoSYW_metric",
+	"inlineAction": "UOoSYW_inlineAction",
+	"steps": "UOoSYW_steps",
+	"trigger": "UOoSYW_trigger",
+	"downloadFailure": "UOoSYW_downloadFailure",
 	"summaryRow": "UOoSYW_summaryRow",
 	"preparation": "UOoSYW_preparation",
-	"inputLevel": "UOoSYW_inputLevel",
-	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
-	"billing": "UOoSYW_billing",
-	"progress": "UOoSYW_progress",
-	"roundButton": "UOoSYW_roundButton",
-	"preferences": "UOoSYW_preferences",
-	"activityMessage": "UOoSYW_activityMessage",
 	"selectionHint": "UOoSYW_selectionHint",
-	"inlineAction": "UOoSYW_inlineAction",
-	"deviceMeter": "UOoSYW_deviceMeter",
-	"settingsCard": "UOoSYW_settingsCard",
-	"deviceRow": "UOoSYW_deviceRow",
-	"trigger": "UOoSYW_trigger",
-	"deviceError": "UOoSYW_deviceError",
-	"triggerAnchor": "UOoSYW_triggerAnchor",
-	"setupEstimate": "UOoSYW_setupEstimate",
+	"preferences": "UOoSYW_preferences",
 	"sourceChoice": "UOoSYW_sourceChoice",
+	"summaryTitle": "UOoSYW_summaryTitle",
 	"deviceField": "UOoSYW_deviceField",
-	"summaryTitle": "UOoSYW_summaryTitle"
+	"deviceError": "UOoSYW_deviceError",
+	"inputLevel": "UOoSYW_inputLevel",
+	"captureRow": "UOoSYW_captureRow",
+	"triggerAnchor": "UOoSYW_triggerAnchor",
+	"settingsCard": "UOoSYW_settingsCard",
+	"activityMessage": "UOoSYW_activityMessage",
+	"progress": "UOoSYW_progress",
+	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
+	"deviceRow": "UOoSYW_deviceRow",
+	"deviceMeter": "UOoSYW_deviceMeter"
 };
 //#endregion
 //#region src/vendor/voice-input/Waveform.tsx
@@ -2459,6 +2459,7 @@ function parseHostEvent(line) {
 				edge
 			};
 		}
+		case "ping": return { kind: "ping" };
 		case "voiceKey": return { kind: "voiceKey" };
 		case "status": {
 			const connected = typeof record.connected === "boolean" ? record.connected : void 0;
@@ -2492,6 +2493,11 @@ function parseHostEvent(line) {
 * The host owns the Bluetooth link and streams what it decodes; the page only
 * subscribes. One long-lived connection rather than polling, because a key
 * press that arrives a second late is worse than one that never arrives.
+*
+* A connection can also die without saying so: after a host restart the socket
+* may stay half-open, the browser never fires `error`, and the page sits on a
+* subscription the host has already forgotten. The host heartbeats, and silence
+* is treated here as a dead stream.
 */
 /** Where the host streams decoded key events. */
 const KEY_EVENTS_URL = "/g9n9n-remote/events";
@@ -2507,50 +2513,93 @@ const KEY_EVENTS_URL = "/g9n9n-remote/events";
 function eventsUrl(pageId) {
 	return `${KEY_EVENTS_URL}?page=${encodeURIComponent(pageId)}`;
 }
-/** How long to wait before reconnecting after the stream drops. */
-const RETRY_MS = 3e3;
+/** Production timings. */
+const DEFAULT_LIMITS = {
+	retryMs: 3e3,
+	silenceMs: 45e3,
+	checkMs: 1e4
+};
 const parseEvent = parseHostEvent;
 /**
 * Subscribe to the host's key stream.
+*
+* Every reason to lose the stream — an error, a silence, a teardown — goes
+* through one path, so none of them can leak a socket or an interval.
 * @param onEvent - receives every decoded event.
 * @param onStatus - receives connection changes, including failed attempts.
 * @param pageId - this page's id, so the host can address it alone.
+* @param limits - timings; the defaults are the production ones.
 * @returns the unsubscribe function.
 */
-function watchRemoteKeys(onEvent, onStatus, pageId) {
+function watchRemoteKeys(onEvent, onStatus, pageId, limits = DEFAULT_LIMITS) {
 	let source = null;
 	let retry = null;
+	let watchdog = null;
+	/** When the stream last said anything, heartbeat included. */
+	let lastSeen = 0;
 	let closed = false;
+	const stopWatchdog = () => {
+		if (watchdog !== null) clearInterval(watchdog);
+		watchdog = null;
+	};
+	const schedule = () => {
+		if (closed) return;
+		if (retry !== null) clearTimeout(retry);
+		retry = setTimeout(connect, limits.retryMs);
+	};
+	/**
+	* Drop the current stream and arrange another.
+	*/
+	const drop = () => {
+		stopWatchdog();
+		const dead = source;
+		source = null;
+		try {
+			dead?.close();
+		} catch {}
+		onStatus(false);
+		schedule();
+	};
 	const connect = () => {
 		if (closed) return;
+		let opened;
 		try {
-			source = new EventSource(eventsUrl(pageId));
+			opened = new EventSource(eventsUrl(pageId));
 		} catch {
 			onStatus(false);
 			return;
 		}
-		source.onopen = () => {
+		source = opened;
+		lastSeen = Date.now();
+		opened.onopen = () => {
+			lastSeen = Date.now();
 			onStatus(true);
 		};
-		source.onmessage = (message) => {
+		opened.onmessage = (message) => {
+			lastSeen = Date.now();
 			const event = parseEvent(message.data);
 			if (event !== null) onEvent(event);
 		};
-		source.onerror = () => {
-			onStatus(false);
-			source?.close();
-			source = null;
-			if (closed) return;
-			if (retry !== null) clearTimeout(retry);
-			retry = setTimeout(connect, RETRY_MS);
+		opened.onerror = () => {
+			if (source === opened) drop();
 		};
+		watchdog = setInterval(() => {
+			if (closed || source !== opened) return;
+			if (Date.now() - lastSeen < limits.silenceMs) return;
+			drop();
+		}, limits.checkMs);
 	};
 	connect();
 	return () => {
 		closed = true;
 		if (retry !== null) clearTimeout(retry);
-		source?.close();
+		retry = null;
+		stopWatchdog();
+		const open = source;
 		source = null;
+		try {
+			open?.close();
+		} catch {}
 	};
 }
 //#endregion

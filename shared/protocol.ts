@@ -73,6 +73,14 @@ export type HostEvent =
   /** A key was pressed or released; `down` is what acts. */
   | { readonly kind: 'key'; readonly key: string; readonly edge: 'down' | 'up' }
   /**
+   * The stream is alive and has nothing to say.
+   *
+   * A comment line would keep a proxy awake but never reaches the listener, so
+   * liveness has to travel as an event: a page that stops receiving it knows its
+   * stream died even while the socket still looks open.
+   */
+  | { readonly kind: 'ping' }
+  /**
    * The voice key went down while the host is not recording it.
    *
    * Published only when the remote's microphone is switched off: the key is the
@@ -167,6 +175,9 @@ export function parseHostEvent(line: string): HostEvent | null {
         if (typeof key !== 'string' || (edge !== 'down' && edge !== 'up')) return null
         return { kind: 'key', key, edge }
       }
+      case 'ping':
+        // Nothing to carry: the event is the liveness itself.
+        return { kind: 'ping' }
       case 'voiceKey':
         // Nothing to carry: the event is the press itself.
         return { kind: 'voiceKey' }

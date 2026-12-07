@@ -88,6 +88,9 @@ export function parseHostEvent(line) {
                 return null;
             return { kind: 'key', key, edge };
         }
+        case 'ping':
+            // Nothing to carry: the event is the liveness itself.
+            return { kind: 'ping' };
         case 'voiceKey':
             // Nothing to carry: the event is the press itself.
             return { kind: 'voiceKey' };

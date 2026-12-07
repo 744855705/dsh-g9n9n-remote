@@ -55,6 +55,14 @@ const MIN_UTTERANCE_SECONDS = 0.3
 /** Server-sent stream of what the remote did. */
 const EVENTS_ROUTE = '/g9n9n-remote/events'
 
+/**
+ * How often an idle event stream is told it is still alive.
+ *
+ * A page cannot see a comment line, and a half-open socket never raises an
+ * error, so liveness has to travel as an event the page can timestamp.
+ */
+const HEARTBEAT_MS = 15_000
+
 /** Reports whether the key device is readable, for the settings page. */
 const ACCESS_ROUTE = '/g9n9n-remote/access'
 
@@ -724,9 +732,20 @@ export function apply(ctx) {
       // A comment line opens the stream immediately; without it a proxy may
       // hold the response until the first real event, which breaks the
       // reconnect timing the page relies on.
-      res.write(': open\n\n')
-      const page = pageOf(req.url)
-      const unsubscribe = hub.subscribe((event) => {
+        res.write(': open\n\n')
+        const page = pageOf(req.url)
+        // One path decides whether this connection is still there: the page's
+        // watchdog treats a long silence as death, so a stream that stops
+        // heartbeat is a stream the page will replace.
+        const heartbeat = setInterval(() => {
+          try {
+            if (!res.writableEnded) res.write(sseMessage({ kind: 'ping' }))
+          } catch {
+            // The close handler below owns the cleanup.
+          }
+        }, HEARTBEAT_MS)
+        heartbeat.unref?.()
+        const unsubscribe = hub.subscribe((event) => {
         // Throwing rather than returning is deliberate: the hub drops a
         // subscriber that throws, and `publishTo` can then answer false for a
         // page it could not reach. A silent return would count as a delivery and
@@ -742,8 +761,9 @@ export function apply(ctx) {
         lastPage = page
         if (focusedPage === null || focusedPage === page) flushText(page)
       }
-      const close = () => {
-        unsubscribe()
+        const close = () => {
+          clearInterval(heartbeat)
+          unsubscribe()
         // Both records describe a connection that is now gone; a page that
         // reconnects reports its focus again.
         if (lastPage === page) lastPage = null

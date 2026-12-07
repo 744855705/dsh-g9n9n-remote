@@ -2,11 +2,11 @@
  * The key loop, on its own.
  *
  * The flow stopped being testable while it lived in the host entry: opening a
- * report stream, giving up after two refusals, reopening after the remote sleeps,
- * and letting a stop break the wait are all decisions, not wiring.
+ * report stream, retrying a refusal with a growing pause, reopening after the
+ * remote sleeps, and letting a stop break the wait are all decisions, not wiring.
  */
 import assert from 'node:assert/strict'
-import { watchKeys } from '../dist/host/core/keys/key-session.js'
+import { retryDelayMs, watchKeys } from '../dist/host/core/keys/key-session.js'
 
 let passed = 0
 function ok(name) {
@@ -49,7 +49,7 @@ function harness({ failures = 0 } = {}) {
  */
 async function withCompressedRetry(run) {
   const real = globalThis.setTimeout
-  globalThis.setTimeout = (fn, ms, ...rest) => real(fn, ms === 3_000 ? 20 : ms, ...rest)
+  globalThis.setTimeout = (fn, ms, ...rest) => real(fn, ms >= 3_000 ? 20 : ms, ...rest)
   // The retry pause is unreferenced in production so it can never keep the host
   // alive; in a test it is the only pending work, so the test holds the loop
   // itself and the wait is real.
@@ -93,16 +93,27 @@ async function withCompressedRetry(run) {
 // 3. A machine that refuses twice is not retried forever.
 {
   await withCompressedRetry(async () => {
-    const h = harness({ failures: 5 })
+    const h = harness({ failures: Number.MAX_SAFE_INTEGER })
     const session = watchKeys(h.backend, 'AA:BB', h.hooks)
+    await new Promise(resolve => setTimeout(resolve, 120))
+    assert.ok(h.seen.opens >= 4, `a refusing device is retried (${h.seen.opens} opens)`)
+    // One explanation per streak: the page does not need an event per attempt.
+    assert.equal(h.seen.events.length, 1, 'the page is told once')
+    assert.equal(h.seen.events[0].kind, 'status')
+    assert.equal(h.seen.events[0].keys, false)
+    assert.equal(h.seen.events[0].reason, 'no device', 'with the reason it could not open')
+    session.stop()
     await session.done
-    assert.equal(h.seen.opens, 3, 'two retries, then it gives up')
-    const last = h.seen.events.at(-1)
-    assert.equal(last.kind, 'status')
-    assert.equal(last.keys, false)
-    assert.equal(last.reason, 'no device', 'the reason is published once')
   })
-  ok('a refused key device is retried twice, then reported')
+  ok('a key device that keeps refusing is retried instead of abandoned')
+}
+
+// 3b. The pause between attempts doubles from three seconds and stops growing.
+{
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 10].map(retryDelayMs),
+    [3_000, 6_000, 12_000, 24_000, 30_000, 30_000, 30_000])
+  assert.equal(retryDelayMs(0), 3_000, 'a zero count is still the first attempt')
+  ok('the reopen delay doubles from three seconds and is capped at thirty')
 }
 
 // 4. A stop during the wait for the link ends the loop without waiting it out.

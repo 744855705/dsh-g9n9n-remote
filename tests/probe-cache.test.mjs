@@ -8,6 +8,8 @@
  */
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 
 let passed = 0
 function ok(name) {
@@ -129,6 +131,36 @@ const { BODY_LIMIT, readAddressBody } = await import('../dist/host/devices-body.
 }
 // ── The probes do not block the event loop, and their answers are reused ────
 
+// The probes shell out, so the cache is counted rather than timed: a millisecond
+// comparison measures the machine, and two 0 ms readings are indistinguishable —
+// which is exactly how this test came to fail at random. Two fake commands are
+// put at the head of PATH; each execution appends a line, so "did the system get
+// asked?" has a yes-or-no answer.
+const probeDir = mkdtempSync(join(process.cwd(), '.tmp-probe-'))
+const callFile = join(probeDir, 'calls')
+const previousPath = process.env.PATH
+for (const name of ['system_profiler', 'profiles']) {
+  const script = join(probeDir, name)
+  writeFileSync(script, `#!/bin/sh\necho x >> "${callFile}"\nexit 1\n`)
+  chmodSync(script, 0o755)
+}
+process.env.PATH = `${probeDir}:${previousPath}`
+
+/** @returns how many probe commands have run. */
+function probeCalls() {
+  try {
+    return readFileSync(callFile, 'utf8').split('\n').filter(Boolean).length
+  } catch {
+    return 0
+  }
+}
+
+// A failed assertion would otherwise leave the temporary directory behind.
+process.on('exit', () => {
+  process.env.PATH = previousPath
+  rmSync(probeDir, { recursive: true, force: true })
+})
+
 // 6. Discovery answers without blocking. A synchronous probe holds the event loop
 //    for its whole duration, so a 10 ms interval would fire zero or one times; a
 //    `system_profiler` call that takes ~200 ms leaves room for many. Counting the
@@ -156,35 +188,28 @@ const { BODY_LIMIT, readAddressBody } = await import('../dist/host/devices-body.
 }
 
 // 7. The second call inside the TTL is served without asking the system again.
-//    Measured by time: the command costs about 200 ms, the cache costs nothing.
 {
   const { discover, forgetDiscoveryCache } = await import('../dist/host/platform/darwin/devices.js')
   forgetDiscoveryCache()
-  const started = Date.now()
+  const before = probeCalls()
   await discover()
-  const first = Date.now() - started
-  const again = Date.now()
+  assert.equal(probeCalls(), before + 1, 'the first answer costs one probe')
   await discover()
-  const second = Date.now() - again
-  assert.ok(second * 4 < Math.max(first, 10), `the cached answer is much faster (${first}ms -> ${second}ms)`)
+  assert.equal(probeCalls(), before + 1, 'the cached answer costs none')
   ok('a discovery answer inside its TTL is served from the cache')
 }
 
-// 8. `fresh` is what a user's "Check again" button asks for: it pays the cost
-//    again rather than answering from a cache that predates their change. The
-//    assertion is the cost itself — a cached answer is indistinguishable from a
-//    fresh one by value, only by time.
+// 8. `fresh` is what a user's "Check again" button asks for: it asks the system
+//    again rather than answering from a cache that predates their change.
 {
   const { discover, forgetDiscoveryCache } = await import('../dist/host/platform/darwin/devices.js')
   forgetDiscoveryCache()
   await discover()
-  const warmStarted = Date.now()
+  const asked = probeCalls()
   await discover()
-  const warm = Date.now() - warmStarted
-  const freshStarted = Date.now()
+  assert.equal(probeCalls(), asked, 'a cached answer asks the system nothing')
   await discover({ fresh: true })
-  const fresh = Date.now() - freshStarted
-  assert.ok(fresh > warm, `a fresh probe costs more than a cached one (${fresh}ms vs ${warm}ms)`)
+  assert.equal(probeCalls(), asked + 1, 'a fresh answer asks again')
   ok('a fresh answer skips the cache')
 }
 
@@ -194,14 +219,15 @@ const { BODY_LIMIT, readAddressBody } = await import('../dist/host/devices-body.
   const { isProfileInstalled, forgetProfileCache, PROFILE_TTL_MS } = await import('../dist/host/platform/darwin/profile.js')
   assert.equal(PROFILE_TTL_MS, 30000, 'the profile answer is reused for thirty seconds')
   forgetProfileCache()
-  const started = Date.now()
+  const before = probeCalls()
   const value = await isProfileInstalled()
-  const first = Date.now() - started
+  const spent = probeCalls() - before
   assert.equal(typeof value, 'boolean', 'the answer is a verdict, not a promise left hanging')
-  const again = Date.now()
+  assert.ok(spent >= 1, `the first answer asks the system (${spent} commands)`)
   await isProfileInstalled()
-  const second = Date.now() - again
-  assert.ok(second * 4 < Math.max(first, 10), `the cached answer is much faster (${first}ms -> ${second}ms)`)
+  assert.equal(probeCalls() - before, spent, 'the cached answer asks nothing further')
+  await isProfileInstalled({ fresh: true })
+  assert.ok(probeCalls() - before > spent, 'a fresh answer asks again')
   forgetProfileCache()
   ok('the profile probe is asynchronous and cached')
 }

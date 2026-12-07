@@ -2,6 +2,28 @@ import { KeySource } from "../key-source.js";
 import { unrefTimeout } from "../timers.js";
 /** Wait before reopening a key device that went away. */
 const KEY_RETRY_MS = 3_000;
+/**
+ * Longest pause between attempts to open a device.
+ *
+ * A device that is unplugged, re-enumerated or briefly unreadable is a state,
+ * not a verdict. Giving up after a fixed number of quick attempts left the keys
+ * dead until the host was restarted, and a system-wide HID re-registration can
+ * take far longer than those attempts.
+ */
+const KEY_RETRY_MAX_MS = 30_000;
+/**
+ * How long to wait after `failures` consecutive open failures.
+ *
+ * Doubling from {@link KEY_RETRY_MS} and capped: a transient refusal is retried
+ * soon, while a device that is genuinely absent costs one attempt every half
+ * minute instead of a busy loop.
+ * @param failures - consecutive failures, counted from one.
+ * @returns the delay in milliseconds.
+ */
+export function retryDelayMs(failures) {
+    const count = Math.max(1, Math.floor(failures));
+    return Math.min(KEY_RETRY_MS * 2 ** (count - 1), KEY_RETRY_MAX_MS);
+}
 /** How often a stopped loop checks whether it should give up. */
 const STOP_POLL_MS = 200;
 /**
@@ -14,7 +36,8 @@ const STOP_POLL_MS = 200;
 export function watchKeys(backend, address, hooks) {
     const { publish, onPath, isStopped } = hooks;
     const source = new KeySource();
-    let refused = 0;
+    /** Consecutive open failures; the retry pause grows with it. */
+    let failures = 0;
     let stopped = false;
     const stop = () => { stopped = true; };
     const done = (async () => {
@@ -52,21 +75,20 @@ export function watchKeys(backend, address, hooks) {
             }
             catch (error) {
                 const reason = error instanceof Error ? error.message : String(error);
-                console.warn(`[g9n9n-remote] keys unavailable: ${reason}`);
-                publish({ kind: 'status', keys: false });
-                refused += 1;
-                // Two attempts tell a flaky link from a missing one; after that the
-                // reason was already reported and retrying would be noise.
-                if (refused > 2) {
+                failures += 1;
+                // Once per streak: a device that stays away must not turn the log or the
+                // page's diagnostics into a metronome, and the explanation is the same
+                // however many attempts it takes.
+                if (failures === 1) {
+                    console.warn(`[g9n9n-remote] keys unavailable: ${reason}`);
                     publish({ kind: 'status', keys: false, reason });
-                    return;
                 }
                 // Unreferenced: a pause between two attempts is not a reason to keep the
                 // host alive after it has decided to stop.
-                await new Promise(resolve => { unrefTimeout(resolve, KEY_RETRY_MS); });
+                await new Promise(resolve => { unrefTimeout(resolve, retryDelayMs(failures)); });
                 continue;
             }
-            refused = 0;
+            failures = 0;
             publish({ kind: 'status', keys: true });
             // The transport reports its own end, so the loop waits on that rather than
             // watching a clock — but a stop that arrives during the wait has to break

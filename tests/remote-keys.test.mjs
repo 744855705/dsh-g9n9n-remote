@@ -19,6 +19,11 @@ assert.deepEqual(parseEvent('{"kind":"key","key":"ok","edge":"down"}'),
   { kind: 'key', key: 'ok', edge: 'down' })
 console.log('ok 2 - a key edge parses')
 
+// The host's liveness signal is an event rather than a comment line, so the
+// page can see it and know its stream is still being written to.
+assert.deepEqual(parseEvent('{"kind":"ping"}'), { kind: 'ping' })
+console.log('ok 2b - the heartbeat parses')
+
 // The voice key press that is not a recording: the page turns it into the same
 // toggle its own shortcut performs.
 assert.deepEqual(parseEvent('{"kind":"voiceKey"}'), { kind: 'voiceKey' })
@@ -106,4 +111,4 @@ assert.equal(eventsUrl('page-1'), '/g9n9n-remote/events?page=page-1')
 assert.equal(eventsUrl('a b'), '/g9n9n-remote/events?page=a%20b', 'an id is encoded, not pasted in')
 console.log('ok 8 - the stream URL carries the page id')
 
-console.log('\n10 assertions passed')
+console.log('\n11 assertions passed')

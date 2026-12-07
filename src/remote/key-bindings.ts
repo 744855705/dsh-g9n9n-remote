@@ -10,11 +10,56 @@ import { parseTrigger, type Trigger } from '../trigger/expression.ts'
 
 const BINDINGS_KEY = 'dsh.g9n9n-remote.key-bindings'
 
+/** Keys the plugin leaves alone, stored beside the bindings. */
+const IGNORED_KEY = 'dsh.g9n9n-remote.key-ignored'
+
 /** Keys with no fixed behaviour; the user decides what each does. */
 export const BINDABLE_KEYS = ['home', 'mute', 'youtube', 'netflix', 'input', 'power'] as const
 
 /** One key the user may configure. */
 export type BindableKey = (typeof BINDABLE_KEYS)[number]
+
+/**
+ * Every key the kernel reports over HID.
+ *
+ * The voice key is deliberately absent: it travels over ATVV rather than HID,
+ * and which microphone it drives is the microphone switch's decision.
+ */
+export const HID_KEYS = [
+  'up', 'down', 'left', 'right', 'ok', 'back',
+  'volume_up', 'volume_down',
+  ...BINDABLE_KEYS,
+] as const
+
+/**
+ * What a bindable key does when the user has not bound it to anything.
+ *
+ * The default is a fallback, not a binding: clearing the recorded combination
+ * puts the key back on this, which is what makes "delete it" mean "restore the
+ * default" rather than "make the key dead".
+ */
+export type KeyDefault =
+  /** An editing primitive this plugin already implements. */
+  | { readonly kind: 'action'; readonly action: 'backspace' }
+  /** A key combination dispatched exactly like a recorded binding. */
+  | { readonly kind: 'expression'; readonly expression: string }
+
+/** The defaults the bindable keys fall back to. */
+export const KEY_DEFAULTS: Readonly<Record<string, KeyDefault>> = {
+  // The two keys a person reaches for while typing a reply: one erases the
+  // slip of the last word, the other breaks the line instead of sending it.
+  youtube: { kind: 'action', action: 'backspace' },
+  netflix: { kind: 'expression', expression: 'Shift+Enter' },
+}
+
+/**
+ * Read the default for one key.
+ * @param key - the remote key.
+ * @returns its default, or undefined when a key without one is cleared.
+ */
+export function defaultOf(key: string): KeyDefault | undefined {
+  return KEY_DEFAULTS[key]
+}
 
 /** Key to expression, as stored. */
 export type KeyBindings = Readonly<Record<string, string>>
@@ -58,6 +103,53 @@ export function withBinding(bindings: KeyBindings, key: string, expression: stri
   return next
 }
 
+/** Keys the plugin does not handle at all; the system keeps whatever it gets. */
+export type IgnoredKeys = readonly string[]
+
+/**
+ * Read the keys the user left to the system.
+ * @returns the key ids, or an empty list when nothing is stored.
+ */
+export function loadIgnoredKeys(): IgnoredKeys {
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(IGNORED_KEY) ?? '[]')
+    if (!Array.isArray(raw)) return []
+    return raw.filter((entry): entry is string => typeof entry === 'string' && entry.trim() !== '')
+  } catch {
+    return []
+  }
+}
+
+/**
+ * Persist the keys the plugin should leave alone.
+ * @param keys - key ids.
+ */
+export function saveIgnoredKeys(keys: IgnoredKeys): void {
+  try { localStorage.setItem(IGNORED_KEY, JSON.stringify([...keys])) } catch { /* a private window keeps nothing */ }
+}
+
+/**
+ * Set one key's pass-through state.
+ * @param keys - the current list.
+ * @param key - the remote key.
+ * @param ignored - whether the plugin should stop handling it.
+ * @returns the new list, without duplicates.
+ */
+export function withIgnored(keys: IgnoredKeys, key: string, ignored: boolean): IgnoredKeys {
+  const rest = keys.filter(entry => entry !== key)
+  return ignored ? [...rest, key] : rest
+}
+
+/**
+ * Whether the plugin should leave one key alone.
+ * @param key - the remote key that went down.
+ * @param keys - the stored list.
+ * @returns whether the key is the system's.
+ */
+export function isIgnored(key: string, keys: IgnoredKeys): boolean {
+  return keys.includes(key)
+}
+
 /**
  * Parse a binding into the trigger it describes.
  * @param expression - the stored text.
@@ -80,6 +172,18 @@ export function triggerOf(expression: string): Trigger | null {
 export function runBinding(key: string, bindings: KeyBindings): boolean {
   const expression = bindings[key]
   if (expression === undefined) return false
+  return dispatchExpression(expression)
+}
+
+/**
+ * Deliver one key combination to the focused element.
+ *
+ * Shared by a recorded binding and by an expression default, so the two can
+ * never disagree about what "run this combination" means.
+ * @param expression - the text form, e.g. `Ctrl+Shift+Space`.
+ * @returns whether an event was dispatched.
+ */
+export function dispatchExpression(expression: string): boolean {
   const trigger = triggerOf(expression)
   if (trigger === null || trigger.kind !== 'key') return false
   const target = document.activeElement
@@ -104,4 +208,3 @@ export function runBinding(key: string, bindings: KeyBindings): boolean {
   }
   return true
 }
-

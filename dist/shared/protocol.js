@@ -88,6 +88,9 @@ export function parseHostEvent(line) {
                 return null;
             return { kind: 'key', key, edge };
         }
+        case 'voiceKey':
+            // Nothing to carry: the event is the press itself.
+            return { kind: 'voiceKey' };
         case 'status': {
             // Every field is optional in the contract, so the object is rebuilt rather
             // than cast: a field added later cannot arrive as an unknown key.

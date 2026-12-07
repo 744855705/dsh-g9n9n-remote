@@ -11,6 +11,15 @@
 /** Built-in surfaces the configuration can switch off. */
 export type PolicyTarget = 'question-card' | 'dialog' | 'shortcuts'
 
+/**
+ * Which microphone the remote's voice key drives.
+ *
+ * `remote` is the remote's own microphone, hold-to-talk. `system` switches it
+ * off: the key toggles the system microphone instead, exactly like the plugin's
+ * shortcut. The value is a profile fact, shared by every platform.
+ */
+export type MicMode = 'remote' | 'system'
+
 /** Parsed configuration. */
 export interface VoiceConfig {
   /** CSS selectors of plain fields that opt in. */
@@ -23,6 +32,8 @@ export interface VoiceConfig {
   readonly submit: readonly string[]
   /** Whether this profile shows the plugin's own settings page; visible unless switched off. */
   readonly settingsPage: boolean
+  /** Which microphone the remote's voice key drives. */
+  readonly micMode: MicMode
   /** Host-side revision of the file (content hash), used to tell "the user edited it" from "unchanged". */
   readonly revision: string
   /** Profile this configuration belongs to, so browser storage never mixes profiles. */
@@ -30,7 +41,7 @@ export interface VoiceConfig {
 }
 
 /** Configuration used when the file is missing, unreadable, or invalid. */
-export const DEFAULT_CONFIG: VoiceConfig = { allow: [], disable: [], triggers: [], submit: [], settingsPage: true, revision: '', profile: '' }
+export const DEFAULT_CONFIG: VoiceConfig = { allow: [], disable: [], triggers: [], submit: [], settingsPage: true, micMode: 'remote', revision: '', profile: '' }
 
 /** Where the host half publishes the profile's configuration. */
 const CONFIG_URL = '/g9n9n-remote/config.json'
@@ -66,9 +77,11 @@ export function normalizeConfig(raw: unknown): VoiceConfig {
   const submit = stringList((raw as { submit?: unknown }).submit)
   // Visible by default: only an explicit `false` hides it from the settings list.
   const settingsPage = (raw as { settingsPage?: unknown }).settingsPage !== false
+  // The remote's microphone is the default: only an explicit `system` opts out.
+  const micMode: MicMode = (raw as { micMode?: unknown }).micMode === 'system' ? 'system' : 'remote'
   const revision = typeof (raw as { revision?: unknown }).revision === 'string' ? (raw as { revision: string }).revision : ''
   const profile = typeof (raw as { profile?: unknown }).profile === 'string' ? (raw as { profile: string }).profile : ''
-  return { allow, disable, triggers, submit, settingsPage, revision, profile }
+  return { allow, disable, triggers, submit, settingsPage, micMode, revision, profile }
 }
 
 /**

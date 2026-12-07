@@ -19,6 +19,11 @@ assert.deepEqual(parseEvent('{"kind":"key","key":"ok","edge":"down"}'),
   { kind: 'key', key: 'ok', edge: 'down' })
 console.log('ok 2 - a key edge parses')
 
+// The voice key press that is not a recording: the page turns it into the same
+// toggle its own shortcut performs.
+assert.deepEqual(parseEvent('{"kind":"voiceKey"}'), { kind: 'voiceKey' })
+console.log('ok 2b - the voice key as a shortcut parses')
+
 // A field that was not sent stays absent. Inventing `false` for it would claim
 // the key device is down whenever the host only meant to report the link, and
 // would do the reverse for a disconnect.
@@ -101,4 +106,4 @@ assert.equal(eventsUrl('page-1'), '/g9n9n-remote/events?page=page-1')
 assert.equal(eventsUrl('a b'), '/g9n9n-remote/events?page=a%20b', 'an id is encoded, not pasted in')
 console.log('ok 8 - the stream URL carries the page id')
 
-console.log('\n9 assertions passed')
+console.log('\n10 assertions passed')

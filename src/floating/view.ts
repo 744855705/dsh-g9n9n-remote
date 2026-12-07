@@ -10,7 +10,7 @@ import { VoiceInput } from '../vendor/index.ts'
 import { ErrorBoundary } from '../components/error-boundary.ts'
 import { report } from '../core/diagnostics.ts'
 import { isBlocked, markBlocked, verdictOf } from '../core/stale.ts'
-import { insertTranscript, type InsertionSpan } from '../input/insertion.ts'
+import { captureSpan, insertTranscript, type InsertionSpan } from '../input/insertion.ts'
 import { useSurfaceControl } from './use-surface-control.ts'
 
 /** The component only uses the id to reset its capture state. */
@@ -30,10 +30,10 @@ export function FloatingMic(props: any) {
 
   if (target === null || box === null) return null
 
-  const inputActions = {
-    captureInsertion: (): InsertionSpan | null => target.element.isConnected
-      ? { element: target.element, kind: target.kind }
-      : null,
+    const inputActions = {
+      captureInsertion: (): InsertionSpan | null => target.element.isConnected
+        ? captureSpan({ element: target.element, kind: target.kind })
+        : null,
     // Append somewhere rather than claim success: reporting false keeps the
     // transcript pending in the official row, where "insert" can retry it.
     insertText: (text: string, span: InsertionSpan | null): boolean => insertTranscript(text, span),

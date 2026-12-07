@@ -17,6 +17,7 @@ import { liveTarget } from '../input/insertion.ts'
 import { activate, moveColumn, moveRow, onBar, onField, openCard } from './popup-navigation.ts'
 import { planSubmit } from '../input/submit.ts'
 import { classify } from '../input/targets.ts'
+import { dispatchExpression, type KeyDefault } from './key-bindings.ts'
 
 /**
  * How far one volume press scrolls.
@@ -243,6 +244,18 @@ function scrollBy(delta: number): void {
  * @param key - the key that went down.
  * @returns whether this key is one of the fixed ones.
  */
+/**
+ * Delete one character before the caret, in whatever is being edited.
+ *
+ * Focus first: a remote press arrives while the eye is on the conversation, and
+ * a caret operation with nothing focused would land nowhere. The frame of grace
+ * is for rich editors, which install their own selection after gaining focus.
+ */
+function deleteOneCharacter(): void {
+  if (focusTarget() === null) return
+  requestAnimationFrame(() => { deleteBackward() })
+}
+
 export function runFixedKey(key: string, source: 'down' | 'repeat' = 'down'): boolean {
   // A hold repeats on its own clock, so only a real press is folded here: two
   // presses that arrive together are a bounce, while a repeat is intended.
@@ -296,8 +309,7 @@ export function runFixedKey(key: string, source: 'down' | 'repeat' = 'down'): bo
       return true
     }
     case 'back': {
-      if (focusTarget() === null) return true
-      requestAnimationFrame(() => { deleteBackward() })
+      deleteOneCharacter()
       return true
     }
     case 'ok': {
@@ -323,4 +335,23 @@ export function runFixedKey(key: string, source: 'down' | 'repeat' = 'down'): bo
       lastRun.delete(key)
       return false
   }
+}
+
+/**
+ * Run a bindable key's default.
+ *
+ * Called only after the key has no usable recorded binding, which is what makes
+ * clearing a binding restore the key's own meaning instead of leaving it dead.
+ * An action default goes through the same primitive the fixed keys use, so the
+ * back key and the YouTube key cannot behave differently.
+ * @param fallback - the default to run.
+ * @returns whether it acted.
+ */
+export function runKeyDefault(fallback: KeyDefault): boolean {
+  if (fallback.kind === 'action') {
+    if (fallback.action !== 'backspace') return false
+    deleteOneCharacter()
+    return true
+  }
+  return dispatchExpression(fallback.expression)
 }

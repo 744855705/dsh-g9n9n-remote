@@ -45,15 +45,22 @@ export class VoiceSession {
     retryTimer = null;
     watchdogTimer = null;
     frameSize = null;
+    mode;
+    /** A press the system-microphone mode is waiting for audio to confirm. */
+    pressPending = false;
+    /** Whether that press already asked the page to toggle. */
+    pressSent = false;
     /**
      * @param open - opens a transport for each connection attempt.
      * @param hooks - what the host tells the page.
      * @param profile - the firmware this remote runs; defaults to the measured one.
+     * @param mode - which microphone a press drives; defaults to the remote's own.
      */
-    constructor(open, hooks, profile = REFERENCE_FIRMWARE) {
+    constructor(open, hooks, profile = REFERENCE_FIRMWARE, mode = 'remote') {
         this.open = open;
         this.hooks = hooks;
         this.profile = profile;
+        this.mode = mode;
         this.episodes = new VoiceEpisodes({
             onStart: (id) => {
                 // Without the capability reply every audio frame is dropped, and the page
@@ -72,6 +79,26 @@ export class VoiceSession {
         this.stopped = false;
         void this.connect();
     }
+    /** @returns which microphone a press of the voice key drives right now. */
+    get micMode() {
+        return this.mode;
+    }
+    /**
+     * Change which microphone a press drives.
+     *
+     * Takes effect on the live link: switching to the system microphone discards
+     * a remote recording in progress, because delivering half a sentence the user
+     * abandoned is worse than dropping it.
+     * @param next - the mode to use from now on.
+     */
+    setMicMode(next) {
+        if (next === this.mode)
+            return;
+        this.mode = next;
+        this.resetPress();
+        if (next === 'system')
+            this.episodes.reset();
+    }
     /** Close the transport and stop reconnecting. */
     stop() {
         this.stopped = true;
@@ -84,6 +111,7 @@ export class VoiceSession {
         // The owner is going away, so an episode still open has nobody left to hand
         // its audio to; keeping it would make a later start() inherit it.
         this.episodes.reset();
+        this.resetPress();
         this.frameSize = null;
         this.hooks.onLink(false);
     }
@@ -102,6 +130,8 @@ export class VoiceSession {
     async connect() {
         if (this.stopped)
             return;
+        // A press confirmed on the previous link says nothing about this one.
+        this.resetPress();
         try {
             const transport = await this.open({ onFrame: (data) => { this.onFrame(data); } });
             if (this.stopped) {
@@ -228,6 +258,10 @@ export class VoiceSession {
         // Any frame proves the link still carries data, so the watchdog restarts.
         if (this.watchdogTimer !== null && this.transport !== null)
             this.armWatchdog(this.transport);
+        if (this.mode === 'system') {
+            this.onKeyFrame(data);
+            return;
+        }
         if (this.frameSize === null) {
             const caps = parseCapabilities(data);
             if (caps !== null) {
@@ -241,6 +275,47 @@ export class VoiceSession {
             return;
         }
         this.episodes.accept(parseControl(data, this.profile.control));
+    }
+    /**
+     * Handle one notification while the system microphone is the one in use.
+     *
+     * The remote still streams on every press and none of that audio is wanted.
+     * What is wanted is the press, and the press is confirmed by audio rather than
+     * by its announcement: this firmware follows a real press with a phantom,
+     * zero-audio pair of start and stop frames, so toggling on the announcement
+     * alone would switch the recording on and immediately back off. A press that
+     * never carries a frame is silence, not a key.
+     * @param data - the raw frame.
+     */
+    onKeyFrame(data) {
+        if (this.frameSize === null) {
+            const caps = parseCapabilities(data);
+            if (caps !== null) {
+                this.frameSize = caps.frameSize;
+                this.episodes.setCapabilities(caps.frameSize, caps.sampleRate);
+                return;
+            }
+        }
+        if (classifyFrame(data, this.frameSize) === 'audio') {
+            if (!this.pressPending || this.pressSent)
+                return;
+            this.pressSent = true;
+            this.hooks.onVoiceKey?.();
+            return;
+        }
+        const event = parseControl(data, this.profile.control);
+        if (event.kind === 'audio-start') {
+            this.pressPending = true;
+            this.pressSent = false;
+            return;
+        }
+        if (event.kind === 'audio-stop')
+            this.resetPress();
+    }
+    /** Forget the press waiting to be confirmed. */
+    resetPress() {
+        this.pressPending = false;
+        this.pressSent = false;
     }
     /** Ask the firmware what it will send; a link that cannot be written ends itself. */
     askCapabilities() {

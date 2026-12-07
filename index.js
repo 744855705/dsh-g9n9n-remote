@@ -14,7 +14,7 @@
  * already JavaScript and the loader's path never matters. `host/config.mjs` is
  * JavaScript to begin with and is imported where it sits.
  */
-import { ensureConfigFile, profileDirOf, readConfigPayload, readRemoteAddress, writeRemoteAddress } from './host/config.mjs'
+import { ensureConfigFile, profileDirOf, readConfigPayload, readMicMode, readRemoteAddress, writeMicMode, writeRemoteAddress } from './host/config.mjs'
 import { EventHub, sseMessage } from './dist/host/events.js'
 import { watchKeys } from './dist/host/core/keys/key-session.js'
 import { TextBucket } from './dist/host/text-bucket.js'
@@ -67,6 +67,16 @@ const DEVICES_ROUTE = '/g9n9n-remote/devices'
  * settings page from offering a command whose effect there was never checked.
  */
 const MEDIA_KEYS_ROUTE = '/g9n9n-remote/media-keys'
+
+/**
+ * Which microphone the remote's voice key drives.
+ *
+ * The remote's own microphone is the default. Switching it off turns the key
+ * into a toggle for the system microphone — the same thing the page's shortcut
+ * does — and the firmware's audio is discarded. The value is a profile fact,
+ * shared by every platform, so it lives in the configuration file.
+ */
+const MIC_ROUTE = '/g9n9n-remote/mic'
 
 /**
  * The configuration profile that unlocks the dropped key reports.
@@ -175,6 +185,9 @@ export function apply(ctx) {
   if (firmware.problems.length > 0) {
     console.warn(`[g9n9n-remote] voice profile: ${firmware.problems.join('; ')}`)
   }
+  // Which microphone the voice key drives. Read once per mount and kept in sync
+  // by the route below; the page only decides what to show.
+  let micMode = readMicMode(profileDir)
 
   /**
    * Remember which page one press belongs to.
@@ -228,6 +241,21 @@ export function apply(ctx) {
       if (page === null || page === owner) continue
       if (hub.publishTo(page, event)) { remember(episode, page); return }
     }
+  }
+
+  /**
+   * Send one event to the page in front.
+   *
+   * A microphone toggle must reach exactly one page: two pages starting their
+   * own capture is not twice as useful. The owner is the focused page, then the
+   * page that connected last; with neither, the event is broadcast, so a single
+   * tab still works.
+   * @param event - what the page is told.
+   */
+  const deliverToFront = (event) => {
+    const front = focusedPage ?? lastPage
+    if (front !== null && hub.publishTo(front, event)) return
+    hub.publish(event)
   }
 
   /**
@@ -313,6 +341,8 @@ export function apply(ctx) {
   // remote in the settings page restarts this; without that the page would say
   // it had switched while the streams stayed on the old device.
   let stopRemote = () => {}
+  /** The live voice link, so a mode change reaches it without a restart. */
+  let voiceSession = null
   let disposed = process.env.G9N9N_NO_LISTENER === '1'
   // How long to wait before asking discovery again when it had no answer.
   //
@@ -339,11 +369,12 @@ export function apply(ctx) {
     // A re-discovery scheduled by the previous attempt would run against this
     // one's guards, so it is cancelled here rather than left to fire.
     if (discoveryRetry !== null) { clearTimeout(discoveryRetry); discoveryRetry = null }
-    stopRemote = () => {
-      cancelled = true
-      if (discoveryRetry !== null) { clearTimeout(discoveryRetry); discoveryRetry = null }
-      session?.stop()
-      void keys?.stop()
+      stopRemote = () => {
+        cancelled = true
+        if (discoveryRetry !== null) { clearTimeout(discoveryRetry); discoveryRetry = null }
+        session?.stop()
+        voiceSession = null
+        void keys?.stop()
       resetDelivery()
       keyPath = null
     }
@@ -441,11 +472,16 @@ export function apply(ctx) {
             sendEpisode(episode, { kind: 'voiceEmpty', episode })
             forget(episode)
           },
-          onLink: (connected) => { hub.publish({ kind: 'status', connected }) },
-        },
-        firmware.profile,
-      )
-      session.start()
+            onLink: (connected) => { hub.publish({ kind: 'status', connected }) },
+            // In system-microphone mode the key is the page's shortcut, not a
+            // recording: the page toggles exactly as it does for its own key.
+            onVoiceKey: () => { deliverToFront({ kind: 'voiceKey' }) },
+          },
+          firmware.profile,
+          micMode,
+        )
+        voiceSession = session
+        session.start()
       // The key loop belongs to this remote, so it is stopped by the same call that
       // stops the voice session. Leaving it to the process-wide flag would keep the
       // old remote's edges flowing into the stream after another one was chosen.
@@ -718,4 +754,41 @@ export function apply(ctx) {
       res.on('close', close)
     },
   }), 'g9n9n-remote: event stream')
+
+    // The remote's microphone is a choice this profile keeps, so the page can
+    // switch it off without switching anything else off. Read with GET, changed
+    // with POST ?mode=…: the body would only ever carry one word, and the focus
+    // report next door already speaks this way.
+    ctx.effect(() => ctx.webServer.register({
+      kind: 'exact',
+      path: MIC_ROUTE,
+      auth: 'anonymous',
+      handler: (req, res) => {
+        const send = (body) => {
+          res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
+          res.end(JSON.stringify(body))
+        }
+        if (req.method === 'GET') { send({ mode: micMode }); return }
+        if (req.method !== 'POST') { res.writeHead(405).end(); return }
+        const wanted = paramsOf(req.url).get('mode')
+        if (wanted !== 'remote' && wanted !== 'system') {
+          res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' })
+          res.end(JSON.stringify({ error: 'mode must be remote or system' }))
+          return
+        }
+        try {
+          writeMicMode(profileDir, wanted)
+        } catch (error) {
+          console.warn(`[g9n9n-remote] cannot store the microphone mode: ${error instanceof Error ? error.message : String(error)}`)
+          res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' })
+          res.end(JSON.stringify({ error: 'the configuration file could not be written' }))
+          return
+        }
+        micMode = wanted
+        // The link is already open in most cases; a mode change must not need a
+        // restart, and must not wait for the next reconnect.
+        voiceSession?.setMicMode(micMode)
+        send({ ok: true, mode: micMode })
+      },
+    }), 'g9n9n-remote: microphone mode')
 }

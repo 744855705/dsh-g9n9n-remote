@@ -27,9 +27,16 @@ assert.deepEqual(
     settingsPage: true,
     revision: 'abc123', profile: 'web',
   }),
-  { allow: ['#a', 'input[aria-label="x"]'], disable: ['dialog'], triggers: ['Ctrl+Shift+Space'], submit: [], settingsPage: true, revision: 'abc123', profile: 'web' },
+  { allow: ['#a', 'input[aria-label="x"]'], disable: ['dialog'], triggers: ['Ctrl+Shift+Space'], submit: [], settingsPage: true, micMode: 'remote', revision: 'abc123', profile: 'web' },
 )
 ok('only string selectors and known targets survive')
+
+// The microphone choice is a profile fact with two values; anything else means
+// the remote's own microphone, which is the behaviour every older profile has.
+assert.equal(normalizeConfig({}).micMode, 'remote')
+assert.equal(normalizeConfig({ micMode: 'system' }).micMode, 'system')
+assert.equal(normalizeConfig({ micMode: 'loud' }).micMode, 'remote')
+ok('the microphone mode has two values and defaults to the remote')
 
 setConfig(DEFAULT_CONFIG)
 const failing = async () => { throw new Error('offline') }
@@ -39,8 +46,8 @@ ok('a failed fetch rejects and leaves the deny-by-default configuration')
 
 setConfig(DEFAULT_CONFIG)
 const okFetch = async () => ({ ok: true, json: async () => ({ allow: ['#field'], disable: ['shortcuts'], triggers: ['Mouse:Back'], settingsPage: true, revision: 'r7', profile: 'web' }) })
-const loaded = await loadConfig(okFetch)
-assert.deepEqual(loaded, { allow: ['#field'], disable: ['shortcuts'], triggers: ['Mouse:Back'], submit: [], settingsPage: true, revision: 'r7', profile: 'web' })
+  const loaded = await loadConfig(okFetch)
+  assert.deepEqual(loaded, { allow: ['#field'], disable: ['shortcuts'], triggers: ['Mouse:Back'], submit: [], settingsPage: true, micMode: 'remote', revision: 'r7', profile: 'web' })
 assert.deepEqual(currentConfig(), loaded)
 ok('a successful fetch replaces the configuration')
 

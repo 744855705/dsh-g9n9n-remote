@@ -9,6 +9,7 @@
 export type EditableKind = 'field' | 'editor'
 
 import { SELECTORS } from './selectors.ts'
+import type { Caret } from './caret.ts'
 
 export interface EditableTarget {
   readonly element: HTMLElement
@@ -81,11 +82,11 @@ export function composerField(): EditableTarget | null {
  * @param text - transcript.
  * @returns whether the text landed in the target.
  */
-export function insertText(target: EditableTarget, text: string): boolean {
+export function insertText(target: EditableTarget, text: string, caret: Caret | null = null): boolean {
   if (!target.element.isConnected) return false
   return target.kind === 'field'
-    ? insertField(target.element as HTMLInputElement | HTMLTextAreaElement, text)
-    : insertEditor(target.element, text)
+    ? insertField(target.element as HTMLInputElement | HTMLTextAreaElement, text, caret)
+    : insertEditor(target.element, text, caret)
 }
 
 /**
@@ -96,21 +97,27 @@ export function insertText(target: EditableTarget, text: string): boolean {
  * @param text - transcript.
  * @returns true after the event is dispatched.
  */
-function insertField(element: HTMLInputElement | HTMLTextAreaElement, text: string): boolean {
+function insertField(element: HTMLInputElement | HTMLTextAreaElement, text: string, caret: Caret | null = null): boolean {
   const prototype = element instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype
   const setter = Object.getOwnPropertyDescriptor(prototype, 'value')?.set
   if (setter === undefined) return false
-  // Insert at the caret, which is where the user was typing. A field opened
-  // with its contents fully selected would replace them, so a selection is
-  // collapsed to its end first: appending beats deleting what was there.
+  // Insert at the caret, which is where the user was typing. The snapshot
+  // captured when the recording started outranks the control's own selection:
+  // pressing the microphone moved focus away, and a control that re-rendered
+  // while blurred can report its caret at the end. A field opened with its
+  // contents fully selected would replace them, so a selection is collapsed to
+  // its end first: appending beats deleting what was there.
   const current = element.value
+  const captured = caret !== null && caret.kind === 'field' ? caret : null
   // A control that reports no selection (number-typed, or detached) has no
   // caret to honour, so the end of the value is the only safe position.
-  const start = element.selectionStart
-  const end = element.selectionEnd
+  const start = captured === null ? element.selectionStart : captured.start
+  const end = captured === null ? element.selectionEnd : captured.end
   const hasCaret = typeof start === 'number' && typeof end === 'number'
   const hasSelection = hasCaret && start !== end
-  const at = hasCaret && !hasSelection ? start : current.length
+  const at = hasCaret
+    ? Math.max(0, Math.min(hasSelection ? end : start, current.length))
+    : current.length
   const before = current.slice(0, at)
   const after = current.slice(at)
   const lead = before.length > 0 && !/\s$/u.test(before) ? ' ' : ''
@@ -119,9 +126,9 @@ function insertField(element: HTMLInputElement | HTMLTextAreaElement, text: stri
   const next = before + inserted + after
   setter.call(element, next)
   element.focus({ preventScroll: true })
-  const caret = before.length + inserted.length
+  const afterCaret = before.length + inserted.length
   try {
-    element.setSelectionRange(caret, caret)
+    element.setSelectionRange(afterCaret, afterCaret)
   } catch {
     // Some input types reject selection writes; the value still landed.
   }
@@ -138,12 +145,16 @@ function insertField(element: HTMLInputElement | HTMLTextAreaElement, text: stri
  * @param text - transcript.
  * @returns true after the first insertion attempt.
  */
-function insertEditor(element: HTMLElement, text: string): boolean {
+function insertEditor(element: HTMLElement, text: string, caret: Caret | null = null): boolean {
   // Refocusing an already focused editor can reset the caret to the start.
   if (document.activeElement !== element) element.focus({ preventScroll: true })
+  // The editor's selection did not survive the microphone taking focus, so the
+  // caret captured when the recording started is put back first. Without this a
+  // popup's editor could only ever be appended to.
+  restoreEditorCaret(element, caret)
   // Keep the caret the user left: it is where the words belong. Only a stale
-  // caret (one outside this editor, or a collapsed-to-nothing one) is moved to
-  // the end, because inserting at position zero would reverse the sentence.
+  // caret (one outside this editor) is moved to the end, because inserting at
+  // position zero would reverse the sentence.
   const selection = document.getSelection()
   const inside = selection !== null && selection.rangeCount > 0
     && element.contains(selection.getRangeAt(0).endContainer)
@@ -169,6 +180,34 @@ function insertEditor(element: HTMLElement, text: string): boolean {
     if (element.isConnected && readEditor(element) === before) appendPlain(element, text)
   }, 0), 0), 0)
   return true
+}
+
+/**
+ * Put a caret captured at recording start back into an editor.
+ *
+ * A selection is collapsed to its end first, for the same reason the field path
+ * does: appending never deletes what the user wrote.
+ * @param element - the editor root.
+ * @param caret - the snapshot, when one was captured.
+ */
+function restoreEditorCaret(element: HTMLElement, caret: Caret | null): void {
+  if (caret === null || caret.kind !== 'editor') return
+  if (typeof document.getSelection !== 'function' || typeof document.createRange !== 'function') return
+  const selection = document.getSelection()
+  if (selection === null) return
+  // A re-render can detach the nodes the snapshot names; a range built from
+  // them would land nowhere.
+  if (!element.contains(caret.startContainer) || !element.contains(caret.endContainer)) return
+  try {
+    const range = document.createRange()
+    range.setStart(caret.startContainer, caret.startOffset)
+    range.setEnd(caret.endContainer, caret.endOffset)
+    if (range.collapsed === false) range.collapse(false)
+    selection.removeAllRanges()
+    selection.addRange(range)
+  } catch {
+    // A detached or oddly nested node: the caller's fallback still appends.
+  }
 }
 
 /**

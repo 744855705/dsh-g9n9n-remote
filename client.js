@@ -15,14 +15,14 @@ let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-
 var _g9n9n_remote_build_default = {
 	"official": "0.2.3-alpha.4",
 	"officialHash": "0804ca324504d7a0de6a76cb402ef517f6ddfab58d745657c0b7a5b3f28c6aae",
-	"builtAt": "2026-12-06T16:59:35.828Z",
+	"builtAt": "2026-12-07T16:23:58.667Z",
 	"engines": null,
 	"plugin": "0.2.3-alpha.4.0.1",
 	"basis": {
 		"version": "0.2.3-alpha.4",
 		"commit": "da0d984"
 	},
-	"srcHash": "bd8d732d4eeb04f7"
+	"srcHash": "495ad54c5cba8707"
 };
 //#endregion
 //#region src/input/controls.ts
@@ -219,6 +219,7 @@ const DEFAULT_CONFIG = {
 	triggers: [],
 	submit: [],
 	settingsPage: true,
+	micMode: "remote",
 	revision: "",
 	profile: ""
 };
@@ -251,6 +252,7 @@ function normalizeConfig(raw) {
 		triggers: stringList(raw.triggers),
 		submit: stringList(raw.submit),
 		settingsPage: raw.settingsPage !== false,
+		micMode: raw.micMode === "system" ? "system" : "remote",
 		revision: typeof raw.revision === "string" ? raw.revision : "",
 		profile: typeof raw.profile === "string" ? raw.profile : ""
 	};
@@ -384,9 +386,9 @@ function composerField() {
 * @param text - transcript.
 * @returns whether the text landed in the target.
 */
-function insertText(target, text) {
+function insertText(target, text, caret = null) {
 	if (!target.element.isConnected) return false;
-	return target.kind === "field" ? insertField(target.element, text) : insertEditor(target.element, text);
+	return target.kind === "field" ? insertField(target.element, text, caret) : insertEditor(target.element, text, caret);
 }
 /**
 * React controls read their value back from the DOM on the native `input`
@@ -396,15 +398,16 @@ function insertText(target, text) {
 * @param text - transcript.
 * @returns true after the event is dispatched.
 */
-function insertField(element, text) {
+function insertField(element, text, caret = null) {
 	const prototype = element instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
 	const setter = Object.getOwnPropertyDescriptor(prototype, "value")?.set;
 	if (setter === void 0) return false;
 	const current = element.value;
-	const start = element.selectionStart;
-	const end = element.selectionEnd;
+	const captured = caret !== null && caret.kind === "field" ? caret : null;
+	const start = captured === null ? element.selectionStart : captured.start;
+	const end = captured === null ? element.selectionEnd : captured.end;
 	const hasCaret = typeof start === "number" && typeof end === "number";
-	const at = hasCaret && !(hasCaret && start !== end) ? start : current.length;
+	const at = hasCaret ? Math.max(0, Math.min(hasCaret && start !== end ? end : start, current.length)) : current.length;
 	const before = current.slice(0, at);
 	const after = current.slice(at);
 	const lead = before.length > 0 && !/\s$/u.test(before) ? " " : "";
@@ -413,9 +416,9 @@ function insertField(element, text) {
 	const next = before + inserted + after;
 	setter.call(element, next);
 	element.focus({ preventScroll: true });
-	const caret = before.length + inserted.length;
+	const afterCaret = before.length + inserted.length;
 	try {
-		element.setSelectionRange(caret, caret);
+		element.setSelectionRange(afterCaret, afterCaret);
 	} catch {}
 	element.dispatchEvent(new Event("input", { bubbles: true }));
 	return true;
@@ -429,8 +432,9 @@ function insertField(element, text) {
 * @param text - transcript.
 * @returns true after the first insertion attempt.
 */
-function insertEditor(element, text) {
+function insertEditor(element, text, caret = null) {
 	if (document.activeElement !== element) element.focus({ preventScroll: true });
+	restoreEditorCaret(element, caret);
 	const selection = document.getSelection();
 	const inside = selection !== null && selection.rangeCount > 0 && element.contains(selection.getRangeAt(0).endContainer);
 	if (selection !== null && !inside) {
@@ -455,6 +459,29 @@ function insertEditor(element, text) {
 		if (element.isConnected && readEditor(element) === before) appendPlain(element, text);
 	}, 0), 0), 0);
 	return true;
+}
+/**
+* Put a caret captured at recording start back into an editor.
+*
+* A selection is collapsed to its end first, for the same reason the field path
+* does: appending never deletes what the user wrote.
+* @param element - the editor root.
+* @param caret - the snapshot, when one was captured.
+*/
+function restoreEditorCaret(element, caret) {
+	if (caret === null || caret.kind !== "editor") return;
+	if (typeof document.getSelection !== "function" || typeof document.createRange !== "function") return;
+	const selection = document.getSelection();
+	if (selection === null) return;
+	if (!element.contains(caret.startContainer) || !element.contains(caret.endContainer)) return;
+	try {
+		const range = document.createRange();
+		range.setStart(caret.startContainer, caret.startOffset);
+		range.setEnd(caret.endContainer, caret.endOffset);
+		if (range.collapsed === false) range.collapse(false);
+		selection.removeAllRanges();
+		selection.addRange(range);
+	} catch {}
 }
 /**
 * Read editor text without relying on layout.
@@ -1191,37 +1218,37 @@ function voiceGuidance(catalog, connected) {
 //#endregion
 //#region \0g9n9n-remote-css:/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
 var VoiceInput_module_default = {
-	"summaryTitle": "UOoSYW_summaryTitle",
-	"summaryRow": "UOoSYW_summaryRow",
-	"progress": "UOoSYW_progress",
-	"deviceError": "UOoSYW_deviceError",
-	"downloadFailure": "UOoSYW_downloadFailure",
-	"preferences": "UOoSYW_preferences",
-	"deviceField": "UOoSYW_deviceField",
-	"billing": "UOoSYW_billing",
-	"roundButton": "UOoSYW_roundButton",
+	"preparationActions": "UOoSYW_preparationActions",
 	"stepBody": "UOoSYW_stepBody",
-	"waveform": "UOoSYW_waveform",
 	"metric": "UOoSYW_metric",
-	"link": "UOoSYW_link",
-	"sourceChoice": "UOoSYW_sourceChoice",
-	"steps": "UOoSYW_steps",
 	"captureRow": "UOoSYW_captureRow",
+	"link": "UOoSYW_link",
+	"downloadFailure": "UOoSYW_downloadFailure",
+	"steps": "UOoSYW_steps",
+	"waveform": "UOoSYW_waveform",
+	"preparationError": "UOoSYW_preparationError",
+	"stepProgress": "UOoSYW_stepProgress",
+	"summaryRow": "UOoSYW_summaryRow",
+	"preparation": "UOoSYW_preparation",
+	"inputLevel": "UOoSYW_inputLevel",
+	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
+	"billing": "UOoSYW_billing",
+	"progress": "UOoSYW_progress",
+	"roundButton": "UOoSYW_roundButton",
+	"preferences": "UOoSYW_preferences",
+	"activityMessage": "UOoSYW_activityMessage",
 	"selectionHint": "UOoSYW_selectionHint",
 	"inlineAction": "UOoSYW_inlineAction",
-	"preparationActions": "UOoSYW_preparationActions",
-	"activityMessage": "UOoSYW_activityMessage",
-	"trigger": "UOoSYW_trigger",
-	"settingsCard": "UOoSYW_settingsCard",
-	"preparation": "UOoSYW_preparation",
-	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
-	"triggerAnchor": "UOoSYW_triggerAnchor",
 	"deviceMeter": "UOoSYW_deviceMeter",
+	"settingsCard": "UOoSYW_settingsCard",
 	"deviceRow": "UOoSYW_deviceRow",
+	"trigger": "UOoSYW_trigger",
+	"deviceError": "UOoSYW_deviceError",
+	"triggerAnchor": "UOoSYW_triggerAnchor",
 	"setupEstimate": "UOoSYW_setupEstimate",
-	"preparationError": "UOoSYW_preparationError",
-	"inputLevel": "UOoSYW_inputLevel",
-	"stepProgress": "UOoSYW_stepProgress"
+	"sourceChoice": "UOoSYW_sourceChoice",
+	"deviceField": "UOoSYW_deviceField",
+	"summaryTitle": "UOoSYW_summaryTitle"
 };
 //#endregion
 //#region src/vendor/voice-input/Waveform.tsx
@@ -1708,6 +1735,169 @@ var ErrorBoundary = class extends react.Component {
 	}
 };
 //#endregion
+//#region src/input/caret.ts
+/** Selector for a rich text host; the editor root survives its own re-renders. */
+const EDITOR = "[contenteditable=\"true\"], [contenteditable=\"\"]";
+/** The newest caret seen, with the editable it was in. */
+let latest = null;
+/** @returns whether a value is a usable element in this page. */
+function isElement(value) {
+	return typeof HTMLElement !== "undefined" && value instanceof HTMLElement;
+}
+/** @returns how one element edits text, or null when it is not an editable. */
+function kindOf(element) {
+	if (typeof HTMLInputElement !== "undefined" && element instanceof HTMLInputElement) return "field";
+	if (typeof HTMLTextAreaElement !== "undefined" && element instanceof HTMLTextAreaElement) return "field";
+	return typeof element.closest === "function" && isElement(element.closest(EDITOR)) ? "editor" : null;
+}
+/**
+* Read a text control's own selection.
+* @param element - input or textarea.
+* @returns its caret, or null when the control reports none.
+*/
+function fieldCaret(element) {
+	const start = element.selectionStart;
+	const end = element.selectionEnd;
+	if (typeof start !== "number" || typeof end !== "number") return null;
+	return {
+		kind: "field",
+		start,
+		end
+	};
+}
+/**
+* Read the document selection as a caret inside one editor.
+* @param element - the editor root.
+* @returns the caret, or null when the selection is elsewhere.
+*/
+function editorCaret(element) {
+	if (typeof document === "undefined" || typeof document.getSelection !== "function") return null;
+	const selection = document.getSelection();
+	if (selection === null || selection.rangeCount === 0) return null;
+	const range = selection.getRangeAt(0);
+	if (!element.contains(range.startContainer) || !element.contains(range.endContainer)) return null;
+	return {
+		kind: "editor",
+		startContainer: range.startContainer,
+		startOffset: range.startOffset,
+		endContainer: range.endContainer,
+		endOffset: range.endOffset
+	};
+}
+/** @returns the editable a node belongs to, or null when it is not one. */
+function editableAt(node) {
+	if (node === null) return null;
+	const element = isElement(node) ? node : isElement(node.parentElement) ? node.parentElement : null;
+	if (element === null) return null;
+	const kind = kindOf(element);
+	if (kind !== null) return {
+		element,
+		kind
+	};
+	const editor = typeof element.closest === "function" ? element.closest(EDITOR) : null;
+	return isElement(editor) ? {
+		element: editor,
+		kind: "editor"
+	} : null;
+}
+/** @returns whether one element still holds the caret. */
+function holdsFocus(element) {
+	if (typeof document === "undefined") return false;
+	const active = document.activeElement;
+	if (active === element) return true;
+	return isElement(active) && typeof element.contains === "function" && element.contains(active);
+}
+/**
+* Record the caret the DOM reports right now.
+*
+* Called from the events that move a caret. Cheap by construction: it reads the
+* selection, never layout, and keeps one entry rather than a map — only the
+* newest caret is ever restored.
+* @param element - the editable that changed, when the caller already knows it.
+* @param kind - its classification.
+* @returns whether a caret was recorded.
+*/
+function rememberCaret(element, kind) {
+	const target = element !== void 0 && kind !== void 0 ? {
+		element,
+		kind
+	} : editableAt(activeNode());
+	if (target === null) return false;
+	const caret = target.kind === "field" ? fieldCaret(target.element) : editorCaret(target.element);
+	if (caret === null) return false;
+	latest = {
+		element: target.element,
+		kind: target.kind,
+		caret
+	};
+	return true;
+}
+/**
+* The node the caret is in.
+*
+* A text control's caret is not part of the document selection, so the focused
+* element answers first when it is one.
+* @returns the node, or null when nothing is being edited.
+*/
+function activeNode() {
+	if (typeof document === "undefined") return null;
+	const active = isElement(document.activeElement) ? document.activeElement : null;
+	if (active !== null && kindOf(active) === "field") return active;
+	if (typeof document.getSelection === "function") {
+		const selection = document.getSelection();
+		if (selection !== null && selection.rangeCount > 0) return selection.getRangeAt(0).endContainer;
+	}
+	return active;
+}
+/**
+* Resolve the caret that belongs to one editable.
+*
+* While the editable holds the caret the live one wins. Once focus has moved to
+* a microphone it does not: the caret remembered on the way out is what the
+* person was looking at, and a re-render may already have moved the control's
+* own answer to the end.
+* @param element - the editable.
+* @param kind - its classification.
+* @returns the caret to insert at, or null when none is known.
+*/
+function caretFor(element, kind) {
+	const read = () => kind === "field" ? fieldCaret(element) : editorCaret(element);
+	if (holdsFocus(element)) {
+		const live = read();
+		if (live !== null) return live;
+	}
+	if (latest !== null && latest.element === element) return latest.caret;
+	return read();
+}
+/**
+* The editable the newest caret belonged to.
+* @returns the host, or null when nothing has been typed in, or it is gone.
+*/
+function lastEditable() {
+	if (latest === null || !latest.element.isConnected) return null;
+	return {
+		element: latest.element,
+		kind: latest.kind
+	};
+}
+/** Start observing caret movement once per page. */
+function install() {
+	if (typeof document === "undefined" || typeof document.addEventListener !== "function") return;
+	document.addEventListener("selectionchange", () => {
+		rememberCaret();
+	}, true);
+	document.addEventListener("focusin", () => {
+		rememberCaret();
+	}, true);
+	document.addEventListener("focusout", (event) => {
+		const previous = event.target;
+		if (!isElement(previous)) return;
+		const kind = kindOf(previous);
+		if (kind !== null) rememberCaret(previous, kind);
+	}, true);
+}
+install();
+//#endregion
 //#region src/input/insertion.ts
 /**
 * Where a transcript lands, and what to do when the original target is gone.
@@ -1717,19 +1907,39 @@ var ErrorBoundary = class extends react.Component {
 * so the official component keeps the transcript pending instead of dropping it.
 */
 /**
+* Take the insertion snapshot a recording needs.
+*
+* The caret is part of the snapshot for the same reason the element is: it
+* describes where the words belong, and by the time the words exist the
+* microphone has taken focus away from the field.
+* @param target - the editable to capture.
+* @returns the snapshot.
+*/
+function captureSpan(target) {
+	return {
+		element: target.element,
+		kind: target.kind,
+		caret: caretFor(target.element, target.kind)
+	};
+}
+/**
 * Resolve a target that exists right now.
 *
-* The caret is only one of three places words can belong, and the weakest: the
-* remote is used while the user is looking at the conversation, not necessarily
-* while they are typing in it. So the order is focus, then whatever surface is
-* on screen, then the composer itself — which is always mounted and is where a
-* reply goes. This mirrors how the shortcut resolves its target, so both
-* microphones land in the same place.
-* @returns the focused editable, the visible surface's field, or the composer.
+* The caret is only one of four places words can belong, and the weakest of
+* them is the composer: the remote is used while the user is looking at the
+* conversation, not necessarily while they are typing in it. So the order is
+* focus, then the editable the caret was last in, then whatever surface is on
+* screen, then the composer itself — which is always mounted and is where a
+* reply goes. The second step is what a popup needs: pressing its microphone
+* takes focus from the field, and the field the person was typing in is still
+* where their words belong.
+* @returns the focused editable, the last edited one, the visible surface's field, or the composer.
 */
 function liveTarget() {
 	const focused = classify(document.activeElement);
 	if (focused !== null) return focused;
+	const last = lastEditable();
+	if (last !== null && classify(last.element) !== null) return last;
 	const surface = findSurface();
 	if (surface !== null) return {
 		element: surface.field,
@@ -1747,7 +1957,7 @@ function insertTranscript(text, span) {
 	if (span !== null && span.element.isConnected && insertText({
 		element: span.element,
 		kind: span.kind
-	}, text)) return true;
+	}, text, span.caret ?? null)) return true;
 	const target = liveTarget();
 	return target !== null && insertText(target, text);
 }
@@ -2085,10 +2295,10 @@ function FloatingMic(props) {
 	const { target, box, locked, setExpanded, rootRef } = useSurfaceControl(refreshReadiness);
 	if (target === null || box === null) return null;
 	const inputActions = {
-		captureInsertion: () => target.element.isConnected ? {
+		captureInsertion: () => target.element.isConnected ? captureSpan({
 			element: target.element,
 			kind: target.kind
-		} : null,
+		}) : null,
 		insertText: (text, span) => insertTranscript(text, span)
 	};
 	const state = isBlocked() ? "broken" : verdictOf()?.state ?? "unknown";
@@ -2249,6 +2459,7 @@ function parseHostEvent(line) {
 				edge
 			};
 		}
+		case "voiceKey": return { kind: "voiceKey" };
 		case "status": {
 			const connected = typeof record.connected === "boolean" ? record.connected : void 0;
 			const keys = typeof record.keys === "boolean" ? record.keys : void 0;
@@ -3167,6 +3378,385 @@ function planSubmit() {
 	return target === null ? null : () => dispatchEnter(target);
 }
 //#endregion
+//#region src/trigger/expression.ts
+const MODIFIER_NAMES = {
+	ctrl: "ctrl",
+	control: "ctrl",
+	alt: "alt",
+	option: "alt",
+	shift: "shift",
+	meta: "meta",
+	cmd: "meta",
+	command: "meta",
+	super: "meta",
+	win: "meta"
+};
+const MOUSE_BUTTONS = {
+	back: 3,
+	forward: 4,
+	middle: 1,
+	"3": 3,
+	"4": 4
+};
+/** Key names whose browser spelling is not the single character the user typed. */
+const NAMED_CODES = {
+	space: "Space",
+	enter: "Enter",
+	esc: "Escape",
+	escape: "Escape",
+	tab: "Tab",
+	backspace: "Backspace",
+	delete: "Delete",
+	insert: "Insert",
+	home: "Home",
+	end: "End",
+	pageup: "PageUp",
+	pagedown: "PageDown",
+	arrowup: "ArrowUp",
+	arrowdown: "ArrowDown",
+	arrowleft: "ArrowLeft",
+	arrowright: "ArrowRight",
+	slash: "Slash",
+	comma: "Comma",
+	period: "Period",
+	backslash: "Backslash",
+	backquote: "Backquote",
+	minus: "Minus",
+	equal: "Equal",
+	semicolon: "Semicolon",
+	quote: "Quote",
+	bracketleft: "BracketLeft",
+	bracketright: "BracketRight"
+};
+/** Punctuation the user types as itself rather than by name. */
+const PUNCTUATION = {
+	",": "Comma",
+	".": "Period",
+	"/": "Slash",
+	"\\": "Backslash",
+	"`": "Backquote",
+	"-": "Minus",
+	"=": "Equal",
+	";": "Semicolon",
+	"'": "Quote",
+	"[": "BracketLeft",
+	"]": "BracketRight"
+};
+/**
+* Normalize one key token to `KeyboardEvent.code`.
+* @param token - token from the configuration.
+* @returns the code, or null when the token is not a key this plugin knows.
+*/
+function codeOf(token) {
+	const lower = token.toLowerCase();
+	const named = NAMED_CODES[lower] ?? PUNCTUATION[token];
+	if (named !== void 0) return named;
+	if (/^f([1-9]|1[0-9]|2[0-4])$/u.test(lower)) return token.toUpperCase();
+	if (/^[a-z]$/u.test(lower)) return `Key${lower.toUpperCase()}`;
+	if (/^numpad[a-z0-9]+$/u.test(lower)) return token;
+	if (/^[0-9]$/u.test(lower)) return `Digit${lower}`;
+	if (lower.startsWith("media")) return token;
+	return null;
+}
+/**
+* Parse one trigger expression.
+* @param text - e.g. `Ctrl+Shift+Space`, `Mouse:Back`, `MediaPlayPause`.
+* @returns the trigger, or null when the expression is not usable.
+*/
+function parseTrigger(text) {
+	const trimmed = text.trim();
+	if (trimmed === "") return null;
+	const mouse = /^mouse:(.+)$/iu.exec(trimmed);
+	if (mouse !== null) {
+		const button = MOUSE_BUTTONS[mouse[1].trim().toLowerCase()];
+		return button === void 0 ? null : {
+			kind: "mouse",
+			button
+		};
+	}
+	const parts = trimmed.split("+").map((part) => part.trim()).filter((part) => part !== "");
+	const keyPart = parts[parts.length - 1];
+	if (keyPart === void 0) return null;
+	const code = codeOf(keyPart);
+	if (code === null) return null;
+	const modifiers = {
+		ctrl: false,
+		alt: false,
+		shift: false,
+		meta: false
+	};
+	for (const part of parts.slice(0, -1)) {
+		const modifier = MODIFIER_NAMES[part.toLowerCase()];
+		if (modifier === void 0) return null;
+		modifiers[modifier] = true;
+	}
+	if (!/^(Media|F\d)/iu.test(code) && !modifiers.ctrl && !modifiers.alt && !modifiers.shift && !modifiers.meta) return null;
+	return {
+		kind: "key",
+		code,
+		...modifiers
+	};
+}
+/**
+* Parse a configured list, dropping unusable entries.
+* @param values - trigger expressions.
+* @returns the parsed triggers.
+*/
+function parseTriggers(values) {
+	const parsed = [];
+	for (const value of values) {
+		const trigger = parseTrigger(value);
+		if (trigger !== null) parsed.push(trigger);
+	}
+	return parsed;
+}
+/**
+* Whether a keyboard event matches one trigger.
+* @param trigger - parsed trigger.
+* @param event - the keydown.
+* @returns whether it matches on code and modifiers.
+*/
+function matchesKey(trigger, event) {
+	if (trigger.kind !== "key") return false;
+	const key = event.key ?? "";
+	if (!(event.code !== "" ? event.code === trigger.code : key !== "" && key === trigger.code)) return false;
+	return event.ctrlKey === trigger.ctrl && event.altKey === trigger.alt && event.shiftKey === trigger.shift && event.metaKey === trigger.meta;
+}
+/**
+* Whether a mouse event matches one trigger.
+* @param trigger - parsed trigger.
+* @param event - the mousedown.
+* @returns whether it matches the configured button.
+*/
+function matchesMouse(trigger, event) {
+	return trigger.kind === "mouse" && event.button === trigger.button;
+}
+/** Modifier keys produce no expression of their own. */
+const MODIFIER_CODES = new Set([
+	"ShiftLeft",
+	"ShiftRight",
+	"ControlLeft",
+	"ControlRight",
+	"AltLeft",
+	"AltRight",
+	"MetaLeft",
+	"MetaRight"
+]);
+/**
+* Describe a captured event as a configuration expression.
+* @param event - the keydown or mousedown that was captured.
+* @returns the expression, or null for a bare modifier or an unusable event.
+*/
+function expressionOf(event) {
+	if ("button" in event) {
+		if (event.button === 3) return "Mouse:Back";
+		if (event.button === 4) return "Mouse:Forward";
+		return null;
+	}
+	if (MODIFIER_CODES.has(event.code)) return null;
+	const tokens = [];
+	if (event.ctrlKey) tokens.push("Ctrl");
+	if (event.altKey) tokens.push("Alt");
+	if (event.shiftKey) tokens.push("Shift");
+	if (event.metaKey) tokens.push("Meta");
+	const code = event.code;
+	if (code === "") return null;
+	const token = code.startsWith("Key") ? code.slice(3) : code.startsWith("Digit") ? code.slice(5) : code;
+	tokens.push(token);
+	const expression = tokens.join("+");
+	return parseTrigger(expression) === null ? null : expression;
+}
+//#endregion
+//#region src/remote/key-bindings.ts
+/**
+* Which keys the user has bound, and to what.
+*
+* Six keys carry no fixed meaning, so the page lets the user record a
+* combination for each and stores it beside the trigger lists. The text form is
+* the same one `trigger/expression.ts` parses, so there is one vocabulary for
+* "a key combination" in this plugin rather than two that drift apart.
+*/
+const BINDINGS_KEY = "dsh.g9n9n-remote.key-bindings";
+/** Keys the plugin leaves alone, stored beside the bindings. */
+const IGNORED_KEY = "dsh.g9n9n-remote.key-ignored";
+/** Keys with no fixed behaviour; the user decides what each does. */
+const BINDABLE_KEYS = [
+	"home",
+	"mute",
+	"youtube",
+	"netflix",
+	"input",
+	"power"
+];
+/**
+* Every key the kernel reports over HID.
+*
+* The voice key is deliberately absent: it travels over ATVV rather than HID,
+* and which microphone it drives is the microphone switch's decision.
+*/
+const HID_KEYS = [
+	"up",
+	"down",
+	"left",
+	"right",
+	"ok",
+	"back",
+	"volume_up",
+	"volume_down",
+	...BINDABLE_KEYS
+];
+/** The defaults the bindable keys fall back to. */
+const KEY_DEFAULTS = {
+	youtube: {
+		kind: "action",
+		action: "backspace"
+	},
+	netflix: {
+		kind: "expression",
+		expression: "Shift+Enter"
+	}
+};
+/**
+* Read the default for one key.
+* @param key - the remote key.
+* @returns its default, or undefined when a key without one is cleared.
+*/
+function defaultOf(key) {
+	return KEY_DEFAULTS[key];
+}
+/**
+* Read the stored bindings.
+* @returns key to expression, or an empty map when nothing is stored.
+*/
+function loadKeyBindings() {
+	try {
+		const raw = JSON.parse(localStorage.getItem(BINDINGS_KEY) ?? "{}");
+		if (raw === null || typeof raw !== "object") return {};
+		const out = {};
+		for (const [key, value] of Object.entries(raw)) if (typeof value === "string" && value.trim() !== "") out[key] = value;
+		return out;
+	} catch {
+		return {};
+	}
+}
+/**
+* Persist the bindings.
+* @param bindings - key to expression.
+*/
+function saveKeyBindings(bindings) {
+	try {
+		localStorage.setItem(BINDINGS_KEY, JSON.stringify(bindings));
+	} catch {}
+}
+/**
+* Set one key's binding, or clear it when the expression is empty.
+* @param key - the remote key.
+* @param expression - the combination, or an empty string to unbind.
+* @returns the new bindings.
+*/
+function withBinding(bindings, key, expression) {
+	const next = { ...bindings };
+	if (expression.trim() === "") delete next[key];
+	else next[key] = expression;
+	return next;
+}
+/**
+* Read the keys the user left to the system.
+* @returns the key ids, or an empty list when nothing is stored.
+*/
+function loadIgnoredKeys() {
+	try {
+		const raw = JSON.parse(localStorage.getItem(IGNORED_KEY) ?? "[]");
+		if (!Array.isArray(raw)) return [];
+		return raw.filter((entry) => typeof entry === "string" && entry.trim() !== "");
+	} catch {
+		return [];
+	}
+}
+/**
+* Persist the keys the plugin should leave alone.
+* @param keys - key ids.
+*/
+function saveIgnoredKeys(keys) {
+	try {
+		localStorage.setItem(IGNORED_KEY, JSON.stringify([...keys]));
+	} catch {}
+}
+/**
+* Set one key's pass-through state.
+* @param keys - the current list.
+* @param key - the remote key.
+* @param ignored - whether the plugin should stop handling it.
+* @returns the new list, without duplicates.
+*/
+function withIgnored(keys, key, ignored) {
+	const rest = keys.filter((entry) => entry !== key);
+	return ignored ? [...rest, key] : rest;
+}
+/**
+* Whether the plugin should leave one key alone.
+* @param key - the remote key that went down.
+* @param keys - the stored list.
+* @returns whether the key is the system's.
+*/
+function isIgnored(key, keys) {
+	return keys.includes(key);
+}
+/**
+* Parse a binding into the trigger it describes.
+* @param expression - the stored text.
+* @returns the trigger, or null when it cannot be parsed.
+*/
+function triggerOf(expression) {
+	return parseTrigger(expression);
+}
+/**
+* Run the binding for one key, if it has one.
+*
+* The combination is delivered as a synthetic key event to the focused
+* element, which is what makes a remote key able to stand in for any shortcut
+* the page already understands.
+* @param key - the remote key that went down.
+* @param bindings - what the user stored.
+* @returns whether a binding ran.
+*/
+function runBinding(key, bindings) {
+	const expression = bindings[key];
+	if (expression === void 0) return false;
+	return dispatchExpression(expression);
+}
+/**
+* Deliver one key combination to the focused element.
+*
+* Shared by a recorded binding and by an expression default, so the two can
+* never disagree about what "run this combination" means.
+* @param expression - the text form, e.g. `Ctrl+Shift+Space`.
+* @returns whether an event was dispatched.
+*/
+function dispatchExpression(expression) {
+	const trigger = triggerOf(expression);
+	if (trigger === null || trigger.kind !== "key") return false;
+	const target = document.activeElement;
+	if (!(target instanceof HTMLElement)) return false;
+	const options = {
+		key: trigger.code,
+		code: trigger.code,
+		ctrlKey: trigger.ctrl,
+		altKey: trigger.alt,
+		shiftKey: trigger.shift,
+		metaKey: trigger.meta,
+		bubbles: true,
+		cancelable: true,
+		composed: true
+	};
+	for (const type of ["keydown", "keyup"]) {
+		const event = new KeyboardEvent(type, options);
+		Object.defineProperty(event, "g9n9nSynthetic", { value: true });
+		target.dispatchEvent(event);
+	}
+	return true;
+}
+//#endregion
 //#region src/remote/key-actions.ts
 /**
 * What each ordinary key does when pressed.
@@ -3386,6 +3976,19 @@ function scrollBy(delta) {
 * @param key - the key that went down.
 * @returns whether this key is one of the fixed ones.
 */
+/**
+* Delete one character before the caret, in whatever is being edited.
+*
+* Focus first: a remote press arrives while the eye is on the conversation, and
+* a caret operation with nothing focused would land nowhere. The frame of grace
+* is for rich editors, which install their own selection after gaining focus.
+*/
+function deleteOneCharacter() {
+	if (focusTarget() === null) return;
+	requestAnimationFrame(() => {
+		deleteBackward();
+	});
+}
 function runFixedKey(key, source = "down") {
 	if (source === "down") {
 		const now = Date.now();
@@ -3427,10 +4030,7 @@ function runFixedKey(key, source = "down") {
 			return true;
 		}
 		case "back":
-			if (focusTarget() === null) return true;
-			requestAnimationFrame(() => {
-				deleteBackward();
-			});
+			deleteOneCharacter();
 			return true;
 		case "ok": {
 			const card = openCard();
@@ -3449,6 +4049,24 @@ function runFixedKey(key, source = "down") {
 			lastRun.delete(key);
 			return false;
 	}
+}
+/**
+* Run a bindable key's default.
+*
+* Called only after the key has no usable recorded binding, which is what makes
+* clearing a binding restore the key's own meaning instead of leaving it dead.
+* An action default goes through the same primitive the fixed keys use, so the
+* back key and the YouTube key cannot behave differently.
+* @param fallback - the default to run.
+* @returns whether it acted.
+*/
+function runKeyDefault(fallback) {
+	if (fallback.kind === "action") {
+		if (fallback.action !== "backspace") return false;
+		deleteOneCharacter();
+		return true;
+	}
+	return dispatchExpression(fallback.expression);
 }
 //#endregion
 //#region src/remote/key-repeat.ts
@@ -3524,294 +4142,6 @@ function release(key) {
 */
 function releaseAll() {
 	stop();
-}
-//#endregion
-//#region src/trigger/expression.ts
-const MODIFIER_NAMES = {
-	ctrl: "ctrl",
-	control: "ctrl",
-	alt: "alt",
-	option: "alt",
-	shift: "shift",
-	meta: "meta",
-	cmd: "meta",
-	command: "meta",
-	super: "meta",
-	win: "meta"
-};
-const MOUSE_BUTTONS = {
-	back: 3,
-	forward: 4,
-	middle: 1,
-	"3": 3,
-	"4": 4
-};
-/** Key names whose browser spelling is not the single character the user typed. */
-const NAMED_CODES = {
-	space: "Space",
-	enter: "Enter",
-	esc: "Escape",
-	escape: "Escape",
-	tab: "Tab",
-	backspace: "Backspace",
-	delete: "Delete",
-	insert: "Insert",
-	home: "Home",
-	end: "End",
-	pageup: "PageUp",
-	pagedown: "PageDown",
-	arrowup: "ArrowUp",
-	arrowdown: "ArrowDown",
-	arrowleft: "ArrowLeft",
-	arrowright: "ArrowRight",
-	slash: "Slash",
-	comma: "Comma",
-	period: "Period",
-	backslash: "Backslash",
-	backquote: "Backquote",
-	minus: "Minus",
-	equal: "Equal",
-	semicolon: "Semicolon",
-	quote: "Quote",
-	bracketleft: "BracketLeft",
-	bracketright: "BracketRight"
-};
-/** Punctuation the user types as itself rather than by name. */
-const PUNCTUATION = {
-	",": "Comma",
-	".": "Period",
-	"/": "Slash",
-	"\\": "Backslash",
-	"`": "Backquote",
-	"-": "Minus",
-	"=": "Equal",
-	";": "Semicolon",
-	"'": "Quote",
-	"[": "BracketLeft",
-	"]": "BracketRight"
-};
-/**
-* Normalize one key token to `KeyboardEvent.code`.
-* @param token - token from the configuration.
-* @returns the code, or null when the token is not a key this plugin knows.
-*/
-function codeOf(token) {
-	const lower = token.toLowerCase();
-	const named = NAMED_CODES[lower] ?? PUNCTUATION[token];
-	if (named !== void 0) return named;
-	if (/^f([1-9]|1[0-9]|2[0-4])$/u.test(lower)) return token.toUpperCase();
-	if (/^[a-z]$/u.test(lower)) return `Key${lower.toUpperCase()}`;
-	if (/^numpad[a-z0-9]+$/u.test(lower)) return token;
-	if (/^[0-9]$/u.test(lower)) return `Digit${lower}`;
-	if (lower.startsWith("media")) return token;
-	return null;
-}
-/**
-* Parse one trigger expression.
-* @param text - e.g. `Ctrl+Shift+Space`, `Mouse:Back`, `MediaPlayPause`.
-* @returns the trigger, or null when the expression is not usable.
-*/
-function parseTrigger(text) {
-	const trimmed = text.trim();
-	if (trimmed === "") return null;
-	const mouse = /^mouse:(.+)$/iu.exec(trimmed);
-	if (mouse !== null) {
-		const button = MOUSE_BUTTONS[mouse[1].trim().toLowerCase()];
-		return button === void 0 ? null : {
-			kind: "mouse",
-			button
-		};
-	}
-	const parts = trimmed.split("+").map((part) => part.trim()).filter((part) => part !== "");
-	const keyPart = parts[parts.length - 1];
-	if (keyPart === void 0) return null;
-	const code = codeOf(keyPart);
-	if (code === null) return null;
-	const modifiers = {
-		ctrl: false,
-		alt: false,
-		shift: false,
-		meta: false
-	};
-	for (const part of parts.slice(0, -1)) {
-		const modifier = MODIFIER_NAMES[part.toLowerCase()];
-		if (modifier === void 0) return null;
-		modifiers[modifier] = true;
-	}
-	if (!/^(Media|F\d)/iu.test(code) && !modifiers.ctrl && !modifiers.alt && !modifiers.shift && !modifiers.meta) return null;
-	return {
-		kind: "key",
-		code,
-		...modifiers
-	};
-}
-/**
-* Parse a configured list, dropping unusable entries.
-* @param values - trigger expressions.
-* @returns the parsed triggers.
-*/
-function parseTriggers(values) {
-	const parsed = [];
-	for (const value of values) {
-		const trigger = parseTrigger(value);
-		if (trigger !== null) parsed.push(trigger);
-	}
-	return parsed;
-}
-/**
-* Whether a keyboard event matches one trigger.
-* @param trigger - parsed trigger.
-* @param event - the keydown.
-* @returns whether it matches on code and modifiers.
-*/
-function matchesKey(trigger, event) {
-	if (trigger.kind !== "key") return false;
-	const key = event.key ?? "";
-	if (!(event.code !== "" ? event.code === trigger.code : key !== "" && key === trigger.code)) return false;
-	return event.ctrlKey === trigger.ctrl && event.altKey === trigger.alt && event.shiftKey === trigger.shift && event.metaKey === trigger.meta;
-}
-/**
-* Whether a mouse event matches one trigger.
-* @param trigger - parsed trigger.
-* @param event - the mousedown.
-* @returns whether it matches the configured button.
-*/
-function matchesMouse(trigger, event) {
-	return trigger.kind === "mouse" && event.button === trigger.button;
-}
-/** Modifier keys produce no expression of their own. */
-const MODIFIER_CODES = new Set([
-	"ShiftLeft",
-	"ShiftRight",
-	"ControlLeft",
-	"ControlRight",
-	"AltLeft",
-	"AltRight",
-	"MetaLeft",
-	"MetaRight"
-]);
-/**
-* Describe a captured event as a configuration expression.
-* @param event - the keydown or mousedown that was captured.
-* @returns the expression, or null for a bare modifier or an unusable event.
-*/
-function expressionOf(event) {
-	if ("button" in event) {
-		if (event.button === 3) return "Mouse:Back";
-		if (event.button === 4) return "Mouse:Forward";
-		return null;
-	}
-	if (MODIFIER_CODES.has(event.code)) return null;
-	const tokens = [];
-	if (event.ctrlKey) tokens.push("Ctrl");
-	if (event.altKey) tokens.push("Alt");
-	if (event.shiftKey) tokens.push("Shift");
-	if (event.metaKey) tokens.push("Meta");
-	const code = event.code;
-	if (code === "") return null;
-	const token = code.startsWith("Key") ? code.slice(3) : code.startsWith("Digit") ? code.slice(5) : code;
-	tokens.push(token);
-	const expression = tokens.join("+");
-	return parseTrigger(expression) === null ? null : expression;
-}
-//#endregion
-//#region src/remote/key-bindings.ts
-/**
-* Which keys the user has bound, and to what.
-*
-* Six keys carry no fixed meaning, so the page lets the user record a
-* combination for each and stores it beside the trigger lists. The text form is
-* the same one `trigger/expression.ts` parses, so there is one vocabulary for
-* "a key combination" in this plugin rather than two that drift apart.
-*/
-const BINDINGS_KEY = "dsh.g9n9n-remote.key-bindings";
-/** Keys with no fixed behaviour; the user decides what each does. */
-const BINDABLE_KEYS = [
-	"home",
-	"mute",
-	"youtube",
-	"netflix",
-	"input",
-	"power"
-];
-/**
-* Read the stored bindings.
-* @returns key to expression, or an empty map when nothing is stored.
-*/
-function loadKeyBindings() {
-	try {
-		const raw = JSON.parse(localStorage.getItem(BINDINGS_KEY) ?? "{}");
-		if (raw === null || typeof raw !== "object") return {};
-		const out = {};
-		for (const [key, value] of Object.entries(raw)) if (typeof value === "string" && value.trim() !== "") out[key] = value;
-		return out;
-	} catch {
-		return {};
-	}
-}
-/**
-* Persist the bindings.
-* @param bindings - key to expression.
-*/
-function saveKeyBindings(bindings) {
-	try {
-		localStorage.setItem(BINDINGS_KEY, JSON.stringify(bindings));
-	} catch {}
-}
-/**
-* Set one key's binding, or clear it when the expression is empty.
-* @param key - the remote key.
-* @param expression - the combination, or an empty string to unbind.
-* @returns the new bindings.
-*/
-function withBinding(bindings, key, expression) {
-	const next = { ...bindings };
-	if (expression.trim() === "") delete next[key];
-	else next[key] = expression;
-	return next;
-}
-/**
-* Parse a binding into the trigger it describes.
-* @param expression - the stored text.
-* @returns the trigger, or null when it cannot be parsed.
-*/
-function triggerOf(expression) {
-	return parseTrigger(expression);
-}
-/**
-* Run the binding for one key, if it has one.
-*
-* The combination is delivered as a synthetic key event to the focused
-* element, which is what makes a remote key able to stand in for any shortcut
-* the page already understands.
-* @param key - the remote key that went down.
-* @param bindings - what the user stored.
-* @returns whether a binding ran.
-*/
-function runBinding(key, bindings) {
-	const expression = bindings[key];
-	if (expression === void 0) return false;
-	const trigger = triggerOf(expression);
-	if (trigger === null || trigger.kind !== "key") return false;
-	const target = document.activeElement;
-	if (!(target instanceof HTMLElement)) return false;
-	const options = {
-		key: trigger.code,
-		code: trigger.code,
-		ctrlKey: trigger.ctrl,
-		altKey: trigger.alt,
-		shiftKey: trigger.shift,
-		metaKey: trigger.meta,
-		bubbles: true,
-		cancelable: true,
-		composed: true
-	};
-	for (const type of ["keydown", "keyup"]) {
-		const event = new KeyboardEvent(type, options);
-		Object.defineProperty(event, "g9n9nSynthetic", { value: true });
-		target.dispatchEvent(event);
-	}
-	return true;
 }
 //#endregion
 //#region src/vendor/voice-input/locales.ts
@@ -5037,6 +5367,14 @@ const SETTINGS_TEXT = {
 		"settings.mediaKeys": "媒体键",
 		"settings.mediaKeysOn": "系统仍在把媒体键交给播放器",
 		"settings.mediaKeysOff": "已停用",
+		"settings.mic": "遥控器麦克风",
+		"settings.micOn": "开启（按住说话）",
+		"settings.micOff": "关闭（用系统麦克风）",
+		"settings.micDisable": "关闭遥控器麦克风",
+		"settings.micEnable": "恢复遥控器麦克风",
+		"settings.micHint": "关闭后，遥控器的语音键等同于插件快捷键：按一下开始系统录音，再按一下结束。这条设置跨平台通用。",
+		"settings.micFailed": "保存失败，请重试。",
+		"settings.micUnsupported": "本机没有遥控器链路，这条设置暂时不会生效。",
 		"settings.mediaKeysHint": "停用后：本机所有媒体键（播放/暂停、上一首/下一首）失效，不只是这只遥控器；音量与静音不受影响；重启后仍保持，需用下面的命令恢复。",
 		"settings.mediaKeysDisable": "停用媒体键服务（复制到终端执行）",
 		"settings.mediaKeysRestore": "恢复媒体键服务（复制到终端执行）",
@@ -5069,6 +5407,15 @@ const SETTINGS_TEXT = {
 		"settings.keysFixed": "固定",
 		"settings.keysUnbound": "未绑定",
 		"settings.keysBind": "绑定",
+		"settings.keysDefault": "默认",
+		"settings.keyDefaultBackspace": "删除光标前的一个字符",
+		"settings.keysRestoreDefault": "恢复默认",
+		"settings.keysState": "状态",
+		"settings.keysHandled": "插件接管",
+		"settings.keysHandedOver": "插件不接管",
+		"settings.keysTakeOver": "改为插件不接管",
+		"settings.keysTakeBack": "恢复插件接管",
+		"settings.keysIgnoredHint": "插件不处理这个键：固定动作、绑定和默认值都不执行，按键只交给系统。",
 		"settings.keyUp": "上",
 		"settings.keyDown": "下",
 		"settings.keyLeft": "左",
@@ -5145,6 +5492,14 @@ const SETTINGS_TEXT = {
 		"settings.mediaKeys": "Media keys",
 		"settings.mediaKeysOn": "the system still hands media keys to a player",
 		"settings.mediaKeysOff": "disabled",
+		"settings.mic": "Remote microphone",
+		"settings.micOn": "on (hold to talk)",
+		"settings.micOff": "off (system microphone)",
+		"settings.micDisable": "Turn the remote microphone off",
+		"settings.micEnable": "Use the remote microphone again",
+		"settings.micHint": "When off, the remote's voice key does what the plugin's shortcut does: press once to start the system recording, press again to stop. Shared by every platform.",
+		"settings.micFailed": "Could not save; please try again.",
+		"settings.micUnsupported": "This machine has no remote link, so this setting has no effect here.",
 		"settings.mediaKeysHint": "While disabled, every media key on this Mac (play/pause, previous/next) stops working — not just this remote. Volume and mute are unaffected. The setting survives a restart; the command below restores it.",
 		"settings.mediaKeysDisable": "Disable the media-key agent (copy into a terminal)",
 		"settings.mediaKeysRestore": "Restore the media-key agent (copy into a terminal)",
@@ -5177,6 +5532,15 @@ const SETTINGS_TEXT = {
 		"settings.keysFixed": "Fixed",
 		"settings.keysUnbound": "Not bound",
 		"settings.keysBind": "Bind",
+		"settings.keysDefault": "default",
+		"settings.keyDefaultBackspace": "delete the character before the caret",
+		"settings.keysRestoreDefault": "Restore default",
+		"settings.keysState": "State",
+		"settings.keysHandled": "the plugin handles it",
+		"settings.keysHandedOver": "the plugin leaves it alone",
+		"settings.keysTakeOver": "Leave it to the system",
+		"settings.keysTakeBack": "Handle it again",
+		"settings.keysIgnoredHint": "The plugin does nothing with this key: no fixed action, no binding, no default. The system keeps whatever it makes of it.",
 		"settings.keyUp": "Up",
 		"settings.keyDown": "Down",
 		"settings.keyLeft": "Left",
@@ -5483,7 +5847,7 @@ const STYLE = {
 * directly under the line that announced the problem.
 */
 /** Where the host reports what the platform needs. */
-const ACCESS_URL = "/g9n9n-remote/access";
+const ACCESS_URL$1 = "/g9n9n-remote/access";
 /** Display names, so the page never shows a Node identifier. */
 const PLATFORM_NAME = {
 	linux: "Linux",
@@ -5496,7 +5860,7 @@ const PLATFORM_NAME = {
 */
 async function readAccess(options = {}) {
 	try {
-		const url = options.fresh === true ? `${ACCESS_URL}?fresh=1` : ACCESS_URL;
+		const url = options.fresh === true ? `${ACCESS_URL$1}?fresh=1` : ACCESS_URL$1;
 		const response = await fetch(url, { cache: "no-store" });
 		if (!response.ok) return null;
 		return await response.json();
@@ -5729,6 +6093,104 @@ function MediaKeyBlock(props) {
 	}, t("settings.mediaKeysCheck"))));
 }
 //#endregion
+//#region src/settings/mic-mode-block.ts
+/**
+* Which microphone the remote's voice key drives.
+*
+* The choice belongs to the profile, not to the operating system: the same
+* setting is stored in the profile's configuration and applied by the
+* cross-platform host core, so the switch is offered wherever the plugin runs.
+* When this machine has no remote link at all, the block says so instead of
+* pretending the switch will do something here.
+*/
+/** Where the host reports and accepts the microphone mode. */
+const MIC_URL = "/g9n9n-remote/mic";
+/** Where the host reports whether this platform can reach a remote at all. */
+const ACCESS_URL = "/g9n9n-remote/access";
+/**
+* Read the mode the host is using.
+* @returns the mode; the loaded configuration when the route cannot answer.
+*/
+async function readMode() {
+	try {
+		const response = await fetch(MIC_URL, { cache: "no-store" });
+		if (!response.ok) return currentConfig().micMode;
+		return (await response.json()).mode === "system" ? "system" : "remote";
+	} catch {
+		return currentConfig().micMode;
+	}
+}
+/**
+* Ask the host to switch microphones.
+* @param mode - the mode to use from now on.
+* @returns the mode in force, or null when the host refused.
+*/
+async function writeMode(mode) {
+	try {
+		const response = await fetch(`${MIC_URL}?mode=${mode}`, { method: "POST" });
+		if (!response.ok) return null;
+		return (await response.json()).mode === "system" ? "system" : "remote";
+	} catch {
+		return null;
+	}
+}
+/**
+* Whether this platform has a remote link for the sound key to arrive over.
+* @returns false only when the host says the platform is unsupported.
+*/
+async function hasRemoteLink() {
+	try {
+		const response = await fetch(ACCESS_URL, { cache: "no-store" });
+		if (!response.ok) return true;
+		return (await response.json()).state !== "unsupported";
+	} catch {
+		return true;
+	}
+}
+/**
+* Render the microphone switch.
+* @param props - translator.
+* @returns the block.
+*/
+function MicModeBlock(props) {
+	const { t } = props;
+	const [mode, setMode] = (0, react.useState)(currentConfig().micMode);
+	const [saving, setSaving] = (0, react.useState)(false);
+	const [failed, setFailed] = (0, react.useState)(false);
+	const [supported, setSupported] = (0, react.useState)(true);
+	(0, react.useEffect)(() => {
+		let cancelled = false;
+		readMode().then((next) => {
+			if (!cancelled) setMode(next);
+		});
+		hasRemoteLink().then((ok) => {
+			if (!cancelled) setSupported(ok);
+		});
+		return () => {
+			cancelled = true;
+		};
+	}, []);
+	const choose = (next) => {
+		if (next === mode || saving) return;
+		setSaving(true);
+		setFailed(false);
+		writeMode(next).then((saved) => {
+			setSaving(false);
+			if (saved === null) {
+				setFailed(true);
+				return;
+			}
+			setMode(saved);
+		});
+	};
+	return (0, react.createElement)("section", { style: STYLE.list }, (0, react.createElement)("div", { style: STYLE.row }, (0, react.createElement)("strong", null, t("settings.mic")), (0, react.createElement)("span", { style: STYLE.hint }, `${t("settings.keysState")}: ${mode === "remote" ? t("settings.micOn") : t("settings.micOff")}`)), (0, react.createElement)("div", { style: STYLE.actions }, (0, react.createElement)(_deepseek_ai_dsh_client_ui_primitives.Button, {
+		variant: "outline",
+		onClick: () => {
+			choose(mode === "remote" ? "system" : "remote");
+		}
+	}, mode === "remote" ? t("settings.micDisable") : t("settings.micEnable"))), (0, react.createElement)("p", { style: STYLE.hint }, t("settings.micHint")), supported ? null : (0, react.createElement)("p", { style: STYLE.hint }, t("settings.micUnsupported")), failed ? (0, react.createElement)("p", { style: STYLE.hint }, t("settings.micFailed")) : null);
+}
+//#endregion
 //#region src/settings/key-inspector.ts
 /**
 * What one selected key does, and — when it is bindable — how to change it.
@@ -5761,6 +6223,7 @@ function KeyInspector(props) {
 	const [bindings, setBindings] = (0, react.useState)(() => loadKeyBindings());
 	const [recording, setRecording] = (0, react.useState)(false);
 	const [message, setMessage] = (0, react.useState)("");
+	const [ignored, setIgnored] = (0, react.useState)(() => [...loadIgnoredKeys()]);
 	(0, react.useEffect)(() => {
 		setRecording(false);
 		setMessage("");
@@ -5793,12 +6256,35 @@ function KeyInspector(props) {
 	const bindable = BINDABLE_KEYS.includes(selected);
 	const fixedHint = FIXED_DESCRIPTION[selected];
 	const bound = bindings[selected];
+	const controllable = HID_KEYS.includes(selected);
+	const ignoring = ignored.includes(selected);
+	const fallback = bindable ? defaultOf(selected) : void 0;
+	const fallbackText = fallback === void 0 ? null : fallback.kind === "action" ? t("settings.keyDefaultBackspace") : fallback.expression;
 	const clear = () => {
 		const next = withBinding(bindings, selected, "");
 		setBindings(next);
 		saveKeyBindings(next);
 	};
-	return (0, react.createElement)("section", { style: STYLE.list }, (0, react.createElement)("div", { style: STYLE.row }, (0, react.createElement)("strong", null, name), (0, react.createElement)("code", { style: STYLE.hint }, bindable ? t("settings.keysBindable") : t("settings.keysFixed"))), fixedHint === void 0 ? null : (0, react.createElement)("p", { style: STYLE.hint }, t(fixedHint)), bindable ? (0, react.createElement)("div", { style: STYLE.actions }, bound === void 0 ? (0, react.createElement)("span", { style: STYLE.hint }, t("settings.keysUnbound")) : (0, react.createElement)("code", null, bound), (0, react.createElement)(_deepseek_ai_dsh_client_ui_primitives.Button, {
+	/**
+	* Hand one key to the system, or take it back.
+	*
+	* The binding is kept rather than deleted: passing the key through is a
+	* pause, and taking it back should restore what was there.
+	* @param next - whether the plugin should stop handling the key.
+	*/
+	const setIgnoring = (next) => {
+		const list = withIgnored(ignored, selected, next);
+		setIgnored([...list]);
+		saveIgnoredKeys(list);
+		setRecording(false);
+		setMessage("");
+	};
+	return (0, react.createElement)("section", { style: STYLE.list }, (0, react.createElement)("div", { style: STYLE.row }, (0, react.createElement)("strong", null, name), (0, react.createElement)("code", { style: STYLE.hint }, bindable ? t("settings.keysBindable") : t("settings.keysFixed"))), fixedHint === void 0 ? null : (0, react.createElement)("p", { style: STYLE.hint }, t(fixedHint)), controllable ? (0, react.createElement)("div", { style: STYLE.row }, (0, react.createElement)("span", { style: STYLE.hint }, t("settings.keysState")), (0, react.createElement)("strong", null, ignoring ? t("settings.keysHandedOver") : t("settings.keysHandled"))) : null, controllable ? (0, react.createElement)("div", { style: STYLE.actions }, (0, react.createElement)(_deepseek_ai_dsh_client_ui_primitives.Button, {
+		variant: "outline",
+		onClick: () => {
+			setIgnoring(!ignoring);
+		}
+	}, ignoring ? t("settings.keysTakeBack") : t("settings.keysTakeOver"))) : null, ignoring ? (0, react.createElement)("p", { style: STYLE.hint }, t("settings.keysIgnoredHint")) : null, bindable && !ignoring ? (0, react.createElement)("div", { style: STYLE.actions }, bound !== void 0 ? (0, react.createElement)("code", null, bound) : fallbackText === null ? (0, react.createElement)("span", { style: STYLE.hint }, t("settings.keysUnbound")) : (0, react.createElement)("span", { style: STYLE.hint }, `${t("settings.keysDefault")}: ${fallbackText}`), (0, react.createElement)(_deepseek_ai_dsh_client_ui_primitives.Button, {
 		variant: recording ? "primary" : "outline",
 		onClick: () => {
 			setMessage("");
@@ -5807,7 +6293,7 @@ function KeyInspector(props) {
 	}, recording ? t("settings.capturing") : t("settings.keysBind")), bound === void 0 ? null : (0, react.createElement)(_deepseek_ai_dsh_client_ui_primitives.Button, {
 		variant: "outline",
 		onClick: clear
-	}, t("settings.remove"))) : null, message === "" ? null : (0, react.createElement)("p", { style: STYLE.hint }, message));
+	}, fallbackText === null ? t("settings.remove") : t("settings.keysRestoreDefault"))) : null, message === "" ? null : (0, react.createElement)("p", { style: STYLE.hint }, message));
 }
 //#endregion
 //#region src/settings/remote-shape.ts
@@ -6343,7 +6829,7 @@ function SettingsSection(props) {
 		t,
 		selected,
 		name: nameKey === void 0 ? selected : t(nameKey)
-	}), (0, react.createElement)(DeviceBlock, { t }), (0, react.createElement)(AccessBlock, { t }), (0, react.createElement)(MediaKeyBlock, { t }), (0, react.createElement)(TriggerColumn, {
+	}), (0, react.createElement)(DeviceBlock, { t }), (0, react.createElement)(AccessBlock, { t }), (0, react.createElement)(MediaKeyBlock, { t }), (0, react.createElement)(MicModeBlock, { t }), (0, react.createElement)(TriggerColumn, {
 		t,
 		title: t("settings.voice"),
 		hint: t("settings.voiceHint"),
@@ -6832,10 +7318,7 @@ function apply(ctx) {
 				t,
 				span: () => {
 					const target = liveTarget();
-					return target === null ? null : {
-						element: target.element,
-						kind: target.kind
-					};
+					return target === null ? null : captureSpan(target);
 				},
 				record: recordRemoteEvent,
 				notify: (level, key) => {
@@ -6865,7 +7348,12 @@ function apply(ctx) {
 					dictation.failed(event.episode, event.reason);
 					return;
 				}
+				if (event.kind === "voiceKey") {
+					planActivation()?.();
+					return;
+				}
 				if (event.kind === "key" && event.edge === "down") {
+					if (isIgnored(event.key, loadIgnoredKeys())) return;
 					if (runFixedKey(event.key, "down")) {
 						pressAndHold(event.key, () => {
 							runFixedKey(event.key, "repeat");
@@ -6873,6 +7361,8 @@ function apply(ctx) {
 						return;
 					}
 					if (runBinding(event.key, loadKeyBindings())) return;
+					const fallback = defaultOf(event.key);
+					if (fallback !== void 0 && runKeyDefault(fallback)) return;
 					note({ keyUnbound: event.key });
 					return;
 				}

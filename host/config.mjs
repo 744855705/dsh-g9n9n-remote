@@ -17,8 +17,11 @@ export const WORK_DIR = 'g9n9n-remote'
 /** File read by GET /g9n9n-remote/config.json. */
 export const CONFIG_FILE = 'config.json'
 
-/** Written when the file does not exist yet: nothing opted in. */
-export const DEFAULT_BODY = `${JSON.stringify({ allow: [], disable: [], triggers: [], submit: [] }, null, 2)}\n`
+/**
+ * Written when the file does not exist yet: nothing opted in, and the remote's
+ * own microphone — the behaviour every existing profile already has.
+ */
+export const DEFAULT_BODY = `${JSON.stringify({ allow: [], disable: [], triggers: [], submit: [], micMode: 'remote' }, null, 2)}\n`
 
 /**
  * Locate the profile this process serves. The launcher provides it as a
@@ -109,6 +112,40 @@ export function writeRemoteAddress(profileDir, address) {
   }
   if (address === null || address === '') delete body.remote
   else body.remote = address.toUpperCase()
+  writeFileSync(file, `${JSON.stringify(body, null, 2)}\n`)
+}
+
+/**
+ * Which microphone the remote's voice key drives.
+ *
+ * Shared by every platform: the value describes the profile, not the operating
+ * system, so it is read here rather than in a platform backend.
+ * @param profileDir - the profile directory.
+ * @returns `system` when the remote's microphone is switched off, else `remote`.
+ */
+export function readMicMode(profileDir) {
+  try {
+    const body = JSON.parse(readFileSync(configPath(profileDir), 'utf8'))
+    return body?.micMode === 'system' ? 'system' : 'remote'
+  } catch {
+    return 'remote'
+  }
+}
+
+/**
+ * Remember which microphone the remote's voice key drives.
+ * @param profileDir - the profile directory.
+ * @param mode - `remote` or `system`; anything else is stored as `remote`.
+ */
+export function writeMicMode(profileDir, mode) {
+  const file = ensureConfigFile(profileDir)
+  let body = {}
+  try {
+    body = JSON.parse(readFileSync(file, 'utf8'))
+  } catch {
+    // A file that cannot be parsed is replaced by a minimal one below.
+  }
+  body.micMode = mode === 'system' ? 'system' : 'remote'
   writeFileSync(file, `${JSON.stringify(body, null, 2)}\n`)
 }
 

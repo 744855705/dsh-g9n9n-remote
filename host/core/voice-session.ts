@@ -25,6 +25,16 @@ export type FinishedCapture = FinishedEpisode
 /** Why an episode ended. */
 export type { EpisodeEnd } from './voice-episodes.ts'
 
+/**
+ * Which microphone a press of the voice key drives.
+ *
+ * `remote` records with the remote's own microphone, hold-to-talk, as this
+ * firmware opens it on the press. `system` switches that microphone off: the
+ * key becomes a toggle for the page's system microphone instead, and the audio
+ * the firmware still streams is discarded.
+ */
+export type MicMode = 'remote' | 'system'
+
 /** Wait between reconnect attempts. */
 const RETRY_MS = 2_000
 
@@ -51,6 +61,14 @@ export interface SessionHooks {
   readonly onEmpty: (id: number) => void
   /** The link is up, or went down. */
   readonly onLink: (connected: boolean) => void
+  /**
+   * The voice key went down while the host is not recording it.
+   *
+   * Only published in `system` mode, where the press is the page's shortcut
+   * rather than a recording. Optional so a caller that only ever uses the
+   * remote's microphone needs no handler.
+   */
+  readonly onVoiceKey?: () => void
 }
 
 /** Opens a transport; a platform backend supplies this. */
@@ -81,16 +99,23 @@ export class VoiceSession {
   private retryTimer: ReturnType<typeof setTimeout> | null = null
   private watchdogTimer: ReturnType<typeof setTimeout> | null = null
   private frameSize: number | null = null
+  private mode: MicMode
+  /** A press the system-microphone mode is waiting for audio to confirm. */
+  private pressPending = false
+  /** Whether that press already asked the page to toggle. */
+  private pressSent = false
 
   /**
    * @param open - opens a transport for each connection attempt.
    * @param hooks - what the host tells the page.
    * @param profile - the firmware this remote runs; defaults to the measured one.
+   * @param mode - which microphone a press drives; defaults to the remote's own.
    */
-  constructor(open: TransportOpener, hooks: SessionHooks, profile: FirmwareProfile = REFERENCE_FIRMWARE) {
+  constructor(open: TransportOpener, hooks: SessionHooks, profile: FirmwareProfile = REFERENCE_FIRMWARE, mode: MicMode = 'remote') {
     this.open = open
     this.hooks = hooks
     this.profile = profile
+    this.mode = mode
     this.episodes = new VoiceEpisodes({
       onStart: (id) => {
         // Without the capability reply every audio frame is dropped, and the page
@@ -110,6 +135,26 @@ export class VoiceSession {
     void this.connect()
   }
 
+  /** @returns which microphone a press of the voice key drives right now. */
+  get micMode(): MicMode {
+    return this.mode
+  }
+
+  /**
+   * Change which microphone a press drives.
+   *
+   * Takes effect on the live link: switching to the system microphone discards
+   * a remote recording in progress, because delivering half a sentence the user
+   * abandoned is worse than dropping it.
+   * @param next - the mode to use from now on.
+   */
+  setMicMode(next: MicMode): void {
+    if (next === this.mode) return
+    this.mode = next
+    this.resetPress()
+    if (next === 'system') this.episodes.reset()
+  }
+
   /** Close the transport and stop reconnecting. */
   stop(): void {
     this.stopped = true
@@ -119,6 +164,7 @@ export class VoiceSession {
     // The owner is going away, so an episode still open has nobody left to hand
     // its audio to; keeping it would make a later start() inherit it.
     this.episodes.reset()
+    this.resetPress()
     this.frameSize = null
     this.hooks.onLink(false)
   }
@@ -139,6 +185,8 @@ export class VoiceSession {
    */
   private async connect(): Promise<void> {
     if (this.stopped) return
+    // A press confirmed on the previous link says nothing about this one.
+    this.resetPress()
     try {
       const transport = await this.open({ onFrame: (data) => { this.onFrame(data) } })
       if (this.stopped) { try { transport.close() } catch { /* gone */ } ; return }
@@ -246,6 +294,10 @@ export class VoiceSession {
     if (this.stopped) return
     // Any frame proves the link still carries data, so the watchdog restarts.
     if (this.watchdogTimer !== null && this.transport !== null) this.armWatchdog(this.transport)
+    if (this.mode === 'system') {
+      this.onKeyFrame(data)
+      return
+    }
     if (this.frameSize === null) {
       const caps = parseCapabilities(data)
       if (caps !== null) {
@@ -259,6 +311,47 @@ export class VoiceSession {
       return
     }
     this.episodes.accept(parseControl(data, this.profile.control))
+  }
+
+  /**
+   * Handle one notification while the system microphone is the one in use.
+   *
+   * The remote still streams on every press and none of that audio is wanted.
+   * What is wanted is the press, and the press is confirmed by audio rather than
+   * by its announcement: this firmware follows a real press with a phantom,
+   * zero-audio pair of start and stop frames, so toggling on the announcement
+   * alone would switch the recording on and immediately back off. A press that
+   * never carries a frame is silence, not a key.
+   * @param data - the raw frame.
+   */
+  private onKeyFrame(data: Uint8Array): void {
+    if (this.frameSize === null) {
+      const caps = parseCapabilities(data)
+      if (caps !== null) {
+        this.frameSize = caps.frameSize
+        this.episodes.setCapabilities(caps.frameSize, caps.sampleRate)
+        return
+      }
+    }
+    if (classifyFrame(data, this.frameSize) === 'audio') {
+      if (!this.pressPending || this.pressSent) return
+      this.pressSent = true
+      this.hooks.onVoiceKey?.()
+      return
+    }
+    const event = parseControl(data, this.profile.control)
+    if (event.kind === 'audio-start') {
+      this.pressPending = true
+      this.pressSent = false
+      return
+    }
+    if (event.kind === 'audio-stop') this.resetPress()
+  }
+
+  /** Forget the press waiting to be confirmed. */
+  private resetPress(): void {
+    this.pressPending = false
+    this.pressSent = false
   }
 
   /** Ask the firmware what it will send; a link that cannot be written ends itself. */

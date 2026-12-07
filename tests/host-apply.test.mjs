@@ -30,10 +30,10 @@ try {
     webServer: { register: route => { routes.push(route); return () => {} } },
   }
   apply(ctx)
-  // Eight routes plus the remote mount, which is off here. The capture route is
-  // gone: the page asks for words now, and for nothing else.
-  assert.equal(effects, 9, 'eight routes plus the remote mount, which is off here')
-  assert.equal(routes.length, 8)
+    // Nine routes plus the remote mount, which is off here. The capture route is
+    // gone: the page asks for words now, and for nothing else.
+    assert.equal(effects, 10, 'nine routes plus the remote mount, which is off here')
+    assert.equal(routes.length, 9)
   assert.equal(routes[0].kind, 'exact')
   assert.equal(routes[0].path, '/g9n9n-remote/config.json')
   assert.equal(routes[1].path, '/g9n9n-remote/text')
@@ -44,8 +44,12 @@ try {
   assert.equal(routes[4].path, '/g9n9n-remote/media-keys')
   assert.equal(routes[5].path, '/g9n9n-remote/devices')
   assert.equal(routes[6].path, '/g9n9n-remote/bluetooth-logging.mobileconfig')
-  assert.equal(routes[7].path, '/g9n9n-remote/events')
-  ok('apply registers the configuration, text, focus, access, media-key, devices, profile and event routes')
+    assert.equal(routes[7].path, '/g9n9n-remote/events')
+    // The microphone switch is registered on every platform: the setting is a
+    // profile fact and the host core applies it, so the page is never the one
+    // deciding whether the feature exists.
+    assert.equal(routes[8].path, '/g9n9n-remote/mic')
+    ok('apply registers the configuration, text, focus, access, media-key, devices, profile, event and microphone routes')
 
   // The media-key route answers 200 only where the switch was measured, and 404
   // everywhere else. That 404 is the whole isolation: the settings page renders
@@ -87,9 +91,33 @@ try {
   }
   ok('the access route reports the measured state and its remedy')
 
-  const file = join(root, 'g9n9n-remote', 'config.json')
-  assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), { allow: [], disable: [], triggers: [], submit: [] })
-  ok('the first run creates the profile working directory and an empty file')
+    const file = join(root, 'g9n9n-remote', 'config.json')
+    assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), { allow: [], disable: [], triggers: [], submit: [], micMode: 'remote' })
+    ok('the first run creates the profile working directory and an empty file')
+
+    /** Ask one route and collect the answer it writes. */
+    const call = (route, req) => new Promise((resolve) => {
+      const res = {
+        status: 0,
+        body: '',
+        writeHead(status) { this.status = status; return this },
+        end(body) { this.body = body ?? ''; resolve(this) },
+      }
+      route.handler(req, res)
+    })
+
+    const before = await call(routes[8], { method: 'GET', url: '/g9n9n-remote/mic' })
+    assert.deepEqual(JSON.parse(before.body), { mode: 'remote' }, 'the remote microphone is the default')
+
+    const switched = await call(routes[8], { method: 'POST', url: '/g9n9n-remote/mic?mode=system' })
+    assert.equal(switched.status, 200)
+    assert.deepEqual(JSON.parse(switched.body), { ok: true, mode: 'system' })
+    assert.equal(JSON.parse(readFileSync(file, 'utf8')).micMode, 'system', 'the choice is stored in the profile')
+
+    const refused = await call(routes[8], { method: 'POST', url: '/g9n9n-remote/mic?mode=loud' })
+    assert.equal(refused.status, 400, 'an unknown mode is refused rather than stored')
+    assert.equal(JSON.parse(readFileSync(file, 'utf8')).micMode, 'system', 'and the refusal changes nothing')
+    ok('the microphone route reads, switches and refuses without touching anything else')
 
   const empty = await routes[0].resource()
   assert.equal(empty.headers.get('content-type'), 'application/json; charset=utf-8')

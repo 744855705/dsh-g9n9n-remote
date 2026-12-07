@@ -11,6 +11,7 @@ import assert from 'node:assert/strict'
 
 class FieldStub {
   constructor(value = '') {
+    this._value = value
     this.type = 'text'
     this.disabled = false
     this.readOnly = false
@@ -20,8 +21,8 @@ class FieldStub {
     this.events = []
     this.focused = false
   }
-  get value() { return '' }
-  set value(_next) {}
+  get value() { return this._value }
+  set value(next) { this._value = next }
   closest() { return null }
   focus() { this.focused = true; globalThis.document.activeElement = this }
   setSelectionRange() {}
@@ -68,7 +69,7 @@ globalThis.document = {
   }),
 }
 
-const { runFixedKey } = await import('../src/remote/key-actions.ts')
+const { runFixedKey, runKeyDefault } = await import('../src/remote/key-actions.ts')
 
 let passed = 0
 function ok(name) {
@@ -124,7 +125,30 @@ function ok(name) {
   assert.equal(runFixedKey('home'), false)
   assert.equal(runFixedKey('youtube'), false)
   assert.equal(runFixedKey('ok'), true)
-  ok('fixed keys act, bindable keys fall through')
+ok('fixed keys act, bindable keys fall through')
+}
+
+// 6. A default that is an editing action runs the same primitive the back key does.
+{
+  const field = new FieldStub('abc')
+  field.selectionStart = 3
+  field.selectionEnd = 3
+  globalThis.document.activeElement = field
+  assert.equal(runKeyDefault({ kind: 'action', action: 'backspace' }), true)
+  assert.equal(field.value, 'ab', 'one character before the caret is gone')
+  ok('the backspace default deletes one character, like the back key')
+}
+
+// 7. A default that is a combination is dispatched to the focused element.
+{
+  const target = new FieldStub('')
+  target.events = []
+  globalThis.document.activeElement = target
+  assert.equal(runKeyDefault({ kind: 'expression', expression: 'Shift+Enter' }), true)
+  const sent = target.events[0]
+  assert.equal(sent.key, 'Enter')
+  assert.equal(sent.shiftKey, true)
+  ok('the Shift+Enter default arrives as Shift+Enter')
 }
 
 console.log(`\n${passed} assertions passed`)

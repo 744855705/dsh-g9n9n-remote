@@ -19,15 +19,15 @@ import { readBaseline, readBootSignals, writeBaseline } from './official-baselin
 import { setVerdict } from './stale.ts'
 import { createFace } from '../dsh/face.ts'
 import { FloatingMic } from '../floating/view.ts'
-import { liveTarget } from '../input/insertion.ts'
+import { captureSpan, liveTarget } from '../input/insertion.ts'
 import { watchRemoteKeys } from '../remote/remote-keys.ts'
 import { createPage } from '../remote/remote-page.ts'
 import { recordRemoteEvent } from '../remote/remote-status.ts'
 import { clearNotice, clearRecording, showNotice } from '../remote/remote-indicator.ts'
 import { createDictation } from '../remote/dictation.ts'
-import { runFixedKey } from '../remote/key-actions.ts'
+import { runFixedKey, runKeyDefault } from '../remote/key-actions.ts'
 import { pressAndHold, release, releaseAll } from '../remote/key-repeat.ts'
-import { loadKeyBindings, runBinding } from '../remote/key-bindings.ts'
+import { defaultOf, isIgnored, loadIgnoredKeys, loadKeyBindings, runBinding } from '../remote/key-bindings.ts'
 import voiceCss from '../vendor/voice-input/VoiceInput.module.css'
 import { DICTS, NAMESPACE } from './locales.ts'
 import { createRecorder } from '../dsh/recording.ts'
@@ -186,10 +186,10 @@ export function apply(ctx: any): void {
       // has focus at all.
       const dictation = createDictation({
         t,
-        span: () => {
-          const target = liveTarget()
-          return target === null ? null : { element: target.element, kind: target.kind }
-        },
+          span: () => {
+            const target = liveTarget()
+            return target === null ? null : captureSpan(target)
+          },
         record: recordRemoteEvent,
         // Two audiences: the diagnostics object keeps the last notice for a
         // field report, and the page shows it, because a press that produced no
@@ -215,9 +215,17 @@ export function apply(ctx: any): void {
           // The host already recognized it; claim the words it is holding.
           if (event.kind === 'textReady') { dictation.ready(event.episode); return }
           if (event.kind === 'textFailed') { dictation.failed(event.episode, event.reason); return }
+          // The remote's microphone is switched off, so its key is the same
+          // toggle the shortcut drives: once to start, once to stop.
+          if (event.kind === 'voiceKey') { planActivation()?.(); return }
           // A press, not a release: the remote is a pointer, and waiting for
           // the release would make every caret move feel a beat late.
           if (event.kind === 'key' && event.edge === 'down') {
+            // A key the user handed to the system is not the plugin's to handle:
+            // no fixed action, no binding, no default. The kernel already
+            // delivered the report its own way, and what the system makes of it
+            // is the system's business.
+            if (isIgnored(event.key, loadIgnoredKeys())) return
             // Held keys repeat through one timer, so every repeating key moves
             // the same way and an action stays a single step.
             if (runFixedKey(event.key, 'down')) {
@@ -227,6 +235,11 @@ export function apply(ctx: any): void {
             // Read per press so a binding edited in settings applies without a
             // reload; the map is a handful of strings, so this costs nothing.
             if (runBinding(event.key, loadKeyBindings())) return
+            // A bindable key with a default falls back to it once its recorded
+            // combination is gone: deleting a binding restores the key's own
+            // meaning instead of leaving the key dead.
+            const fallback = defaultOf(event.key)
+            if (fallback !== undefined && runKeyDefault(fallback)) return
             note({ keyUnbound: event.key })
             return
           }

@@ -29,8 +29,8 @@ function ok(name) {
  * A session on a stubbed transport.
  * @param options - how the link behaves.
  */
-function harness({ writable = true, closeThrows = false } = {}) {
-  const seen = { starts: [], captures: [], empties: [], links: [], opens: 0, writes: 0, closes: 0 }
+function harness({ writable = true, closeThrows = false, mode = 'remote' } = {}) {
+  const seen = { starts: [], captures: [], empties: [], links: [], voiceKeys: [], opens: 0, writes: 0, closes: 0 }
   let push = () => {}
   let endLink = () => {}
   const session = new VoiceSession(
@@ -53,10 +53,13 @@ function harness({ writable = true, closeThrows = false } = {}) {
     {
       onStart: (id) => { seen.starts.push(id) },
       onCapture: (capture) => { seen.captures.push(capture) },
-      onEmpty: (id) => { seen.empties.push(id) },
-      onLink: (connected) => { seen.links.push(connected) },
-    },
-  )
+        onEmpty: (id) => { seen.empties.push(id) },
+        onLink: (connected) => { seen.links.push(connected) },
+        onVoiceKey: () => { seen.voiceKeys.push(seen.voiceKeys.length + 1) },
+      },
+      undefined,
+      mode,
+    )
   session.start()
   return { session, seen, send: (frame) => { push(frame) }, endLink: () => { endLink() } }
 }
@@ -202,6 +205,70 @@ function harness({ writable = true, closeThrows = false } = {}) {
   assert.equal(seen.captures[1].reason, 'remote', 'the real stop closed the real press')
   session.stop()
   ok('a stop that never arrives does not swallow the next press')
+}
+
+// 12. In system-microphone mode a press is a toggle, and none of the firmware's
+//     audio is recorded: the remote's microphone is off.
+{
+  const { session, seen, send } = harness({ mode: 'system' })
+  await sleep(10)
+  send(CAPS)
+  send(START(0x11))
+  send(AUDIO)
+  send(AUDIO)
+  send(STOP)
+  assert.deepEqual(seen.voiceKeys, [1], 'the press toggles once')
+  assert.equal(seen.starts.length, 0, 'no episode is announced in this mode')
+  assert.equal(seen.captures.length, 0, 'and nothing is handed over to transcribe')
+  session.stop()
+  ok('system mode turns one press into one toggle and records nothing')
+}
+
+// 13. The phantom, zero-audio press this firmware emits after a real one must not
+//     toggle the system microphone a second time — that would start and stop the
+//     recording in the same breath.
+{
+  const { session, seen, send } = harness({ mode: 'system' })
+  await sleep(10)
+  send(CAPS)
+  send(START(0x11))
+  send(AUDIO)
+  send(STOP)
+  send(START(0x12))
+  send(STOP)
+  assert.deepEqual(seen.voiceKeys, [1], 'the phantom press carried no audio, so it is not a key')
+  send(START(0x13))
+  send(AUDIO)
+  send(STOP)
+  assert.deepEqual(seen.voiceKeys, [1, 2], 'the next real press toggles again')
+  session.stop()
+  ok('a zero-audio phantom press does not toggle the system microphone')
+}
+
+// 14. The switch applies to the live link, in both directions.
+{
+  const { session, seen, send } = harness()
+  await sleep(10)
+  send(CAPS)
+  send(START(0x11))
+  send(AUDIO)
+  assert.equal(seen.starts.length, 1)
+  session.setMicMode('system')
+  send(AUDIO)
+  send(STOP)
+  assert.equal(seen.captures.length, 0, 'the abandoned recording is not delivered')
+  assert.equal(seen.empties.length, 0, 'and not reported as an empty press either')
+  send(START(0x12))
+  send(AUDIO)
+  send(STOP)
+  assert.deepEqual(seen.voiceKeys, [1], 'the next press toggles the system microphone')
+  session.setMicMode('remote')
+  send(START(0x13))
+  send(AUDIO)
+  send(STOP)
+  assert.equal(seen.captures.length, 1, 'switching back records from the remote microphone again')
+  session.stop()
+  ok('switching microphones takes effect on the live link')
 }
 
 console.log(`\n${passed} assertions passed`)

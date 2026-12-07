@@ -72,6 +72,14 @@ export type HostEvent =
   | { readonly kind: 'textFailed'; readonly episode: number; readonly reason: TranscriptFailure }
   /** A key was pressed or released; `down` is what acts. */
   | { readonly kind: 'key'; readonly key: string; readonly edge: 'down' | 'up' }
+  /**
+   * The voice key went down while the host is not recording it.
+   *
+   * Published only when the remote's microphone is switched off: the key is the
+   * user's shortcut then, and the page toggles the system microphone exactly as
+   * the shortcut does (press once to start, once more to stop).
+   */
+  | { readonly kind: 'voiceKey' }
   /** The links changed state; `reason` explains a disconnect in words. */
   | {
       readonly kind: 'status'
@@ -153,12 +161,15 @@ export function parseHostEvent(line: string): HostEvent | null {
       if (typeof reason !== 'string' || !FAILURES.includes(reason as TranscriptFailure)) return null
       return { kind: 'textFailed', episode, reason: reason as TranscriptFailure }
     }
-    case 'key': {
-      const key = record.key
-      const edge = record.edge
-      if (typeof key !== 'string' || (edge !== 'down' && edge !== 'up')) return null
-      return { kind: 'key', key, edge }
-    }
+      case 'key': {
+        const key = record.key
+        const edge = record.edge
+        if (typeof key !== 'string' || (edge !== 'down' && edge !== 'up')) return null
+        return { kind: 'key', key, edge }
+      }
+      case 'voiceKey':
+        // Nothing to carry: the event is the press itself.
+        return { kind: 'voiceKey' }
     case 'status': {
       // Every field is optional in the contract, so the object is rebuilt rather
       // than cast: a field added later cannot arrive as an unknown key.

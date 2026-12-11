@@ -67,7 +67,13 @@ declare module 'node:fs' {
    * @returns how many bytes were read; a non-blocking descriptor throws `EAGAIN`
    *   when there is nothing yet, which is the ordinary quiet-device case.
    */
-  export function readSync(fd: number, buffer: Buffer, offset?: number, length?: number, position?: number | null): number
+  export function readSync(
+    fd: number,
+    buffer: Buffer,
+    offset?: number,
+    length?: number,
+    position?: number | null,
+  ): number
   /** Release a descriptor opened by {@link openSync}. */
   export function closeSync(fd: number): void
 }

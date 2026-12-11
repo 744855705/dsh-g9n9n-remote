@@ -14,7 +14,9 @@
  */
 export function createEndSignal() {
     let fire = () => { };
-    const ended = new Promise((resolve) => { fire = resolve; });
+    const ended = new Promise(resolve => {
+        fire = resolve;
+    });
     let done = false;
     return {
         ended,

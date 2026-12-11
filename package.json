@@ -44,6 +44,7 @@
     }
   },
   "devDependencies": {
+    "prettier": "3.10.2",
     "typescript": "5.9.3"
   },
   "license": "Apache-2.0",
@@ -71,8 +72,10 @@
     "build:helper": "node scripts/build-helper.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "node scripts/run-tests.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "check-build": "node scripts/check-build.mjs",
-    "verify": "npm run typecheck && npm run check-build && npm test && npm run check-vendor",
+    "verify": "npm run typecheck && npm run format:check && npm run check-build && npm test && npm run check-vendor",
     "vendor": "node scripts/vendor.mjs",
     "check-vendor": "node scripts/check-vendor.mjs"
   }

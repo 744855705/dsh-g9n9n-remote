@@ -53,7 +53,11 @@ function sendKey(key: string, code: string): void {
   if (!(target instanceof HTMLElement)) return
   for (const type of ['keydown', 'keyup'] as const) {
     const event = new KeyboardEvent(type, {
-      key, code, bubbles: true, cancelable: true, composed: true,
+      key,
+      code,
+      bubbles: true,
+      cancelable: true,
+      composed: true,
     })
     Object.defineProperty(event, 'g9n9nSynthetic', { value: true })
     target.dispatchEvent(event)
@@ -84,11 +88,18 @@ function deleteBackward(): void {
     if (start === 0 && end === 0) return
     const from = start === end ? start - 1 : start
     const next = active.value.slice(0, from) + active.value.slice(end)
-    const prototype = active instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype
+    const prototype =
+      active instanceof HTMLTextAreaElement
+        ? HTMLTextAreaElement.prototype
+        : HTMLInputElement.prototype
     const setter = Object.getOwnPropertyDescriptor(prototype, 'value')?.set
     if (setter === undefined) return
     setter.call(active, next)
-    try { active.setSelectionRange(from, from) } catch { /* some types refuse */ }
+    try {
+      active.setSelectionRange(from, from)
+    } catch {
+      /* some types refuse */
+    }
     active.dispatchEvent(new Event('input', { bubbles: true }))
     return
   }
@@ -98,9 +109,10 @@ function deleteBackward(): void {
   // back — which is why a line break deleted once would not delete again.
   // `beforeinput` is the door these editors actually listen at, and it is the
   // same one the transcript path uses to write, so the two behave alike.
-  const root = active instanceof Element
-    ? active.closest('[contenteditable="true"], [contenteditable=""]')
-    : null
+  const root =
+    active instanceof Element
+      ? active.closest('[contenteditable="true"], [contenteditable=""]')
+      : null
   const target = root ?? active
   if (!(target instanceof HTMLElement)) return
 
@@ -138,7 +150,11 @@ function focusTarget(): HTMLElement | null {
   if (focused !== null) return focused.element
   const target = liveTarget()
   if (target === null) return null
-  try { target.element.focus({ preventScroll: true }) } catch { return null }
+  try {
+    target.element.focus({ preventScroll: true })
+  } catch {
+    return null
+  }
   return target.element
 }
 
@@ -152,10 +168,15 @@ function focusTarget(): HTMLElement | null {
  * @param unit - `character` for left and right, `line` for up and down.
  * @returns whether the selection was moved.
  */
-function moveCaret(direction: 'forward' | 'backward', unit: 'character' | 'line', extend = false): boolean {
+function moveCaret(
+  direction: 'forward' | 'backward',
+  unit: 'character' | 'line',
+  extend = false,
+): boolean {
   const selection = document.getSelection()
   if (selection === null) return false
-  const modify = (selection as unknown as { modify?: (a: string, b: string, c: string) => void }).modify
+  const modify = (selection as unknown as { modify?: (a: string, b: string, c: string) => void })
+    .modify
   if (typeof modify !== 'function') return false
   try {
     modify.call(selection, extend ? 'extend' : 'move', direction, unit)
@@ -224,11 +245,13 @@ function caretToEdge(atEnd: boolean): void {
  * @param delta - pixels to move; negative goes up.
  */
 function scrollBy(delta: number): void {
-  let node: Element | null = document.activeElement instanceof Element ? document.activeElement : null
+  let node: Element | null =
+    document.activeElement instanceof Element ? document.activeElement : null
   while (node !== null && node !== document.body && node !== document.documentElement) {
     const style = getComputedStyle(node)
-    const scrollable = (style.overflowY === 'auto' || style.overflowY === 'scroll')
-      && node.scrollHeight > node.clientHeight
+    const scrollable =
+      (style.overflowY === 'auto' || style.overflowY === 'scroll') &&
+      node.scrollHeight > node.clientHeight
     if (scrollable) {
       node.scrollBy({ top: delta, behavior: 'auto' })
       return
@@ -253,7 +276,9 @@ function scrollBy(delta: number): void {
  */
 function deleteOneCharacter(): void {
   if (focusTarget() === null) return
-  requestAnimationFrame(() => { deleteBackward() })
+  requestAnimationFrame(() => {
+    deleteBackward()
+  })
 }
 
 export function runFixedKey(key: string, source: 'down' | 'repeat' = 'down'): boolean {
@@ -275,14 +300,20 @@ export function runFixedKey(key: string, source: 'down' | 'repeat' = 'down'): bo
       // A bar has columns, so the horizontal keys walk it. An option has none
       // and the field has a caret, so each keeps its own meaning.
       if (card !== null) {
-        if (onBar(card)) { moveColumn(card, key === 'right' ? 1 : -1); return true }
+        if (onBar(card)) {
+          moveColumn(card, key === 'right' ? 1 : -1)
+          return true
+        }
         if (!onField(card)) return true
       }
       if (focusTarget() === null) return true
       // One frame for a rich editor to install its own selection after focus.
       requestAnimationFrame(() => {
         if (!moveCaret(key === 'left' ? 'backward' : 'forward', 'character')) {
-          sendKey(key === 'left' ? 'ArrowLeft' : 'ArrowRight', key === 'left' ? 'ArrowLeft' : 'ArrowRight')
+          sendKey(
+            key === 'left' ? 'ArrowLeft' : 'ArrowRight',
+            key === 'left' ? 'ArrowLeft' : 'ArrowRight',
+          )
         }
       })
       return true
@@ -301,7 +332,10 @@ export function runFixedKey(key: string, source: 'down' | 'repeat' = 'down'): bo
         // At an end the browser clamps instead of wrapping; a remote's up arrow
         // on the first line should reach the start, not stay put.
         const edge = atEdge(key === 'up' ? 'start' : 'end')
-        if (edge === true) { caretToEdge(key === 'down'); return }
+        if (edge === true) {
+          caretToEdge(key === 'down')
+          return
+        }
         if (!moveCaret(key === 'up' ? 'backward' : 'forward', 'line')) {
           sendKey(key === 'up' ? 'ArrowUp' : 'ArrowDown', key === 'up' ? 'ArrowUp' : 'ArrowDown')
         }

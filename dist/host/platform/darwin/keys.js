@@ -54,15 +54,17 @@ export async function openKeys(address, handlers) {
             return;
         // A user who just installed the profile is exactly the case this recheck
         // exists for, so the answer is taken fresh rather than from the cache.
-        if (!await isProfileInstalled({ fresh: true })) {
+        if (!(await isProfileInstalled({ fresh: true }))) {
             handlers.onSilent?.('this remote sends reports macOS drops; install the Bluetooth logging profile on the settings page to read its keys');
-            fallback = setTimeout(() => { void switchToLog(); }, PROFILE_RECHECK_MS);
+            fallback = setTimeout(() => {
+                void switchToLog();
+            }, PROFILE_RECHECK_MS);
             return;
         }
         try {
             native.stop();
             const logTransport = await openLogKeys(address, {
-                onReport: (data) => {
+                onReport: data => {
                     if (!sawReport)
                         handlers.onPath?.('log');
                     sawReport = true;
@@ -74,16 +76,22 @@ export async function openKeys(address, handlers) {
                 return;
             }
             active = logTransport;
-            logTransport.ended.then(() => { signal.end(); });
+            logTransport.ended.then(() => {
+                signal.end();
+            });
         }
         catch (error) {
             handlers.onSilent?.(error instanceof Error ? error.message : String(error));
-            fallback = setTimeout(() => { void switchToLog(); }, PROFILE_RECHECK_MS);
+            fallback = setTimeout(() => {
+                void switchToLog();
+            }, PROFILE_RECHECK_MS);
         }
     };
     let fallback = null;
-    const probe = setTimeout(() => { void switchToLog(); }, NATIVE_PROBE_MS);
-    const native = await startHelper('keys', [address], (message) => {
+    const probe = setTimeout(() => {
+        void switchToLog();
+    }, NATIVE_PROBE_MS);
+    const native = await startHelper('keys', [address], message => {
         if (message.event === 'report' && typeof message.data === 'string') {
             deliver(new Uint8Array(Buffer.from(message.data, 'hex')));
         }
@@ -100,7 +108,9 @@ export async function openKeys(address, handlers) {
         // The helper owns its own end signal; reporting "already ended" here was a
         // landmine, since any caller trusting it would reconnect in a tight loop.
         ended: native.ended,
-        close: () => { native.stop(); },
+        close: () => {
+            native.stop();
+        },
     };
     active = nativeTransport;
     return {
@@ -114,7 +124,9 @@ export async function openKeys(address, handlers) {
             try {
                 active?.close();
             }
-            catch { /* already gone */ }
+            catch {
+                /* already gone */
+            }
             signal.end();
         },
     };

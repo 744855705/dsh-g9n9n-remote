@@ -23,7 +23,12 @@ function answer(body, { ok = true } = {}) {
 
 /** Make the next request fail while parsing. */
 function unparsable() {
-  globalThis.fetch = async () => ({ ok: true, json: async () => { throw new SyntaxError('not json') } })
+  globalThis.fetch = async () => ({
+    ok: true,
+    json: async () => {
+      throw new SyntaxError('not json')
+    },
+  })
 }
 
 try {
@@ -78,7 +83,9 @@ try {
   // A thrown fetch is the host being absent altogether, not a failure of some
   // press: the page has a different sentence for it.
   {
-    globalThis.fetch = async () => { throw new TypeError('fetch failed') }
+    globalThis.fetch = async () => {
+      throw new TypeError('fetch failed')
+    }
     assert.equal(await claimText(3), 'unavailable')
     ok('a failed request is reported as unreachable')
   }

@@ -41,7 +41,16 @@ export interface VoiceConfig {
 }
 
 /** Configuration used when the file is missing, unreadable, or invalid. */
-export const DEFAULT_CONFIG: VoiceConfig = { allow: [], disable: [], triggers: [], submit: [], settingsPage: true, micMode: 'remote', revision: '', profile: '' }
+export const DEFAULT_CONFIG: VoiceConfig = {
+  allow: [],
+  disable: [],
+  triggers: [],
+  submit: [],
+  settingsPage: true,
+  micMode: 'remote',
+  revision: '',
+  profile: '',
+}
 
 /** Where the host half publishes the profile's configuration. */
 const CONFIG_URL = '/g9n9n-remote/config.json'
@@ -68,10 +77,14 @@ export function setConfig(next: VoiceConfig): void {
 export function normalizeConfig(raw: unknown): VoiceConfig {
   if (typeof raw !== 'object' || raw === null) return DEFAULT_CONFIG
   const allow = Array.isArray((raw as { allow?: unknown }).allow)
-    ? ((raw as { allow: unknown[] }).allow.filter((entry): entry is string => typeof entry === 'string' && entry.trim() !== ''))
+    ? (raw as { allow: unknown[] }).allow.filter(
+        (entry): entry is string => typeof entry === 'string' && entry.trim() !== '',
+      )
     : []
   const disable = Array.isArray((raw as { disable?: unknown }).disable)
-    ? ((raw as { disable: unknown[] }).disable.filter((entry): entry is PolicyTarget => typeof entry === 'string' && TARGETS.has(entry)))
+    ? (raw as { disable: unknown[] }).disable.filter(
+        (entry): entry is PolicyTarget => typeof entry === 'string' && TARGETS.has(entry),
+      )
     : []
   const triggers = stringList((raw as { triggers?: unknown }).triggers)
   const submit = stringList((raw as { submit?: unknown }).submit)
@@ -79,8 +92,14 @@ export function normalizeConfig(raw: unknown): VoiceConfig {
   const settingsPage = (raw as { settingsPage?: unknown }).settingsPage !== false
   // The remote's microphone is the default: only an explicit `system` opts out.
   const micMode: MicMode = (raw as { micMode?: unknown }).micMode === 'system' ? 'system' : 'remote'
-  const revision = typeof (raw as { revision?: unknown }).revision === 'string' ? (raw as { revision: string }).revision : ''
-  const profile = typeof (raw as { profile?: unknown }).profile === 'string' ? (raw as { profile: string }).profile : ''
+  const revision =
+    typeof (raw as { revision?: unknown }).revision === 'string'
+      ? (raw as { revision: string }).revision
+      : ''
+  const profile =
+    typeof (raw as { profile?: unknown }).profile === 'string'
+      ? (raw as { profile: string }).profile
+      : ''
   return { allow, disable, triggers, submit, settingsPage, micMode, revision, profile }
 }
 

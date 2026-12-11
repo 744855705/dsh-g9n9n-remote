@@ -27,7 +27,9 @@ if (stamped === undefined) {
   process.exit(1)
 }
 if (stamped !== current) {
-  console.error(`check-build: client.js is stale (bundle ${stamped}, sources ${current}); run \`npm run build\``)
+  console.error(
+    `check-build: client.js is stale (bundle ${stamped}, sources ${current}); run \`npm run build\``,
+  )
   process.exit(1)
 }
 
@@ -39,7 +41,7 @@ if (stamped !== current) {
 function filesUnder(directory) {
   if (!existsSync(directory)) return []
   const found = []
-  const walk = (path) => {
+  const walk = path => {
     for (const entry of readdirSync(path, { withFileTypes: true })) {
       const child = join(path, entry.name)
       if (entry.isDirectory()) walk(child)
@@ -54,11 +56,17 @@ const shippedDir = join(root, 'dist')
 const scratch = mkdtempSync(join(tmpdir(), 'g9n9n-check-build-'))
 try {
   // The project's own TypeScript, not whatever `tsc` happens to be on PATH.
-  execFileSync(process.execPath, [
-    join(root, 'node_modules', 'typescript', 'bin', 'tsc'),
-    '-p', 'tsconfig.build.json',
-    '--outDir', scratch,
-  ], { cwd: root, stdio: 'pipe' })
+  execFileSync(
+    process.execPath,
+    [
+      join(root, 'node_modules', 'typescript', 'bin', 'tsc'),
+      '-p',
+      'tsconfig.build.json',
+      '--outDir',
+      scratch,
+    ],
+    { cwd: root, stdio: 'pipe' },
+  )
 } catch (error) {
   rmSync(scratch, { recursive: true, force: true })
   const detail = (error.stderr ?? Buffer.from('')).toString().trim() || error.message
@@ -70,8 +78,11 @@ const fresh = filesUnder(scratch)
 const shipped = filesUnder(shippedDir)
 const missing = fresh.filter(file => !shipped.includes(file))
 const extra = shipped.filter(file => !fresh.includes(file))
-const changed = fresh.filter(file => shipped.includes(file)
-  && !readFileSync(join(shippedDir, file)).equals(readFileSync(join(scratch, file))))
+const changed = fresh.filter(
+  file =>
+    shipped.includes(file) &&
+    !readFileSync(join(shippedDir, file)).equals(readFileSync(join(scratch, file))),
+)
 rmSync(scratch, { recursive: true, force: true })
 
 if (missing.length > 0 || extra.length > 0 || changed.length > 0) {

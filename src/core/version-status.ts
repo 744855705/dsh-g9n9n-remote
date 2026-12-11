@@ -52,7 +52,8 @@ export function evaluateVersion(
   const base = { plugin, built: basis.version, builtCommit: basis.commit, running }
   // The host publishes no release (older builds, or a page without a boot
   // graph): say so rather than assume a match.
-  if (running === null || running === '') return { ...base, state: 'unknown', reason: 'host publishes no release' }
+  if (running === null || running === '')
+    return { ...base, state: 'unknown', reason: 'host publishes no release' }
   return running === basis.version
     ? { ...base, state: 'match', reason: null }
     : { ...base, state: 'differs', reason: `host ${running} != built ${basis.version}` }

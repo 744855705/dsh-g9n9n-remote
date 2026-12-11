@@ -32,7 +32,11 @@ export interface BootSignals {
  * @returns both values, each null when the page does not expose it.
  */
 export function readBootSignals(): BootSignals {
-  const boot = (window as unknown as { __DSH_BOOT__?: { entries?: { id?: string; rev?: string }[]; release?: { version?: string } } }).__DSH_BOOT__
+  const boot = (
+    window as unknown as {
+      __DSH_BOOT__?: { entries?: { id?: string; rev?: string }[]; release?: { version?: string } }
+    }
+  ).__DSH_BOOT__
   const entries = boot?.entries ?? []
   // The official client row is the voice-input package; `dsh-g9n9n-remote` is
   // this plugin and must not match.

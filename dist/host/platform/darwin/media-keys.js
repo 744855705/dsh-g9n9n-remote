@@ -51,7 +51,7 @@ export function rcdDisabled(overrides) {
  * @returns stdout, or null when the command did not answer.
  */
 function run(file, args, timeoutMs) {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
         execFile(file, args, { encoding: 'utf8', timeout: timeoutMs }, (error, stdout) => {
             resolve(error === null ? stdout : null);
         });

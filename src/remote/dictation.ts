@@ -52,11 +52,16 @@ const CLAIM_TIMEOUT_MS = 10_000
  */
 function keyOf(reason: TranscriptFailure): string {
   switch (reason) {
-    case 'unavailable': return 'speech_missing'
-    case 'not-ready': return 'speech_not_ready'
-    case 'empty': return 'remote_mic_empty'
-    case 'timeout': return 'remote_mic_timeout'
-    case 'failed': return 'speech_failed'
+    case 'unavailable':
+      return 'speech_missing'
+    case 'not-ready':
+      return 'speech_not_ready'
+    case 'empty':
+      return 'remote_mic_empty'
+    case 'timeout':
+      return 'remote_mic_timeout'
+    case 'failed':
+      return 'speech_failed'
   }
 }
 
@@ -66,7 +71,9 @@ function keyOf(reason: TranscriptFailure): string {
  */
 function claimDeadline(): AbortSignal | undefined {
   try {
-    return typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(CLAIM_TIMEOUT_MS) : undefined
+    return typeof AbortSignal.timeout === 'function'
+      ? AbortSignal.timeout(CLAIM_TIMEOUT_MS)
+      : undefined
   } catch {
     return undefined
   }

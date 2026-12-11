@@ -55,7 +55,7 @@ async function readAccess(options: { fresh?: boolean } = {}): Promise<AccessRepl
     const url = options.fresh === true ? `${ACCESS_URL}?fresh=1` : ACCESS_URL
     const response = await fetch(url, { cache: 'no-store' })
     if (!response.ok) return null
-    return await response.json() as AccessReply
+    return (await response.json()) as AccessReply
   } catch {
     return null
   }
@@ -71,8 +71,12 @@ export function AccessBlock(props: { t: (key: string) => string }) {
   const [state, setState] = useState<AccessReply | null>(null)
   const [copied, setCopied] = useState(-1)
 
-  const refresh = (options: { fresh?: boolean } = {}): void => { void readAccess(options).then(setState) }
-  useEffect(() => { refresh() }, [])
+  const refresh = (options: { fresh?: boolean } = {}): void => {
+    void readAccess(options).then(setState)
+  }
+  useEffect(() => {
+    refresh()
+  }, [])
 
   if (state === null) return null
 
@@ -87,10 +91,15 @@ export function AccessBlock(props: { t: (key: string) => string }) {
       : t('settings.accessMissing')
   const tone = ready ? '#3fb950' : state.state === 'unsupported' ? '#8b949e' : '#d29922'
 
-  return h('section', { style: STYLE.list },
-    h('div', { style: STYLE.row },
+  return h(
+    'section',
+    { style: STYLE.list },
+    h(
+      'div',
+      { style: STYLE.row },
       h('strong', null, t('settings.access')),
-      h('span', { style: { ...STYLE.hint, color: tone } }, `${platform} · ${verdict}`)),
+      h('span', { style: { ...STYLE.hint, color: tone } }, `${platform} · ${verdict}`),
+    ),
 
     state.detail === undefined ? null : h('p', { style: STYLE.hint }, state.detail),
 
@@ -99,47 +108,96 @@ export function AccessBlock(props: { t: (key: string) => string }) {
     // the only feedback that says whether it made a difference: "via the device"
     // means the profile is not needed, "via the Bluetooth log" means it is doing
     // the work.
-    state.keyPath === undefined ? null : h('p', { style: STYLE.hint },
-      `${t('settings.keyPath')}: ${state.keyPath === 'log' ? t('settings.keyPathLog') : t('settings.keyPathHid')}`),
+    state.keyPath === undefined
+      ? null
+      : h(
+          'p',
+          { style: STYLE.hint },
+          `${t('settings.keyPath')}: ${state.keyPath === 'log' ? t('settings.keyPathLog') : t('settings.keyPathHid')}`,
+        ),
 
     // Only a platform that needs something renders steps, and they sit under
     // the line that announced them rather than in a separate panel.
-    ...(state.steps ?? []).map((step, index) => h('div', { key: step.label + String(index), style: STYLE.list },
-      h('p', { style: STYLE.hint }, step.label),
+    ...(state.steps ?? []).map((step, index) =>
+      h(
+        'div',
+        { key: step.label + String(index), style: STYLE.list },
+        h('p', { style: STYLE.hint }, step.label),
 
-      // A step is fixed either by running a command or by installing a file,
-      // and the two are rendered differently on purpose: a file that has to be
-      // accepted in System Settings cannot be reduced to a copyable line, and a
-      // command offered where none will be accepted sends the user to a failure.
-      step.file === undefined ? null : h('div', { style: STYLE.actions },
-        h('a', {
-          href: step.file.href,
-          download: step.file.name,
-          style: { ...STYLE.hint, textDecoration: 'underline' },
-        }, t('settings.accessProfileDownload'))),
+        // A step is fixed either by running a command or by installing a file,
+        // and the two are rendered differently on purpose: a file that has to be
+        // accepted in System Settings cannot be reduced to a copyable line, and a
+        // command offered where none will be accepted sends the user to a failure.
+        step.file === undefined
+          ? null
+          : h(
+              'div',
+              { style: STYLE.actions },
+              h(
+                'a',
+                {
+                  href: step.file.href,
+                  download: step.file.name,
+                  style: { ...STYLE.hint, textDecoration: 'underline' },
+                },
+                t('settings.accessProfileDownload'),
+              ),
+            ),
 
-      step.file === undefined ? null : h('p', { style: STYLE.hint }, step.file.hint),
+        step.file === undefined ? null : h('p', { style: STYLE.hint }, step.file.hint),
 
-      step.command === undefined ? null : h('pre', {
-        style: {
-          margin: 0, padding: '8px 10px', borderRadius: '6px',
-          background: 'rgba(128,128,128,0.12)', overflowX: 'auto',
-          font: '12px/1.5 ui-monospace,monospace', whiteSpace: 'pre',
-        },
-      }, step.command),
-      step.command === undefined ? null : h(Button, {
-        variant: 'primary',
-        onClick: () => {
-          void navigator.clipboard?.writeText(step.command ?? '').then(() => {
-            setCopied(index)
-            setTimeout(() => { setCopied(-1) }, 2000)
-          })
-        },
-      }, copied === index ? t('settings.accessCopied') : t('settings.accessCopy')))),
+        step.command === undefined
+          ? null
+          : h(
+              'pre',
+              {
+                style: {
+                  margin: 0,
+                  padding: '8px 10px',
+                  borderRadius: '6px',
+                  background: 'rgba(128,128,128,0.12)',
+                  overflowX: 'auto',
+                  font: '12px/1.5 ui-monospace,monospace',
+                  whiteSpace: 'pre',
+                },
+              },
+              step.command,
+            ),
+        step.command === undefined
+          ? null
+          : h(
+              Button,
+              {
+                variant: 'primary',
+                onClick: () => {
+                  void navigator.clipboard?.writeText(step.command ?? '').then(() => {
+                    setCopied(index)
+                    setTimeout(() => {
+                      setCopied(-1)
+                    }, 2000)
+                  })
+                },
+              },
+              copied === index ? t('settings.accessCopied') : t('settings.accessCopy'),
+            ),
+      ),
+    ),
 
     ready || (state.steps ?? []).length === 0
       ? null
-      : h('div', { style: STYLE.actions },
-          h(Button, { variant: 'outline', onClick: () => { refresh({ fresh: true }) } }, t('settings.accessRecheck'))),
+      : h(
+          'div',
+          { style: STYLE.actions },
+          h(
+            Button,
+            {
+              variant: 'outline',
+              onClick: () => {
+                refresh({ fresh: true })
+              },
+            },
+            t('settings.accessRecheck'),
+          ),
+        ),
   )
 }

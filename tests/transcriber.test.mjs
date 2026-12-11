@@ -38,9 +38,15 @@ function recorder() {
     failures,
     phases,
     sink: {
-      text: (utterance, value) => { texts.push([utterance.id, value]) },
-      failed: (utterance, reason) => { failures.push([utterance.id, reason]) },
-      phase: (utterance, phase) => { phases.push([utterance.id, phase]) },
+      text: (utterance, value) => {
+        texts.push([utterance.id, value])
+      },
+      failed: (utterance, reason) => {
+        failures.push([utterance.id, reason])
+      },
+      phase: (utterance, phase) => {
+        phases.push([utterance.id, phase])
+      },
     },
   }
 }
@@ -87,7 +93,10 @@ function recorder() {
         providers: [{ id: 'local', preparation: { phase } }],
         selection: { providerId: 'local' },
       }),
-      prepare: id => { prepared.push(id); phase = 'ready' },
+      prepare: id => {
+        prepared.push(id)
+        phase = 'ready'
+      },
     }),
     seen.sink,
   )
@@ -137,7 +146,9 @@ function recorder() {
         providers: [{ id: 'local', preparation: { phase: 'standby' } }],
         selection: { providerId: 'local' },
       }),
-      prepare: id => { prepared.push(id) },
+      prepare: id => {
+        prepared.push(id)
+      },
     }),
     seen.sink,
   )
@@ -159,7 +170,10 @@ function recorder() {
       resolve: () => ({}),
       transcribe: async () => ({ text: '兜住了' }),
       // Entries with no `id` at all are what a wrong assumption sees in practice.
-      snapshot: () => ({ providers: [{}, { preparation: { phase: 'waking' } }], selection: { providerId: 'local' } }),
+      snapshot: () => ({
+        providers: [{}, { preparation: { phase: 'waking' } }],
+        selection: { providerId: 'local' },
+      }),
       prepare: () => {},
     }),
     seen.sink,
@@ -187,14 +201,23 @@ function recorder() {
     },
   }
   const transcriber = new Transcriber(
-    () => ({ resolve: () => { throw new Error('no provider') }, transcribe: async () => ({ text: 'never' }) }),
+    () => ({
+      resolve: () => {
+        throw new Error('no provider')
+      },
+      transcribe: async () => ({ text: 'never' }),
+    }),
     sink,
   )
   transcriber.enqueue(capture(1))
   transcriber.enqueue(capture(2))
   await settle(12)
   assert.equal(threw, true, 'the first failure did throw')
-  assert.deepEqual(seen.failures.map(entry => entry[0]), [1, 2], 'and the queue still took the next press')
+  assert.deepEqual(
+    seen.failures.map(entry => entry[0]),
+    [1, 2],
+    'and the queue still took the next press',
+  )
   ok('a throwing sink does not stop the queue')
 }
 
@@ -204,7 +227,9 @@ function recorder() {
   const seen = recorder()
   const transcriber = new Transcriber(
     () => ({
-      resolve: () => { throw new Error('speech provider is unavailable') },
+      resolve: () => {
+        throw new Error('speech provider is unavailable')
+      },
       transcribe: async () => ({ text: 'never' }),
     }),
     seen.sink,
@@ -263,9 +288,10 @@ function recorder() {
   const transcriber = new Transcriber(
     () => ({
       resolve: () => ({}),
-      transcribe: (spec, signal) => new Promise((resolve, reject) => {
-        signal.addEventListener('abort', () => reject(new Error('aborted')))
-      }),
+      transcribe: (spec, signal) =>
+        new Promise((resolve, reject) => {
+          signal.addEventListener('abort', () => reject(new Error('aborted')))
+        }),
     }),
     seen.sink,
     20,
@@ -300,7 +326,10 @@ function recorder() {
   transcriber.enqueue(capture(2))
   await new Promise(resolve => setTimeout(resolve, 120))
   assert.deepEqual(log, ['start 1', 'end 1', 'start 2', 'end 2'])
-  assert.deepEqual(seen.texts, [[1, 'words 1'], [2, 'words 2']])
+  assert.deepEqual(seen.texts, [
+    [1, 'words 1'],
+    [2, 'words 2'],
+  ])
   ok('two presses are recognized one after the other, in order')
 }
 
@@ -313,10 +342,11 @@ function recorder() {
   const transcriber = new Transcriber(
     () => ({
       resolve: () => ({}),
-      transcribe: (spec, signal) => new Promise((resolve, reject) => {
-        if (mode === 'hang') signal.addEventListener('abort', () => reject(new Error('aborted')))
-        else resolve({ text: 'after' })
-      }),
+      transcribe: (spec, signal) =>
+        new Promise((resolve, reject) => {
+          if (mode === 'hang') signal.addEventListener('abort', () => reject(new Error('aborted')))
+          else resolve({ text: 'after' })
+        }),
     }),
     seen.sink,
   )

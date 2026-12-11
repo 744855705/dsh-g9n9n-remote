@@ -10,8 +10,12 @@ import assert from 'node:assert/strict'
 let clicks = []
 
 class ButtonStub {
-  constructor(label) { this.label = label }
-  click() { clicks.push(this.label) }
+  constructor(label) {
+    this.label = label
+  }
+  click() {
+    clicks.push(this.label)
+  }
 }
 
 class ContainerStub {
@@ -39,14 +43,24 @@ class ContainerStub {
     return String(selector).includes('button') ? this.buttons() : []
   }
 
-  contains() { return true }
+  contains() {
+    return true
+  }
 }
 
 class ElementStub {
-  constructor(tag = 'DIV') { this.tagName = tag }
-  closest() { return null }
-  getBoundingClientRect() { return { width: 200, height: 24, top: 0, left: 0, right: 200, bottom: 24 } }
-  getClientRects() { return [{}] }
+  constructor(tag = 'DIV') {
+    this.tagName = tag
+  }
+  closest() {
+    return null
+  }
+  getBoundingClientRect() {
+    return { width: 200, height: 24, top: 0, left: 0, right: 200, bottom: 24 }
+  }
+  getClientRects() {
+    return [{}]
+  }
   focus() {}
 }
 
@@ -88,7 +102,8 @@ assert.deepEqual(clicks, ['feedback:last'])
 ok('a composer feedback row presses its trailing action')
 
 // 2. Floating feedback: same row, different instance.
-globalThis.document.querySelector = selector => (String(selector).includes('data-g9n9n-remote-root') ? floating : null)
+globalThis.document.querySelector = selector =>
+  String(selector).includes('data-g9n9n-remote-root') ? floating : null
 clicks = []
 const floatingAction = planActivation()
 assert.notEqual(floatingAction, null)
@@ -98,7 +113,8 @@ ok('a floating feedback row presses its trailing action')
 
 // 3. A running capture outranks a finished one on the other instance.
 const recording = new ContainerStub('recording')
-globalThis.document.querySelector = selector => (String(selector).includes('data-g9n9n-remote-root') ? recording : composer)
+globalThis.document.querySelector = selector =>
+  String(selector).includes('data-g9n9n-remote-root') ? recording : composer
 clicks = []
 const mixed = planActivation()
 assert.notEqual(mixed, null)

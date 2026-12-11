@@ -35,7 +35,10 @@ export interface SpeechContext {
  */
 function catalogOf(raw: unknown): unknown {
   if (raw === null || typeof raw !== 'object') return null
-  if ('ok' in raw) return (raw as { ok: boolean; value?: unknown }).ok === true ? (raw as { value?: unknown }).value ?? null : null
+  if ('ok' in raw)
+    return (raw as { ok: boolean; value?: unknown }).ok === true
+      ? ((raw as { value?: unknown }).value ?? null)
+      : null
   const value = (raw as { value?: unknown }).value
   if (value !== undefined) return value
   return Array.isArray((raw as { providers?: unknown }).providers) ? raw : null
@@ -60,7 +63,11 @@ function reasonOf(result: unknown): string {
  * @returns readiness snapshot plus the calls the button needs.
  */
 export function createSpeech(ctx: SpeechContext) {
-  const store = createSnapshotStore<SpeechReadiness>({ catalog: null, connected: false, error: null })
+  const store = createSnapshotStore<SpeechReadiness>({
+    catalog: null,
+    connected: false,
+    error: null,
+  })
 
   const service = (): any => {
     try {
@@ -83,7 +90,9 @@ export function createSpeech(ctx: SpeechContext) {
    */
   const publish = (next: SpeechReadiness): void => {
     store.set(next)
-    note({ readiness: { connected: next.connected, catalog: next.catalog !== null, error: next.error } })
+    note({
+      readiness: { connected: next.connected, catalog: next.catalog !== null, error: next.error },
+    })
   }
 
   /**
@@ -181,7 +190,8 @@ export function createSpeech(ctx: SpeechContext) {
     refresh,
     observe,
     dispose,
-    transcribe: (request: unknown, signal: AbortSignal) => requireService().transcribe(request, signal),
+    transcribe: (request: unknown, signal: AbortSignal) =>
+      requireService().transcribe(request, signal),
     configure: async (patch: unknown): Promise<void> => {
       const result = await requireService().configure(patch)
       if (result?.ok === false) throw result.error

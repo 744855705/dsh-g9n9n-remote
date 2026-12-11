@@ -20,7 +20,8 @@ export function encodeWav(samples: Int16Array, sampleRate: number): Uint8Array {
   const buffer = new ArrayBuffer(44 + dataBytes)
   const view = new DataView(buffer)
   const ascii = (offset: number, text: string): void => {
-    for (let index = 0; index < text.length; index += 1) view.setUint8(offset + index, text.charCodeAt(index))
+    for (let index = 0; index < text.length; index += 1)
+      view.setUint8(offset + index, text.charCodeAt(index))
   }
   ascii(0, 'RIFF')
   view.setUint32(4, 36 + dataBytes, true)
@@ -55,6 +56,7 @@ export function decodeWav(file: Uint8Array): { samples: Int16Array; sampleRate: 
   const dataBytes = view.getUint32(40, true)
   const count = Math.floor(dataBytes / BYTES_PER_SAMPLE)
   const samples = new Int16Array(count)
-  for (let index = 0; index < count; index += 1) samples[index] = view.getInt16(44 + index * BYTES_PER_SAMPLE, true)
+  for (let index = 0; index < count; index += 1)
+    samples[index] = view.getInt16(44 + index * BYTES_PER_SAMPLE, true)
   return { samples, sampleRate }
 }

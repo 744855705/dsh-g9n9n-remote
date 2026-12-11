@@ -39,23 +39,28 @@ export async function openAtvv(
   // A notification the stack delivered twice is dropped per handle here, where
   // the rule is testable, rather than inside the helper.
   const dedupe = createFrameDedupe()
-  const helper = await startHelper('voice', [address, name], (message) => {
-    if (message.event !== 'frame' || typeof message.data !== 'string') return
-    if (!dedupe.accept(message.channel ?? '', message.data)) return
-    handlers.onFrame(new Uint8Array(Buffer.from(message.data, 'hex')))
-    // A sleep is reported as an end of the conversation, not of the process. The
-    // helper reconnects on its own and announces `ready` again, so nothing here
-    // may start a second link: doing so would race the recovering one and leave
-    // two Centrals competing for the same peripheral. Only the process going
-    // away ends the transport.
-  }, () => {
-    // The helper is gone: a sleeping remote closed the link, or the process
-    // died. Both mean the conversation is over, and the session learns it from
-    // `ended` rather than being left to believe the link is still up.
-    live = false
-    signal.end()
-    handlers.onEnd?.()
-  })
+  const helper = await startHelper(
+    'voice',
+    [address, name],
+    message => {
+      if (message.event !== 'frame' || typeof message.data !== 'string') return
+      if (!dedupe.accept(message.channel ?? '', message.data)) return
+      handlers.onFrame(new Uint8Array(Buffer.from(message.data, 'hex')))
+      // A sleep is reported as an end of the conversation, not of the process. The
+      // helper reconnects on its own and announces `ready` again, so nothing here
+      // may start a second link: doing so would race the recovering one and leave
+      // two Centrals competing for the same peripheral. Only the process going
+      // away ends the transport.
+    },
+    () => {
+      // The helper is gone: a sleeping remote closed the link, or the process
+      // died. Both mean the conversation is over, and the session learns it from
+      // `ended` rather than being left to believe the link is still up.
+      live = false
+      signal.end()
+      handlers.onEnd?.()
+    },
+  )
 
   return {
     write(data: Uint8Array): boolean {

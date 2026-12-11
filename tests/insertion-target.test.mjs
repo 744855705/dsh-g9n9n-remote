@@ -20,14 +20,27 @@ class FieldStub {
     this.events = []
     this.attributes = new Map()
   }
-  get value() { return this._value }
-  set value(next) { this._value = next }
-  closest(selector) { return this._closest === undefined ? null : this._closest(selector) }
+  get value() {
+    return this._value
+  }
+  set value(next) {
+    this._value = next
+  }
+  closest(selector) {
+    return this._closest === undefined ? null : this._closest(selector)
+  }
   focus() {}
   setSelectionRange() {}
-  getBoundingClientRect() { return { width: 200, height: 24, top: 0, left: 0, right: 200, bottom: 24 } }
-  getClientRects() { return [{}] }
-  dispatchEvent(event) { this.events.push(event.type); return true }
+  getBoundingClientRect() {
+    return { width: 200, height: 24, top: 0, left: 0, right: 200, bottom: 24 }
+  }
+  getClientRects() {
+    return [{}]
+  }
+  dispatchEvent(event) {
+    this.events.push(event.type)
+    return true
+  }
 }
 
 globalThis.HTMLElement = FieldStub
@@ -38,13 +51,16 @@ globalThis.Element = FieldStub
 /** The composer input the plugin resolves when nothing else is focused. */
 const composer = new FieldStub('')
 const composerRoot = new FieldStub('')
-composerRoot._closest = (selector) => (selector === '[data-composer-card]' ? composerRoot : null)
-composer._closest = (selector) => (selector === '[data-composer-card]' ? composerRoot : null)
+composerRoot._closest = selector => (selector === '[data-composer-card]' ? composerRoot : null)
+composer._closest = selector => (selector === '[data-composer-card]' ? composerRoot : null)
 
 let active = null
 globalThis.document = {
-  get activeElement() { return active },
-  querySelector: (selector) => (selector === '[data-composer-card] [data-composer-input]' ? composer : null),
+  get activeElement() {
+    return active
+  },
+  querySelector: selector =>
+    selector === '[data-composer-card] [data-composer-input]' ? composer : null,
   querySelectorAll: () => [],
   getSelection: () => null,
 }

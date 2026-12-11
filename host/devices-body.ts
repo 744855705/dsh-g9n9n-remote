@@ -52,7 +52,11 @@ export async function readAddressBody(req: SizedRequest, res: SizedResponse): Pr
   const refuse = (): BodyRead => {
     res.writeHead(413, { 'content-type': 'application/json; charset=utf-8' })
     res.end(JSON.stringify({ error: 'that request body is too large' }))
-    try { req.destroy() } catch { /* already gone */ }
+    try {
+      req.destroy()
+    } catch {
+      /* already gone */
+    }
     return { kind: 'too-large' }
   }
 

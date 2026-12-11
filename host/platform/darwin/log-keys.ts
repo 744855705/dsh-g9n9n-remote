@@ -58,9 +58,11 @@ export async function openLogKeys(
   address: string,
   handlers: { onReport: (data: Uint8Array) => void },
 ): Promise<KeyTransport> {
-  const child: ChildProcess = spawn(LOG_COMMAND, [
-    'stream', '--style', 'ndjson', '--level', 'debug', '--predicate', PREDICATE,
-  ], { stdio: ['ignore', 'pipe', 'pipe'] })
+  const child: ChildProcess = spawn(
+    LOG_COMMAND,
+    ['stream', '--style', 'ndjson', '--level', 'debug', '--predicate', PREDICATE],
+    { stdio: ['ignore', 'pipe', 'pipe'] },
+  )
 
   const attributor = new LogAttributor()
   const signal = createEndSignal()
@@ -74,11 +76,17 @@ export async function openLogKeys(
   // every key report arrives twice. `helper-process.ts` has had this guard for
   // the same reason; this path did not.
   const guard = (): void => {
-    try { child.kill() } catch { /* already gone */ }
+    try {
+      child.kill()
+    } catch {
+      /* already gone */
+    }
   }
   process.once('exit', guard)
   /** Detach the guard; called wherever the stream is known to be over. */
-  const release = (): void => { process.removeListener('exit', guard) }
+  const release = (): void => {
+    process.removeListener('exit', guard)
+  }
 
   // The busy subsystem can print anything, including a line with no newline in
   // sight. The splitter bounds what it carries; the helper's stdout uses the same
@@ -89,7 +97,9 @@ export async function openLogKeys(
     const lines = splitter.push(chunk)
     if (splitter.overflow && !overflowReported) {
       overflowReported = true
-      console.warn('[g9n9n-remote] the Bluetooth log produced a line past the limit; it was dropped')
+      console.warn(
+        '[g9n9n-remote] the Bluetooth log produced a line past the limit; it was dropped',
+      )
     }
     for (const line of lines) {
       if (closed || line.trim() === '') continue
@@ -113,7 +123,10 @@ export async function openLogKeys(
   // A stream that dies has to be an end the host can act on, not a silent stop.
   // The guard goes with it: the process it was protecting is already gone, and a
   // listener left behind would accumulate one per reconnect attempt.
-  const finishOnce = (): void => { release(); signal.end() }
+  const finishOnce = (): void => {
+    release()
+    signal.end()
+  }
   child.on('exit', finishOnce)
   child.on('error', finishOnce)
 
@@ -122,7 +135,11 @@ export async function openLogKeys(
     ended: signal.ended,
     close(): void {
       closed = true
-      try { child.kill() } catch { /* already gone */ }
+      try {
+        child.kill()
+      } catch {
+        /* already gone */
+      }
       finishOnce()
     },
   }

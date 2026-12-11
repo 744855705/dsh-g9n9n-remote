@@ -37,7 +37,9 @@ export async function startChildTransport(options) {
     let finished = false;
     let buffer = '';
     let announceEnd = () => { };
-    const ended = new Promise((resolve) => { announceEnd = resolve; });
+    const ended = new Promise(resolve => {
+        announceEnd = resolve;
+    });
     // A child must not outlive the process that owns it: the caller stops it on
     // unload and on every reconnect, but a crash or a supervisor kill would
     // otherwise leave it holding the remote's link open.
@@ -45,7 +47,9 @@ export async function startChildTransport(options) {
         try {
             child.kill();
         }
-        catch { /* already gone */ }
+        catch {
+            /* already gone */
+        }
     };
     process.once('exit', guard);
     /** Report the end exactly once, whichever path noticed it. */
@@ -64,8 +68,10 @@ export async function startChildTransport(options) {
     // error path and from the process guard, so a per-call listener accumulated one
     // per attempt.
     let backstop = null;
-    child.on('exit', () => { if (backstop !== null)
-        clearTimeout(backstop); });
+    child.on('exit', () => {
+        if (backstop !== null)
+            clearTimeout(backstop);
+    });
     const stop = () => {
         stopped = true;
         if (child.exitCode !== null || child.killed)
@@ -77,13 +83,19 @@ export async function startChildTransport(options) {
             try {
                 child.stdin.write(`${quitCommand}\n`);
             }
-            catch { /* already gone */ }
+            catch {
+                /* already gone */
+            }
         }
         if (backstop === null) {
-            backstop = unrefTimeout(() => { try {
-                child.kill();
-            }
-            catch { /* gone */ } }, STOP_TIMEOUT_MS);
+            backstop = unrefTimeout(() => {
+                try {
+                    child.kill();
+                }
+                catch {
+                    /* gone */
+                }
+            }, STOP_TIMEOUT_MS);
         }
     };
     const transport = {
@@ -121,7 +133,9 @@ export async function startChildTransport(options) {
         // A write that fails after the child is gone surfaces as an 'error' event on
         // the stream, not as a throw from write(). Unhandled it takes the whole host
         // down, which is a catastrophic outcome for a link that only went to sleep.
-        child.stdin.on('error', () => { });
+        child.stdin.on('error', () => {
+            /* the exit handler reports the end */
+        });
         let overflowReported = false;
         child.stdout.setEncoding('utf8');
         child.stdout.on('data', (chunk) => {
@@ -181,12 +195,15 @@ export async function startChildTransport(options) {
         child.stderr.on('data', (text) => {
             // The last line, not the first: a child that warns and then fails should
             // report the failure.
-            const lines = text.trim().split('\n').filter(line => line !== '');
+            const lines = text
+                .trim()
+                .split('\n')
+                .filter(line => line !== '');
             const line = lines[lines.length - 1];
             if (line !== undefined)
                 lastStderr = line;
         });
-        child.on('error', (error) => {
+        child.on('error', error => {
             const detail = error instanceof Error ? error.message : String(error);
             settle(new Error(`${label} could not start: ${detail}`));
         });

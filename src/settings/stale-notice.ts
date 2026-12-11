@@ -18,7 +18,10 @@ export function staleNotice(t: (key: string) => string): { tone: NoticeTone; tex
   const verdict = verdictOf()
   if (verdict === null || verdict.state === 'match') return null
   if (verdict.state === 'unknown') {
-    return { tone: 'warn', text: format(t('settings.staleUnknown'), { reason: verdict.reason ?? 'unknown' }) }
+    return {
+      tone: 'warn',
+      text: format(t('settings.staleUnknown'), { reason: verdict.reason ?? 'unknown' }),
+    }
   }
   return {
     tone: 'danger',
@@ -28,4 +31,3 @@ export function staleNotice(t: (key: string) => string): { tone: NoticeTone; tex
     }),
   }
 }
-

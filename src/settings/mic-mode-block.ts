@@ -26,7 +26,7 @@ async function readMode(): Promise<MicMode> {
   try {
     const response = await fetch(MIC_URL, { cache: 'no-store' })
     if (!response.ok) return currentConfig().micMode
-    const body = await response.json() as { mode?: unknown }
+    const body = (await response.json()) as { mode?: unknown }
     return body.mode === 'system' ? 'system' : 'remote'
   } catch {
     return currentConfig().micMode
@@ -42,7 +42,7 @@ async function writeMode(mode: MicMode): Promise<MicMode | null> {
   try {
     const response = await fetch(`${MIC_URL}?mode=${mode}`, { method: 'POST' })
     if (!response.ok) return null
-    const body = await response.json() as { mode?: unknown }
+    const body = (await response.json()) as { mode?: unknown }
     return body.mode === 'system' ? 'system' : 'remote'
   } catch {
     return null
@@ -57,7 +57,7 @@ async function hasRemoteLink(): Promise<boolean> {
   try {
     const response = await fetch(ACCESS_URL, { cache: 'no-store' })
     if (!response.ok) return true
-    const body = await response.json() as { state?: unknown }
+    const body = (await response.json()) as { state?: unknown }
     return body.state !== 'unsupported'
   } catch {
     return true
@@ -78,9 +78,15 @@ export function MicModeBlock(props: { t: (key: string) => string }) {
 
   useEffect(() => {
     let cancelled = false
-    void readMode().then(next => { if (!cancelled) setMode(next) })
-    void hasRemoteLink().then(ok => { if (!cancelled) setSupported(ok) })
-    return () => { cancelled = true }
+    void readMode().then(next => {
+      if (!cancelled) setMode(next)
+    })
+    void hasRemoteLink().then(ok => {
+      if (!cancelled) setSupported(ok)
+    })
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   const choose = (next: MicMode): void => {
@@ -89,22 +95,43 @@ export function MicModeBlock(props: { t: (key: string) => string }) {
     setFailed(false)
     void writeMode(next).then(saved => {
       setSaving(false)
-      if (saved === null) { setFailed(true); return }
+      if (saved === null) {
+        setFailed(true)
+        return
+      }
       setMode(saved)
     })
   }
 
-  return h('section', { style: STYLE.list },
-    h('div', { style: STYLE.row },
+  return h(
+    'section',
+    { style: STYLE.list },
+    h(
+      'div',
+      { style: STYLE.row },
       h('strong', null, t('settings.mic')),
-      h('span', { style: STYLE.hint },
-        `${t('settings.keysState')}: ${mode === 'remote' ? t('settings.micOn') : t('settings.micOff')}`)),
-    h('div', { style: STYLE.actions },
-      h(Button, {
-        variant: 'outline',
-        onClick: () => { choose(mode === 'remote' ? 'system' : 'remote') },
-      }, mode === 'remote' ? t('settings.micDisable') : t('settings.micEnable'))),
+      h(
+        'span',
+        { style: STYLE.hint },
+        `${t('settings.keysState')}: ${mode === 'remote' ? t('settings.micOn') : t('settings.micOff')}`,
+      ),
+    ),
+    h(
+      'div',
+      { style: STYLE.actions },
+      h(
+        Button,
+        {
+          variant: 'outline',
+          onClick: () => {
+            choose(mode === 'remote' ? 'system' : 'remote')
+          },
+        },
+        mode === 'remote' ? t('settings.micDisable') : t('settings.micEnable'),
+      ),
+    ),
     h('p', { style: STYLE.hint }, t('settings.micHint')),
     supported ? null : h('p', { style: STYLE.hint }, t('settings.micUnsupported')),
-    failed ? h('p', { style: STYLE.hint }, t('settings.micFailed')) : null)
+    failed ? h('p', { style: STYLE.hint }, t('settings.micFailed')) : null,
+  )
 }

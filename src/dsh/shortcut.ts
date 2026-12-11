@@ -22,7 +22,11 @@ const MODALS = ['settings', 'shortcuts', 'platform', 'sidebar', 'other']
  * @param report - diagnostic sink for a rejected registration.
  * @returns the registration disposer.
  */
-export function registerShortcut(ctx: any, t: (key: string) => string, report: (kind: string, error: unknown) => void): () => void {
+export function registerShortcut(
+  ctx: any,
+  t: (key: string) => string,
+  report: (kind: string, error: unknown) => void,
+): () => void {
   const command = {
     id: 'g9n9n.remote.toggle',
     label: () => t('command'),

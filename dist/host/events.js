@@ -17,7 +17,9 @@ export class EventHub {
      */
     subscribe(subscriber, page = null) {
         this.subscribers.set(subscriber, page);
-        return () => { this.subscribers.delete(subscriber); };
+        return () => {
+            this.subscribers.delete(subscriber);
+        };
     }
     /**
      * Send one event to every page.

@@ -21,8 +21,12 @@ import { sourceHash } from './scripts/source-hash.mjs'
 const HERE = dirname(fileURLToPath(import.meta.url))
 const MANIFEST = JSON.parse(readFileSync(join(HERE, 'package.json'), 'utf8'))
 const EXTERNALS = [
-  'react', 'react/jsx-runtime', 'react-dom', 'react-dom/client',
-  '@deepseek-ai/dsh-client-store', '@deepseek-ai/dsh-client-ui-primitives',
+  'react',
+  'react/jsx-runtime',
+  'react-dom',
+  'react-dom/client',
+  '@deepseek-ai/dsh-client-store',
+  '@deepseek-ai/dsh-client-ui-primitives',
   // The official component imports the `/client` subpath; the runtime strips the
   // suffix back to the module-table id, so it has to stay a runtime require.
   '@deepseek-ai/dsh-client-ui-primitives/client',
@@ -45,7 +49,9 @@ function installAnchors() {
       try {
         const manifest = JSON.parse(readFileSync(join(directory, 'package.json'), 'utf8'))
         if (manifest.name === '@deepseek-ai/dsh') anchors.push(directory)
-      } catch { /* not a package directory */ }
+      } catch {
+        /* not a package directory */
+      }
       const parent = dirname(directory)
       if (parent === directory) break
       directory = parent
@@ -64,10 +70,16 @@ function resolveTool(name, anchors) {
   const bases = anchors.flatMap(anchor => [anchor, dirname(anchor), dirname(dirname(anchor))])
   for (const base of [...bases, process.cwd(), HERE]) {
     try {
-      return createRequire(createRequire(join(base, 'noop.js')).resolve('tsdown/package.json')).resolve(name)
-    } catch { /* keep looking */ }
+      return createRequire(
+        createRequire(join(base, 'noop.js')).resolve('tsdown/package.json'),
+      ).resolve(name)
+    } catch {
+      /* keep looking */
+    }
   }
-  fail(`cannot resolve build tool ${name}: build on a machine that has the DSH source checkout or tsdown installed`)
+  fail(
+    `cannot resolve build tool ${name}: build on a machine that has the DSH source checkout or tsdown installed`,
+  )
 }
 
 /**
@@ -79,7 +91,9 @@ function resolveTool(name, anchors) {
  */
 function compileSheet(lightning, file, sheets) {
   const out = lightning.transform({ filename: file, code: readFileSync(file), cssModules: true })
-  const classMap = Object.fromEntries(Object.entries(out.exports).map(([key, value]) => [key, value.name]))
+  const classMap = Object.fromEntries(
+    Object.entries(out.exports).map(([key, value]) => [key, value.name]),
+  )
   sheets.push(out.code.toString())
   return `export default ${JSON.stringify(classMap)}`
 }
@@ -90,7 +104,9 @@ async function main() {
   const rolldownPath = resolveTool('rolldown', anchors)
   const lightningPath = resolveTool('lightningcss', anchors)
   const { rolldown } = await import(pathToFileURL(rolldownPath).href)
-  const lightning = (await import(pathToFileURL(lightningPath).href)).default ?? await import(pathToFileURL(lightningPath).href)
+  const lightning =
+    (await import(pathToFileURL(lightningPath).href)).default ??
+    (await import(pathToFileURL(lightningPath).href))
 
   const sheets = []
   const cssPlugin = {
@@ -105,7 +121,9 @@ async function main() {
     },
   }
 
-  const provenance = JSON.parse(readFileSync(join(HERE, 'src/vendor/voice-input/PROVENANCE.json'), 'utf8'))
+  const provenance = JSON.parse(
+    readFileSync(join(HERE, 'src/vendor/voice-input/PROVENANCE.json'), 'utf8'),
+  )
   const build = {
     official: provenance.version,
     officialHash: provenance.hash,
@@ -121,8 +139,12 @@ async function main() {
   }
   const stampPlugin = {
     name: 'g9n9n-remote:stamp',
-    resolveId(id) { return id === 'g9n9n-remote:build' ? '\u0000g9n9n-remote:build' : null },
-    load(id) { return id === '\u0000g9n9n-remote:build' ? `export default ${JSON.stringify(build)}` : null },
+    resolveId(id) {
+      return id === 'g9n9n-remote:build' ? '\u0000g9n9n-remote:build' : null
+    },
+    load(id) {
+      return id === '\u0000g9n9n-remote:build' ? `export default ${JSON.stringify(build)}` : null
+    },
   }
 
   const bundle = await rolldown({
@@ -161,7 +183,9 @@ async function main() {
   }
 
   writeFileSync(outFile, code)
-  console.log(`[g9n9n-remote] official ${provenance.version} (${provenance.hash.slice(0, 12)}) · ${sheets.length} stylesheet(s) · ${statSync(outFile).size} bytes → client.js`)
+  console.log(
+    `[g9n9n-remote] official ${provenance.version} (${provenance.hash.slice(0, 12)}) · ${sheets.length} stylesheet(s) · ${statSync(outFile).size} bytes → client.js`,
+  )
 }
 
 /**

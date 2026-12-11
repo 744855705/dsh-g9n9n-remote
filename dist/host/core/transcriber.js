@@ -18,7 +18,9 @@ const READY_POLL_MS = 250;
 function delay(ms) {
     // Unreferenced on purpose: waiting for a model must never be the reason a host
     // cannot shut down.
-    return new Promise(resolve => { unrefTimeout(resolve, ms); });
+    return new Promise(resolve => {
+        unrefTimeout(resolve, ms);
+    });
 }
 /** One serial queue of finished recordings waiting for words. */
 export class Transcriber {

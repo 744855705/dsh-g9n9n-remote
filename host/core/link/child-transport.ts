@@ -73,13 +73,19 @@ export async function startChildTransport(options: ChildTransportOptions): Promi
   let buffer = ''
 
   let announceEnd: () => void = () => {}
-  const ended = new Promise<void>((resolve) => { announceEnd = resolve })
+  const ended = new Promise<void>(resolve => {
+    announceEnd = resolve
+  })
 
   // A child must not outlive the process that owns it: the caller stops it on
   // unload and on every reconnect, but a crash or a supervisor kill would
   // otherwise leave it holding the remote's link open.
   const guard = (): void => {
-    try { child.kill() } catch { /* already gone */ }
+    try {
+      child.kill()
+    } catch {
+      /* already gone */
+    }
   }
   process.once('exit', guard)
 
@@ -98,7 +104,9 @@ export async function startChildTransport(options: ChildTransportOptions): Promi
   // error path and from the process guard, so a per-call listener accumulated one
   // per attempt.
   let backstop: ReturnType<typeof setTimeout> | null = null
-  child.on('exit', () => { if (backstop !== null) clearTimeout(backstop) })
+  child.on('exit', () => {
+    if (backstop !== null) clearTimeout(backstop)
+  })
 
   const stop = (): void => {
     stopped = true
@@ -107,17 +115,32 @@ export async function startChildTransport(options: ChildTransportOptions): Promi
     // Bluetooth link; the signal is only the backstop for one that does not
     // answer.
     if (quitCommand !== undefined) {
-      try { child.stdin.write(`${quitCommand}\n`) } catch { /* already gone */ }
+      try {
+        child.stdin.write(`${quitCommand}\n`)
+      } catch {
+        /* already gone */
+      }
     }
     if (backstop === null) {
-      backstop = unrefTimeout(() => { try { child.kill() } catch { /* gone */ } }, STOP_TIMEOUT_MS)
+      backstop = unrefTimeout(() => {
+        try {
+          child.kill()
+        } catch {
+          /* gone */
+        }
+      }, STOP_TIMEOUT_MS)
     }
   }
 
   const transport: ChildTransport = {
     send(cmd: string): boolean {
       if (stopped || finished || !child.stdin.writable) return false
-      try { child.stdin.write(`${cmd}\n`); return true } catch { return false }
+      try {
+        child.stdin.write(`${cmd}\n`)
+        return true
+      } catch {
+        return false
+      }
     },
     stop,
     ended,
@@ -144,7 +167,9 @@ export async function startChildTransport(options: ChildTransportOptions): Promi
     // A write that fails after the child is gone surfaces as an 'error' event on
     // the stream, not as a throw from write(). Unhandled it takes the whole host
     // down, which is a catastrophic outcome for a link that only went to sleep.
-    child.stdin.on('error', () => { /* the exit handler reports the end */ })
+    child.stdin.on('error', () => {
+      /* the exit handler reports the end */
+    })
 
     let overflowReported = false
     child.stdout.setEncoding('utf8')
@@ -164,13 +189,21 @@ export async function startChildTransport(options: ChildTransportOptions): Promi
           // caller has to hear about. The remote sleeps and the helper reconnects
           // by itself, and a caller that never learned the link came back would
           // keep reporting the microphone as gone.
-          if (!settled) { settled = true; clearTimeout(deadline); resolve(transport); continue }
+          if (!settled) {
+            settled = true
+            clearTimeout(deadline)
+            resolve(transport)
+            continue
+          }
           onMessage?.(message)
           continue
         }
         if (message.event === 'error') {
           // Before ready, an error is why the link cannot open at all.
-          if (!settled) { settle(new Error(message.reason ?? `${label} failed`)); continue }
+          if (!settled) {
+            settle(new Error(message.reason ?? `${label} failed`))
+            continue
+          }
           // After it, a failure means this child cannot continue: report it and
           // let the caller reconnect with a fresh process.
           onMessage?.(message)
@@ -181,7 +214,10 @@ export async function startChildTransport(options: ChildTransportOptions): Promi
         if (message.event === 'ended') {
           // The conversation finished but the child is still healthy. Killing it
           // here is what turned a sleeping remote into a dead microphone.
-          if (!settled) { settle(new Error(message.reason ?? `${label} stopped`)); continue }
+          if (!settled) {
+            settle(new Error(message.reason ?? `${label} stopped`))
+            continue
+          }
           onMessage?.(message)
           continue
         }
@@ -195,12 +231,15 @@ export async function startChildTransport(options: ChildTransportOptions): Promi
     child.stderr.on('data', (text: string) => {
       // The last line, not the first: a child that warns and then fails should
       // report the failure.
-      const lines = text.trim().split('\n').filter(line => line !== '')
+      const lines = text
+        .trim()
+        .split('\n')
+        .filter(line => line !== '')
       const line = lines[lines.length - 1]
       if (line !== undefined) lastStderr = line
     })
 
-    child.on('error', (error) => {
+    child.on('error', error => {
       const detail = error instanceof Error ? error.message : String(error)
       settle(new Error(`${label} could not start: ${detail}`))
     })

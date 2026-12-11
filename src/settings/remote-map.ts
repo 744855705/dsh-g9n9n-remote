@@ -23,7 +23,9 @@ const SELECTED = '#3b82f6'
  * @returns the key as an SVG group.
  */
 function Circle(props: {
-  cx: number; cy: number; r: number
+  cx: number
+  cy: number
+  r: number
   selected: boolean
   onSelect: () => void
   fill?: string
@@ -31,14 +33,19 @@ function Circle(props: {
   children?: unknown
 }) {
   const { cx, cy, r, selected, onSelect, fill, stroke, children } = props
-  return h('g', { key: `${cx}-${cy}`, onClick: onSelect, style: { cursor: 'pointer' } },
+  return h(
+    'g',
+    { key: `${cx}-${cy}`, onClick: onSelect, style: { cursor: 'pointer' } },
     h('circle', {
-      cx, cy, r,
+      cx,
+      cy,
+      r,
       fill: fill ?? BUTTON_FILL,
       stroke: selected ? SELECTED : (stroke ?? BUTTON_EDGE),
       strokeWidth: selected ? 3 : 1.5,
     }),
-    children)
+    children,
+  )
 }
 
 /**
@@ -52,37 +59,63 @@ export function RemoteMap(props: {
   t: (key: string) => string
 }) {
   const { selected, onSelect, t } = props
-  const pick = (key: string) => () => { onSelect(key) }
+  const pick = (key: string) => () => {
+    onSelect(key)
+  }
 
-  return h('svg', {
-    viewBox: `0 0 ${VIEW.width} ${VIEW.height}`,
-    width: '100%',
-    style: { maxWidth: '260px', display: 'block', margin: '0 auto' },
-    role: 'group',
-    'aria-label': t('settings.keys'),
-  },
+  return h(
+    'svg',
+    {
+      viewBox: `0 0 ${VIEW.width} ${VIEW.height}`,
+      width: '100%',
+      style: { maxWidth: '260px', display: 'block', margin: '0 auto' },
+      role: 'group',
+      'aria-label': t('settings.keys'),
+    },
     // The body, with the rounded top the photographs show.
-    h('rect', { x: 8, y: 8, width: 204, height: 504, rx: 102, fill: BODY, stroke: BODY_EDGE, strokeWidth: 2 }),
+    h('rect', {
+      x: 8,
+      y: 8,
+      width: 204,
+      height: 504,
+      rx: 102,
+      fill: BODY,
+      stroke: BODY_EDGE,
+      strokeWidth: 2,
+    }),
 
     // The ring, its four directions, and the centre key.
-    h('circle', { cx: RING.cx, cy: RING.cy, r: RING.outer, fill: BUTTON_FILL, stroke: BODY_EDGE, strokeWidth: 2 }),
     h('circle', {
-      cx: RING.cx, cy: RING.cy, r: RING.inner,
+      cx: RING.cx,
+      cy: RING.cy,
+      r: RING.outer,
+      fill: BUTTON_FILL,
+      stroke: BODY_EDGE,
+      strokeWidth: 2,
+    }),
+    h('circle', {
+      cx: RING.cx,
+      cy: RING.cy,
+      r: RING.inner,
       fill: 'none',
       stroke: selected === 'ring' ? SELECTED : BUTTON_EDGE,
       strokeWidth: selected === 'ring' ? 3 : 1.5,
       style: { cursor: 'pointer' },
       onClick: pick('ring'),
     }),
-    ...ARROWS.map(([key, , , path]) => h('path', {
-      key,
-      d: path,
-      fill: selected === key ? SELECTED : INK,
-      style: { cursor: 'pointer' },
-      onClick: pick(key),
-    })),
+    ...ARROWS.map(([key, , , path]) =>
+      h('path', {
+        key,
+        d: path,
+        fill: selected === key ? SELECTED : INK,
+        style: { cursor: 'pointer' },
+        onClick: pick(key),
+      }),
+    ),
     h('circle', {
-      cx: RING.cx, cy: RING.cy, r: RING.centre,
+      cx: RING.cx,
+      cy: RING.cy,
+      r: RING.centre,
       fill: BUTTON_FILL,
       stroke: selected === 'ok' ? SELECTED : BUTTON_EDGE,
       strokeWidth: selected === 'ok' ? 3 : 1.5,
@@ -91,33 +124,60 @@ export function RemoteMap(props: {
     }),
 
     // The six round keys, drawn with their glyphs.
-    ...BUTTONS.map((box) => h(Circle, {
-      key: box.key,
-      cx: box.cx, cy: box.cy, r: box.r,
-      selected: selected === box.key,
-      onSelect: pick(box.key),
-      fill: box.key === 'voice' ? DARK : undefined,
-    }, h(ButtonGlyph, { which: box.key, cx: box.cx, cy: box.cy, label: box.label }))),
+    ...BUTTONS.map(box =>
+      h(
+        Circle,
+        {
+          key: box.key,
+          cx: box.cx,
+          cy: box.cy,
+          r: box.r,
+          selected: selected === box.key,
+          onSelect: pick(box.key),
+          fill: box.key === 'voice' ? DARK : undefined,
+        },
+        h(ButtonGlyph, { which: box.key, cx: box.cx, cy: box.cy, label: box.label }),
+      ),
+    ),
 
     // The bottom row: power, the microphone slit, and the input source key.
-    h(Circle, {
-      cx: BOTTOM.left, cy: BOTTOM.cy, r: BOTTOM.r,
-      selected: selected === 'power',
-      onSelect: pick('power'),
-    }, h(ButtonGlyph, { which: 'power', cx: BOTTOM.left, cy: BOTTOM.cy })),
+    h(
+      Circle,
+      {
+        cx: BOTTOM.left,
+        cy: BOTTOM.cy,
+        r: BOTTOM.r,
+        selected: selected === 'power',
+        onSelect: pick('power'),
+      },
+      h(ButtonGlyph, { which: 'power', cx: BOTTOM.left, cy: BOTTOM.cy }),
+    ),
     h('rect', {
-      x: BOTTOM.left + 26, y: BOTTOM.cy - 2, width: 44, height: 4, rx: 2,
+      x: BOTTOM.left + 26,
+      y: BOTTOM.cy - 2,
+      width: 44,
+      height: 4,
+      rx: 2,
       fill: BODY_EDGE,
     }),
-    h(Circle, {
-      cx: BOTTOM.right, cy: BOTTOM.cy, r: BOTTOM.r,
-      selected: selected === 'input',
-      onSelect: pick('input'),
-    }, h(ButtonGlyph, { which: 'input', cx: BOTTOM.right, cy: BOTTOM.cy })),
+    h(
+      Circle,
+      {
+        cx: BOTTOM.right,
+        cy: BOTTOM.cy,
+        r: BOTTOM.r,
+        selected: selected === 'input',
+        onSelect: pick('input'),
+      },
+      h(ButtonGlyph, { which: 'input', cx: BOTTOM.right, cy: BOTTOM.cy }),
+    ),
 
     // The rocker on the right edge, which a front view cannot show.
     h('rect', {
-      x: ROCKER.x, y: ROCKER.top, width: ROCKER.width, height: ROCKER.height,
+      x: ROCKER.x,
+      y: ROCKER.top,
+      width: ROCKER.width,
+      height: ROCKER.height,
       rx: 4.5,
       fill: selected === 'volume_up' || selected === 'volume_down' ? SELECTED : BUTTON_FILL,
       stroke: BUTTON_EDGE,
@@ -126,7 +186,10 @@ export function RemoteMap(props: {
       onClick: pick('volume_up'),
     }),
     h('rect', {
-      x: ROCKER.x, y: ROCKER.top + ROCKER.height / 2, width: ROCKER.width, height: ROCKER.height / 2,
+      x: ROCKER.x,
+      y: ROCKER.top + ROCKER.height / 2,
+      width: ROCKER.width,
+      height: ROCKER.height / 2,
       rx: 4.5,
       fill: selected === 'volume_down' ? SELECTED : BUTTON_FILL,
       stroke: BUTTON_EDGE,
@@ -134,10 +197,17 @@ export function RemoteMap(props: {
       style: { cursor: 'pointer' },
       onClick: pick('volume_down'),
     }),
-    h('text', {
-      x: ROCKER.x + 4, y: ROCKER.top - 6,
-      fontSize: 9, fill: BODY_EDGE, textAnchor: 'middle',
-    }, 'VOL'),
+    h(
+      'text',
+      {
+        x: ROCKER.x + 4,
+        y: ROCKER.top - 6,
+        fontSize: 9,
+        fill: BODY_EDGE,
+        textAnchor: 'middle',
+      },
+      'VOL',
+    ),
   )
 }
 
@@ -151,14 +221,19 @@ function ButtonGlyph(props: { which: string; cx: number; cy: number; label?: str
   const ink = which === 'voice' ? '#ffffff' : INK
 
   if (label !== undefined) {
-    return h('text', {
-      x: cx, y: cy + 3,
-      fontSize: label.length > 4 ? 7 : 9,
-      fontWeight: 700,
-      fill: ink,
-      textAnchor: 'middle',
-      style: { pointerEvents: 'none', userSelect: 'none' },
-    }, label)
+    return h(
+      'text',
+      {
+        x: cx,
+        y: cy + 3,
+        fontSize: label.length > 4 ? 7 : 9,
+        fontWeight: 700,
+        fill: ink,
+        textAnchor: 'middle',
+        style: { pointerEvents: 'none', userSelect: 'none' },
+      },
+      label,
+    )
   }
 
   // The shapes are deliberately plain: a remote's icons are simple marks, and a
@@ -171,7 +246,8 @@ function ButtonGlyph(props: { which: string; cx: number; cy: number; label?: str
     // A crossed-out speaker.
     mute: 'M-8 -3 L-3 -3 L2 -7 L2 7 L-3 3 L-8 3 Z M4 -4 L9 4 M9 -4 L4 4',
     // A microphone.
-    voice: 'M0 -6 A3 3 0 0 1 3 -3 L3 2 A3 3 0 0 1 -3 2 L-3 -3 A3 3 0 0 1 0 -6 Z M-6 2 A6 6 0 0 0 6 2',
+    voice:
+      'M0 -6 A3 3 0 0 1 3 -3 L3 2 A3 3 0 0 1 -3 2 L-3 -3 A3 3 0 0 1 0 -6 Z M-6 2 A6 6 0 0 0 6 2',
     // A power symbol.
     power: 'M0 -7 L0 -2 M-5 -4 A6 6 0 1 0 5 -4',
     // An arrow entering a box.

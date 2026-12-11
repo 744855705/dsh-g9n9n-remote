@@ -13,7 +13,12 @@
  * Reconnecting is part of the job, not an error path: the link drops when the
  * remote sleeps, and the microphone has to be there again when it wakes.
  */
-import { getCapabilitiesFrame, microphoneExtendFrame, parseCapabilities, parseControl } from '../devices/atvv.ts'
+import {
+  getCapabilitiesFrame,
+  microphoneExtendFrame,
+  parseCapabilities,
+  parseControl,
+} from '../devices/atvv.ts'
 import { classifyFrame } from '../devices/frame-classifier.ts'
 import { VoiceEpisodes, type FinishedEpisode } from './voice-episodes.ts'
 import { REFERENCE_FIRMWARE, type FirmwareProfile } from './voice-firmware.ts'
@@ -121,22 +126,32 @@ export class VoiceSession {
    * @param keepAliveMs - how often a streaming press is re-armed; defaults to the
    * firmware's own interval, and 0 disables it.
    */
-  constructor(open: TransportOpener, hooks: SessionHooks, profile: FirmwareProfile = REFERENCE_FIRMWARE, mode: MicMode = 'remote', keepAliveMs = profile.keepAliveMs) {
+  constructor(
+    open: TransportOpener,
+    hooks: SessionHooks,
+    profile: FirmwareProfile = REFERENCE_FIRMWARE,
+    mode: MicMode = 'remote',
+    keepAliveMs = profile.keepAliveMs,
+  ) {
     this.open = open
     this.hooks = hooks
     this.profile = profile
     this.mode = mode
     this.keepAliveMs = keepAliveMs
     this.episodes = new VoiceEpisodes({
-      onStart: (id) => {
+      onStart: id => {
         // Without the capability reply every audio frame is dropped, and the page
         // is told a recording started that can never produce one. Asking again at
         // the press is the one moment the request is certainly relevant.
         if (this.frameSize === null) this.askCapabilities()
         this.hooks.onStart(id)
       },
-      onCapture: (episode) => { this.hooks.onCapture(episode) },
-      onEmpty: (id) => { this.hooks.onEmpty(id) },
+      onCapture: episode => {
+        this.hooks.onCapture(episode)
+      },
+      onEmpty: id => {
+        this.hooks.onEmpty(id)
+      },
     })
   }
 
@@ -175,7 +190,11 @@ export class VoiceSession {
     this.sessionId = null
     this.version = null
     this.clearTimers()
-    try { this.transport?.close() } catch { /* already gone */ }
+    try {
+      this.transport?.close()
+    } catch {
+      /* already gone */
+    }
     this.transport = null
     // The owner is going away, so an episode still open has nobody left to hand
     // its audio to; keeping it would make a later start() inherit it.
@@ -204,8 +223,19 @@ export class VoiceSession {
     // A press confirmed on the previous link says nothing about this one.
     this.resetPress()
     try {
-      const transport = await this.open({ onFrame: (data) => { this.onFrame(data) } })
-      if (this.stopped) { try { transport.close() } catch { /* gone */ } ; return }
+      const transport = await this.open({
+        onFrame: data => {
+          this.onFrame(data)
+        },
+      })
+      if (this.stopped) {
+        try {
+          transport.close()
+        } catch {
+          /* gone */
+        }
+        return
+      }
       this.transport = transport
       // The link ending is the ordinary way a session finishes, not a failure:
       // the remote goes to sleep and takes its microphone with it. Waiting on it
@@ -264,7 +294,11 @@ export class VoiceSession {
     this.stopKeepAlive()
     this.sessionId = null
     this.version = null
-    try { transport.close() } catch { /* already gone */ }
+    try {
+      transport.close()
+    } catch {
+      /* already gone */
+    }
     this.hooks.onLink(false)
     this.scheduleRetry()
   }
@@ -297,7 +331,11 @@ export class VoiceSession {
       this.watchdogTimer = null
       if (this.stopped || this.transport !== transport) return
       // Close it so the ended handler takes over and the retry path runs.
-      try { transport.close() } catch { /* already gone */ }
+      try {
+        transport.close()
+      } catch {
+        /* already gone */
+      }
     }, IDLE_WATCHDOG_MS)
   }
 
@@ -402,7 +440,9 @@ export class VoiceSession {
     if (this.keepAliveTimer !== null) return
     if (!(this.keepAliveMs > 0)) return
     if (this.mode !== 'remote' || this.version === null || this.sessionId === null) return
-    this.keepAliveTimer = unrefInterval(() => { this.sendKeepAlive() }, this.keepAliveMs)
+    this.keepAliveTimer = unrefInterval(() => {
+      this.sendKeepAlive()
+    }, this.keepAliveMs)
   }
 
   /** Re-arm the open press, or drop the timer when the link or press is gone. */
@@ -433,6 +473,10 @@ export class VoiceSession {
 
   /** Ask the firmware what it will send; a link that cannot be written ends itself. */
   private askCapabilities(): void {
-    try { this.transport?.write(getCapabilitiesFrame()) } catch { /* the link ends itself */ }
+    try {
+      this.transport?.write(getCapabilitiesFrame())
+    } catch {
+      /* the link ends itself */
+    }
   }
 }

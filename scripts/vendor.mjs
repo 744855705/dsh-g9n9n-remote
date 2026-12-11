@@ -63,14 +63,18 @@ function main() {
 
   // Report what this run changed, so a version bump is visible before commit.
   if (before === null) {
-    console.log(`vendor: copied ${VENDOR_FILES.length} files from ${next.version} (${hash.slice(0, 12)})`)
+    console.log(
+      `vendor: copied ${VENDOR_FILES.length} files from ${next.version} (${hash.slice(0, 12)})`,
+    )
     return
   }
   const added = VENDOR_FILES.filter(file => !(file in before.files))
   const removed = Object.keys(before.files ?? {}).filter(file => !VENDOR_FILES.includes(file))
   const changed = VENDOR_FILES.filter(file => before.files?.[file] !== files[file])
   const same = added.length === 0 && removed.length === 0 && changed.length === 0
-  console.log(`vendor: ${before.version} -> ${next.version}, hash ${before.hash.slice(0, 12)} -> ${hash.slice(0, 12)}`)
+  console.log(
+    `vendor: ${before.version} -> ${next.version}, hash ${before.hash.slice(0, 12)} -> ${hash.slice(0, 12)}`,
+  )
   if (same) console.log('vendor: no file content changed')
   for (const file of changed) console.log(`vendor: changed ${file}`)
   for (const file of added) console.log(`vendor: added ${file}`)

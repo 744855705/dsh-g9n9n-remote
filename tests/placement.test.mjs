@@ -19,7 +19,14 @@ function ok(name) {
   console.log(`ok ${passed} - ${name}`)
 }
 
-const box = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height })
+const box = (left, top, width, height) => ({
+  left,
+  top,
+  width,
+  height,
+  right: left + width,
+  bottom: top + height,
+})
 
 /** Minimal element stand-in: rect, children and a flat button list. */
 function node(rect, { children = [], buttons = [], kind = 'div' } = {}) {
@@ -47,7 +54,10 @@ const submit = node(box(1136, 353, 60, 30), { kind: 'button' })
 const actions = node(box(1068, 353, 128, 30), { children: [skip, submit] })
 const footer = node(box(24, 353, 1171, 30), { children: [pager, feedback, actions] })
 
-const card = node(box(24, 0, 1171, 400), { children: [footer], buttons: [previousPage, nextPage, skip, submit] })
+const card = node(box(24, 0, 1171, 400), {
+  children: [footer],
+  buttons: [previousPage, nextPage, skip, submit],
+})
 
 const cardRow = dockBox(card, true)
 assert.equal(cardRow.left, 108)
@@ -66,7 +76,10 @@ const cancel = node(box(400, 250, 56, 30), { kind: 'button' })
 const rename = node(box(468, 250, 56, 30), { kind: 'button' })
 const dialogFooter = node(box(376, 250, 148, 30), { children: [cancel, rename] })
 const content = node(box(124, 120, 400, 40))
-const dialog = node(box(100, 50, 520, 250), { children: [content, dialogFooter], buttons: [cancel, rename] })
+const dialog = node(box(100, 50, 520, 250), {
+  children: [content, dialogFooter],
+  buttons: [cancel, rename],
+})
 
 const dialogRow = dockBox(dialog, true)
 assert.equal(dialogRow.left, 108)
@@ -93,15 +106,42 @@ const reference = node(box(0, 0, 1219, 768), { children: [search], buttons: [] }
 assert.equal(dockBox(reference, true), null)
 ok('a dialog without an action row does not dock')
 
-assert.deepEqual(placementFor({ kind: 'dialog', focused: true, host: reference, field: search, fieldKind: 'field' }, false)?.box, fieldBox(search, false))
+assert.deepEqual(
+  placementFor(
+    { kind: 'dialog', focused: true, host: reference, field: search, fieldKind: 'field' },
+    false,
+  )?.box,
+  fieldBox(search, false),
+)
 ok('a dialog without an action row falls back to the field edge')
 
-assert.deepEqual(placementFor({ kind: 'plain', focused: true, host: null, field: search, fieldKind: 'field' }, false)?.box, fieldBox(search, false))
+assert.deepEqual(
+  placementFor(
+    { kind: 'plain', focused: true, host: null, field: search, fieldKind: 'field' },
+    false,
+  )?.box,
+  fieldBox(search, false),
+)
 ok('a plain field keeps the default scheme')
 
-const hidden = placementFor({ kind: 'question-card', focused: false, host: reference, field: search, fieldKind: 'field' }, false)
-assert.equal(placementFor({ kind: 'plain', focused: true, host: null, field: search, fieldKind: 'field' }, true)?.mode, 'field')
-assert.equal(placementFor({ kind: 'question-card', focused: true, host: card, field: search, fieldKind: 'field' }, true)?.mode, 'dock')
+const hidden = placementFor(
+  { kind: 'question-card', focused: false, host: reference, field: search, fieldKind: 'field' },
+  false,
+)
+assert.equal(
+  placementFor(
+    { kind: 'plain', focused: true, host: null, field: search, fieldKind: 'field' },
+    true,
+  )?.mode,
+  'field',
+)
+assert.equal(
+  placementFor(
+    { kind: 'question-card', focused: true, host: card, field: search, fieldKind: 'field' },
+    true,
+  )?.mode,
+  'dock',
+)
 assert.equal(hidden, null)
 ok('without focus a surface that cannot dock stays hidden')
 
@@ -112,7 +152,10 @@ ok('a lone field keeps the idle button at its edge and hands the row its own wid
 
 // A list whose rows are single buttons must never become an action row.
 const rowButton = node(box(24, 500, 552, 40), { kind: 'button' })
-const listDialog = node(box(0, 0, 1219, 768), { children: [search, rowButton], buttons: [rowButton] })
+const listDialog = node(box(0, 0, 1219, 768), {
+  children: [search, rowButton],
+  buttons: [rowButton],
+})
 assert.equal(dockBox(listDialog, false), null)
 ok('a list row with a single button does not dock the control')
 
@@ -120,7 +163,10 @@ ok('a list row with a single button does not dock the control')
 const crampedCancel = node(box(380, 250, 56, 30), { kind: 'button' })
 const crampedRename = node(box(448, 250, 56, 30), { kind: 'button' })
 const crampedFooter = node(box(356, 250, 148, 30), { children: [crampedCancel, crampedRename] })
-const crampedDialog = node(box(300, 50, 200, 250), { children: [crampedFooter], buttons: [crampedCancel, crampedRename] })
+const crampedDialog = node(box(300, 50, 200, 250), {
+  children: [crampedFooter],
+  buttons: [crampedCancel, crampedRename],
+})
 assert.equal(dockBox(crampedDialog, true), null)
 ok('a row with less than the minimum free width falls back instead of shrinking to nothing')
 

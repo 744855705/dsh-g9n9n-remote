@@ -27,7 +27,8 @@
  * the device bare. Matching only the first would drop half the dispatches on
  * macOS 15, and a dispatch is what attributes a report to a remote.
  */
-const DISPATCH = /^Dispatching (?:GATT )?(?:indication|notification) for device "?([0-9A-Fa-f-]{36})"?/
+const DISPATCH =
+  /^Dispatching (?:GATT )?(?:indication|notification) for device "?([0-9A-Fa-f-]{36})"?/
 
 /** The sentence `BTLEServer` logs for the report it is about to reject. */
 const REPORT = /^Updated input report for ID #(\d+): \{length = (\d+), bytes = 0x([0-9a-fA-F]+)\}$/
@@ -47,7 +48,12 @@ export const ATTRIBUTION_WINDOW_MS = 100
 /** One log sentence this module understands. */
 export type LogLine =
   | { readonly kind: 'dispatch'; readonly peripheral: string; readonly at: number }
-  | { readonly kind: 'report'; readonly reportId: number; readonly bytes: Uint8Array; readonly at: number }
+  | {
+      readonly kind: 'report'
+      readonly reportId: number
+      readonly bytes: Uint8Array
+      readonly at: number
+    }
   | { readonly kind: 'redacted'; readonly reportId: number; readonly at: number }
 
 /**
@@ -73,7 +79,8 @@ export function parseLogLine(ndjson: string): LogLine | null {
 
   const message = record.eventMessage
   const dispatch = DISPATCH.exec(message)
-  if (dispatch !== null) return { kind: 'dispatch', peripheral: (dispatch[1] as string).toUpperCase(), at }
+  if (dispatch !== null)
+    return { kind: 'dispatch', peripheral: (dispatch[1] as string).toUpperCase(), at }
 
   const redacted = REDACTED.exec(message)
   if (redacted !== null) return { kind: 'redacted', reportId: Number(redacted[1]), at }
@@ -137,7 +144,9 @@ export class LogAttributor {
       return null
     }
     if (line.kind !== 'report') return null
-    const fresh = this.pending.filter(entry => line.at - entry.at >= 0 && line.at - entry.at <= ATTRIBUTION_WINDOW_MS)
+    const fresh = this.pending.filter(
+      entry => line.at - entry.at >= 0 && line.at - entry.at <= ATTRIBUTION_WINDOW_MS,
+    )
     const remotes = new Set(fresh.map(entry => entry.peripheral))
     // Zero candidates: the report has no owner. More than one: it has several,
     // and picking one would be a guess dressed up as an answer.

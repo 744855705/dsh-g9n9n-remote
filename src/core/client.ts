@@ -27,7 +27,13 @@ import { clearNotice, clearRecording, showNotice } from '../remote/remote-indica
 import { createDictation } from '../remote/dictation.ts'
 import { runFixedKey, runKeyDefault } from '../remote/key-actions.ts'
 import { pressAndHold, release, releaseAll } from '../remote/key-repeat.ts'
-import { defaultOf, isIgnored, loadIgnoredKeys, loadKeyBindings, runBinding } from '../remote/key-bindings.ts'
+import {
+  defaultOf,
+  isIgnored,
+  loadIgnoredKeys,
+  loadKeyBindings,
+  runBinding,
+} from '../remote/key-bindings.ts'
 import voiceCss from '../vendor/voice-input/VoiceInput.module.css'
 import { DICTS, NAMESPACE } from './locales.ts'
 import { createRecorder } from '../dsh/recording.ts'
@@ -51,10 +57,11 @@ declare const G9N9N_REMOTE_CSS: string
  * the icons are squeezed into a few pixels. A descendant selector raises the
  * specificity above `.sm`, so the outcome no longer depends on ordering.
  */
-const PORTAL_CSS = [
-  `[data-g9n9n-remote-root] .${voiceCss.trigger}`,
-  `[data-g9n9n-remote-root] .${voiceCss.roundButton}`,
-].join(', ') + ' { padding: 0; }\n'
+const PORTAL_CSS =
+  [
+    `[data-g9n9n-remote-root] .${voiceCss.trigger}`,
+    `[data-g9n9n-remote-root] .${voiceCss.roundButton}`,
+  ].join(', ') + ' { padding: 0; }\n'
 
 /** Rules this plugin adds on top of the reused stylesheet. */
 const EXTRA_CSS = `
@@ -112,9 +119,12 @@ export function apply(ctx: any): void {
     baseline: readBaseline(),
   })
   setVerdict(official)
-  if (official.adopt && signals.rev !== null) writeBaseline({ built: build.official, rev: signals.rev })
+  if (official.adopt && signals.rev !== null)
+    writeBaseline({ built: build.official, rev: signals.rev })
   if (official.state === 'changed') {
-    console.warn(`[g9n9n-remote] 官方语音组件已更新（基线 ${official.baselineRev?.slice(0, 8)} → 当前 ${official.rev?.slice(0, 8)}），建议更新插件。`)
+    console.warn(
+      `[g9n9n-remote] 官方语音组件已更新（基线 ${official.baselineRev?.slice(0, 8)} → 当前 ${official.rev?.slice(0, 8)}），建议更新插件。`,
+    )
   }
   note({ official })
 
@@ -129,7 +139,9 @@ export function apply(ctx: any): void {
       style.setAttribute('data-g9n9n-remote-style', '')
       style.textContent = `${G9N9N_REMOTE_CSS}${PORTAL_CSS}${EXTRA_CSS}`
       document.head.appendChild(style)
-      return () => { style.remove() }
+      return () => {
+        style.remove()
+      }
     })
 
     const speech = createSpeech(ctx)
@@ -141,24 +153,33 @@ export function apply(ctx: any): void {
     const navigation = createSnapshotStore(false)
     ctx.inject(['pluginNavigation'], (scope: any) => {
       navigation.set(true)
-      scope.effect(() => () => { navigation.set(false) })
+      scope.effect(() => () => {
+        navigation.set(false)
+      })
     })
 
     // Same contract for the account UI: sign-in actions only appear while it exists.
     const signIn = createSnapshotStore(false)
     ctx.inject(['accountSignIn'], (scope: any) => {
       signIn.set(true)
-      scope.effect(() => () => { signIn.set(false) })
+      scope.effect(() => () => {
+        signIn.set(false)
+      })
     })
 
     const face = createFace({ ctx, speech, recorder, navigation, signIn })
 
-    ctx.slots.inject('shell.overlay', () => ctx.slots.register({
-      name: 'shell.overlay',
-      id: 'g9n9n-remote.button',
-      locale: NAMESPACE,
-      inject: () => face,
-    }, FloatingMic))
+    ctx.slots.inject('shell.overlay', () =>
+      ctx.slots.register(
+        {
+          name: 'shell.overlay',
+          id: 'g9n9n-remote.button',
+          locale: NAMESPACE,
+          inject: () => face,
+        },
+        FloatingMic,
+      ),
+    )
 
     ctx.effect(() => registerShortcut(ctx, t, fail))
 
@@ -183,8 +204,18 @@ export function apply(ctx: any): void {
     window.addEventListener('g9n9n-remote:triggers', refreshTriggers)
     ctx.effect(() => {
       const stop = startTriggers([
-        { triggers: () => (isCapturing() ? [] : voiceTriggers), fire: () => { planActivation()?.() } },
-        { triggers: () => (isCapturing() ? [] : submitTriggers), fire: () => { planSubmit()?.() } },
+        {
+          triggers: () => (isCapturing() ? [] : voiceTriggers),
+          fire: () => {
+            planActivation()?.()
+          },
+        },
+        {
+          triggers: () => (isCapturing() ? [] : submitTriggers),
+          fire: () => {
+            planSubmit()?.()
+          },
+        },
       ])
       return () => {
         stop()
@@ -206,10 +237,10 @@ export function apply(ctx: any): void {
       // has focus at all.
       const dictation = createDictation({
         t,
-          span: () => {
-            const target = liveTarget()
-            return target === null ? null : captureSpan(target)
-          },
+        span: () => {
+          const target = liveTarget()
+          return target === null ? null : captureSpan(target)
+        },
         record: recordRemoteEvent,
         // Two audiences: the diagnostics object keeps the last notice for a
         // field report, and the page shows it, because a press that produced no
@@ -227,17 +258,35 @@ export function apply(ctx: any): void {
       // The host learns about the voice key from the firmware itself: when the
       // remote starts streaming, the stream says so, and the host relays it.
       const stopWatching = watchRemoteKeys(
-        (event) => {
-          if (event.kind === 'voice') { dictation.voice(event.episode); return }
-          if (event.kind === 'transcribing') { dictation.transcribing(event.episode); return }
+        event => {
+          if (event.kind === 'voice') {
+            dictation.voice(event.episode)
+            return
+          }
+          if (event.kind === 'transcribing') {
+            dictation.transcribing(event.episode)
+            return
+          }
           // A tap carries no audio at all; saying so beats an insert of nothing.
-          if (event.kind === 'voiceEmpty') { dictation.empty(event.episode); return }
+          if (event.kind === 'voiceEmpty') {
+            dictation.empty(event.episode)
+            return
+          }
           // The host already recognized it; claim the words it is holding.
-          if (event.kind === 'textReady') { dictation.ready(event.episode); return }
-          if (event.kind === 'textFailed') { dictation.failed(event.episode, event.reason); return }
+          if (event.kind === 'textReady') {
+            dictation.ready(event.episode)
+            return
+          }
+          if (event.kind === 'textFailed') {
+            dictation.failed(event.episode, event.reason)
+            return
+          }
           // The remote's microphone is switched off, so its key is the same
           // toggle the shortcut drives: once to start, once to stop.
-          if (event.kind === 'voiceKey') { planActivation()?.(); return }
+          if (event.kind === 'voiceKey') {
+            planActivation()?.()
+            return
+          }
           // A press, not a release: the remote is a pointer, and waiting for
           // the release would make every caret move feel a beat late.
           if (event.kind === 'key' && event.edge === 'down') {
@@ -250,16 +299,23 @@ export function apply(ctx: any): void {
             // default, so the repeat timer runs exactly what the press ran.
             // Every HID key repeats; the voice key never reaches this handler.
             if (runRemoteKey(event.key, 'down')) {
-              pressAndHold(event.key, () => { runRemoteKey(event.key, 'repeat') })
+              pressAndHold(event.key, () => {
+                runRemoteKey(event.key, 'repeat')
+              })
               return
             }
             note({ keyUnbound: event.key })
             return
           }
-          if (event.kind === 'key' && event.edge === 'up') { release(event.key); return }
-          if (event.kind === 'status') { note({ remoteLink: event.connected, remoteKeys: event.keys }) }
+          if (event.kind === 'key' && event.edge === 'up') {
+            release(event.key)
+            return
+          }
+          if (event.kind === 'status') {
+            note({ remoteLink: event.connected, remoteKeys: event.keys })
+          }
         },
-        (connected) => {
+        connected => {
           note({ remoteLink: connected })
           // A reconnection is also how a focus report the host never saw gets
           // recovered: the host may have been reloaded, or mounted after this
@@ -289,20 +345,41 @@ export function apply(ctx: any): void {
     ctx.effect(() => {
       let section: (() => void) | null = null
       let cancelled = false
-      void loadConfig().then(config => {
-
-        // The file decides whether the page exists; closing it from inside only
-        // silences this exact revision.
-        if (cancelled || !config.settingsPage || isPageClosed(config.revision, config.profile)) return
-        // `settings.section` is declared by the settings plugin, so injection is
-        // the contract: it waits for the slot and re-registers if it is rebuilt.
-        section = ctx.slots.inject('settings.section', () => ctx.slots.register(
-          { name: 'settings.section', id: 'g9n9n-remote', order: 70, locale: NAMESPACE, label: () => t('settings.label') },
-          () => h(SettingsSection, { t, profile: config.profile, onClose: () => { section?.(); section = null } }),
-        ))
-        note({ section: 'registered' })
-      }).catch(error => fail('config', error))
-      return () => { cancelled = true; section?.() }
+      void loadConfig()
+        .then(config => {
+          // The file decides whether the page exists; closing it from inside only
+          // silences this exact revision.
+          if (cancelled || !config.settingsPage || isPageClosed(config.revision, config.profile))
+            return
+          // `settings.section` is declared by the settings plugin, so injection is
+          // the contract: it waits for the slot and re-registers if it is rebuilt.
+          section = ctx.slots.inject('settings.section', () =>
+            ctx.slots.register(
+              {
+                name: 'settings.section',
+                id: 'g9n9n-remote',
+                order: 70,
+                locale: NAMESPACE,
+                label: () => t('settings.label'),
+              },
+              () =>
+                h(SettingsSection, {
+                  t,
+                  profile: config.profile,
+                  onClose: () => {
+                    section?.()
+                    section = null
+                  },
+                }),
+            ),
+          )
+          note({ section: 'registered' })
+        })
+        .catch(error => fail('config', error))
+      return () => {
+        cancelled = true
+        section?.()
+      }
     })
   } catch (error) {
     // A failure here must never take the official microphone down with it.

@@ -12,16 +12,25 @@ assert.equal(shouldReleaseSurface({ ...live, elementConnected: false }), true)
 console.log('ok 1 - an idle control leaves with its field')
 
 // Recording: the microphone is still open, so the handle must stay.
-assert.equal(shouldReleaseSurface({ ...live, expanded: true, ownRecording: true, elementConnected: false }), false,
-  'unmounting a running capture would cancel the microphone')
+assert.equal(
+  shouldReleaseSurface({ ...live, expanded: true, ownRecording: true, elementConnected: false }),
+  false,
+  'unmounting a running capture would cancel the microphone',
+)
 console.log('ok 2 - a running capture survives its field disappearing')
 
 // The reported defect: a finished capture (feedback) outlived its dialog.
-assert.equal(shouldReleaseSurface({ ...live, expanded: true, ownRecording: false, elementConnected: false }), true)
+assert.equal(
+  shouldReleaseSurface({ ...live, expanded: true, ownRecording: false, elementConnected: false }),
+  true,
+)
 console.log('ok 3 - a finished capture does not outlive its field')
 
 // Same rule once the dialog is gone and the surface no longer resolves.
-assert.equal(shouldReleaseSurface({ ...live, expanded: true, ownRecording: false, hasSurface: false }), true)
+assert.equal(
+  shouldReleaseSurface({ ...live, expanded: true, ownRecording: false, hasSurface: false }),
+  true,
+)
 console.log('ok 4 - a finished capture leaves an unresolved surface')
 
 // A live field keeps the control, with or without its row open.

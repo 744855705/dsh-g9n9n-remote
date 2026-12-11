@@ -49,7 +49,11 @@ if (measured.state === 'needs') {
   assert.equal(typeof measured.detail, 'string', 'the reason is stated')
   const nodeMissing = measured.detail.includes('not connected')
   if (nodeMissing) {
-    assert.equal(measured.steps?.[0].command, undefined, 'a missing device needs a Bluetooth action, not a rule')
+    assert.equal(
+      measured.steps?.[0].command,
+      undefined,
+      'a missing device needs a Bluetooth action, not a rule',
+    )
   } else {
     assert.equal(measured.steps?.[0].command, KEYS_COMMAND, 'an unreadable device needs the rule')
   }
@@ -69,16 +73,24 @@ ok('a backend carries its own permission probe, a missing one does not')
 // 7. Discovery names the remote by address, and the rule carries no name to clash.
 {
   const found = discover()
-  assert.ok(HID_ID === '0005:000018D1:00009450', 'the model ids are the remote\'s own')
+  assert.ok(HID_ID === '0005:000018D1:00009450', "the model ids are the remote's own")
   for (const device of found) {
-    assert.ok(/^[0-9A-F]{2}(:[0-9A-F]{2}){5}$/.test(device.address), 'each remote has a Bluetooth address')
-    assert.ok(/^\/dev\/hidraw\d+$/.test(device.path), 'the node is a hidraw one, never an evdev one')
+    assert.ok(
+      /^[0-9A-F]{2}(:[0-9A-F]{2}){5}$/.test(device.address),
+      'each remote has a Bluetooth address',
+    )
+    assert.ok(
+      /^\/dev\/hidraw\d+$/.test(device.path),
+      'the node is a hidraw one, never an evdev one',
+    )
   }
   assert.equal(KEYS_COMMAND.includes('SYMLINK'), false, 'no symlink: the fix names nothing')
   // A node whose registration carried no PnP id is still this model, and a rule
   // matched on ids alone would leave it root-only.
-  assert.ok(KEYS_COMMAND.includes('ATTRS{name}==\"Chromecast Remote\"'),
-    'the rule also grants a node that reported no ids')
+  assert.ok(
+    KEYS_COMMAND.includes('ATTRS{name}==\"Chromecast Remote\"'),
+    'the rule also grants a node that reported no ids',
+  )
   console.log('ok 7 - remotes are told apart by address, not by a symlink')
 }
 
@@ -89,8 +101,16 @@ ok('a backend carries its own permission probe, a missing one does not')
   if (found.length === 1) assert.equal(resolved, found[0].address, 'the only remote is used')
   if (found.length === 0) assert.equal(resolved, null, 'nothing to use')
   if (found.length === 1) {
-    assert.equal(resolveAddress(found[0].address), found[0].address, 'an explicit choice is honoured')
-    assert.equal(resolveAddress('00:00:00:00:00:00'), found[0].address, 'a stale choice falls back to the only remote')
+    assert.equal(
+      resolveAddress(found[0].address),
+      found[0].address,
+      'an explicit choice is honoured',
+    )
+    assert.equal(
+      resolveAddress('00:00:00:00:00:00'),
+      found[0].address,
+      'a stale choice falls back to the only remote',
+    )
   }
   console.log('ok 8 - the choice resolves to a connected remote, or to none')
 }

@@ -37,7 +37,8 @@ const SETTINGS_TEXT: Record<'zh' | 'en', Record<string, string>> = {
     'settings.rejected': '这个组合无法用作触发键：',
     'settings.remove': '删除',
     'settings.close': '隐藏此设置页',
-    'settings.stale': '官方语音组件已更新（基线 {baseline} → 当前 {current}），当前仍在使用旧副本，建议更新插件。',
+    'settings.stale':
+      '官方语音组件已更新（基线 {baseline} → 当前 {current}），当前仍在使用旧副本，建议更新插件。',
     'settings.staleUnknown': '无法确认官方语音组件是否同步（{reason}），当前按原样运行。',
     'settings.staleBroken': '官方组件与当前副本不兼容，浮动麦克风已停用，请更新插件。',
     'settings.remote': '遥控器',
@@ -58,7 +59,8 @@ const SETTINGS_TEXT: Record<'zh' | 'en', Record<string, string>> = {
     'settings.accessCopied': '已复制',
     'settings.accessRecheck': '重新检测',
     'settings.accessProfileDownload': '下载按键兼容性描述文件（.mobileconfig）',
-    'settings.accessProfileHint': '安装后 macOS 才会记录这台遥控器被丢弃的短报文。可在「系统设置 → 通用 → 设备管理」随时移除。',
+    'settings.accessProfileHint':
+      '安装后 macOS 才会记录这台遥控器被丢弃的短报文。可在「系统设置 → 通用 → 设备管理」随时移除。',
     'settings.mediaKeys': '媒体键',
     'settings.mediaKeysOn': '系统仍在把媒体键交给播放器',
     'settings.mediaKeysOff': '已停用',
@@ -67,10 +69,12 @@ const SETTINGS_TEXT: Record<'zh' | 'en', Record<string, string>> = {
     'settings.micOff': '关闭（用系统麦克风）',
     'settings.micDisable': '关闭遥控器麦克风',
     'settings.micEnable': '恢复遥控器麦克风',
-    'settings.micHint': '关闭后，遥控器的语音键等同于插件快捷键：按一下开始系统录音，再按一下结束。这条设置跨平台通用。',
+    'settings.micHint':
+      '关闭后，遥控器的语音键等同于插件快捷键：按一下开始系统录音，再按一下结束。这条设置跨平台通用。',
     'settings.micFailed': '保存失败，请重试。',
     'settings.micUnsupported': '本机没有遥控器链路，这条设置暂时不会生效。',
-    'settings.mediaKeysHint': '停用后：本机所有媒体键（播放/暂停、上一首/下一首）失效，不只是这只遥控器；音量与静音不受影响；重启后仍保持，需用下面的命令恢复。',
+    'settings.mediaKeysHint':
+      '停用后：本机所有媒体键（播放/暂停、上一首/下一首）失效，不只是这只遥控器；音量与静音不受影响；重启后仍保持，需用下面的命令恢复。',
     'settings.mediaKeysDisable': '停用媒体键服务（复制到终端执行）',
     'settings.mediaKeysRestore': '恢复媒体键服务（复制到终端执行）',
     'settings.mediaKeysCheck': '重新检查',
@@ -85,7 +89,8 @@ const SETTINGS_TEXT: Record<'zh' | 'en', Record<string, string>> = {
     'settings.remoteKeysRecheck': '重新检测',
     'settings.remoteKeysUnsupported': '当前平台尚未实现按键支持。',
     'settings.keys': '按键映射',
-    'settings.keysHint': '按下即触发。方向键移动光标，返回键删除一个字符，OK 提交，音量键滚动页面。下列按键可以绑定任意快捷键。',
+    'settings.keysHint':
+      '按下即触发。方向键移动光标，返回键删除一个字符，OK 提交，音量键滚动页面。下列按键可以绑定任意快捷键。',
     'settings.keyVoice': '语音键',
     'settings.keyRing': '方向环',
     'settings.keyVoiceHint': '按住说话，松开结束。文字落在光标处或对话输入框。',
@@ -110,7 +115,8 @@ const SETTINGS_TEXT: Record<'zh' | 'en', Record<string, string>> = {
     'settings.keysHandedOver': '插件不接管',
     'settings.keysTakeOver': '改为插件不接管',
     'settings.keysTakeBack': '恢复插件接管',
-    'settings.keysIgnoredHint': '插件不处理这个键：固定动作、绑定和默认值都不执行，按键只交给系统。',
+    'settings.keysIgnoredHint':
+      '插件不处理这个键：固定动作、绑定和默认值都不执行，按键只交给系统。',
     'settings.keyUp': '上',
     'settings.keyDown': '下',
     'settings.keyLeft': '左',
@@ -150,7 +156,8 @@ const SETTINGS_TEXT: Record<'zh' | 'en', Record<string, string>> = {
   },
   en: {
     'settings.label': 'G9N9N Remote',
-    'settings.hint': 'Record triggers for keyboard-free use: a key combination, a mouse button, or a key sent by a remote.',
+    'settings.hint':
+      'Record triggers for keyboard-free use: a key combination, a mouse button, or a key sent by a remote.',
     'settings.voice': 'Voice input',
     'settings.voiceHint': 'Press it to start recording, press it again to stop and transcribe.',
     'settings.submit': 'Submit',
@@ -162,11 +169,15 @@ const SETTINGS_TEXT: Record<'zh' | 'en', Record<string, string>> = {
     'settings.rejected': 'That combination cannot be a trigger:',
     'settings.remove': 'Remove',
     'settings.close': 'Hide this page',
-    'settings.stale': 'The official voice UI changed ({baseline} -> {current}). This copy still runs; update the plugin when you can.',
-    'settings.staleUnknown': 'Could not confirm the official voice UI is in sync ({reason}); running this copy as-is.',
-    'settings.staleBroken': 'The official UI and this copy disagree; the floating microphone is disabled. Please update the plugin.',
+    'settings.stale':
+      'The official voice UI changed ({baseline} -> {current}). This copy still runs; update the plugin when you can.',
+    'settings.staleUnknown':
+      'Could not confirm the official voice UI is in sync ({reason}); running this copy as-is.',
+    'settings.staleBroken':
+      'The official UI and this copy disagree; the floating microphone is disabled. Please update the plugin.',
     'settings.remote': 'Remote',
-    'settings.remoteHint': 'The voice key records from the remote microphone; shortcuts and the floating button use the system microphone.',
+    'settings.remoteHint':
+      'The voice key records from the remote microphone; shortcuts and the floating button use the system microphone.',
     'settings.remoteRecent': 'Recent activity',
     'settings.device': 'Remote',
     'settings.deviceNone': 'Not connected',
@@ -183,7 +194,8 @@ const SETTINGS_TEXT: Record<'zh' | 'en', Record<string, string>> = {
     'settings.accessCopied': 'Copied',
     'settings.accessRecheck': 'Check again',
     'settings.accessProfileDownload': 'Download the key compatibility profile (.mobileconfig)',
-    'settings.accessProfileHint': 'macOS only records the short reports it drops once this is installed. It can be removed at any time in System Settings → General → Device Management.',
+    'settings.accessProfileHint':
+      'macOS only records the short reports it drops once this is installed. It can be removed at any time in System Settings → General → Device Management.',
     'settings.mediaKeys': 'Media keys',
     'settings.mediaKeysOn': 'the system still hands media keys to a player',
     'settings.mediaKeysOff': 'disabled',
@@ -192,10 +204,13 @@ const SETTINGS_TEXT: Record<'zh' | 'en', Record<string, string>> = {
     'settings.micOff': 'off (system microphone)',
     'settings.micDisable': 'Turn the remote microphone off',
     'settings.micEnable': 'Use the remote microphone again',
-    'settings.micHint': "When off, the remote's voice key does what the plugin's shortcut does: press once to start the system recording, press again to stop. Shared by every platform.",
+    'settings.micHint':
+      "When off, the remote's voice key does what the plugin's shortcut does: press once to start the system recording, press again to stop. Shared by every platform.",
     'settings.micFailed': 'Could not save; please try again.',
-    'settings.micUnsupported': 'This machine has no remote link, so this setting has no effect here.',
-    'settings.mediaKeysHint': 'While disabled, every media key on this Mac (play/pause, previous/next) stops working — not just this remote. Volume and mute are unaffected. The setting survives a restart; the command below restores it.',
+    'settings.micUnsupported':
+      'This machine has no remote link, so this setting has no effect here.',
+    'settings.mediaKeysHint':
+      'While disabled, every media key on this Mac (play/pause, previous/next) stops working — not just this remote. Volume and mute are unaffected. The setting survives a restart; the command below restores it.',
     'settings.mediaKeysDisable': 'Disable the media-key agent (copy into a terminal)',
     'settings.mediaKeysRestore': 'Restore the media-key agent (copy into a terminal)',
     'settings.mediaKeysCheck': 'Check again',
@@ -210,11 +225,14 @@ const SETTINGS_TEXT: Record<'zh' | 'en', Record<string, string>> = {
     'settings.remoteKeysRecheck': 'Check again',
     'settings.remoteKeysUnsupported': 'Key support is not implemented on this platform yet.',
     'settings.keys': 'Key map',
-    'settings.keysHint': 'A press acts immediately. Arrows move the caret, the back key deletes one character, OK sends, and the volume pair scrolls. The keys below can be bound to any shortcut.',
+    'settings.keysHint':
+      'A press acts immediately. Arrows move the caret, the back key deletes one character, OK sends, and the volume pair scrolls. The keys below can be bound to any shortcut.',
     'settings.keyVoice': 'Voice key',
     'settings.keyRing': 'Direction ring',
-    'settings.keyVoiceHint': 'Hold to speak, release to stop. The words land at the caret or in the composer.',
-    'settings.keyRingHint': 'The ring itself is not a key; its four directions are bound separately.',
+    'settings.keyVoiceHint':
+      'Hold to speak, release to stop. The words land at the caret or in the composer.',
+    'settings.keyRingHint':
+      'The ring itself is not a key; its four directions are bound separately.',
     'settings.keyUpHint': 'Moves the caret up a line; on the first line it jumps to the start.',
     'settings.keyDownHint': 'Moves the caret down a line; on the last line it jumps to the end.',
     'settings.keyLeftHint': 'Moves the caret one character left.',
@@ -235,7 +253,8 @@ const SETTINGS_TEXT: Record<'zh' | 'en', Record<string, string>> = {
     'settings.keysHandedOver': 'the plugin leaves it alone',
     'settings.keysTakeOver': 'Leave it to the system',
     'settings.keysTakeBack': 'Handle it again',
-    'settings.keysIgnoredHint': 'The plugin does nothing with this key: no fixed action, no binding, no default. The system keeps whatever it makes of it.',
+    'settings.keysIgnoredHint':
+      'The plugin does nothing with this key: no fixed action, no binding, no default. The system keeps whatever it makes of it.',
     'settings.keyUp': 'Up',
     'settings.keyDown': 'Down',
     'settings.keyLeft': 'Left',
@@ -259,7 +278,8 @@ const SETTINGS_TEXT: Record<'zh' | 'en', Record<string, string>> = {
     'remote_recording': 'Listening through the remote…',
     'remote_transcribing': 'Recognising…',
     'remote_waking': 'Waking the speech model…',
-    'remote_replay': 'That recording finished while this page was disconnected; its words were inserted.',
+    'remote_replay':
+      'That recording finished while this page was disconnected; its words were inserted.',
     'speech_not_ready': 'Speech recognition is not ready yet.',
     'speech_missing': 'No speech recognition service is available.',
     'speech_failed': 'Speech recognition failed.',

@@ -38,7 +38,9 @@ function parseStored(raw: string | null): string[] | null {
   const parsed: unknown = JSON.parse(raw)
   const list = Array.isArray(parsed)
     ? parsed
-    : parsed !== null && typeof parsed === 'object' && Array.isArray((parsed as StoredTriggers).triggers)
+    : parsed !== null &&
+        typeof parsed === 'object' &&
+        Array.isArray((parsed as StoredTriggers).triggers)
       ? (parsed as StoredTriggers).triggers
       : null
   return list === null ? null : list.filter((entry): entry is string => typeof entry === 'string')
@@ -67,7 +69,10 @@ function listStore(key: string): ListStore {
     },
     save(values) {
       try {
-        localStorage.setItem(key, JSON.stringify({ v: STORAGE_VERSION, triggers: [...values] } satisfies StoredTriggers))
+        localStorage.setItem(
+          key,
+          JSON.stringify({ v: STORAGE_VERSION, triggers: [...values] } satisfies StoredTriggers),
+        )
       } catch {
         // Private mode or a quota refusal: the session still works, just unsaved.
       }
@@ -86,7 +91,6 @@ export const saveTriggerText = triggers.save
 export const loadSubmitText = submits.load
 /** Persist the submit triggers. */
 export const saveSubmitText = submits.save
-
 
 /**
  * Whether the page was closed from inside for this exact configuration version.

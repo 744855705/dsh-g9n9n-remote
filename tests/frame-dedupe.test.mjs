@@ -21,7 +21,11 @@ const CONTROL = '/org/bluez/hci0/dev/control'
 {
   const dedupe = createFrameDedupe()
   assert.equal(dedupe.accept(AUDIO, 'aabb', 1_000), true)
-  assert.equal(dedupe.accept(AUDIO, 'aabb', 1_010), false, 'the repeat inside the window is dropped')
+  assert.equal(
+    dedupe.accept(AUDIO, 'aabb', 1_010),
+    false,
+    'the repeat inside the window is dropped',
+  )
   ok('a repeated notification inside the window is dropped')
 }
 
@@ -29,7 +33,11 @@ const CONTROL = '/org/bluez/hci0/dev/control'
 {
   const dedupe = createFrameDedupe()
   assert.equal(dedupe.accept(AUDIO, 'aabb', 1_000), true)
-  assert.equal(dedupe.accept(AUDIO, 'aabb', 1_000 + FRAME_DEDUPE_MS), true, 'the boundary is outside the window')
+  assert.equal(
+    dedupe.accept(AUDIO, 'aabb', 1_000 + FRAME_DEDUPE_MS),
+    true,
+    'the boundary is outside the window',
+  )
   ok('identical data passes again once the window has gone')
 }
 
@@ -37,7 +45,11 @@ const CONTROL = '/org/bluez/hci0/dev/control'
 {
   const dedupe = createFrameDedupe()
   assert.equal(dedupe.accept(AUDIO, 'aabb', 1_000), true)
-  assert.equal(dedupe.accept(CONTROL, 'aabb', 1_005), true, 'another handle is another notification')
+  assert.equal(
+    dedupe.accept(CONTROL, 'aabb', 1_005),
+    true,
+    'another handle is another notification',
+  )
   ok('the same bytes on another handle are not a duplicate')
 }
 
@@ -54,7 +66,11 @@ const CONTROL = '/org/bluez/hci0/dev/control'
 {
   const dedupe = createFrameDedupe()
   assert.equal(dedupe.accept(AUDIO, '0000', 1_000), true)
-  assert.equal(dedupe.accept(AUDIO, '0000', 1_016), false, 'an identical silent frame is a duplicate')
+  assert.equal(
+    dedupe.accept(AUDIO, '0000', 1_016),
+    false,
+    'an identical silent frame is a duplicate',
+  )
   assert.equal(dedupe.accept(AUDIO, '0001', 1_032), true, 'the next real frame is not')
   ok('silent frames are compared by value, so real audio is not dropped')
 }
@@ -63,7 +79,11 @@ const CONTROL = '/org/bluez/hci0/dev/control'
 {
   const dedupe = createFrameDedupe(0)
   assert.equal(dedupe.accept(AUDIO, 'aabb', 1_000), true)
-  assert.equal(dedupe.accept(AUDIO, 'aabb', 1_000), true, 'with no window even the same instant passes')
+  assert.equal(
+    dedupe.accept(AUDIO, 'aabb', 1_000),
+    true,
+    'with no window even the same instant passes',
+  )
   ok('the window is configurable')
 }
 

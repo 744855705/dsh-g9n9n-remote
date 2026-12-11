@@ -20,13 +20,26 @@ class Stub {
     this.disabled = false
     this.isConnected = true
   }
-  hasAttribute(name) { return name === 'role' ? this.role !== null : this.attrs.has(name) }
-  getAttribute(name) { return this.attrs.get(name) ?? null }
-  setAttribute(name, value) { this.attrs.set(name, value) }
-  removeAttribute(name) { this.attrs.delete(name) }
-  click() { this.clicked += 1 }
+  hasAttribute(name) {
+    return name === 'role' ? this.role !== null : this.attrs.has(name)
+  }
+  getAttribute(name) {
+    return this.attrs.get(name) ?? null
+  }
+  setAttribute(name, value) {
+    this.attrs.set(name, value)
+  }
+  removeAttribute(name) {
+    this.attrs.delete(name)
+  }
+  click() {
+    this.clicked += 1
+  }
   focus() {}
-  dispatchEvent(event) { this.events.push(event); return true }
+  dispatchEvent(event) {
+    this.events.push(event)
+    return true
+  }
   closest(selector) {
     if (!selector.includes('role=')) return null
     return this.role === null ? null : this
@@ -37,12 +50,17 @@ class Stub {
     if (selector.startsWith('[g9n9n-highlight]')) return this.options
     return []
   }
-  querySelector(selector) { return this.field ?? null }
+  querySelector(selector) {
+    return this.field ?? null
+  }
 }
 
 globalThis.HTMLElement = Stub
 globalThis.KeyboardEvent = class {
-  constructor(type, init) { Object.assign(this, init); this.type = type }
+  constructor(type, init) {
+    Object.assign(this, init)
+    this.type = type
+  }
 }
 
 const optionA = new Stub('DIV', 'radio')
@@ -68,8 +86,9 @@ card.field = field
 card.bars = [pager, footer]
 
 globalThis.document = {
-  querySelector: (selector) => (selector === '[data-question-key]' ? card : null),
-  querySelectorAll: (selector) => (selector === 'div, footer' || selector.startsWith('[g9n9n-highlight]') ? [] : []),
+  querySelector: selector => (selector === '[data-question-key]' ? card : null),
+  querySelectorAll: selector =>
+    selector === 'div, footer' || selector.startsWith('[g9n9n-highlight]') ? [] : [],
 }
 
 const nav = await import('../src/remote/popup-navigation.ts')
@@ -99,8 +118,11 @@ function ok(name) {
     nav.moveRow(card, 1)
     seen.push(nav.highlighted(card))
   }
-  assert.deepEqual(seen, [optionA, optionB, field, prev, skip],
-    'the walk is options, field, pager, footer')
+  assert.deepEqual(
+    seen,
+    [optionA, optionB, field, prev, skip],
+    'the walk is options, field, pager, footer',
+  )
   console.log('ok 2 - down reaches the pager and the footer in reading order')
 }
 

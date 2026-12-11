@@ -9,7 +9,17 @@
 import { createElement as h, useEffect, useState } from 'react'
 import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
 import { expressionOf } from '../trigger/expression.ts'
-import { BINDABLE_KEYS, HID_KEYS, defaultOf, loadIgnoredKeys, loadKeyBindings, saveIgnoredKeys, saveKeyBindings, withBinding, withIgnored } from '../remote/key-bindings.ts'
+import {
+  BINDABLE_KEYS,
+  HID_KEYS,
+  defaultOf,
+  loadIgnoredKeys,
+  loadKeyBindings,
+  saveIgnoredKeys,
+  saveKeyBindings,
+  withBinding,
+  withIgnored,
+} from '../remote/key-bindings.ts'
 import { STYLE } from './styles.ts'
 
 /** The fixed keys and the sentence that explains each. */
@@ -43,7 +53,10 @@ export function KeyInspector(props: {
   const [ignored, setIgnored] = useState<string[]>(() => [...loadIgnoredKeys()])
 
   // A binding recorded for one key must not leak into the next selection.
-  useEffect(() => { setRecording(false); setMessage('') }, [selected])
+  useEffect(() => {
+    setRecording(false)
+    setMessage('')
+  }, [selected])
 
   useEffect(() => {
     if (!recording) return undefined
@@ -76,9 +89,12 @@ export function KeyInspector(props: {
   // What the key does while it has no recorded combination. Showing it is
   // what makes "remove" read as "back to the default" rather than "now dead".
   const fallback = bindable ? defaultOf(selected) : undefined
-  const fallbackText = fallback === undefined
-    ? null
-    : fallback.kind === 'action' ? t('settings.keyDefaultBackspace') : fallback.expression
+  const fallbackText =
+    fallback === undefined
+      ? null
+      : fallback.kind === 'action'
+        ? t('settings.keyDefaultBackspace')
+        : fallback.expression
 
   const clear = (): void => {
     const next = withBinding(bindings, selected, '')
@@ -102,11 +118,19 @@ export function KeyInspector(props: {
     setMessage('')
   }
 
-  return h('section', { style: STYLE.list },
-    h('div', { style: STYLE.row },
+  return h(
+    'section',
+    { style: STYLE.list },
+    h(
+      'div',
+      { style: STYLE.row },
       h('strong', null, name),
-      h('code', { style: STYLE.hint },
-        bindable ? t('settings.keysBindable') : t('settings.keysFixed'))),
+      h(
+        'code',
+        { style: STYLE.hint },
+        bindable ? t('settings.keysBindable') : t('settings.keysFixed'),
+      ),
+    ),
 
     // A key with one meaning says what it is; a key the user owns shows its binding.
     fixedHint === undefined ? null : h('p', { style: STYLE.hint }, t(fixedHint)),
@@ -114,36 +138,61 @@ export function KeyInspector(props: {
     // The state and the action are separate rows on purpose: a button labelled
     // with the state it would produce reads as if it were the state itself.
     controllable
-      ? h('div', { style: STYLE.row },
+      ? h(
+          'div',
+          { style: STYLE.row },
           h('span', { style: STYLE.hint }, t('settings.keysState')),
-          h('strong', null, ignoring ? t('settings.keysHandedOver') : t('settings.keysHandled')))
+          h('strong', null, ignoring ? t('settings.keysHandedOver') : t('settings.keysHandled')),
+        )
       : null,
 
     controllable
-      ? h('div', { style: STYLE.actions },
-          h(Button, {
-            variant: 'outline',
-            onClick: () => { setIgnoring(!ignoring) },
-          }, ignoring ? t('settings.keysTakeBack') : t('settings.keysTakeOver')))
+      ? h(
+          'div',
+          { style: STYLE.actions },
+          h(
+            Button,
+            {
+              variant: 'outline',
+              onClick: () => {
+                setIgnoring(!ignoring)
+              },
+            },
+            ignoring ? t('settings.keysTakeBack') : t('settings.keysTakeOver'),
+          ),
+        )
       : null,
 
     ignoring ? h('p', { style: STYLE.hint }, t('settings.keysIgnoredHint')) : null,
 
     bindable && !ignoring
-      ? h('div', { style: STYLE.actions },
+      ? h(
+          'div',
+          { style: STYLE.actions },
           bound !== undefined
             ? h('code', null, bound)
             : fallbackText === null
               ? h('span', { style: STYLE.hint }, t('settings.keysUnbound'))
               : h('span', { style: STYLE.hint }, `${t('settings.keysDefault')}: ${fallbackText}`),
-          h(Button, {
-            variant: recording ? 'primary' : 'outline',
-            onClick: () => { setMessage(''); setRecording((current) => !current) },
-          }, recording ? t('settings.capturing') : t('settings.keysBind')),
+          h(
+            Button,
+            {
+              variant: recording ? 'primary' : 'outline',
+              onClick: () => {
+                setMessage('')
+                setRecording(current => !current)
+              },
+            },
+            recording ? t('settings.capturing') : t('settings.keysBind'),
+          ),
           bound === undefined
             ? null
-            : h(Button, { variant: 'outline', onClick: clear },
-                fallbackText === null ? t('settings.remove') : t('settings.keysRestoreDefault')))
+            : h(
+                Button,
+                { variant: 'outline', onClick: clear },
+                fallbackText === null ? t('settings.remove') : t('settings.keysRestoreDefault'),
+              ),
+        )
       : null,
 
     message === '' ? null : h('p', { style: STYLE.hint }, message),

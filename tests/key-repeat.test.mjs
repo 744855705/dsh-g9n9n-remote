@@ -9,10 +9,20 @@
 import assert from 'node:assert/strict'
 
 const timers = []
-globalThis.setTimeout = (fn, ms) => { timers.push({ fn, ms, kind: 'timeout' }); return timers.length }
-globalThis.clearTimeout = (id) => { timers[id - 1] = null }
-globalThis.setInterval = (fn, ms) => { timers.push({ fn, ms, kind: 'interval' }); return timers.length }
-globalThis.clearInterval = (id) => { timers[id - 1] = null }
+globalThis.setTimeout = (fn, ms) => {
+  timers.push({ fn, ms, kind: 'timeout' })
+  return timers.length
+}
+globalThis.clearTimeout = id => {
+  timers[id - 1] = null
+}
+globalThis.setInterval = (fn, ms) => {
+  timers.push({ fn, ms, kind: 'interval' })
+  return timers.length
+}
+globalThis.clearInterval = id => {
+  timers[id - 1] = null
+}
 
 const { pressAndHold, release, releaseAll, REPEATING } = await import('../src/remote/key-repeat.ts')
 const { HID_KEYS } = await import('../src/remote/key-bindings.ts')
@@ -25,7 +35,7 @@ function ok(name) {
 
 /** Run the first pending timeout, as the browser would. */
 function fireTimeout() {
-  const entry = timers.find((item) => item !== null && item.kind === 'timeout')
+  const entry = timers.find(item => item !== null && item.kind === 'timeout')
   assert.ok(entry, 'a hold scheduled its delay')
   entry.fn()
   return entry
@@ -33,7 +43,7 @@ function fireTimeout() {
 
 /** Run the first pending interval once. */
 function fireInterval() {
-  const entry = timers.find((item) => item !== null && item.kind === 'interval')
+  const entry = timers.find(item => item !== null && item.kind === 'interval')
   assert.ok(entry, 'a hold scheduled its repeat')
   entry.fn()
 }
@@ -48,8 +58,10 @@ ok('every HID key repeats; the voice key does not')
 // 2. Scheduling a hold does not act: the press already happened in the caller.
 {
   let runs = 0
-  pressAndHold('left', () => { runs += 1 })
-  assert.equal(runs, 0, 'the press is the caller\'s, not this module\'s')
+  pressAndHold('left', () => {
+    runs += 1
+  })
+  assert.equal(runs, 0, "the press is the caller's, not this module's")
   release('left')
   ok('scheduling a hold does not act on its own')
 }
@@ -58,7 +70,9 @@ ok('every HID key repeats; the voice key does not')
 {
   timers.length = 0
   let runs = 0
-  pressAndHold('down', () => { runs += 1 })
+  pressAndHold('down', () => {
+    runs += 1
+  })
   const hold = fireTimeout()
   assert.equal(hold.ms, 500, 'a hold waits half a second before repeating')
   fireInterval()
@@ -72,9 +86,15 @@ ok('every HID key repeats; the voice key does not')
 {
   timers.length = 0
   let runs = 0
-  pressAndHold('voice', () => { runs += 1 })
+  pressAndHold('voice', () => {
+    runs += 1
+  })
   assert.equal(runs, 0, 'nothing was run for the voice key')
-  assert.equal(timers.filter((item) => item !== null && item.kind === 'interval').length, 0, 'no repeat was scheduled')
+  assert.equal(
+    timers.filter(item => item !== null && item.kind === 'interval').length,
+    0,
+    'no repeat was scheduled',
+  )
   releaseAll()
   ok('the voice key schedules no repeat')
 }
@@ -83,7 +103,9 @@ ok('every HID key repeats; the voice key does not')
 {
   timers.length = 0
   let runs = 0
-  pressAndHold('up', () => { runs += 1 })
+  pressAndHold('up', () => {
+    runs += 1
+  })
   fireTimeout()
   release('back')
   fireInterval()

@@ -9,8 +9,12 @@ const PLUGIN = '0.2.3-alpha.3.0.1'
 
 const same = evaluateVersion(BASIS, PLUGIN, '0.2.3-alpha.3')
 assert.deepEqual(same, {
-  state: 'match', plugin: PLUGIN, built: '0.2.3-alpha.3', builtCommit: '841f76d',
-  running: '0.2.3-alpha.3', reason: null,
+  state: 'match',
+  plugin: PLUGIN,
+  built: '0.2.3-alpha.3',
+  builtCommit: '841f76d',
+  running: '0.2.3-alpha.3',
+  reason: null,
 })
 console.log('ok 1 - the release the plugin names is a match')
 
@@ -29,7 +33,11 @@ const empty = evaluateVersion(BASIS, PLUGIN, '')
 assert.equal(empty.state, 'unknown')
 console.log('ok 4 - an empty release string is unknown, not a mismatch')
 
-const noCommit = evaluateVersion({ version: '0.2.3-alpha.3', commit: null }, PLUGIN, '0.2.3-alpha.3')
+const noCommit = evaluateVersion(
+  { version: '0.2.3-alpha.3', commit: null },
+  PLUGIN,
+  '0.2.3-alpha.3',
+)
 assert.equal(noCommit.state, 'match')
 assert.equal(noCommit.builtCommit, null)
 console.log('ok 5 - a build outside a checkout still matches')

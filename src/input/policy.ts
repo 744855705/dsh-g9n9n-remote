@@ -37,9 +37,14 @@ function matchesScope(element: HTMLElement, selector: string): boolean {
  * @param config - configuration in force.
  * @returns whether the surface is visible to the plugin.
  */
-export function isSurfaceVisible(element: HTMLElement, kind: SurfaceKind, config: VoiceConfig): boolean {
+export function isSurfaceVisible(
+  element: HTMLElement,
+  kind: SurfaceKind,
+  config: VoiceConfig,
+): boolean {
   // Contexts that never take dictation, whatever the surface form.
-  if (element.closest(SELECTORS.settings) !== null || element.closest(SELECTORS.platform) !== null) return false
+  if (element.closest(SELECTORS.settings) !== null || element.closest(SELECTORS.platform) !== null)
+    return false
 
   if (kind === 'shortcuts') return !config.disable.includes('shortcuts')
 

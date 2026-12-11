@@ -95,7 +95,12 @@ export function hidNodesFrom(text) {
         const productId = Number.parseInt(properties.ProductID ?? '', 10);
         if (address !== null && Number.isInteger(vendorId) && Number.isInteger(productId)) {
             const firmware = properties.kBTFirmwareRevisionKey;
-            nodes.push({ address, vendorId, productId, firmware: firmware === undefined || firmware === '' ? null : firmware });
+            nodes.push({
+                address,
+                vendorId,
+                productId,
+                firmware: firmware === undefined || firmware === '' ? null : firmware,
+            });
         }
         properties = {};
     };
@@ -108,7 +113,8 @@ export function hidNodesFrom(text) {
         if (match === null || !WANTED.has(match[1]))
             continue;
         const raw = match[2].trim();
-        properties[match[1]] = raw.startsWith('"') && raw.endsWith('"') ? raw.slice(1, -1) : raw;
+        properties[match[1]] =
+            raw.startsWith('"') && raw.endsWith('"') ? raw.slice(1, -1) : raw;
     }
     flush();
     return nodes;
@@ -162,7 +168,9 @@ export function remotesFrom(report, hid = []) {
                 if (vendorId !== '' || productId !== '')
                     continue;
                 const node = nodes.get(address);
-                if (node === undefined || node.vendorId !== VENDOR_NUMBER || node.productId !== PRODUCT_NUMBER)
+                if (node === undefined ||
+                    node.vendorId !== VENDOR_NUMBER ||
+                    node.productId !== PRODUCT_NUMBER)
                     continue;
                 if (node.firmware === null || !KNOWN_FIRMWARES.includes(node.firmware))
                     continue;
@@ -179,7 +187,7 @@ export function remotesFrom(report, hid = []) {
  * @returns the parsed report, or null when the system could not be asked.
  */
 function readReport(timeoutMs) {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
         execFile('system_profiler', ['SPBluetoothDataType', '-json'], { encoding: 'utf8', timeout: timeoutMs }, (_error, stdout) => {
             try {
                 resolve(JSON.parse(stdout));
@@ -204,7 +212,7 @@ const DISCOVERY_TIMEOUT_MS = 10_000;
  * @returns the nodes that name a model, an address and a firmware.
  */
 function readHidNodes(timeoutMs) {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
         execFile('ioreg', ['-r', '-c', 'IOHIDDevice', '-l', '-w', '0'], { encoding: 'utf8', timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024 }, (_error, stdout) => {
             resolve(hidNodesFrom(stdout));
         });
@@ -290,6 +298,6 @@ export async function firmwareAt(address) {
  * @returns the address to use, or null when a choice is needed.
  */
 export async function resolveAddress(chosen, available) {
-    const remotes = available ?? await discover();
+    const remotes = available ?? (await discover());
     return pickRemote(chosen, remotes);
 }

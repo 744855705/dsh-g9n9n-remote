@@ -29,7 +29,9 @@ export async function readAddressBody(req, res) {
         try {
             req.destroy();
         }
-        catch { /* already gone */ }
+        catch {
+            /* already gone */
+        }
         return { kind: 'too-large' };
     };
     const declared = Number(req.headers['content-length'] ?? Number.NaN);

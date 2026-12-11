@@ -53,7 +53,11 @@ export interface WatchLimits {
 }
 
 /** Production timings. */
-const DEFAULT_LIMITS: WatchLimits = { retryMs: RETRY_MS, silenceMs: SILENCE_MS, checkMs: SILENCE_CHECK_MS }
+const DEFAULT_LIMITS: WatchLimits = {
+  retryMs: RETRY_MS,
+  silenceMs: SILENCE_MS,
+  checkMs: SILENCE_CHECK_MS,
+}
 
 /**
  * The event shape and its reader come from the shared contract.
@@ -110,7 +114,11 @@ export function watchRemoteKeys(
     stopWatchdog()
     const dead = source
     source = null
-    try { dead?.close() } catch { /* already gone */ }
+    try {
+      dead?.close()
+    } catch {
+      /* already gone */
+    }
     onStatus(false)
     schedule()
   }
@@ -155,6 +163,10 @@ export function watchRemoteKeys(
     stopWatchdog()
     const open = source
     source = null
-    try { open?.close() } catch { /* already gone */ }
+    try {
+      open?.close()
+    } catch {
+      /* already gone */
+    }
   }
 }

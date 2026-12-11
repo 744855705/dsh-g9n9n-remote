@@ -96,7 +96,7 @@ export async function readInputMonitoring() {
         return 'unknown';
     let answer = 'unknown';
     const child = spawn(HELPER_PATH, ['access'], { stdio: ['pipe', 'pipe', 'pipe'] });
-    await new Promise((resolve) => {
+    await new Promise(resolve => {
         let done = false;
         const finish = () => {
             if (done)
@@ -126,7 +126,9 @@ export async function readInputMonitoring() {
     try {
         child.kill();
     }
-    catch { /* already gone */ }
+    catch {
+        /* already gone */
+    }
     return answer;
 }
 /**

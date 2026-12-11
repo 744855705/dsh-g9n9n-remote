@@ -26,7 +26,8 @@ export function hashFiles(root, paths) {
 }
 
 /** Marker prepended to every vendored file so tsc leaves third-party code alone. */
-export const VENDOR_HEADER = '// @ts-nocheck — vendored copy of the official voice UI; see PROVENANCE.json\n'
+export const VENDOR_HEADER =
+  '// @ts-nocheck — vendored copy of the official voice UI; see PROVENANCE.json\n'
 
 /**
  * Remove the vendoring marker, so a local copy hashes like its upstream source.

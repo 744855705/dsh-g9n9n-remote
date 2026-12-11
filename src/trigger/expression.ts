@@ -12,7 +12,14 @@
 
 /** One parsed trigger. */
 export type Trigger =
-  | { readonly kind: 'key'; readonly code: string; readonly ctrl: boolean; readonly alt: boolean; readonly shift: boolean; readonly meta: boolean }
+  | {
+      readonly kind: 'key'
+      readonly code: string
+      readonly ctrl: boolean
+      readonly alt: boolean
+      readonly shift: boolean
+      readonly meta: boolean
+    }
   | { readonly kind: 'mouse'; readonly button: number }
 
 const MODIFIER_NAMES: Readonly<Record<string, 'ctrl' | 'alt' | 'shift' | 'meta'>> = {
@@ -114,7 +121,10 @@ export function parseTrigger(text: string): Trigger | null {
     return button === undefined ? null : { kind: 'mouse', button }
   }
 
-  const parts = trimmed.split('+').map(part => part.trim()).filter(part => part !== '')
+  const parts = trimmed
+    .split('+')
+    .map(part => part.trim())
+    .filter(part => part !== '')
   const keyPart = parts[parts.length - 1]
   if (keyPart === undefined) return null
   const code = codeOf(keyPart)
@@ -130,7 +140,8 @@ export function parseTrigger(text: string): Trigger | null {
   // A bare letter would fire while typing; media keys and function keys are the
   // only ones that make sense without a modifier.
   const standalone = /^(Media|F\d)/iu.test(code)
-  if (!standalone && !modifiers.ctrl && !modifiers.alt && !modifiers.shift && !modifiers.meta) return null
+  if (!standalone && !modifiers.ctrl && !modifiers.alt && !modifiers.shift && !modifiers.meta)
+    return null
 
   return { kind: 'key', code, ...modifiers }
 }
@@ -160,12 +171,15 @@ export function matchesKey(trigger: Trigger, event: KeyboardEvent): boolean {
   const key = (event as { key?: string }).key ?? ''
   // `code` is the physical key and always present for real hardware; `key` is
   // the fallback for synthesized events that carry no code (media keys).
-  const sameKey = event.code !== '' ? event.code === trigger.code : (key !== '' && key === trigger.code)
+  const sameKey =
+    event.code !== '' ? event.code === trigger.code : key !== '' && key === trigger.code
   if (!sameKey) return false
-  return event.ctrlKey === trigger.ctrl
-    && event.altKey === trigger.alt
-    && event.shiftKey === trigger.shift
-    && event.metaKey === trigger.meta
+  return (
+    event.ctrlKey === trigger.ctrl &&
+    event.altKey === trigger.alt &&
+    event.shiftKey === trigger.shift &&
+    event.metaKey === trigger.meta
+  )
 }
 
 /**
@@ -179,7 +193,16 @@ export function matchesMouse(trigger: Trigger, event: MouseEvent): boolean {
 }
 
 /** Modifier keys produce no expression of their own. */
-const MODIFIER_CODES: ReadonlySet<string> = new Set(['ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight'])
+const MODIFIER_CODES: ReadonlySet<string> = new Set([
+  'ShiftLeft',
+  'ShiftRight',
+  'ControlLeft',
+  'ControlRight',
+  'AltLeft',
+  'AltRight',
+  'MetaLeft',
+  'MetaRight',
+])
 
 /**
  * Describe a captured event as a configuration expression.
@@ -202,7 +225,11 @@ export function expressionOf(event: KeyboardEvent | MouseEvent): string | null {
   // Shift+, would otherwise become "<", which parses back as nothing.
   const code = event.code
   if (code === '') return null
-  const token = code.startsWith('Key') ? code.slice(3) : code.startsWith('Digit') ? code.slice(5) : code
+  const token = code.startsWith('Key')
+    ? code.slice(3)
+    : code.startsWith('Digit')
+      ? code.slice(5)
+      : code
   tokens.push(token)
   const expression = tokens.join('+')
   // Only an expression that parses back can ever fire.

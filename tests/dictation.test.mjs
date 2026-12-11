@@ -32,20 +32,36 @@ async function settle(rounds = 8) {
 function makeDocument() {
   const nodes = []
   const element = tag => ({
-    tag, id: '', textContent: '', style: {}, children: [], parentElement: null,
-    firstElementChild: null, lastElementChild: null,
+    tag,
+    id: '',
+    textContent: '',
+    style: {},
+    children: [],
+    parentElement: null,
+    firstElementChild: null,
+    lastElementChild: null,
     append(...kids) {
-      for (const kid of kids) { kid.parentElement = this; this.children.push(kid) }
+      for (const kid of kids) {
+        kid.parentElement = this
+        this.children.push(kid)
+      }
       this.firstElementChild = this.children[0] ?? null
       this.lastElementChild = this.children[this.children.length - 1] ?? null
     },
-    setAttribute(key, value) { if (key === 'id') this.id = value },
+    setAttribute(key, value) {
+      if (key === 'id') this.id = value
+    },
     remove() {
       const at = nodes.indexOf(this)
       if (at >= 0) nodes.splice(at, 1)
     },
   })
-  const body = { appendChild(node) { nodes.push(node); node.parentElement = body } }
+  const body = {
+    appendChild(node) {
+      nodes.push(node)
+      node.parentElement = body
+    },
+  }
   return {
     nodes,
     document: {
@@ -78,8 +94,12 @@ function recorder() {
       // No field can be resolved without a real DOM; the failure path is what
       // this file needs to observe, and it is reported rather than thrown.
       span: () => null,
-      record: (level, key) => { recorded.push([level, key]) },
-      notify: (level, key) => { notices.push([level, key]) },
+      record: (level, key) => {
+        recorded.push([level, key])
+      },
+      notify: (level, key) => {
+        notices.push([level, key])
+      },
     },
   }
 }
@@ -102,7 +122,7 @@ try {
   // down. A success that belongs to the press before this one must leave it up:
   // otherwise the indicator disappears while the microphone is still recording.
   {
-    answering(async (episode) => ({
+    answering(async episode => ({
       ok: true,
       json: async () => ({ ok: false, reason: 'not-ready' }),
     }))
@@ -167,14 +187,23 @@ try {
   // would then be inserted first.
   {
     const log = []
-    globalThis.fetch = async (url) => {
+    globalThis.fetch = async url => {
       const episode = Number(new URL(url, 'http://host').searchParams.get('episode'))
       log.push(`start ${episode}`)
       // The earlier press is the slower one on purpose: a chain that did not
       // serialize would finish press 2 first.
       await new Promise(resolve => setTimeout(resolve, episode === 1 ? 30 : 0))
       log.push(`end ${episode}`)
-      return { ok: true, json: async () => ({ ok: true, episode, text: `words ${episode}`, seconds: 1, reason: 'remote' }) }
+      return {
+        ok: true,
+        json: async () => ({
+          ok: true,
+          episode,
+          text: `words ${episode}`,
+          seconds: 1,
+          reason: 'remote',
+        }),
+      }
     }
     const seen = recorder()
     const dictation = createDictation(seen.deps)

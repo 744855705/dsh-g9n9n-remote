@@ -38,8 +38,9 @@ const override = (): string | undefined => process.env.G9N9N_PLATFORM_MODULE
 export async function loadBackend(platform: string = process.platform): Promise<Backend | null> {
   const chosen = override()
   const specifier = chosen === undefined ? `./${platform}/index.ts` : chosen
-  const module: PlatformModule | null = await import(/* @vite-ignore */ specifier)
-    .catch(() => null) as PlatformModule | null
+  const module: PlatformModule | null = (await import(/* @vite-ignore */ specifier).catch(
+    () => null,
+  )) as PlatformModule | null
   if (module === null || typeof module.create !== 'function') return null
   const backend = await module.create(platform)
   // The side effect that matters: a platform whose shape has drifted fails here,
@@ -60,8 +61,9 @@ export async function loadBackend(platform: string = process.platform): Promise<
  */
 function assertBackend(value: unknown, platform: string): Backend {
   const backend = value as Partial<Backend> | null
-  const missing = (['openVoice', 'openKeys', 'access', 'list', 'choose'] as const)
-    .filter(name => typeof backend?.[name] !== 'function')
+  const missing = (['openVoice', 'openKeys', 'access', 'list', 'choose'] as const).filter(
+    name => typeof backend?.[name] !== 'function',
+  )
   if (missing.length > 0) {
     throw new Error(`the ${platform} backend is missing ${missing.join(', ')}`)
   }

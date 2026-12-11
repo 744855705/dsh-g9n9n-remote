@@ -20,19 +20,43 @@ class FakeInput {
     this.focused = false
   }
 
-  get value() { return this._value }
-  set value(next) { this._value = next }
-  closest() { return null }
-  contains(node) { return this._nodes?.has(node) === true }
-  focus() { this.focused = true }
-  setSelectionRange(start, end) { this.selectionStart = start; this.selectionEnd = end }
-  getBoundingClientRect() { return { width: 200, height: 24, top: 0, left: 0, right: 200, bottom: 24 } }
-  getClientRects() { return [{}] }
-  dispatchEvent(event) { this.events.push(event.type); return true }
+  get value() {
+    return this._value
+  }
+  set value(next) {
+    this._value = next
+  }
+  closest() {
+    return null
+  }
+  contains(node) {
+    return this._nodes?.has(node) === true
+  }
+  focus() {
+    this.focused = true
+  }
+  setSelectionRange(start, end) {
+    this.selectionStart = start
+    this.selectionEnd = end
+  }
+  getBoundingClientRect() {
+    return { width: 200, height: 24, top: 0, left: 0, right: 200, bottom: 24 }
+  }
+  getClientRects() {
+    return [{}]
+  }
+  dispatchEvent(event) {
+    this.events.push(event.type)
+    return true
+  }
 }
 
 class FakeTextArea extends FakeInput {}
-Object.defineProperty(FakeTextArea.prototype, 'value', Object.getOwnPropertyDescriptor(FakeInput.prototype, 'value'))
+Object.defineProperty(
+  FakeTextArea.prototype,
+  'value',
+  Object.getOwnPropertyDescriptor(FakeInput.prototype, 'value'),
+)
 
 class FakeEditor extends FakeInput {
   constructor(text) {
@@ -41,8 +65,12 @@ class FakeEditor extends FakeInput {
     this.isContentEditable = true
     this.isConnected = true
   }
-  get innerText() { return this.text }
-  get textContent() { return this.text }
+  get innerText() {
+    return this.text
+  }
+  get textContent() {
+    return this.text
+  }
 }
 
 globalThis.HTMLElement = FakeInput
@@ -52,10 +80,18 @@ globalThis.HTMLTextAreaElement = FakeTextArea
 /** The one selection the page has; an insertion reads it. */
 const selection = {
   ranges: [],
-  get rangeCount() { return this.ranges.length },
-  getRangeAt(index) { return this.ranges[index] },
-  removeAllRanges() { this.ranges = [] },
-  addRange(range) { this.ranges = [range] },
+  get rangeCount() {
+    return this.ranges.length
+  },
+  getRangeAt(index) {
+    return this.ranges[index]
+  },
+  removeAllRanges() {
+    this.ranges = []
+  },
+  addRange(range) {
+    this.ranges = [range]
+  },
 }
 
 /** A range over string offsets, which is all the editor path needs. */
@@ -65,9 +101,19 @@ function makeRange() {
     startOffset: 0,
     endContainer: null,
     endOffset: 0,
-    get collapsed() { return this.startOffset === this.endOffset },
-    setStart(container, offset) { this.startContainer = container; this.startOffset = offset; return this },
-    setEnd(container, offset) { this.endContainer = container; this.endOffset = offset; return this },
+    get collapsed() {
+      return this.startOffset === this.endOffset
+    },
+    setStart(container, offset) {
+      this.startContainer = container
+      this.startOffset = offset
+      return this
+    },
+    setEnd(container, offset) {
+      this.endContainer = container
+      this.endOffset = offset
+      return this
+    },
     selectNodeContents(node) {
       this.startContainer = node
       this.endContainer = node
@@ -120,7 +166,10 @@ function ok(name) {
   const popup = new FakeTextArea('say please')
   popup.selectionStart = popup.value.length
   popup.selectionEnd = popup.value.length
-  assert.equal(insertText({ element: popup, kind: 'field' }, 'it', { kind: 'field', start: 4, end: 4 }), true)
+  assert.equal(
+    insertText({ element: popup, kind: 'field' }, 'it', { kind: 'field', start: 4, end: 4 }),
+    true,
+  )
   assert.equal(popup.value, 'say it please')
   ok('the captured caret wins over a control that reports the end')
 }
@@ -128,7 +177,10 @@ function ok(name) {
 // 2. A captured selection still collapses to its end: never delete the user's text.
 {
   const rename = new FakeTextArea('rename me')
-  assert.equal(insertText({ element: rename, kind: 'field' }, 'new', { kind: 'field', start: 0, end: 9 }), true)
+  assert.equal(
+    insertText({ element: rename, kind: 'field' }, 'new', { kind: 'field', start: 0, end: 9 }),
+    true,
+  )
   assert.equal(rename.value, 'rename me new')
   ok('a captured selection appends after itself instead of replacing it')
 }
@@ -179,8 +231,16 @@ function ok(name) {
   const node = { editor }
   editor._nodes = new Set([node])
   document.activeElement = null
-  assert.equal(insertText({ element: editor, kind: 'editor' }, 'X',
-    { kind: 'editor', startContainer: node, startOffset: 6, endContainer: node, endOffset: 6 }), true)
+  assert.equal(
+    insertText({ element: editor, kind: 'editor' }, 'X', {
+      kind: 'editor',
+      startContainer: node,
+      startOffset: 6,
+      endContainer: node,
+      endOffset: 6,
+    }),
+    true,
+  )
   assert.equal(editor.text, 'hello Xworld')
   ok('an editor inserts at the captured caret, not at its end')
 }
@@ -191,8 +251,16 @@ function ok(name) {
   const node = { editor }
   editor._nodes = new Set([node])
   document.activeElement = null
-  assert.equal(insertText({ element: editor, kind: 'editor' }, 'X',
-    { kind: 'editor', startContainer: node, startOffset: 0, endContainer: node, endOffset: 5 }), true)
+  assert.equal(
+    insertText({ element: editor, kind: 'editor' }, 'X', {
+      kind: 'editor',
+      startContainer: node,
+      startOffset: 0,
+      endContainer: node,
+      endOffset: 5,
+    }),
+    true,
+  )
   assert.equal(editor.text, 'helloX world')
   ok('a captured editor selection is appended after, not replaced')
 }
@@ -203,8 +271,16 @@ function ok(name) {
   const node = { editor }
   editor._nodes = new Set()
   document.activeElement = null
-  assert.equal(insertText({ element: editor, kind: 'editor' }, '!',
-    { kind: 'editor', startContainer: node, startOffset: 1, endContainer: node, endOffset: 1 }), true)
+  assert.equal(
+    insertText({ element: editor, kind: 'editor' }, '!', {
+      kind: 'editor',
+      startContainer: node,
+      startOffset: 1,
+      endContainer: node,
+      endOffset: 1,
+    }),
+    true,
+  )
   assert.equal(editor.text, 'hello!')
   ok('a stale editor snapshot falls back to the end')
 }

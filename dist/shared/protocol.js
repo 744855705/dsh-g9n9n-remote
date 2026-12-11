@@ -8,7 +8,13 @@
  * drift is silent — the host goes on sending a field the page quietly drops.
  */
 /** The failure values a page accepts; the parser rebuilds the event from this. */
-const FAILURES = ['unavailable', 'not-ready', 'empty', 'timeout', 'failed'];
+const FAILURES = [
+    'unavailable',
+    'not-ready',
+    'empty',
+    'timeout',
+    'failed',
+];
 /**
  * Read a press number.
  *

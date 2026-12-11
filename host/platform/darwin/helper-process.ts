@@ -116,11 +116,13 @@ export function helperProblem(): string | null {
  * a list their app never joined.
  * @returns the state, or `unknown` when the helper could not be asked.
  */
-export async function readInputMonitoring(): Promise<'granted' | 'denied' | 'undecided' | 'unknown'> {
+export async function readInputMonitoring(): Promise<
+  'granted' | 'denied' | 'undecided' | 'unknown'
+> {
   if (helperProblem() !== null) return 'unknown'
   let answer: 'granted' | 'denied' | 'undecided' | 'unknown' = 'unknown'
   const child: ChildProcess = spawn(HELPER_PATH, ['access'], { stdio: ['pipe', 'pipe', 'pipe'] })
-  await new Promise<void>((resolve) => {
+  await new Promise<void>(resolve => {
     let done = false
     const finish = (): void => {
       if (done) return
@@ -145,7 +147,11 @@ export async function readInputMonitoring(): Promise<'granted' | 'denied' | 'und
     child.on('error', finish)
     child.on('exit', finish)
   })
-  try { child.kill() } catch { /* already gone */ }
+  try {
+    child.kill()
+  } catch {
+    /* already gone */
+  }
   return answer
 }
 

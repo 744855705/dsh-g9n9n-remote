@@ -97,7 +97,9 @@ async function mount(options = {}) {
         selection: { providerId: 'local' },
       }
     },
-    prepare() { speech.phase = 'ready' },
+    prepare() {
+      speech.phase = 'ready'
+    },
   }
   apply({
     profileContext: { dir: root },
@@ -109,7 +111,12 @@ async function mount(options = {}) {
       if (typeof dispose === 'function') disposers.push(dispose)
       return dispose
     },
-    webServer: { register: route => { routes.push(route); return () => {} } },
+    webServer: {
+      register: route => {
+        routes.push(route)
+        return () => {}
+      },
+    },
   })
   await waitFor(() => globalThis.__voice !== undefined, 'the voice link')
 
@@ -118,8 +125,13 @@ async function mount(options = {}) {
   const response = () => ({
     status: null,
     body: '',
-    writeHead(status) { this.status = status; return this },
-    end(body = '') { this.body = body },
+    writeHead(status) {
+      this.status = status
+      return this
+    },
+    end(body = '') {
+      this.body = body
+    },
   })
 
   const post = async (path, query = '') => {
@@ -129,14 +141,21 @@ async function mount(options = {}) {
   }
 
   /** Open the page's stream the way a browser does, and collect its events. */
-  const stream = (page) => {
+  const stream = page => {
     const chunks = []
     const res = {
       writableEnded: false,
       status: null,
-      writeHead(status) { this.status = status; return this },
-      write(chunk) { chunks.push(chunk) },
-      end() { this.writableEnded = true },
+      writeHead(status) {
+        this.status = status
+        return this
+      },
+      write(chunk) {
+        chunks.push(chunk)
+      },
+      end() {
+        this.writableEnded = true
+      },
       on() {},
     }
     routeOf('/g9n9n-remote/events').handler(
@@ -144,13 +163,18 @@ async function mount(options = {}) {
       res,
     )
     /** @returns every event the page received, in order. */
-    const events = () => chunks.join('').split('\n\n')
-      .filter(block => block.startsWith('data: '))
-      .map(block => JSON.parse(block.slice(6)))
+    const events = () =>
+      chunks
+        .join('')
+        .split('\n\n')
+        .filter(block => block.startsWith('data: '))
+        .map(block => JSON.parse(block.slice(6)))
     return { res, events }
   }
 
-  const frame = bytes => { globalThis.__voice.onFrame(Uint8Array.from(bytes)) }
+  const frame = bytes => {
+    globalThis.__voice.onFrame(Uint8Array.from(bytes))
+  }
 
   /**
    * Hold the key for a measured number of 30 ms frames, then release.
@@ -175,7 +199,11 @@ async function mount(options = {}) {
 
   const stop = () => {
     for (const dispose of disposers.reverse()) {
-      try { dispose() } catch { /* a partial mount */ }
+      try {
+        dispose()
+      } catch {
+        /* a partial mount */
+      }
     }
   }
 
@@ -192,7 +220,10 @@ try {
     await host.post('/g9n9n-remote/focus', '?page=p&focused=1')
     host.speak()
     await waitFor(() => page.events().some(event => event.kind === 'textReady'), 'the words')
-    const kinds = page.events().filter(event => PRESS_KINDS.includes(event.kind)).map(event => event.kind)
+    const kinds = page
+      .events()
+      .filter(event => PRESS_KINDS.includes(event.kind))
+      .map(event => event.kind)
     assert.deepEqual(kinds, ['voice', 'transcribing', 'textReady'])
 
     const first = await host.post('/g9n9n-remote/text', '?episode=1')
@@ -219,8 +250,11 @@ try {
     host.speak()
     await waitFor(() => front.events().some(event => event.kind === 'textReady'), 'the words')
     await sleep(60)
-    assert.deepEqual(background.events().filter(event => PRESS_KINDS.includes(event.kind)), [],
-      'the background window heard nothing about the press')
+    assert.deepEqual(
+      background.events().filter(event => PRESS_KINDS.includes(event.kind)),
+      [],
+      'the background window heard nothing about the press',
+    )
     assert.equal(JSON.parse((await host.post('/g9n9n-remote/text', '?episode=1')).body).ok, true)
     host.stop()
     ok('only the page in front is told about a press')
@@ -250,7 +284,10 @@ try {
     const host = await mount()
     const page = host.stream('p')
     host.tap()
-    await waitFor(() => page.events().some(event => event.kind === 'voiceEmpty'), 'the empty notice')
+    await waitFor(
+      () => page.events().some(event => event.kind === 'voiceEmpty'),
+      'the empty notice',
+    )
     const empty = page.events().find(event => event.kind === 'voiceEmpty')
     assert.equal(empty.episode, 1, 'the notice names the press it ends')
     await sleep(60)
@@ -291,8 +328,11 @@ try {
   // page must be gone, not merely unused.
   {
     const host = await mount()
-    assert.equal(host.routeOf('/g9n9n-remote/capture'), undefined,
-      'the page can no longer ask for audio')
+    assert.equal(
+      host.routeOf('/g9n9n-remote/capture'),
+      undefined,
+      'the page can no longer ask for audio',
+    )
     assert.ok(host.routeOf('/g9n9n-remote/text'), 'it asks for words instead')
     host.stop()
     ok('the capture route no longer exists')
@@ -307,11 +347,21 @@ try {
     const page = host.stream('p')
     host.speakFrames(8) // 8 x 30 ms = 240 ms, under the 0.3 s line
     await sleep(120)
-    const kinds = page.events().filter(event => PRESS_KINDS.includes(event.kind)).map(event => event.kind)
-    assert.deepEqual(kinds, ['voice', 'voiceEmpty'], 'the press ends as empty, not as a recognition')
+    const kinds = page
+      .events()
+      .filter(event => PRESS_KINDS.includes(event.kind))
+      .map(event => event.kind)
+    assert.deepEqual(
+      kinds,
+      ['voice', 'voiceEmpty'],
+      'the press ends as empty, not as a recognition',
+    )
     assert.equal(host.speech.calls, 0, 'a click never reaches the recognizer')
-    assert.equal(JSON.parse((await host.post('/g9n9n-remote/text', '?episode=1')).body).ok, false,
-      'and produces no text to claim')
+    assert.equal(
+      JSON.parse((await host.post('/g9n9n-remote/text', '?episode=1')).body).ok,
+      false,
+      'and produces no text to claim',
+    )
     host.stop()
     ok('a click is ended as empty instead of being recognized')
   }
@@ -324,8 +374,15 @@ try {
     const page = host.stream('p')
     host.speak()
     await waitFor(() => page.events().some(event => event.kind === 'textReady'), 'the words')
-    const phases = page.events().filter(event => event.kind === 'transcribing').map(event => event.phase)
-    assert.deepEqual(phases, ['waking', 'recognizing'], 'the page is told about the wait, then the work')
+    const phases = page
+      .events()
+      .filter(event => event.kind === 'transcribing')
+      .map(event => event.phase)
+    assert.deepEqual(
+      phases,
+      ['waking', 'recognizing'],
+      'the page is told about the wait, then the work',
+    )
     assert.equal(host.speech.calls, 1, 'the recording was recognized after the model came up')
     host.stop()
     ok('a loading recognizer is waited for and reported as waking')
@@ -338,7 +395,10 @@ try {
     const page = host.stream('p')
     host.speakFrames(40) // 40 x 30 ms = 1200 ms
     await waitFor(() => page.events().some(event => event.kind === 'textReady'), 'the words')
-    const kinds = page.events().filter(event => PRESS_KINDS.includes(event.kind)).map(event => event.kind)
+    const kinds = page
+      .events()
+      .filter(event => PRESS_KINDS.includes(event.kind))
+      .map(event => event.kind)
     assert.deepEqual(kinds, ['voice', 'transcribing', 'textReady'])
     assert.equal(host.speech.calls, 1)
     assert.equal(JSON.parse((await host.post('/g9n9n-remote/text', '?episode=1')).body).ok, true)

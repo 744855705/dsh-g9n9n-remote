@@ -42,7 +42,10 @@ export function dedupeByAddress<T extends Identified>(found: readonly T[]): T[] 
  * @param available - the remotes on hand.
  * @returns the address to use, or null when a choice is needed.
  */
-export function pickRemote(chosen: string | null | undefined, available: readonly Identified[]): string | null {
+export function pickRemote(
+  chosen: string | null | undefined,
+  available: readonly Identified[],
+): string | null {
   const wanted = normalizeAddress(chosen)
   if (wanted !== null && available.some(remote => remote.address === wanted)) return wanted
   return available.length === 1 ? (available[0]?.address ?? null) : null

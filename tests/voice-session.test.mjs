@@ -13,12 +13,12 @@ import { REFERENCE_FIRMWARE } from '../dist/host/core/voice-firmware.js'
 
 const CAPS = Uint8Array.from([0x0b, 0x01, 0x00, 0x02, 0x03, 0x00, 0xf7, 0x01, 0x00])
 /** A press announcement; the last byte is the firmware's session id. */
-const START = (session) => Uint8Array.from([0x04, 0x03, 0x02, session])
+const START = session => Uint8Array.from([0x04, 0x03, 0x02, session])
 const STOP = Uint8Array.from([0x00, 0x02])
 /** 128 silent bytes: the size this firmware sends, and a valid ADPCM payload. */
 const AUDIO = new Uint8Array(128)
 
-const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms))
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 
 let passed = 0
 function ok(name) {
@@ -30,19 +30,41 @@ function ok(name) {
  * A session on a stubbed transport.
  * @param options - how the link behaves.
  */
-function harness({ writable = true, closeThrows = false, mode = 'remote', keepAliveMs, profile } = {}) {
-  const seen = { starts: [], captures: [], empties: [], links: [], voiceKeys: [], frames: [], opens: 0, writes: 0, closes: 0 }
+function harness({
+  writable = true,
+  closeThrows = false,
+  mode = 'remote',
+  keepAliveMs,
+  profile,
+} = {}) {
+  const seen = {
+    starts: [],
+    captures: [],
+    empties: [],
+    links: [],
+    voiceKeys: [],
+    frames: [],
+    opens: 0,
+    writes: 0,
+    closes: 0,
+  }
   let push = () => {}
   let endLink = () => {}
   const session = new VoiceSession(
-    async (handlers) => {
+    async handlers => {
       seen.opens += 1
       push = handlers.onFrame
       let end = () => {}
-      const ended = new Promise(resolve => { end = resolve })
+      const ended = new Promise(resolve => {
+        end = resolve
+      })
       endLink = end
       return {
-        write: (data) => { seen.writes += 1; seen.frames.push(data); return writable },
+        write: data => {
+          seen.writes += 1
+          seen.frames.push(data)
+          return writable
+        },
         ended,
         close: () => {
           seen.closes += 1
@@ -52,18 +74,37 @@ function harness({ writable = true, closeThrows = false, mode = 'remote', keepAl
       }
     },
     {
-      onStart: (id) => { seen.starts.push(id) },
-      onCapture: (capture) => { seen.captures.push(capture) },
-        onEmpty: (id) => { seen.empties.push(id) },
-        onLink: (connected) => { seen.links.push(connected) },
-        onVoiceKey: () => { seen.voiceKeys.push(seen.voiceKeys.length + 1) },
+      onStart: id => {
+        seen.starts.push(id)
       },
-      profile,
-      mode,
-      keepAliveMs,
-    )
+      onCapture: capture => {
+        seen.captures.push(capture)
+      },
+      onEmpty: id => {
+        seen.empties.push(id)
+      },
+      onLink: connected => {
+        seen.links.push(connected)
+      },
+      onVoiceKey: () => {
+        seen.voiceKeys.push(seen.voiceKeys.length + 1)
+      },
+    },
+    profile,
+    mode,
+    keepAliveMs,
+  )
   session.start()
-  return { session, seen, send: (frame) => { push(frame) }, endLink: () => { endLink() } }
+  return {
+    session,
+    seen,
+    send: frame => {
+      push(frame)
+    },
+    endLink: () => {
+      endLink()
+    },
+  }
 }
 
 // 1. A press that arrives over the link reaches the page as one capture.
@@ -198,8 +239,8 @@ function harness({ writable = true, closeThrows = false, mode = 'remote', keepAl
   send(CAPS)
   send(START(0x11))
   send(AUDIO)
-  send(START(0x12))   // phantom: no audio, and its stop never comes
-  send(START(0x13))   // the user speaks again
+  send(START(0x12)) // phantom: no audio, and its stop never comes
+  send(START(0x13)) // the user speaks again
   send(AUDIO)
   send(STOP)
   assert.equal(seen.captures.length, 2, 'the phantom is handed over, and the new press ends')
@@ -284,7 +325,10 @@ function harness({ writable = true, closeThrows = false, mode = 'remote', keepAl
   await sleep(130)
   const during = seen.frames.filter(frame => frame.length === 2 && frame[0] === 0x0e)
   assert.ok(during.length >= 2, 'the press is re-armed on the interval')
-  assert.ok(during.every(frame => frame[1] === 0x21), 'each extend names its own press')
+  assert.ok(
+    during.every(frame => frame[1] === 0x21),
+    'each extend names its own press',
+  )
   const beforeStop = seen.frames.length
   send(STOP)
   await sleep(90)
@@ -302,8 +346,11 @@ function harness({ writable = true, closeThrows = false, mode = 'remote', keepAl
   send(START(0x31))
   send(AUDIO)
   await sleep(90)
-  assert.equal(seen.frames.filter(frame => frame.length === 2 && frame[0] === 0x0e).length, 0,
-    'system mode never arms the keepalive')
+  assert.equal(
+    seen.frames.filter(frame => frame.length === 2 && frame[0] === 0x0e).length,
+    0,
+    'system mode never arms the keepalive',
+  )
   session.stop()
   ok('system mode does not arm the remote keepalive')
 }
@@ -320,7 +367,10 @@ function harness({ writable = true, closeThrows = false, mode = 'remote', keepAl
   await sleep(130)
   const during = seen.frames.filter(frame => frame.length === 2 && frame[0] === 0x0e)
   assert.ok(during.length >= 2, 'the profile interval is the one that fires')
-  assert.ok(during.every(frame => frame[1] === 0x41), 'each extend names its own press')
+  assert.ok(
+    during.every(frame => frame[1] === 0x41),
+    'each extend names its own press',
+  )
   session.stop()
   ok('the keepalive interval is read from the firmware profile')
 }

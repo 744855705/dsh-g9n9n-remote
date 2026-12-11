@@ -30,7 +30,9 @@ export interface Surface {
  * @returns the editable, or null when the host offers none.
  */
 function fieldWithin(host: HTMLElement): { element: HTMLElement; kind: EditableKind } | null {
-  for (const element of host.querySelectorAll('textarea, input, [contenteditable="true"], [contenteditable=""]')) {
+  for (const element of host.querySelectorAll(
+    'textarea, input, [contenteditable="true"], [contenteditable=""]',
+  )) {
     const found = classify(element)
     if (found !== null) return { element: found.element, kind: found.kind }
   }
@@ -92,7 +94,13 @@ export function findSurface(config: VoiceConfig = currentConfig()): Surface | nu
     const host = hosts[index]
     const field = fieldWithin(host)
     if (field === null) continue
-    const surface: Surface = { kind: kindOfHost(host), focused: false, host, field: field.element, fieldKind: field.kind }
+    const surface: Surface = {
+      kind: kindOfHost(host),
+      focused: false,
+      host,
+      field: field.element,
+      fieldKind: field.kind,
+    }
     if (isSurfaceVisible(surface.field, surface.kind, config)) return surface
   }
   return null

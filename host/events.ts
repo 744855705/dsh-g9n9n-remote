@@ -39,7 +39,9 @@ export class EventHub {
    */
   subscribe(subscriber: Subscriber, page: string | null = null): () => void {
     this.subscribers.set(subscriber, page)
-    return () => { this.subscribers.delete(subscriber) }
+    return () => {
+      this.subscribers.delete(subscriber)
+    }
   }
 
   /**

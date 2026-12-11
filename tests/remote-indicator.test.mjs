@@ -25,7 +25,10 @@ function loadModule() {
   const typescript = createRequire(import.meta.url)('typescript')
   const source = readFileSync(new URL('../src/remote/remote-indicator.ts', import.meta.url), 'utf8')
   const { outputText } = typescript.transpileModule(source, {
-    compilerOptions: { module: typescript.ModuleKind.ESNext, target: typescript.ScriptTarget.ES2022 },
+    compilerOptions: {
+      module: typescript.ModuleKind.ESNext,
+      target: typescript.ScriptTarget.ES2022,
+    },
   })
   const dir = mkdtempSync(join(tmpdir(), 'g9n9n-badge-'))
   const file = join(dir, 'indicator.mjs')
@@ -36,25 +39,42 @@ function loadModule() {
 /** A document that can count the badge nodes appended to it. */
 function makeDocument() {
   const nodes = []
-  const element = (tag) => ({
-    tag, id: '', textContent: '', children: [], parentElement: null,
-    firstElementChild: null, lastElementChild: null,
+  const element = tag => ({
+    tag,
+    id: '',
+    textContent: '',
+    children: [],
+    parentElement: null,
+    firstElementChild: null,
+    lastElementChild: null,
     append(...kids) {
-      for (const kid of kids) { kid.parentElement = this; this.children.push(kid) }
+      for (const kid of kids) {
+        kid.parentElement = this
+        this.children.push(kid)
+      }
       this.firstElementChild = this.children[0] ?? null
       this.lastElementChild = this.children[this.children.length - 1] ?? null
     },
-    setAttribute(key, value) { if (key === 'id') this.id = value },
-    remove() { const at = nodes.indexOf(this); if (at >= 0) nodes.splice(at, 1) },
+    setAttribute(key, value) {
+      if (key === 'id') this.id = value
+    },
+    remove() {
+      const at = nodes.indexOf(this)
+      if (at >= 0) nodes.splice(at, 1)
+    },
   })
   const body = {
-    appendChild(node) { nodes.push(node); node.parentElement = body },
+    appendChild(node) {
+      nodes.push(node)
+      node.parentElement = body
+    },
   }
   const head = { appendChild() {} }
   const document = {
-    body, head,
-    createElement: (tag) => element(tag),
-    getElementById: (id) => nodes.find(node => node.id === id) ?? null,
+    body,
+    head,
+    createElement: tag => element(tag),
+    getElementById: id => nodes.find(node => node.id === id) ?? null,
   }
   return { document, nodes }
 }
@@ -66,7 +86,10 @@ globalThis.HTMLElement = class HTMLElement {}
 const { showRecording, clearRecording } = await loadModule()
 
 let passed = 0
-const ok = (what) => { passed += 1; console.log(`ok ${passed} - ${what}`) }
+const ok = what => {
+  passed += 1
+  console.log(`ok ${passed} - ${what}`)
+}
 
 // 1. One episode: recording, then transcribing, then done. No node survives.
 {
@@ -85,8 +108,13 @@ const ok = (what) => { passed += 1; console.log(`ok ${passed} - ${what}`) }
   let hide = showRecording('recording', 'recording')
   assert.equal(nodes.length, 1)
   // onRecorded, exactly as dictation.ts writes it: hide, then show the next one.
-  hide(); hide = showRecording('transcribing', 'transcribing')
-  assert.equal(nodes.length, 1, 'the recording badge is gone and one transcribing badge takes its place')
+  hide()
+  hide = showRecording('transcribing', 'transcribing')
+  assert.equal(
+    nodes.length,
+    1,
+    'the recording badge is gone and one transcribing badge takes its place',
+  )
   // The settle path clears whatever the handle points at.
   hide()
   assert.equal(nodes.length, 0, 'the transcribing badge is removed when the episode settles')

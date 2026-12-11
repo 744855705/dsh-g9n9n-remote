@@ -5,7 +5,13 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { hashBuffer, hashFiles, hashVendoredFiles, stripVendorHeader, VENDOR_HEADER } from '../shared/hash.mjs'
+import {
+  hashBuffer,
+  hashFiles,
+  hashVendoredFiles,
+  stripVendorHeader,
+  VENDOR_HEADER,
+} from '../shared/hash.mjs'
 
 const root = mkdtempSync(join(tmpdir(), 'va-hash-'))
 writeFileSync(join(root, 'b.ts'), 'second')

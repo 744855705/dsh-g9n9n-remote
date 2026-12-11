@@ -26,9 +26,15 @@ const AUDIO = new Uint8Array(128)
 function harness({ capabilities = true } = {}) {
   const seen = { starts: [], captures: [], empties: [] }
   const episodes = new VoiceEpisodes({
-    onStart: id => { seen.starts.push(id) },
-    onCapture: capture => { seen.captures.push(capture) },
-    onEmpty: id => { seen.empties.push(id) },
+    onStart: id => {
+      seen.starts.push(id)
+    },
+    onCapture: capture => {
+      seen.captures.push(capture)
+    },
+    onEmpty: id => {
+      seen.empties.push(id)
+    },
   })
   if (capabilities) episodes.setCapabilities(247, 16_000)
   return {
@@ -36,7 +42,9 @@ function harness({ capabilities = true } = {}) {
     seen,
     press: (session = 0x11) => episodes.accept({ kind: 'audio-start', sessionId: session }),
     release: (session = null) => episodes.accept({ kind: 'audio-stop', sessionId: session }),
-    feed: (count = 1) => { for (let i = 0; i < count; i += 1) episodes.audio(AUDIO) },
+    feed: (count = 1) => {
+      for (let i = 0; i < count; i += 1) episodes.audio(AUDIO)
+    },
   }
 }
 
@@ -99,9 +107,9 @@ function harness({ capabilities = true } = {}) {
   const h = harness()
   h.press(0x11)
   h.feed(2)
-  h.press(0x12)   // the phantom: no audio, and its stop never comes
+  h.press(0x12) // the phantom: no audio, and its stop never comes
   assert.equal(h.seen.captures.length, 1, 'the first press is handed over as it was')
-  h.press(0x13)   // the user speaks again
+  h.press(0x13) // the user speaks again
   assert.deepEqual(h.seen.empties, [2], 'the phantom is handed over as empty')
   h.feed(2)
   h.release()
@@ -168,7 +176,7 @@ function harness({ capabilities = true } = {}) {
   h.press(0x11)
   h.feed(1)
   h.release(0x12)
-  assert.equal(h.episodes.open, true, 'a stop for another press is not this one\'s')
+  assert.equal(h.episodes.open, true, "a stop for another press is not this one's")
   h.release(0x11)
   assert.equal(h.seen.captures.length, 1, 'the matching stop ends it')
   assert.equal(h.seen.captures[0].reason, 'remote')

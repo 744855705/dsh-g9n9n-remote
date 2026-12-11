@@ -13,7 +13,13 @@ import { findSurface } from './surfaces.ts'
 import { classify } from './targets.ts'
 
 /** The key sequence a submit reproduces. */
-const ENTER = { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true, composed: true } as const
+const ENTER = {
+  key: 'Enter',
+  code: 'Enter',
+  bubbles: true,
+  cancelable: true,
+  composed: true,
+} as const
 
 /**
  * Resolve the editable that should receive Enter.
@@ -40,7 +46,11 @@ export function submitTarget(): HTMLElement | null {
 
   // Nothing focused and no dockable surface: the composer is still the default
   // seat, unless a settings overlay owns the screen.
-  if (document.querySelector(SELECTORS.settings) !== null || document.querySelector(SELECTORS.platform) !== null) return null
+  if (
+    document.querySelector(SELECTORS.settings) !== null ||
+    document.querySelector(SELECTORS.platform) !== null
+  )
+    return null
   return composerEditable(document.querySelector(SELECTORS.composer))
 }
 
@@ -83,11 +93,15 @@ export function dispatchEnter(element: HTMLElement): void {
 export function planSubmit(): (() => void) | null {
   // A running capture owns the keyboard: submitting mid-recording would insert
   // half a transcript and then send it.
-  if (composerControl.state() === 'recording' || floatingControl.state() === 'recording') return null
+  if (composerControl.state() === 'recording' || floatingControl.state() === 'recording')
+    return null
   const target = submitTarget()
   note({
     submit: {
-      target: target === null ? null : target.tagName + (target.closest(SELECTORS.composer) === null ? ':field' : ':composer'),
+      target:
+        target === null
+          ? null
+          : target.tagName + (target.closest(SELECTORS.composer) === null ? ':field' : ':composer'),
       recording: composerControl.state() === 'recording' || floatingControl.state() === 'recording',
     },
   })

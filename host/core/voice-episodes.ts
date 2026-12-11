@@ -102,8 +102,14 @@ export class VoiceEpisodes {
    * @param event - the frame, already classified.
    */
   accept(event: ControlEvent): void {
-    if (event.kind === 'audio-start') { this.press(event.sessionId); return }
-    if (event.kind === 'audio-stop') { this.release(event.sessionId); return }
+    if (event.kind === 'audio-start') {
+      this.press(event.sessionId)
+      return
+    }
+    if (event.kind === 'audio-stop') {
+      this.release(event.sessionId)
+      return
+    }
     if (event.kind === 'sync') this.decoder.reset(event.predictor, event.stepIndex)
   }
 
@@ -148,7 +154,10 @@ export class VoiceEpisodes {
       // Audio that arrived before its announcement opened the episode without a
       // number; this frame is that press's own announcement, so the number is
       // adopted rather than the first word split off into its own capture.
-      if (current.session === null) { current.session = session; return }
+      if (current.session === null) {
+        current.session = session
+        return
+      }
       // A duplicated notification would otherwise end the sentence mid-word.
       if (session !== null && session === current.session) return
       this.close('superseded')
@@ -199,11 +208,17 @@ export class VoiceEpisodes {
     const count = episode.samples
     const merged = new Int16Array(count)
     let at = 0
-    for (const chunk of episode.chunks) { merged.set(chunk, at); at += chunk.length }
+    for (const chunk of episode.chunks) {
+      merged.set(chunk, at)
+      at += chunk.length
+    }
     this.frames.reset()
     // A tap produces no samples at all; handing the page an empty recording would
     // transcribe to nothing and look like a failure.
-    if (count === 0) { this.sink.onEmpty(episode.id); return }
+    if (count === 0) {
+      this.sink.onEmpty(episode.id)
+      return
+    }
     this.sink.onCapture({
       id: episode.id,
       wav: encodeWav(merged, this.sampleRate),
@@ -211,5 +226,4 @@ export class VoiceEpisodes {
       reason,
     })
   }
-
 }

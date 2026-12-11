@@ -73,14 +73,27 @@ export function useSurfaceControl(refreshReadiness: () => void): SurfaceControl 
         placement = resolved?.box ?? null
         resolvedMode = resolved?.mode ?? 'field'
         if (surface.host !== null) {
-          note({ dock: { kind: surface.kind, focused: surface.focused, ...(dockProbe(surface.host) as object) } })
+          note({
+            dock: {
+              kind: surface.kind,
+              focused: surface.focused,
+              ...(dockProbe(surface.host) as object),
+            },
+          })
         }
         note({
           last: {
             expanded: expandedRef.current,
             kind: surface.kind,
             focused: surface.focused,
-            box: placement === null ? null : { left: Math.round(placement.left), top: Math.round(placement.top), width: Math.round(placement.width) },
+            box:
+              placement === null
+                ? null
+                : {
+                    left: Math.round(placement.left),
+                    top: Math.round(placement.top),
+                    width: Math.round(placement.width),
+                  },
           },
         })
       }
@@ -96,21 +109,24 @@ export function useSurfaceControl(refreshReadiness: () => void): SurfaceControl 
         next = null
         placement = null
       }
-      if (shouldReleaseSurface({
-        expanded: expandedRef.current,
-        ownRecording,
-        hasSurface: next !== null && placement !== null,
-        elementConnected: next?.element.isConnected ?? false,
-      })) {
+      if (
+        shouldReleaseSurface({
+          expanded: expandedRef.current,
+          ownRecording,
+          hasSurface: next !== null && placement !== null,
+          elementConnected: next?.element.isConnected ?? false,
+        })
+      ) {
         next = null
         placement = null
       }
 
       // Element identity belongs in the signature: two fields with the same box
       // must still move the insertion target.
-      const key = next === null || placement === null
-        ? ''
-        : `${resolvedMode}|${placement.left}|${placement.top}|${placement.width}|${identityOf(next.element)}`
+      const key =
+        next === null || placement === null
+          ? ''
+          : `${resolvedMode}|${placement.left}|${placement.top}|${placement.width}|${identityOf(next.element)}`
       if (key !== signature.current) {
         signature.current = key
         setTarget(next)
@@ -147,7 +163,9 @@ export function useSurfaceControl(refreshReadiness: () => void): SurfaceControl 
     if (element === null) return undefined
     if (expanded && mode === 'field') element.setAttribute('data-g9n9n-remote-capturing', '')
     else element.removeAttribute('data-g9n9n-remote-capturing')
-    return () => { element.removeAttribute('data-g9n9n-remote-capturing') }
+    return () => {
+      element.removeAttribute('data-g9n9n-remote-capturing')
+    }
   }, [target, expanded, mode])
 
   // The capture row is a different shape from the idle button; measuring in a

@@ -41,7 +41,9 @@ export function getCapabilitiesFrame(): Uint8Array {
  * @returns the command frame.
  */
 export function microphoneOpenFrame(version: number, codec = 0x02): Uint8Array {
-  return version >= 0x0100 ? new Uint8Array([OP.microphoneOpen, 0x00]) : new Uint8Array([OP.microphoneOpen, 0x00, codec])
+  return version >= 0x0100
+    ? new Uint8Array([OP.microphoneOpen, 0x00])
+    : new Uint8Array([OP.microphoneOpen, 0x00, codec])
 }
 
 /**
@@ -164,10 +166,15 @@ function episodeAt(data: Uint8Array, offset: number | null): number | null {
  * @param layout - how this firmware spells its control frames.
  * @returns the event it carries.
  */
-export function parseControl(data: Uint8Array, layout: ControlLayout = REFERENCE_CONTROL_LAYOUT): ControlEvent {
+export function parseControl(
+  data: Uint8Array,
+  layout: ControlLayout = REFERENCE_CONTROL_LAYOUT,
+): ControlEvent {
   const opcode = data[0]
-  if (opcode === layout.startOpcode) return { kind: 'audio-start', sessionId: episodeAt(data, layout.startEpisodeOffset) }
-  if (opcode === layout.stopOpcode) return { kind: 'audio-stop', sessionId: episodeAt(data, layout.stopEpisodeOffset) }
+  if (opcode === layout.startOpcode)
+    return { kind: 'audio-start', sessionId: episodeAt(data, layout.startEpisodeOffset) }
+  if (opcode === layout.stopOpcode)
+    return { kind: 'audio-stop', sessionId: episodeAt(data, layout.stopEpisodeOffset) }
   if (opcode === 0x0a) {
     // Sync carries the predictor and step index the decoder must adopt.
     const predictor = data.length >= 7 ? (data[4] << 8) | data[5] : 0

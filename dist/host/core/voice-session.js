@@ -13,7 +13,7 @@
  * Reconnecting is part of the job, not an error path: the link drops when the
  * remote sleeps, and the microphone has to be there again when it wakes.
  */
-import { getCapabilitiesFrame, microphoneExtendFrame, parseCapabilities, parseControl } from "../devices/atvv.js";
+import { getCapabilitiesFrame, microphoneExtendFrame, parseCapabilities, parseControl, } from "../devices/atvv.js";
 import { classifyFrame } from "../devices/frame-classifier.js";
 import { VoiceEpisodes } from "./voice-episodes.js";
 import { REFERENCE_FIRMWARE } from "./voice-firmware.js";
@@ -73,7 +73,7 @@ export class VoiceSession {
         this.mode = mode;
         this.keepAliveMs = keepAliveMs;
         this.episodes = new VoiceEpisodes({
-            onStart: (id) => {
+            onStart: id => {
                 // Without the capability reply every audio frame is dropped, and the page
                 // is told a recording started that can never produce one. Asking again at
                 // the press is the one moment the request is certainly relevant.
@@ -81,8 +81,12 @@ export class VoiceSession {
                     this.askCapabilities();
                 this.hooks.onStart(id);
             },
-            onCapture: (episode) => { this.hooks.onCapture(episode); },
-            onEmpty: (id) => { this.hooks.onEmpty(id); },
+            onCapture: episode => {
+                this.hooks.onCapture(episode);
+            },
+            onEmpty: id => {
+                this.hooks.onEmpty(id);
+            },
         });
     }
     /** Begin connecting, and keep reconnecting until {@link stop}. */
@@ -122,7 +126,9 @@ export class VoiceSession {
         try {
             this.transport?.close();
         }
-        catch { /* already gone */ }
+        catch {
+            /* already gone */
+        }
         this.transport = null;
         // The owner is going away, so an episode still open has nobody left to hand
         // its audio to; keeping it would make a later start() inherit it.
@@ -149,13 +155,18 @@ export class VoiceSession {
         // A press confirmed on the previous link says nothing about this one.
         this.resetPress();
         try {
-            const transport = await this.open({ onFrame: (data) => { this.onFrame(data); } });
+            const transport = await this.open({
+                onFrame: data => {
+                    this.onFrame(data);
+                },
+            });
             if (this.stopped) {
                 try {
                     transport.close();
                 }
-                catch { /* gone */ }
-                ;
+                catch {
+                    /* gone */
+                }
                 return;
             }
             this.transport = transport;
@@ -222,7 +233,9 @@ export class VoiceSession {
         try {
             transport.close();
         }
-        catch { /* already gone */ }
+        catch {
+            /* already gone */
+        }
         this.hooks.onLink(false);
         this.scheduleRetry();
     }
@@ -259,7 +272,9 @@ export class VoiceSession {
             try {
                 transport.close();
             }
-            catch { /* already gone */ }
+            catch {
+                /* already gone */
+            }
         }, IDLE_WATCHDOG_MS);
     }
     /** Drop every pending timer; used by both stop paths. */
@@ -370,7 +385,9 @@ export class VoiceSession {
             return;
         if (this.mode !== 'remote' || this.version === null || this.sessionId === null)
             return;
-        this.keepAliveTimer = unrefInterval(() => { this.sendKeepAlive(); }, this.keepAliveMs);
+        this.keepAliveTimer = unrefInterval(() => {
+            this.sendKeepAlive();
+        }, this.keepAliveMs);
     }
     /** Re-arm the open press, or drop the timer when the link or press is gone. */
     sendKeepAlive() {
@@ -402,6 +419,8 @@ export class VoiceSession {
         try {
             this.transport?.write(getCapabilitiesFrame());
         }
-        catch { /* the link ends itself */ }
+        catch {
+            /* the link ends itself */
+        }
     }
 }

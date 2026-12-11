@@ -7,7 +7,13 @@
  */
 import { findSurface } from './surfaces.ts'
 import { caretFor, lastEditable, type Caret } from './caret.ts'
-import { classify, composerField, insertText, type EditableKind, type EditableTarget } from './targets.ts'
+import {
+  classify,
+  composerField,
+  insertText,
+  type EditableKind,
+  type EditableTarget,
+} from './targets.ts'
 
 /** The element captured when the recording started, and the caret it held. */
 export interface InsertionSpan {
@@ -27,7 +33,11 @@ export interface InsertionSpan {
  * @returns the snapshot.
  */
 export function captureSpan(target: EditableTarget): InsertionSpan {
-  return { element: target.element, kind: target.kind, caret: caretFor(target.element, target.kind) }
+  return {
+    element: target.element,
+    kind: target.kind,
+    caret: caretFor(target.element, target.kind),
+  }
 }
 
 /**
@@ -60,8 +70,11 @@ export function liveTarget(): EditableTarget | null {
  * @returns whether the text was written somewhere.
  */
 export function insertTranscript(text: string, span: InsertionSpan | null): boolean {
-  if (span !== null && span.element.isConnected
-    && insertText({ element: span.element, kind: span.kind }, text, span.caret ?? null)) {
+  if (
+    span !== null &&
+    span.element.isConnected &&
+    insertText({ element: span.element, kind: span.kind }, text, span.caret ?? null)
+  ) {
     return true
   }
   const target = liveTarget()

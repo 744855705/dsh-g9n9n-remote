@@ -32,7 +32,10 @@ export interface ClaimedText {
  * @param signal - cancellation; an aborted claim is reported as unreachable.
  * @returns the transcript, or why there is none.
  */
-export async function claimText(episode: number, signal?: AbortSignal): Promise<ClaimedText | ClaimFailure> {
+export async function claimText(
+  episode: number,
+  signal?: AbortSignal,
+): Promise<ClaimedText | ClaimFailure> {
   let response: Response
   try {
     response = await fetch(`${TEXT_URL}?episode=${episode}`, { method: 'POST', signal })
@@ -54,10 +57,12 @@ export async function claimText(episode: number, signal?: AbortSignal): Promise<
   // caller says nothing rather than reporting a failure the user cannot act on.
   if (record.ok !== true) return 'not-ready'
   if (typeof record.text !== 'string') return 'not-ready'
-  const claimed = typeof record.episode === 'number' && Number.isInteger(record.episode) && record.episode > 0
-    ? record.episode
-    : episode
-  const seconds = typeof record.seconds === 'number' && Number.isFinite(record.seconds) ? record.seconds : 0
+  const claimed =
+    typeof record.episode === 'number' && Number.isInteger(record.episode) && record.episode > 0
+      ? record.episode
+      : episode
+  const seconds =
+    typeof record.seconds === 'number' && Number.isFinite(record.seconds) ? record.seconds : 0
   // An older host may omit the reason; the only thing it changes is whether a
   // cut tail is mentioned, so the ordinary value is the safe default.
   const reason = typeof record.reason === 'string' ? record.reason : 'remote'

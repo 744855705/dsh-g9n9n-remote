@@ -93,7 +93,7 @@ const COMMAND_TIMEOUT_MS = 10_000;
  * @returns stdout, or null when the command could not be run.
  */
 function run(file, args) {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
         execFile(file, [...args], { encoding: 'utf8', timeout: COMMAND_TIMEOUT_MS }, (_error, stdout) => {
             // A command that ran and printed to stdout still counts: `profiles list`
             // exits non-zero when there is nothing installed, which is an answer, not a

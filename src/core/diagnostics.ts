@@ -28,7 +28,10 @@ let events: DiagnosticEvent[] = []
 /** Publish the current snapshot, ignoring a window that cannot hold it. */
 function publish(): void {
   try {
-    ;(window as any).__g9n9nRemote = withStale({ ...facts, events: [...events] }) satisfies DiagnosticSnapshot
+    ;(window as any).__g9n9nRemote = withStale({
+      ...facts,
+      events: [...events],
+    }) satisfies DiagnosticSnapshot
   } catch {
     // A diagnostic surface must never be able to break the feature.
   }

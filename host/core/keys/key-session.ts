@@ -69,20 +69,26 @@ export interface KeySession {
  * @param hooks - where events go, and how the loop learns to stop.
  * @returns the stop function and the loop's completion.
  */
-export function watchKeys(backend: KeyLinkFactory, address: string, hooks: KeySessionHooks): KeySession {
+export function watchKeys(
+  backend: KeyLinkFactory,
+  address: string,
+  hooks: KeySessionHooks,
+): KeySession {
   const { publish, onPath, isStopped } = hooks
   const source = new KeySource()
   /** Consecutive open failures; the retry pause grows with it. */
   let failures = 0
   let stopped = false
-  const stop = (): void => { stopped = true }
+  const stop = (): void => {
+    stopped = true
+  }
   const done = (async () => {
     while (!stopped && !isStopped()) {
       let session
       try {
         // Every report goes through the same folding, whatever carried it.
         session = await backend.openKeys(address, {
-          onReport: (report) => {
+          onReport: report => {
             if (stopped || isStopped()) return
             for (const event of source.accept(report)) publish(event)
           },
@@ -90,7 +96,7 @@ export function watchKeys(backend: KeyLinkFactory, address: string, hooks: KeySe
           // batches only produce reports through the log fallback, so this is the
           // one signal that tells a user whether installing the profile did
           // anything.
-          onPath: (path) => {
+          onPath: path => {
             if (stopped || isStopped()) return
             onPath?.(path)
             publish({ kind: 'status', keys: true, keyPath: path })
@@ -98,42 +104,53 @@ export function watchKeys(backend: KeyLinkFactory, address: string, hooks: KeySe
           // A device that opens and then never produces a report is not a link
           // that dropped; retrying says "still trying" about something that
           // cannot succeed. The reason is published once.
-          onSilent: (reason) => {
+          onSilent: reason => {
             if (stopped || isStopped()) return
             console.warn(`[g9n9n-remote] keys silent: ${reason}`)
             publish({ kind: 'status', keys: false, reason })
           },
         })
-        } catch (error) {
-          const reason = error instanceof Error ? error.message : String(error)
-          failures += 1
-          // Once per streak: a device that stays away must not turn the log or the
-          // page's diagnostics into a metronome, and the explanation is the same
-          // however many attempts it takes.
-          if (failures === 1) {
-            console.warn(`[g9n9n-remote] keys unavailable: ${reason}`)
-            publish({ kind: 'status', keys: false, reason })
-          }
-          // Unreferenced: a pause between two attempts is not a reason to keep the
-          // host alive after it has decided to stop.
-          await new Promise<void>(resolve => { unrefTimeout(resolve, retryDelayMs(failures)) })
-          continue
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error)
+        failures += 1
+        // Once per streak: a device that stays away must not turn the log or the
+        // page's diagnostics into a metronome, and the explanation is the same
+        // however many attempts it takes.
+        if (failures === 1) {
+          console.warn(`[g9n9n-remote] keys unavailable: ${reason}`)
+          publish({ kind: 'status', keys: false, reason })
         }
-        failures = 0
-        publish({ kind: 'status', keys: true })
+        // Unreferenced: a pause between two attempts is not a reason to keep the
+        // host alive after it has decided to stop.
+        await new Promise<void>(resolve => {
+          unrefTimeout(resolve, retryDelayMs(failures))
+        })
+        continue
+      }
+      failures = 0
+      publish({ kind: 'status', keys: true })
       // The transport reports its own end, so the loop waits on that rather than
       // watching a clock — but a stop that arrives during the wait has to break
       // it, or choosing another remote would leave this one listening forever.
       await Promise.race([
         session.ended,
-        new Promise<void>((resolve) => {
+        new Promise<void>(resolve => {
           const tick = setInterval(() => {
-            if (stopped || isStopped()) { clearInterval(tick); resolve() }
+            if (stopped || isStopped()) {
+              clearInterval(tick)
+              resolve()
+            }
           }, STOP_POLL_MS)
-          void session.ended.then(() => { clearInterval(tick) })
+          void session.ended.then(() => {
+            clearInterval(tick)
+          })
         }),
       ])
-      try { session.close() } catch { /* already gone */ }
+      try {
+        session.close()
+      } catch {
+        /* already gone */
+      }
       // The keys were not released by the user, so no release is invented.
       source.reset()
       publish({ kind: 'status', keys: false })

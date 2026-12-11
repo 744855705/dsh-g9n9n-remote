@@ -20,7 +20,9 @@ export function presenceOf(remotes, address) {
         return {
             kind: 'none',
             state: needs('the remote is not connected', [
-                { label: 'Pair and connect the remote in the system Bluetooth settings, then press “Check again”.' },
+                {
+                    label: 'Pair and connect the remote in the system Bluetooth settings, then press “Check again”.',
+                },
             ]),
         };
     }

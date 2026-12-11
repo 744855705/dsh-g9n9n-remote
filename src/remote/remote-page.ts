@@ -49,8 +49,9 @@ export function createPage(): { readonly id: string; start(): void; stop(): void
    */
   const report = (focused: boolean): void => {
     try {
-      void fetch(`${FOCUS_URL}?page=${encodeURIComponent(id)}&focused=${focused ? '1' : '0'}`, { method: 'POST' })
-        .catch(() => {})
+      void fetch(`${FOCUS_URL}?page=${encodeURIComponent(id)}&focused=${focused ? '1' : '0'}`, {
+        method: 'POST',
+      }).catch(() => {})
     } catch {
       // A page whose fetch is unavailable has no host to tell.
     }
@@ -67,8 +68,12 @@ export function createPage(): { readonly id: string; start(): void; stop(): void
     }
   }
 
-  const onFocus = (): void => { report(true) }
-  const onBlur = (): void => { report(false) }
+  const onFocus = (): void => {
+    report(true)
+  }
+  const onBlur = (): void => {
+    report(false)
+  }
   const onVisibility = (): void => {
     if (document.visibilityState === 'hidden') {
       report(false)

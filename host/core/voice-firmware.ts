@@ -110,7 +110,13 @@ const MAX_OFFSET = 12
  * @param problems - collects what was wrong, when anything was.
  * @returns the number, or undefined when the field is absent or unusable.
  */
-function readInteger(value: unknown, min: number, max: number, field: string, problems: string[]): number | undefined {
+function readInteger(
+  value: unknown,
+  min: number,
+  max: number,
+  field: string,
+  problems: string[],
+): number | undefined {
   if (value === undefined) return undefined
   if (typeof value !== 'number' || !Number.isInteger(value) || value < min || value > max) {
     problems.push(`${field} must be an integer between ${min} and ${max}`)
@@ -130,7 +136,7 @@ function readOffset(value: unknown, field: string, problems: string[]): number |
   if (value === undefined) return undefined
   if (value === null) return null
   if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > MAX_OFFSET) {
-    problems.push(`${field} must be an integer between 0 and ${MAX_OFFSET}, or null`);
+    problems.push(`${field} must be an integer between 0 and ${MAX_OFFSET}, or null`)
     return undefined
   }
   return value
@@ -150,10 +156,18 @@ function readControl(value: unknown, problems: string[]): ControlLayout {
   }
   const raw = value as Record<string, unknown>
   return {
-    startOpcode: readInteger(raw.startOpcode, 0, 0xff, 'control.startOpcode', problems) ?? REFERENCE_CONTROL_LAYOUT.startOpcode,
-    stopOpcode: readInteger(raw.stopOpcode, 0, 0xff, 'control.stopOpcode', problems) ?? REFERENCE_CONTROL_LAYOUT.stopOpcode,
-    startEpisodeOffset: readOffset(raw.startEpisodeOffset, 'control.startEpisodeOffset', problems) ?? REFERENCE_CONTROL_LAYOUT.startEpisodeOffset,
-    stopEpisodeOffset: readOffset(raw.stopEpisodeOffset, 'control.stopEpisodeOffset', problems) ?? REFERENCE_CONTROL_LAYOUT.stopEpisodeOffset,
+    startOpcode:
+      readInteger(raw.startOpcode, 0, 0xff, 'control.startOpcode', problems) ??
+      REFERENCE_CONTROL_LAYOUT.startOpcode,
+    stopOpcode:
+      readInteger(raw.stopOpcode, 0, 0xff, 'control.stopOpcode', problems) ??
+      REFERENCE_CONTROL_LAYOUT.stopOpcode,
+    startEpisodeOffset:
+      readOffset(raw.startEpisodeOffset, 'control.startEpisodeOffset', problems) ??
+      REFERENCE_CONTROL_LAYOUT.startEpisodeOffset,
+    stopEpisodeOffset:
+      readOffset(raw.stopEpisodeOffset, 'control.stopEpisodeOffset', problems) ??
+      REFERENCE_CONTROL_LAYOUT.stopEpisodeOffset,
   }
 }
 
@@ -168,7 +182,10 @@ function readControl(value: unknown, problems: string[]): ControlLayout {
  */
 export function readFirmwareProfile(value: unknown): ProfileResolution {
   if (value === null || typeof value !== 'object') {
-    return { profile: REFERENCE_FIRMWARE, problems: ['the voice profile is not an object; using the reference firmware'] }
+    return {
+      profile: REFERENCE_FIRMWARE,
+      problems: ['the voice profile is not an object; using the reference firmware'],
+    }
   }
   const raw = value as Record<string, unknown>
   const problems: string[] = []
@@ -180,18 +197,27 @@ export function readFirmwareProfile(value: unknown): ProfileResolution {
     const read = readInteger(maxStream, 100, 3_600_000, 'maxStreamMs', problems)
     maxStreamMs = read ?? REFERENCE_FIRMWARE.maxStreamMs
   }
-  const id = typeof raw.id === 'string' && raw.id.trim() !== '' ? raw.id.trim() : REFERENCE_FIRMWARE.id
+  const id =
+    typeof raw.id === 'string' && raw.id.trim() !== '' ? raw.id.trim() : REFERENCE_FIRMWARE.id
   const queues = raw.queuesPressBehindStop
-  if (queues !== undefined && typeof queues !== 'boolean') problems.push('queuesPressBehindStop must be a boolean')
+  if (queues !== undefined && typeof queues !== 'boolean')
+    problems.push('queuesPressBehindStop must be a boolean')
   return {
     profile: {
       id,
       control: readControl(raw.control, problems),
-      frameIntervalMs: readInteger(raw.frameIntervalMs, 4, 200, 'frameIntervalMs', problems) ?? REFERENCE_FIRMWARE.frameIntervalMs,
-      stopDelayMs: readInteger(raw.stopDelayMs, 0, 60_000, 'stopDelayMs', problems) ?? REFERENCE_FIRMWARE.stopDelayMs,
+      frameIntervalMs:
+        readInteger(raw.frameIntervalMs, 4, 200, 'frameIntervalMs', problems) ??
+        REFERENCE_FIRMWARE.frameIntervalMs,
+      stopDelayMs:
+        readInteger(raw.stopDelayMs, 0, 60_000, 'stopDelayMs', problems) ??
+        REFERENCE_FIRMWARE.stopDelayMs,
       maxStreamMs,
-      queuesPressBehindStop: typeof queues === 'boolean' ? queues : REFERENCE_FIRMWARE.queuesPressBehindStop,
-      keepAliveMs: readInteger(raw.keepAliveMs, 0, 600_000, 'keepAliveMs', problems) ?? REFERENCE_FIRMWARE.keepAliveMs,
+      queuesPressBehindStop:
+        typeof queues === 'boolean' ? queues : REFERENCE_FIRMWARE.queuesPressBehindStop,
+      keepAliveMs:
+        readInteger(raw.keepAliveMs, 0, 600_000, 'keepAliveMs', problems) ??
+        REFERENCE_FIRMWARE.keepAliveMs,
     },
     problems,
   }
@@ -213,7 +239,9 @@ export function resolveFirmwareProfile(raw: string | undefined): ProfileResoluti
   } catch (error) {
     return {
       profile: REFERENCE_FIRMWARE,
-      problems: [`G9N9N_VOICE_PROFILE is not valid JSON (${error instanceof Error ? error.message : String(error)}); using the reference firmware`],
+      problems: [
+        `G9N9N_VOICE_PROFILE is not valid JSON (${error instanceof Error ? error.message : String(error)}); using the reference firmware`,
+      ],
     }
   }
   return readFirmwareProfile(parsed)

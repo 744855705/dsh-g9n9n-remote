@@ -16,7 +16,7 @@ export async function openAtvv(address, name, handlers) {
     // A notification the stack delivered twice is dropped per handle here, where
     // the rule is testable, rather than inside the helper.
     const dedupe = createFrameDedupe();
-    const helper = await startHelper('voice', [address, name], (message) => {
+    const helper = await startHelper('voice', [address, name], message => {
         if (message.event !== 'frame' || typeof message.data !== 'string')
             return;
         if (!dedupe.accept(message.channel ?? '', message.data))

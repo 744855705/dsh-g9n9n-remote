@@ -64,7 +64,7 @@ export function rcdDisabled(overrides: string): boolean {
  * @returns stdout, or null when the command did not answer.
  */
 function run(file: string, args: readonly string[], timeoutMs: number): Promise<string | null> {
-  return new Promise((resolve) => {
+  return new Promise(resolve => {
     execFile(file, args, { encoding: 'utf8', timeout: timeoutMs }, (error, stdout) => {
       resolve(error === null ? stdout : null)
     })

@@ -28,7 +28,9 @@ function installAnchors() {
       try {
         const manifest = JSON.parse(readFileSync(join(directory, 'package.json'), 'utf8'))
         if (manifest.name === '@deepseek-ai/dsh') anchors.push(directory)
-      } catch { /* not a package directory */ }
+      } catch {
+        /* not a package directory */
+      }
       const parent = dirname(directory)
       if (parent === directory) break
       directory = parent
@@ -44,13 +46,23 @@ function installAnchors() {
  */
 export function resolveOfficial() {
   const anchors = installAnchors()
-  if (anchors.length === 0) throw new Error('cannot locate the DSH installation: set DSH_INSTALL_DIR')
+  if (anchors.length === 0)
+    throw new Error('cannot locate the DSH installation: set DSH_INSTALL_DIR')
   for (const anchor of anchors) {
     try {
-      const bundlePath = createRequire(join(anchor, 'noop.js')).resolve(`${VOICE_BUNDLE}/package.json`)
+      const bundlePath = createRequire(join(anchor, 'noop.js')).resolve(
+        `${VOICE_BUNDLE}/package.json`,
+      )
       const voicePath = createRequire(bundlePath).resolve(`${VOICE_CLIENT}/package.json`)
-      return { directory: dirname(voicePath), manifest: JSON.parse(readFileSync(voicePath, 'utf8')) }
-    } catch { /* try the next anchor */ }
+      return {
+        directory: dirname(voicePath),
+        manifest: JSON.parse(readFileSync(voicePath, 'utf8')),
+      }
+    } catch {
+      /* try the next anchor */
+    }
   }
-  throw new Error(`cannot resolve ${VOICE_CLIENT}: is ${VOICE_BUNDLE} installed for the running DSH?`)
+  throw new Error(
+    `cannot resolve ${VOICE_CLIENT}: is ${VOICE_BUNDLE} installed for the running DSH?`,
+  )
 }

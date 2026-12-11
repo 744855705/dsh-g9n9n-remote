@@ -70,9 +70,11 @@ export function classify(node: EventTarget | null): EditableTarget | null {
 export function composerField(): EditableTarget | null {
   const element = document.querySelector(SELECTORS.composerInput)
   if (!(element instanceof HTMLElement)) return null
-  const kind: EditableKind = element.isContentEditable || element.closest('[contenteditable="true"], [contenteditable=""]') !== null
-    ? 'editor'
-    : 'field'
+  const kind: EditableKind =
+    element.isContentEditable ||
+    element.closest('[contenteditable="true"], [contenteditable=""]') !== null
+      ? 'editor'
+      : 'field'
   return { element, kind }
 }
 
@@ -82,7 +84,11 @@ export function composerField(): EditableTarget | null {
  * @param text - transcript.
  * @returns whether the text landed in the target.
  */
-export function insertText(target: EditableTarget, text: string, caret: Caret | null = null): boolean {
+export function insertText(
+  target: EditableTarget,
+  text: string,
+  caret: Caret | null = null,
+): boolean {
   if (!target.element.isConnected) return false
   return target.kind === 'field'
     ? insertField(target.element as HTMLInputElement | HTMLTextAreaElement, text, caret)
@@ -97,8 +103,15 @@ export function insertText(target: EditableTarget, text: string, caret: Caret | 
  * @param text - transcript.
  * @returns true after the event is dispatched.
  */
-function insertField(element: HTMLInputElement | HTMLTextAreaElement, text: string, caret: Caret | null = null): boolean {
-  const prototype = element instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype
+function insertField(
+  element: HTMLInputElement | HTMLTextAreaElement,
+  text: string,
+  caret: Caret | null = null,
+): boolean {
+  const prototype =
+    element instanceof HTMLTextAreaElement
+      ? HTMLTextAreaElement.prototype
+      : HTMLInputElement.prototype
   const setter = Object.getOwnPropertyDescriptor(prototype, 'value')?.set
   if (setter === undefined) return false
   // Insert at the caret, which is where the user was typing. The snapshot
@@ -156,8 +169,10 @@ function insertEditor(element: HTMLElement, text: string, caret: Caret | null = 
   // caret (one outside this editor) is moved to the end, because inserting at
   // position zero would reverse the sentence.
   const selection = document.getSelection()
-  const inside = selection !== null && selection.rangeCount > 0
-    && element.contains(selection.getRangeAt(0).endContainer)
+  const inside =
+    selection !== null &&
+    selection.rangeCount > 0 &&
+    element.contains(selection.getRangeAt(0).endContainer)
   if (selection !== null && !inside) {
     const range = document.createRange()
     range.selectNodeContents(element)
@@ -176,9 +191,17 @@ function insertEditor(element: HTMLElement, text: string, caret: Caret | null = 
     appendPlain(element, text)
     return true
   }
-  setTimeout(() => setTimeout(() => setTimeout(() => {
-    if (element.isConnected && readEditor(element) === before) appendPlain(element, text)
-  }, 0), 0), 0)
+  setTimeout(
+    () =>
+      setTimeout(
+        () =>
+          setTimeout(() => {
+            if (element.isConnected && readEditor(element) === before) appendPlain(element, text)
+          }, 0),
+        0,
+      ),
+    0,
+  )
   return true
 }
 
@@ -192,7 +215,8 @@ function insertEditor(element: HTMLElement, text: string, caret: Caret | null = 
  */
 function restoreEditorCaret(element: HTMLElement, caret: Caret | null): void {
   if (caret === null || caret.kind !== 'editor') return
-  if (typeof document.getSelection !== 'function' || typeof document.createRange !== 'function') return
+  if (typeof document.getSelection !== 'function' || typeof document.createRange !== 'function')
+    return
   const selection = document.getSelection()
   if (selection === null) return
   // A re-render can detach the nodes the snapshot names; a range built from

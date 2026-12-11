@@ -47,9 +47,13 @@ console.log('ok 7 - an unknown usage produces nothing')
 {
   const withId = new KeyRouter()
   const withoutId = new KeyRouter()
-  assert.deepEqual(withId.accept(report(0x02, 0x42, 0x00)), [{ kind: 'key', key: 'up', edge: 'down' }])
+  assert.deepEqual(withId.accept(report(0x02, 0x42, 0x00)), [
+    { kind: 'key', key: 'up', edge: 'down' },
+  ])
   assert.deepEqual(withoutId.accept(report(0x42, 0x00)), [{ kind: 'key', key: 'up', edge: 'down' }])
-  assert.deepEqual(withId.accept(report(0x02, 0x00, 0x00)), [{ kind: 'key', key: 'up', edge: 'up' }])
+  assert.deepEqual(withId.accept(report(0x02, 0x00, 0x00)), [
+    { kind: 'key', key: 'up', edge: 'up' },
+  ])
   assert.deepEqual(withoutId.accept(report(0x00, 0x00)), [{ kind: 'key', key: 'up', edge: 'up' }])
   console.log('ok 8 - a report with and without its id decodes the same')
 }

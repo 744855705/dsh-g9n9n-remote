@@ -56,7 +56,9 @@ export function createFace({ ctx, speech, recorder, navigation, signIn }: FaceSo
     prepare: (providerId: string, options?: unknown) => speech.prepare(providerId, options),
     cancelPreparation: (providerId: string) => speech.cancelPreparation(providerId),
     configure: (patch: unknown) => speech.configure(patch),
-    selectMicrophone: (device: { id: string; label: string }) => { recorder.devices.set(device) },
+    selectMicrophone: (device: { id: string; label: string }) => {
+      recorder.devices.set(device)
+    },
     refreshReadiness: () => speech.refresh(),
   }
 }

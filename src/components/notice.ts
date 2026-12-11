@@ -20,16 +20,20 @@ const TONE: Record<NoticeTone, { color: string; background: string }> = {
  */
 export function Notice(props: { tone: NoticeTone; text: string }) {
   const tone = TONE[props.tone]
-  return h('p', {
-    role: 'status',
-    style: {
-      margin: 0,
-      padding: '8px 10px',
-      borderRadius: '8px',
-      fontSize: '12px',
-      lineHeight: 1.5,
-      color: tone.color,
-      background: tone.background,
+  return h(
+    'p',
+    {
+      role: 'status',
+      style: {
+        margin: 0,
+        padding: '8px 10px',
+        borderRadius: '8px',
+        fontSize: '12px',
+        lineHeight: 1.5,
+        color: tone.color,
+        background: tone.background,
+      },
     },
-  }, props.text)
+    props.text,
+  )
 }

@@ -50,7 +50,7 @@ export async function openAtvv(
     label: 'the BlueZ driver',
     readyTimeoutMs: READY_TIMEOUT_MS,
     quitCommand: 'quit',
-    onMessage: (message) => {
+    onMessage: message => {
       if (message.event !== 'frame' || typeof message.data !== 'string') return
       if (!dedupe.accept(message.channel ?? '', message.data)) return
       onFrame(new Uint8Array(Buffer.from(message.data, 'hex')))
@@ -62,6 +62,8 @@ export async function openAtvv(
       return child.send(`write ${Buffer.from(data).toString('hex')}`)
     },
     ended: child.ended,
-    close(): void { child.stop() },
+    close(): void {
+      child.stop()
+    },
   }
 }

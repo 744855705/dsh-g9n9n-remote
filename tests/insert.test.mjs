@@ -40,7 +40,11 @@ class FakeInput {
 globalThis.HTMLElement = class {}
 class FakeTextArea extends FakeInput {}
 // The real DOM declares `value` on each prototype, so mirror that here.
-Object.defineProperty(FakeTextArea.prototype, 'value', Object.getOwnPropertyDescriptor(FakeInput.prototype, 'value'))
+Object.defineProperty(
+  FakeTextArea.prototype,
+  'value',
+  Object.getOwnPropertyDescriptor(FakeInput.prototype, 'value'),
+)
 
 globalThis.HTMLInputElement = FakeInput
 globalThis.HTMLTextAreaElement = FakeTextArea

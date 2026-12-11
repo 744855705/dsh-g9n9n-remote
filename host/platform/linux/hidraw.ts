@@ -62,7 +62,10 @@ export interface KeyWatch extends KeyTransport {
  * @param chunk - the bytes just read.
  * @returns the whole reports, and what is left over.
  */
-export function takeReports(pending: Buffer, chunk: Buffer): { pending: Buffer; reports: Buffer[] } {
+export function takeReports(
+  pending: Buffer,
+  chunk: Buffer,
+): { pending: Buffer; reports: Buffer[] } {
   const merged = pending.length === 0 ? chunk : Buffer.concat([pending, chunk])
   const whole = Math.floor(merged.length / REPORT_BYTES)
   const reports: Buffer[] = []
@@ -146,9 +149,11 @@ export async function openReports(
     // nodes whose address does not match the configured one. Saying which one
     // it is turns the next report into a diagnosis.
     const seen = discover().map(item => item.address)
-    throw new Error(seen.length === 0
-      ? `the remote ${address} has no hidraw node: no device with HID_ID ${HID_ID} is present`
-      : `the remote ${address} has no hidraw node; connected: ${seen.join(', ')}`)
+    throw new Error(
+      seen.length === 0
+        ? `the remote ${address} has no hidraw node: no device with HID_ID ${HID_ID} is present`
+        : `the remote ${address} has no hidraw node; connected: ${seen.join(', ')}`,
+    )
   }
   return watchDevice(device.path, handlers.onReport)
 }

@@ -39,8 +39,7 @@ const override = () => process.env.G9N9N_PLATFORM_MODULE;
 export async function loadBackend(platform = process.platform) {
     const chosen = override();
     const specifier = chosen === undefined ? `./${platform}/index.ts` : chosen;
-    const module = await import(__rewriteRelativeImportExtension(/* @vite-ignore */ specifier))
-        .catch(() => null);
+    const module = (await import(__rewriteRelativeImportExtension(/* @vite-ignore */ specifier)).catch(() => null));
     if (module === null || typeof module.create !== 'function')
         return null;
     const backend = await module.create(platform);
@@ -61,8 +60,7 @@ export async function loadBackend(platform = process.platform) {
  */
 function assertBackend(value, platform) {
     const backend = value;
-    const missing = ['openVoice', 'openKeys', 'access', 'list', 'choose']
-        .filter(name => typeof backend?.[name] !== 'function');
+    const missing = ['openVoice', 'openKeys', 'access', 'list', 'choose'].filter(name => typeof backend?.[name] !== 'function');
     if (missing.length > 0) {
         throw new Error(`the ${platform} backend is missing ${missing.join(', ')}`);
     }

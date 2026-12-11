@@ -28,16 +28,31 @@ function harness({ failures = 0 } = {}) {
       attempts += 1
       if (attempts <= failures) throw new Error('no device')
       let end = () => {}
-      const ended = new Promise(resolve => { end = resolve })
+      const ended = new Promise(resolve => {
+        end = resolve
+      })
       endings.push(end)
-      return { path: 'test', ended, close: () => { seen.closed += 1; end() } }
+      return {
+        path: 'test',
+        ended,
+        close: () => {
+          seen.closed += 1
+          end()
+        },
+      }
     },
   }
   return {
-    backend, seen, endings,
+    backend,
+    seen,
+    endings,
     hooks: {
-      publish: (event) => { seen.events.push(event) },
-      onPath: (path) => { seen.paths.push(path) },
+      publish: event => {
+        seen.events.push(event)
+      },
+      onPath: path => {
+        seen.paths.push(path)
+      },
       isStopped: () => false,
     },
   }
@@ -54,7 +69,12 @@ async function withCompressedRetry(run) {
   // alive; in a test it is the only pending work, so the test holds the loop
   // itself and the wait is real.
   const keepAlive = real(() => {}, 30_000)
-  try { return await run() } finally { globalThis.setTimeout = real; clearTimeout(keepAlive) }
+  try {
+    return await run()
+  } finally {
+    globalThis.setTimeout = real
+    clearTimeout(keepAlive)
+  }
 }
 
 // 1. Opening publishes the link, and stopping ends the loop.
@@ -79,11 +99,15 @@ async function withCompressedRetry(run) {
     h.endings[0]()
     await new Promise(resolve => setTimeout(resolve, 60))
     assert.equal(h.seen.opens, 2, 'a link that ended is replaced')
-    assert.deepEqual(h.seen.events.filter(e => e.kind === 'status'), [
-      { kind: 'status', keys: true },
-      { kind: 'status', keys: false },
-      { kind: 'status', keys: true },
-    ], 'the page hears both changes')
+    assert.deepEqual(
+      h.seen.events.filter(e => e.kind === 'status'),
+      [
+        { kind: 'status', keys: true },
+        { kind: 'status', keys: false },
+        { kind: 'status', keys: true },
+      ],
+      'the page hears both changes',
+    )
     session.stop()
     await session.done
   })
@@ -110,8 +134,10 @@ async function withCompressedRetry(run) {
 
 // 3b. The pause between attempts doubles from three seconds and stops growing.
 {
-  assert.deepEqual([1, 2, 3, 4, 5, 6, 10].map(retryDelayMs),
-    [3_000, 6_000, 12_000, 24_000, 30_000, 30_000, 30_000])
+  assert.deepEqual(
+    [1, 2, 3, 4, 5, 6, 10].map(retryDelayMs),
+    [3_000, 6_000, 12_000, 24_000, 30_000, 30_000, 30_000],
+  )
   assert.equal(retryDelayMs(0), 3_000, 'a zero count is still the first attempt')
   ok('the reopen delay doubles from three seconds and is capped at thirty')
 }
@@ -124,7 +150,12 @@ async function withCompressedRetry(run) {
   await new Promise(resolve => setTimeout(resolve, 20))
   stopped = true
   // The links never end; the loop must notice the stop on its own.
-  await Promise.race([session.done, new Promise((_, reject) => setTimeout(() => reject(new Error('the loop ignored the stop')), 1_000))])
+  await Promise.race([
+    session.done,
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error('the loop ignored the stop')), 1_000),
+    ),
+  ])
   ok('a stop breaks the wait for the link')
 }
 

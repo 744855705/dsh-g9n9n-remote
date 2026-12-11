@@ -54,23 +54,59 @@ export function planActivation(target?: Element | null): (() => void) | null {
 
   // A running capture is stopped no matter where the caret went: otherwise
   // moving focus mid-recording would leave the key unable to stop it.
-  if (composerState === 'recording') { note({ ...states, branch: 'composer-recording' }); return () => { composerControl.press() } }
-  if (floatingState === 'recording') { note({ ...states, branch: 'floating-recording' }); return () => { floatingControl.press() } }
+  if (composerState === 'recording') {
+    note({ ...states, branch: 'composer-recording' })
+    return () => {
+      composerControl.press()
+    }
+  }
+  if (floatingState === 'recording') {
+    note({ ...states, branch: 'floating-recording' })
+    return () => {
+      floatingControl.press()
+    }
+  }
   // A finished capture keeps the composer unmounted until it is dismissed, so
   // this press is the only keyboard way back to a usable editor. It is keyed on
   // the surface, not the focus, for the same reason recording is.
-  if (composerState === 'feedback') { note({ ...states, branch: 'composer-feedback' }); return () => { composerControl.press() } }
-  if (floatingState === 'feedback') { note({ ...states, branch: 'floating-feedback' }); return () => { floatingControl.press() } }
-  if (inComposer && composerState === 'idle') { note({ ...states, branch: 'composer-idle' }); return () => { composerControl.press() } }
-  if (!inComposer && floatingState === 'idle') { note({ ...states, branch: 'floating-idle' }); return () => { floatingControl.press() } }
+  if (composerState === 'feedback') {
+    note({ ...states, branch: 'composer-feedback' })
+    return () => {
+      composerControl.press()
+    }
+  }
+  if (floatingState === 'feedback') {
+    note({ ...states, branch: 'floating-feedback' })
+    return () => {
+      floatingControl.press()
+    }
+  }
+  if (inComposer && composerState === 'idle') {
+    note({ ...states, branch: 'composer-idle' })
+    return () => {
+      composerControl.press()
+    }
+  }
+  if (!inComposer && floatingState === 'idle') {
+    note({ ...states, branch: 'floating-idle' })
+    return () => {
+      floatingControl.press()
+    }
+  }
 
   // Focus sits on a button while a visible host offers a field: dictate there,
   // through the same policy the button itself applies.
   if (floatingState === 'none') {
     // A focused field the policy denies must keep the trigger inert.
-    if (classify(focused) !== null) { note({ ...states, branch: 'denied-field' }); return null }
+    if (classify(focused) !== null) {
+      note({ ...states, branch: 'denied-field' })
+      return null
+    }
     const surface = findSurface()
-    if (surface !== null) { note({ ...states, branch: `surface:${surface.kind}` }); return () => focusAndPress(surface.field) }
+    if (surface !== null) {
+      note({ ...states, branch: `surface:${surface.kind}` })
+      return () => focusAndPress(surface.field)
+    }
     note({ ...states, branch: 'no-surface' })
   }
 
@@ -79,12 +115,19 @@ export function planActivation(target?: Element | null): (() => void) | null {
   // transcribing from being shadowed by a composer capture.
   // A surface that hides the microphone (settings, platform) must not silently
   // start the composer one instead.
-  if (focused instanceof Element
-    && (focused.closest(SELECTORS.settings) !== null || focused.closest(SELECTORS.platform) !== null)) {
+  if (
+    focused instanceof Element &&
+    (focused.closest(SELECTORS.settings) !== null || focused.closest(SELECTORS.platform) !== null)
+  ) {
     note({ ...states, branch: 'settings-context' })
     return null
   }
-  if (floatingState === 'none' && composerState === 'idle') { note({ ...states, branch: 'composer-fallback' }); return () => { composerControl.press() } }
+  if (floatingState === 'none' && composerState === 'idle') {
+    note({ ...states, branch: 'composer-fallback' })
+    return () => {
+      composerControl.press()
+    }
+  }
   note({ ...states, branch: 'nothing' })
   return null
 }

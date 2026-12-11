@@ -118,10 +118,14 @@ function readControl(value, problems) {
     }
     const raw = value;
     return {
-        startOpcode: readInteger(raw.startOpcode, 0, 0xff, 'control.startOpcode', problems) ?? REFERENCE_CONTROL_LAYOUT.startOpcode,
-        stopOpcode: readInteger(raw.stopOpcode, 0, 0xff, 'control.stopOpcode', problems) ?? REFERENCE_CONTROL_LAYOUT.stopOpcode,
-        startEpisodeOffset: readOffset(raw.startEpisodeOffset, 'control.startEpisodeOffset', problems) ?? REFERENCE_CONTROL_LAYOUT.startEpisodeOffset,
-        stopEpisodeOffset: readOffset(raw.stopEpisodeOffset, 'control.stopEpisodeOffset', problems) ?? REFERENCE_CONTROL_LAYOUT.stopEpisodeOffset,
+        startOpcode: readInteger(raw.startOpcode, 0, 0xff, 'control.startOpcode', problems) ??
+            REFERENCE_CONTROL_LAYOUT.startOpcode,
+        stopOpcode: readInteger(raw.stopOpcode, 0, 0xff, 'control.stopOpcode', problems) ??
+            REFERENCE_CONTROL_LAYOUT.stopOpcode,
+        startEpisodeOffset: readOffset(raw.startEpisodeOffset, 'control.startEpisodeOffset', problems) ??
+            REFERENCE_CONTROL_LAYOUT.startEpisodeOffset,
+        stopEpisodeOffset: readOffset(raw.stopEpisodeOffset, 'control.stopEpisodeOffset', problems) ??
+            REFERENCE_CONTROL_LAYOUT.stopEpisodeOffset,
     };
 }
 /**
@@ -135,7 +139,10 @@ function readControl(value, problems) {
  */
 export function readFirmwareProfile(value) {
     if (value === null || typeof value !== 'object') {
-        return { profile: REFERENCE_FIRMWARE, problems: ['the voice profile is not an object; using the reference firmware'] };
+        return {
+            profile: REFERENCE_FIRMWARE,
+            problems: ['the voice profile is not an object; using the reference firmware'],
+        };
     }
     const raw = value;
     const problems = [];
@@ -156,11 +163,14 @@ export function readFirmwareProfile(value) {
         profile: {
             id,
             control: readControl(raw.control, problems),
-            frameIntervalMs: readInteger(raw.frameIntervalMs, 4, 200, 'frameIntervalMs', problems) ?? REFERENCE_FIRMWARE.frameIntervalMs,
-            stopDelayMs: readInteger(raw.stopDelayMs, 0, 60_000, 'stopDelayMs', problems) ?? REFERENCE_FIRMWARE.stopDelayMs,
+            frameIntervalMs: readInteger(raw.frameIntervalMs, 4, 200, 'frameIntervalMs', problems) ??
+                REFERENCE_FIRMWARE.frameIntervalMs,
+            stopDelayMs: readInteger(raw.stopDelayMs, 0, 60_000, 'stopDelayMs', problems) ??
+                REFERENCE_FIRMWARE.stopDelayMs,
             maxStreamMs,
             queuesPressBehindStop: typeof queues === 'boolean' ? queues : REFERENCE_FIRMWARE.queuesPressBehindStop,
-            keepAliveMs: readInteger(raw.keepAliveMs, 0, 600_000, 'keepAliveMs', problems) ?? REFERENCE_FIRMWARE.keepAliveMs,
+            keepAliveMs: readInteger(raw.keepAliveMs, 0, 600_000, 'keepAliveMs', problems) ??
+                REFERENCE_FIRMWARE.keepAliveMs,
         },
         problems,
     };
@@ -183,7 +193,9 @@ export function resolveFirmwareProfile(raw) {
     catch (error) {
         return {
             profile: REFERENCE_FIRMWARE,
-            problems: [`G9N9N_VOICE_PROFILE is not valid JSON (${error instanceof Error ? error.message : String(error)}); using the reference firmware`],
+            problems: [
+                `G9N9N_VOICE_PROFILE is not valid JSON (${error instanceof Error ? error.message : String(error)}); using the reference firmware`,
+            ],
         };
     }
     return readFirmwareProfile(parsed);

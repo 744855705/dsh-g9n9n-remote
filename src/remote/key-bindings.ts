@@ -26,8 +26,14 @@ export type BindableKey = (typeof BINDABLE_KEYS)[number]
  * and which microphone it drives is the microphone switch's decision.
  */
 export const HID_KEYS = [
-  'up', 'down', 'left', 'right', 'ok', 'back',
-  'volume_up', 'volume_down',
+  'up',
+  'down',
+  'left',
+  'right',
+  'ok',
+  'back',
+  'volume_up',
+  'volume_down',
   ...BINDABLE_KEYS,
 ] as const
 
@@ -87,7 +93,11 @@ export function loadKeyBindings(): KeyBindings {
  * @param bindings - key to expression.
  */
 export function saveKeyBindings(bindings: KeyBindings): void {
-  try { localStorage.setItem(BINDINGS_KEY, JSON.stringify(bindings)) } catch { /* a private window keeps nothing */ }
+  try {
+    localStorage.setItem(BINDINGS_KEY, JSON.stringify(bindings))
+  } catch {
+    /* a private window keeps nothing */
+  }
 }
 
 /**
@@ -125,7 +135,11 @@ export function loadIgnoredKeys(): IgnoredKeys {
  * @param keys - key ids.
  */
 export function saveIgnoredKeys(keys: IgnoredKeys): void {
-  try { localStorage.setItem(IGNORED_KEY, JSON.stringify([...keys])) } catch { /* a private window keeps nothing */ }
+  try {
+    localStorage.setItem(IGNORED_KEY, JSON.stringify([...keys]))
+  } catch {
+    /* a private window keeps nothing */
+  }
 }
 
 /**

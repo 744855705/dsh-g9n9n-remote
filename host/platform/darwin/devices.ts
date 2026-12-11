@@ -127,7 +127,12 @@ export function hidNodesFrom(text: unknown): HidNode[] {
     const productId = Number.parseInt(properties.ProductID ?? '', 10)
     if (address !== null && Number.isInteger(vendorId) && Number.isInteger(productId)) {
       const firmware = properties.kBTFirmwareRevisionKey
-      nodes.push({ address, vendorId, productId, firmware: firmware === undefined || firmware === '' ? null : firmware })
+      nodes.push({
+        address,
+        vendorId,
+        productId,
+        firmware: firmware === undefined || firmware === '' ? null : firmware,
+      })
     }
     properties = {}
   }
@@ -139,7 +144,8 @@ export function hidNodesFrom(text: unknown): HidNode[] {
     const match = PROPERTY.exec(line)
     if (match === null || !WANTED.has(match[1] as string)) continue
     const raw = (match[2] as string).trim()
-    properties[match[1] as string] = raw.startsWith('"') && raw.endsWith('"') ? raw.slice(1, -1) : raw
+    properties[match[1] as string] =
+      raw.startsWith('"') && raw.endsWith('"') ? raw.slice(1, -1) : raw
   }
   flush()
   return nodes
@@ -188,7 +194,12 @@ export function remotesFrom(report: unknown, hid: readonly HidNode[] = []): Disc
         // say which firmware has to be expected.
         if (vendorId !== '' || productId !== '') continue
         const node = nodes.get(address)
-        if (node === undefined || node.vendorId !== VENDOR_NUMBER || node.productId !== PRODUCT_NUMBER) continue
+        if (
+          node === undefined ||
+          node.vendorId !== VENDOR_NUMBER ||
+          node.productId !== PRODUCT_NUMBER
+        )
+          continue
         if (node.firmware === null || !KNOWN_FIRMWARES.includes(node.firmware)) continue
         found.push({ address, name: name || FALLBACK_NAME, path: address, firmware: node.firmware })
       }
@@ -204,16 +215,21 @@ export function remotesFrom(report: unknown, hid: readonly HidNode[] = []): Disc
  * @returns the parsed report, or null when the system could not be asked.
  */
 function readReport(timeoutMs: number): Promise<unknown> {
-  return new Promise((resolve) => {
-    execFile('system_profiler', ['SPBluetoothDataType', '-json'], { encoding: 'utf8', timeout: timeoutMs }, (_error, stdout) => {
-      try {
-        resolve(JSON.parse(stdout))
-      } catch {
-        // "Nothing found" is the honest answer when the system will not say;
-        // a probe that failed must not paint its own output over the plugin log.
-        resolve(null)
-      }
-    })
+  return new Promise(resolve => {
+    execFile(
+      'system_profiler',
+      ['SPBluetoothDataType', '-json'],
+      { encoding: 'utf8', timeout: timeoutMs },
+      (_error, stdout) => {
+        try {
+          resolve(JSON.parse(stdout))
+        } catch {
+          // "Nothing found" is the honest answer when the system will not say;
+          // a probe that failed must not paint its own output over the plugin log.
+          resolve(null)
+        }
+      },
+    )
   })
 }
 
@@ -230,10 +246,15 @@ const DISCOVERY_TIMEOUT_MS = 10_000
  * @returns the nodes that name a model, an address and a firmware.
  */
 function readHidNodes(timeoutMs: number): Promise<HidNode[]> {
-  return new Promise((resolve) => {
-    execFile('ioreg', ['-r', '-c', 'IOHIDDevice', '-l', '-w', '0'], { encoding: 'utf8', timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024 }, (_error, stdout) => {
-      resolve(hidNodesFrom(stdout))
-    })
+  return new Promise(resolve => {
+    execFile(
+      'ioreg',
+      ['-r', '-c', 'IOHIDDevice', '-l', '-w', '0'],
+      { encoding: 'utf8', timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024 },
+      (_error, stdout) => {
+        resolve(hidNodesFrom(stdout))
+      },
+    )
   })
 }
 
@@ -256,7 +277,8 @@ function needsHid(report: unknown): boolean {
       for (const info of Object.values(entry as Record<string, unknown>)) {
         if (info === null || typeof info !== 'object') continue
         const device = info as Record<string, unknown>
-        if (device.device_vendorID === undefined && device.device_productID === undefined) return true
+        if (device.device_vendorID === undefined && device.device_productID === undefined)
+          return true
       }
     }
   }
@@ -277,7 +299,10 @@ export async function discover(options: { fresh?: boolean } = {}): Promise<Disco
     return cached.value
   }
   const report = await readReport(DISCOVERY_TIMEOUT_MS)
-  const value = remotesFrom(report, needsHid(report) ? await readHidNodes(DISCOVERY_TIMEOUT_MS) : [])
+  const value = remotesFrom(
+    report,
+    needsHid(report) ? await readHidNodes(DISCOVERY_TIMEOUT_MS) : [],
+  )
   cached = { value, at: now }
   return value
 }
@@ -319,6 +344,6 @@ export async function resolveAddress(
   chosen: string | null | undefined,
   available?: readonly Discovered[],
 ): Promise<string | null> {
-  const remotes = available ?? await discover()
+  const remotes = available ?? (await discover())
   return pickRemote(chosen, remotes)
 }

@@ -62,17 +62,30 @@ export function createScope(): Scope {
     closed = true
     // Reverse order, so a thing is undone before whatever it was built on.
     for (let index = undos.length - 1; index >= 0; index -= 1) {
-      try { undos[index]() } catch { /* a failed undo must not strand the rest */ }
+      try {
+        undos[index]()
+      } catch {
+        /* a failed undo must not strand the rest */
+      }
     }
     undos.length = 0
   }
 
   return {
-    get closed() { return closed },
+    get closed() {
+      return closed
+    },
     add(undo: () => void): () => void {
       // Adding to a released scope undoes immediately: the owner is already gone,
       // and holding the resource would be the very leak this exists to stop.
-      if (closed) { try { undo() } catch { /* nothing left to do */ } ; return () => {} }
+      if (closed) {
+        try {
+          undo()
+        } catch {
+          /* nothing left to do */
+        }
+        return () => {}
+      }
       undos.push(undo)
       let done = false
       return () => {
@@ -80,16 +93,24 @@ export function createScope(): Scope {
         done = true
         const at = undos.indexOf(undo)
         if (at !== -1) undos.splice(at, 1)
-        try { undo() } catch { /* already released */ }
+        try {
+          undo()
+        } catch {
+          /* already released */
+        }
       }
     },
     listen(target, type, handler, options): () => void {
       target.addEventListener(type, handler, options)
-      return this.add(() => { target.removeEventListener(type, handler, options) })
+      return this.add(() => {
+        target.removeEventListener(type, handler, options)
+      })
     },
     every(run: () => void, everyMs: number): void {
       const id = setInterval(run, everyMs)
-      this.add(() => { clearInterval(id) })
+      this.add(() => {
+        clearInterval(id)
+      })
     },
     release: releaseAll,
   }

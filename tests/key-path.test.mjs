@@ -43,7 +43,11 @@ function ok(name) {
 {
   for (const wrong of ['magic', 'HID', 'log ', 1, null, {}]) {
     const parsed = parseHostEvent(JSON.stringify({ kind: 'status', keys: true, keyPath: wrong }))
-    assert.deepEqual(parsed, { kind: 'status', keys: true }, `${JSON.stringify(wrong)} is not a path`)
+    assert.deepEqual(
+      parsed,
+      { kind: 'status', keys: true },
+      `${JSON.stringify(wrong)} is not a path`,
+    )
   }
   ok('an unknown key path is dropped, not passed through')
 }
@@ -62,7 +66,16 @@ function ok(name) {
   const root = mkdtempSync(join(process.cwd(), '.tmp-keypath-'))
   try {
     const routes = []
-    apply({ profileContext: { dir: root }, effect: run => run(), webServer: { register: route => { routes.push(route); return () => {} } } })
+    apply({
+      profileContext: { dir: root },
+      effect: run => run(),
+      webServer: {
+        register: route => {
+          routes.push(route)
+          return () => {}
+        },
+      },
+    })
     const access = routes.find(route => route.path === '/g9n9n-remote/access')
     assert.ok(access !== undefined, 'the access route is registered')
     const reply = await (await access.resource({ url: '/g9n9n-remote/access' })).json()
@@ -101,7 +114,9 @@ function ok(name) {
   try {
     // A backend with one job: hand back a transport that reports a key path.
     const fake = join(scratch, 'fake-backend.mjs')
-    writeFileSync(fake, `
+    writeFileSync(
+      fake,
+      `
       export function create(platform) {
         const transports = []
         return {
@@ -119,7 +134,9 @@ function ok(name) {
           },
         }
       }
-    `, 'utf8')
+    `,
+      'utf8',
+    )
 
     // A second import of index.js would be a second module instance with its own
     // state, so the fake is set before the one import this file already made above.
@@ -135,18 +152,34 @@ function ok(name) {
       // would keep this test process alive for ever.
       apply({
         profileContext: { dir: root },
-        effect: run => { const dispose = run(); if (typeof dispose === 'function') disposers.push(dispose); return dispose },
-        webServer: { register: route => { routes.push(route); return () => {} } },
+        effect: run => {
+          const dispose = run()
+          if (typeof dispose === 'function') disposers.push(dispose)
+          return dispose
+        },
+        webServer: {
+          register: route => {
+            routes.push(route)
+            return () => {}
+          },
+        },
       })
       const access = routes.find(route => route.path === '/g9n9n-remote/access')
       // Give the fake transport its moment to report.
       await new Promise(resolve => setTimeout(resolve, 200))
       const reply = await (await access.resource({ url: '/g9n9n-remote/access' })).json()
-      assert.equal(reply.keyPath, 'log',
-        'the path the transport reported is the path the settings page is told')
+      assert.equal(
+        reply.keyPath,
+        'log',
+        'the path the transport reported is the path the settings page is told',
+      )
     } finally {
       for (const dispose of disposers.reverse()) {
-        try { dispose() } catch { /* a partial mount may not have one */ }
+        try {
+          dispose()
+        } catch {
+          /* a partial mount may not have one */
+        }
       }
       rmSync(root, { recursive: true, force: true })
     }

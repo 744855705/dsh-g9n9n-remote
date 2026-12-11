@@ -12,11 +12,15 @@
  * @returns human-readable problems; empty when the copy is consistent.
  */
 export function vendorProblems({ localHash, upstreamHash, provenance }) {
-  if (provenance === null || provenance === undefined) return ['src/vendor/voice-input/PROVENANCE.json is missing; run `npm run vendor`']
+  if (provenance === null || provenance === undefined)
+    return ['src/vendor/voice-input/PROVENANCE.json is missing; run `npm run vendor`']
   const problems = []
-  if (localHash !== provenance.hash) problems.push('vendored files were edited or the file list changed; run `npm run vendor`')
+  if (localHash !== provenance.hash)
+    problems.push('vendored files were edited or the file list changed; run `npm run vendor`')
   if (upstreamHash !== provenance.hash) {
-    problems.push(`installed official package ${provenance.version} differs from the vendored copy; run \`npm run vendor\` and review the diff`)
+    problems.push(
+      `installed official package ${provenance.version} differs from the vendored copy; run \`npm run vendor\` and review the diff`,
+    )
   }
   return problems
 }

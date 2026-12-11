@@ -26,7 +26,14 @@ class FakeElement {
   }
 
   getBoundingClientRect() {
-    return { width: this.width, height: this.height, top: 0, left: 0, right: this.width, bottom: this.height }
+    return {
+      width: this.width,
+      height: this.height,
+      top: 0,
+      left: 0,
+      right: this.width,
+      bottom: this.height,
+    }
   }
 
   getClientRects() {
@@ -67,7 +74,10 @@ function insideComposer(element) {
 
 let passed = 0
 function check(name, actual, expected) {
-  assert.deepEqual(actual === null ? null : { kind: actual.kind }, expected === null ? null : { kind: expected })
+  assert.deepEqual(
+    actual === null ? null : { kind: actual.kind },
+    expected === null ? null : { kind: expected },
+  )
   passed += 1
   console.log(`ok ${passed} - ${name}`)
 }

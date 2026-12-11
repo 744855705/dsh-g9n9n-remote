@@ -17,8 +17,20 @@
  */
 /** Keys the remote can report, in the order the settings page lists them. */
 export const KEYS = [
-    'power', 'up', 'down', 'left', 'right', 'ok', 'back',
-    'home', 'mute', 'volume_up', 'volume_down', 'youtube', 'netflix', 'input',
+    'power',
+    'up',
+    'down',
+    'left',
+    'right',
+    'ok',
+    'back',
+    'home',
+    'mute',
+    'volume_up',
+    'volume_down',
+    'youtube',
+    'netflix',
+    'input',
 ];
 /** Consumer-page usage for each key, as report 2 carries it. */
 export const USAGE = {
@@ -46,8 +58,7 @@ export const USAGE = {
  * every later index onto the wrong key.
  */
 export const INDEXED_USAGE = [
-    0x019e, 0x00cd, 0x0042, 0x0043, 0x0044, 0x0045,
-    0x0041, 0x00e2, 0x0221, 0x0223, 0x0224, 0x00e9,
+    0x019e, 0x00cd, 0x0042, 0x0043, 0x0044, 0x0045, 0x0041, 0x00e2, 0x0221, 0x0223, 0x0224, 0x00e9,
     0x00ea, 0x0077, 0x0078, 0x0079, 0x0089,
 ];
 /**
@@ -98,7 +109,8 @@ export function keysOf(data, reportId) {
     }
     // Report 1 is the indexed layout whatever its length; anything that is not a
     // report 2 body falls into it, because that is what the descriptor describes.
-    if (id === 1 || (id === undefined && bytes.length <= 2 && bytes.length > 0 && bytes.length % 2 === 1)) {
+    if (id === 1 ||
+        (id === undefined && bytes.length <= 2 && bytes.length > 0 && bytes.length % 2 === 1)) {
         return indexedKeys(bytes);
     }
     const pressed = new Set();

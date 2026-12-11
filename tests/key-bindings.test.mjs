@@ -5,20 +5,45 @@ import assert from 'node:assert/strict'
 
 const store = new Map()
 globalThis.localStorage = {
-  getItem: (key) => (store.has(key) ? store.get(key) : null),
-  setItem: (key, value) => { store.set(key, value) },
+  getItem: key => (store.has(key) ? store.get(key) : null),
+  setItem: (key, value) => {
+    store.set(key, value)
+  },
 }
 
 class Stub {
-  constructor() { this.events = [] }
-  dispatchEvent(event) { this.events.push(event); return true }
+  constructor() {
+    this.events = []
+  }
+  dispatchEvent(event) {
+    this.events.push(event)
+    return true
+  }
 }
 globalThis.HTMLElement = Stub
 globalThis.KeyboardEvent = class {
-  constructor(type, init) { Object.assign(this, init); this.type = type }
+  constructor(type, init) {
+    Object.assign(this, init)
+    this.type = type
+  }
 }
 
-const { BINDABLE_KEYS, HID_KEYS, KEY_DEFAULTS, defaultOf, dispatchExpression, isIgnored, loadIgnoredKeys, loadKeyBindings, saveIgnoredKeys, saveKeyBindings, withBinding, withIgnored, triggerOf, runBinding } = await import('../src/remote/key-bindings.ts')
+const {
+  BINDABLE_KEYS,
+  HID_KEYS,
+  KEY_DEFAULTS,
+  defaultOf,
+  dispatchExpression,
+  isIgnored,
+  loadIgnoredKeys,
+  loadKeyBindings,
+  saveIgnoredKeys,
+  saveKeyBindings,
+  withBinding,
+  withIgnored,
+  triggerOf,
+  runBinding,
+} = await import('../src/remote/key-bindings.ts')
 
 let passed = 0
 function ok(name) {
@@ -65,13 +90,24 @@ assert.equal(runBinding('mute', { mute: 'not a real expression' }), false)
 ok('an unbound or unparsable binding is inert')
 
 // 7. The bindable list covers what the plan promised.
-assert.deepEqual([...BINDABLE_KEYS].sort(), ['home', 'input', 'mute', 'netflix', 'power', 'youtube'])
+assert.deepEqual([...BINDABLE_KEYS].sort(), [
+  'home',
+  'input',
+  'mute',
+  'netflix',
+  'power',
+  'youtube',
+])
 ok('six keys are bindable, and they are the ones without fixed meaning')
 
 // 8. Two of them keep working without a recorded combination.
 assert.deepEqual(defaultOf('youtube'), { kind: 'action', action: 'backspace' })
 assert.deepEqual(defaultOf('netflix'), { kind: 'expression', expression: 'Shift+Enter' })
-assert.equal(defaultOf('home'), undefined, 'a key without a default stays whoever the user makes it')
+assert.equal(
+  defaultOf('home'),
+  undefined,
+  'a key without a default stays whoever the user makes it',
+)
 assert.deepEqual(Object.keys(KEY_DEFAULTS).sort(), ['netflix', 'youtube'])
 ok('the two typing keys carry defaults and the rest carry none')
 
@@ -82,7 +118,11 @@ assert.equal(runBinding('youtube', bound), true)
 bound = withBinding(bound, 'youtube', '')
 assert.equal('youtube' in bound, false, 'the recorded combination is gone')
 assert.equal(runBinding('youtube', bound), false, 'and running the binding does nothing')
-assert.deepEqual(defaultOf('youtube'), { kind: 'action', action: 'backspace' }, 'the default is what is left')
+assert.deepEqual(
+  defaultOf('youtube'),
+  { kind: 'action', action: 'backspace' },
+  'the default is what is left',
+)
 ok('a recorded combination outranks the default, and deleting it restores the default')
 
 // 10. An expression default is delivered exactly like a binding, Shift included.
@@ -100,8 +140,20 @@ ok('an unusable default expression stays inert')
 
 // 12. The pass-through list is the fourteen HID keys; the voice key is not one.
 assert.deepEqual([...HID_KEYS].sort(), [
-  'back', 'down', 'home', 'input', 'left', 'mute', 'netflix', 'ok',
-  'power', 'right', 'up', 'volume_down', 'volume_up', 'youtube',
+  'back',
+  'down',
+  'home',
+  'input',
+  'left',
+  'mute',
+  'netflix',
+  'ok',
+  'power',
+  'right',
+  'up',
+  'volume_down',
+  'volume_up',
+  'youtube',
 ])
 assert.equal(HID_KEYS.includes('voice'), false, 'the voice key is not reported over HID')
 ok('the pass-through list covers the fourteen HID keys and no voice key')

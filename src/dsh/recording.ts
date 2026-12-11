@@ -38,7 +38,9 @@ export function createRecorder() {
     /** @returns one capture owned by this plugin's lifetime. */
     createRecording: (): Recording => {
       let recording: Recording
-      recording = new Recording(() => { live.delete(recording) }, currentDeviceId())
+      recording = new Recording(() => {
+        live.delete(recording)
+      }, currentDeviceId())
       live.add(recording)
       return recording
     },

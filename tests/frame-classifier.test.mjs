@@ -7,7 +7,10 @@ import { classifyFrame, MAX_CONTROL_BYTES } from '../dist/host/devices/frame-cla
 const bytes = (n, fill = 0x04) => Uint8Array.from({ length: n }, () => fill)
 
 // The real capability reply, captured from the device.
-assert.equal(classifyFrame(Uint8Array.from([0x0b, 0x01, 0x00, 0x02, 0x03, 0x00, 0xf7, 0x01, 0x00]), 247), 'control')
+assert.equal(
+  classifyFrame(Uint8Array.from([0x0b, 0x01, 0x00, 0x02, 0x03, 0x00, 0xf7, 0x01, 0x00]), 247),
+  'control',
+)
 console.log('ok 1 - the 9-byte capability reply is control')
 
 assert.equal(classifyFrame(Uint8Array.from([0x04, 0x00, 0x02, 0x00]), 247), 'control')

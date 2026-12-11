@@ -101,7 +101,9 @@ const READY_POLL_MS = 250
 function delay(ms: number): Promise<void> {
   // Unreferenced on purpose: waiting for a model must never be the reason a host
   // cannot shut down.
-  return new Promise<void>(resolve => { unrefTimeout(resolve, ms) })
+  return new Promise<void>(resolve => {
+    unrefTimeout(resolve, ms)
+  })
 }
 
 /** One serial queue of finished recordings waiting for words. */
@@ -188,7 +190,9 @@ export class Transcriber {
           // This queue is fed from a Bluetooth frame handler, where a throw
           // becomes a fatal host failure: one bad press must cost one press, not
           // the whole process.
-          console.warn(`[g9n9n-remote] transcription failed unexpectedly: ${error instanceof Error ? error.message : String(error)}`)
+          console.warn(
+            `[g9n9n-remote] transcription failed unexpectedly: ${error instanceof Error ? error.message : String(error)}`,
+          )
         }
       }
     } finally {
@@ -323,9 +327,10 @@ export class Transcriber {
     // Our own deadline is the one case where the caller can say whose fault it
     // was without reading the provider's message.
     if (signal.aborted) return 'timeout'
-    const code = typeof error === 'object' && error !== null && 'code' in error
-      ? (error as { code?: unknown }).code
-      : undefined
+    const code =
+      typeof error === 'object' && error !== null && 'code' in error
+        ? (error as { code?: unknown }).code
+        : undefined
     // The recognizer exists but cannot serve this request yet: a provider that
     // withdrew, or a model that turned out unusable. Telling the user to check
     // the service is more useful than "recognition failed".

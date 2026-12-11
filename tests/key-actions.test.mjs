@@ -21,15 +21,33 @@ class FieldStub {
     this.events = []
     this.focused = false
   }
-  get value() { return this._value }
-  set value(next) { this._value = next }
-  closest() { return null }
-  focus() { this.focused = true; globalThis.document.activeElement = this }
+  get value() {
+    return this._value
+  }
+  set value(next) {
+    this._value = next
+  }
+  closest() {
+    return null
+  }
+  focus() {
+    this.focused = true
+    globalThis.document.activeElement = this
+  }
   setSelectionRange() {}
-  scrollBy() { globalThis.__scrolled = (globalThis.__scrolled ?? 0) + 1 }
-  getBoundingClientRect() { return { width: 200, height: 24, top: 0, left: 0, right: 200, bottom: 24 } }
-  getClientRects() { return [{}] }
-  dispatchEvent(event) { this.events.push(event); return true }
+  scrollBy() {
+    globalThis.__scrolled = (globalThis.__scrolled ?? 0) + 1
+  }
+  getBoundingClientRect() {
+    return { width: 200, height: 24, top: 0, left: 0, right: 200, bottom: 24 }
+  }
+  getClientRects() {
+    return [{}]
+  }
+  dispatchEvent(event) {
+    this.events.push(event)
+    return true
+  }
 }
 
 globalThis.HTMLElement = FieldStub
@@ -37,12 +55,20 @@ globalThis.HTMLInputElement = FieldStub
 globalThis.HTMLTextAreaElement = class extends FieldStub {}
 globalThis.Element = FieldStub
 globalThis.KeyboardEvent = class {
-  constructor(type, init) { Object.assign(this, init); this.type = type }
+  constructor(type, init) {
+    Object.assign(this, init)
+    this.type = type
+  }
 }
-globalThis.requestAnimationFrame = (fn) => { fn(); return 0 }
+globalThis.requestAnimationFrame = fn => {
+  fn()
+  return 0
+}
 globalThis.getComputedStyle = () => ({ overflowY: 'visible' })
 globalThis.window = {
-  scrollBy() { globalThis.__scrolled = (globalThis.__scrolled ?? 0) + 1 },
+  scrollBy() {
+    globalThis.__scrolled = (globalThis.__scrolled ?? 0) + 1
+  },
   addEventListener() {},
   removeEventListener() {},
 }
@@ -51,8 +77,12 @@ globalThis.window = {
 const calls = []
 const selection = {
   rangeCount: 0,
-  modify(...args) { calls.push(args.join(':')) },
-  getRangeAt() { throw new Error('no range') },
+  modify(...args) {
+    calls.push(args.join(':'))
+  },
+  getRangeAt() {
+    throw new Error('no range')
+  },
   removeAllRanges() {},
   addRange() {},
 }
@@ -60,11 +90,15 @@ const selection = {
 const composer = new FieldStub()
 globalThis.document = {
   activeElement: composer,
-  querySelector: (selector) => (selector === '[data-composer-card] [data-composer-input]' ? composer : null),
+  querySelector: selector =>
+    selector === '[data-composer-card] [data-composer-input]' ? composer : null,
   querySelectorAll: () => [],
   getSelection: () => selection,
   createRange: () => ({
-    selectNodeContents() {}, setStart() {}, setEnd() {}, collapse() {},
+    selectNodeContents() {},
+    setStart() {},
+    setEnd() {},
+    collapse() {},
     toString: () => '',
   }),
 }
@@ -125,7 +159,7 @@ function ok(name) {
   assert.equal(runFixedKey('home'), false)
   assert.equal(runFixedKey('youtube'), false)
   assert.equal(runFixedKey('ok'), true)
-ok('fixed keys act, bindable keys fall through')
+  ok('fixed keys act, bindable keys fall through')
 }
 
 // 6. A default that is an editing action runs the same primitive the back key does.

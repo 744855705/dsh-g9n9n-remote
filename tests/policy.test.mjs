@@ -4,7 +4,9 @@
 import assert from 'node:assert/strict'
 
 let settingsOpen = false
-globalThis.document = { querySelector: selector => (settingsOpen && selector.includes('settings') ? {} : null) }
+globalThis.document = {
+  querySelector: selector => (settingsOpen && selector.includes('settings') ? {} : null),
+}
 globalThis.HTMLElement = class {}
 
 const { isSurfaceVisible, POLICY_SELECTORS } = await import('../src/input/policy.ts')
@@ -38,14 +40,20 @@ assert.equal(isSurfaceVisible(element(marked), 'plain', DEFAULT_CONFIG), true)
 ok('the data-voice-input marker opts a field in without configuration')
 
 assert.equal(isSurfaceVisible(element({}), 'plain', { allow: ['#search'], disable: [] }), false)
-assert.equal(isSurfaceVisible(element({ '#search': {} }), 'plain', { allow: ['#search'], disable: [] }), true)
+assert.equal(
+  isSurfaceVisible(element({ '#search': {} }), 'plain', { allow: ['#search'], disable: [] }),
+  true,
+)
 ok('a configured selector opts a field in')
 
 assert.equal(isSurfaceVisible(element({}), 'plain', { allow: [':::bad'], disable: [] }), false)
 ok('an invalid selector matches nothing instead of throwing')
 
 assert.equal(isSurfaceVisible(element({}), 'question-card', DEFAULT_CONFIG), true)
-assert.equal(isSurfaceVisible(element({}), 'question-card', { allow: [], disable: ['question-card'] }), false)
+assert.equal(
+  isSurfaceVisible(element({}), 'question-card', { allow: [], disable: ['question-card'] }),
+  false,
+)
 ok('the question card is on by default and can be switched off')
 
 assert.equal(isSurfaceVisible(element({}), 'dialog', DEFAULT_CONFIG), true)

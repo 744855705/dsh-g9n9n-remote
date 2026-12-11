@@ -83,51 +83,69 @@ export async function openKeys(
     if (closed || sawReport) return
     // A user who just installed the profile is exactly the case this recheck
     // exists for, so the answer is taken fresh rather than from the cache.
-    if (!await isProfileInstalled({ fresh: true })) {
+    if (!(await isProfileInstalled({ fresh: true }))) {
       handlers.onSilent?.(
         'this remote sends reports macOS drops; install the Bluetooth logging profile on the settings page to read its keys',
       )
-      fallback = setTimeout(() => { void switchToLog() }, PROFILE_RECHECK_MS)
+      fallback = setTimeout(() => {
+        void switchToLog()
+      }, PROFILE_RECHECK_MS)
       return
     }
     try {
       native.stop()
       const logTransport = await openLogKeys(address, {
-        onReport: (data) => {
+        onReport: data => {
           if (!sawReport) handlers.onPath?.('log')
           sawReport = true
           handlers.onReport(data)
         },
       })
-      if (closed) { logTransport.close(); return }
+      if (closed) {
+        logTransport.close()
+        return
+      }
       active = logTransport
-      logTransport.ended.then(() => { signal.end() })
+      logTransport.ended.then(() => {
+        signal.end()
+      })
     } catch (error) {
       handlers.onSilent?.(error instanceof Error ? error.message : String(error))
-      fallback = setTimeout(() => { void switchToLog() }, PROFILE_RECHECK_MS)
+      fallback = setTimeout(() => {
+        void switchToLog()
+      }, PROFILE_RECHECK_MS)
     }
   }
 
   let fallback: ReturnType<typeof setTimeout> | null = null
-  const probe = setTimeout(() => { void switchToLog() }, NATIVE_PROBE_MS)
+  const probe = setTimeout(() => {
+    void switchToLog()
+  }, NATIVE_PROBE_MS)
 
-  const native = await startHelper('keys', [address], (message) => {
-    if (message.event === 'report' && typeof message.data === 'string') {
-      deliver(new Uint8Array(Buffer.from(message.data, 'hex')))
-    }
-  }, () => {
-    // The helper ended before producing anything: nothing left to probe.
-    clearTimeout(probe)
-    if (fallback !== null) clearTimeout(fallback)
-    if (!closed && active === null) signal.end()
-  })
+  const native = await startHelper(
+    'keys',
+    [address],
+    message => {
+      if (message.event === 'report' && typeof message.data === 'string') {
+        deliver(new Uint8Array(Buffer.from(message.data, 'hex')))
+      }
+    },
+    () => {
+      // The helper ended before producing anything: nothing left to probe.
+      clearTimeout(probe)
+      if (fallback !== null) clearTimeout(fallback)
+      if (!closed && active === null) signal.end()
+    },
+  )
 
   const nativeTransport: KeyTransport = {
     path: address,
     // The helper owns its own end signal; reporting "already ended" here was a
     // landmine, since any caller trusting it would reconnect in a tight loop.
     ended: native.ended,
-    close: (): void => { native.stop() },
+    close: (): void => {
+      native.stop()
+    },
   }
   active = nativeTransport
 
@@ -138,7 +156,11 @@ export async function openKeys(
       closed = true
       clearTimeout(probe)
       if (fallback !== null) clearTimeout(fallback)
-      try { active?.close() } catch { /* already gone */ }
+      try {
+        active?.close()
+      } catch {
+        /* already gone */
+      }
       signal.end()
     },
   }

@@ -47,8 +47,11 @@ function isElement(value: unknown): value is HTMLElement {
 /** @returns how one element edits text, or null when it is not an editable. */
 function kindOf(element: HTMLElement): EditableKind | null {
   if (typeof HTMLInputElement !== 'undefined' && element instanceof HTMLInputElement) return 'field'
-  if (typeof HTMLTextAreaElement !== 'undefined' && element instanceof HTMLTextAreaElement) return 'field'
-  return typeof element.closest === 'function' && isElement(element.closest(EDITOR)) ? 'editor' : null
+  if (typeof HTMLTextAreaElement !== 'undefined' && element instanceof HTMLTextAreaElement)
+    return 'field'
+  return typeof element.closest === 'function' && isElement(element.closest(EDITOR))
+    ? 'editor'
+    : null
 }
 
 /**
@@ -113,13 +116,13 @@ function holdsFocus(element: HTMLElement): boolean {
  * @returns whether a caret was recorded.
  */
 export function rememberCaret(element?: HTMLElement, kind?: EditableKind): boolean {
-  const target = element !== undefined && kind !== undefined
-    ? { element, kind }
-    : editableAt(activeNode())
+  const target =
+    element !== undefined && kind !== undefined ? { element, kind } : editableAt(activeNode())
   if (target === null) return false
-  const caret = target.kind === 'field'
-    ? fieldCaret(target.element as HTMLInputElement | HTMLTextAreaElement)
-    : editorCaret(target.element)
+  const caret =
+    target.kind === 'field'
+      ? fieldCaret(target.element as HTMLInputElement | HTMLTextAreaElement)
+      : editorCaret(target.element)
   if (caret === null) return false
   latest = { element: target.element, kind: target.kind, caret }
   return true
@@ -155,9 +158,10 @@ function activeNode(): Node | null {
  * @returns the caret to insert at, or null when none is known.
  */
 export function caretFor(element: HTMLElement, kind: EditableKind): Caret | null {
-  const read = (): Caret | null => kind === 'field'
-    ? fieldCaret(element as HTMLInputElement | HTMLTextAreaElement)
-    : editorCaret(element)
+  const read = (): Caret | null =>
+    kind === 'field'
+      ? fieldCaret(element as HTMLInputElement | HTMLTextAreaElement)
+      : editorCaret(element)
   if (holdsFocus(element)) {
     const live = read()
     if (live !== null) return live
@@ -178,16 +182,32 @@ export function lastEditable(): { element: HTMLElement; kind: EditableKind } | n
 /** Start observing caret movement once per page. */
 function install(): void {
   if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') return
-  document.addEventListener('selectionchange', () => { rememberCaret() }, true)
-  document.addEventListener('focusin', () => { rememberCaret() }, true)
+  document.addEventListener(
+    'selectionchange',
+    () => {
+      rememberCaret()
+    },
+    true,
+  )
+  document.addEventListener(
+    'focusin',
+    () => {
+      rememberCaret()
+    },
+    true,
+  )
   // The last chance to read a field's own selection is before it loses focus;
   // after that the control is free to report whatever a re-render left behind.
-  document.addEventListener('focusout', (event: Event) => {
-    const previous = (event as FocusEvent).target
-    if (!isElement(previous)) return
-    const kind = kindOf(previous)
-    if (kind !== null) rememberCaret(previous, kind)
-  }, true)
+  document.addEventListener(
+    'focusout',
+    (event: Event) => {
+      const previous = (event as FocusEvent).target
+      if (!isElement(previous)) return
+      const kind = kindOf(previous)
+      if (kind !== null) rememberCaret(previous, kind)
+    },
+    true,
+  )
 }
 
 install()

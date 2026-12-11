@@ -41,8 +41,12 @@ try {
   // browser bundle and the host sources build without Swift, and the platform
   // code reports the helper as missing with the command that fixes it. Failing
   // the whole build here would leave a machine that cannot produce anything.
-  console.error('build-helper: swiftc failed; install the Xcode command line tools (xcode-select --install)')
-  console.error('build-helper: continuing without a helper; the macOS key and voice paths will report it as missing')
+  console.error(
+    'build-helper: swiftc failed; install the Xcode command line tools (xcode-select --install)',
+  )
+  console.error(
+    'build-helper: continuing without a helper; the macOS key and voice paths will report it as missing',
+  )
   process.exit(0)
 }
 

@@ -6,7 +6,8 @@ import assert from 'node:assert/strict'
 
 globalThis.window = { addEventListener: () => {}, removeEventListener: () => {} }
 
-const { expressionOf, matchesKey, matchesMouse, parseTriggers } = await import('../src/trigger/expression.ts')
+const { expressionOf, matchesKey, matchesMouse, parseTriggers } =
+  await import('../src/trigger/expression.ts')
 const { startTriggers } = await import('../src/trigger/engine.ts')
 
 let passed = 0
@@ -16,7 +17,13 @@ function ok(name) {
 }
 
 const key = (code, modifiers = {}) => ({
-  kind: 'key', code, ctrl: false, alt: false, shift: false, meta: false, ...modifiers,
+  kind: 'key',
+  code,
+  ctrl: false,
+  alt: false,
+  shift: false,
+  meta: false,
+  ...modifiers,
 })
 
 assert.deepEqual(parseTriggers(['Ctrl+Shift+Space']), [key('Space', { ctrl: true, shift: true })])
@@ -27,11 +34,27 @@ assert.deepEqual(parseTriggers(['Mouse:Forward']), [{ kind: 'mouse', button: 4 }
 assert.deepEqual(parseTriggers(['MediaPlayPause']), [key('MediaPlayPause')])
 ok('expressions parse into triggers')
 
-assert.deepEqual(parseTriggers(['A', 'Ctrl+Nope', '', 'Ctrl+Shift+,']), [key('Comma', { ctrl: true, shift: true })])
+assert.deepEqual(parseTriggers(['A', 'Ctrl+Nope', '', 'Ctrl+Shift+,']), [
+  key('Comma', { ctrl: true, shift: true }),
+])
 ok('a bare letter and an unknown key are dropped, not guessed at')
 
-const ctrlShiftSpace = { code: 'Space', key: ' ', ctrlKey: true, shiftKey: true, altKey: false, metaKey: false }
-const ctrlSpace = { code: 'Space', key: ' ', ctrlKey: true, shiftKey: false, altKey: false, metaKey: false }
+const ctrlShiftSpace = {
+  code: 'Space',
+  key: ' ',
+  ctrlKey: true,
+  shiftKey: true,
+  altKey: false,
+  metaKey: false,
+}
+const ctrlSpace = {
+  code: 'Space',
+  key: ' ',
+  ctrlKey: true,
+  shiftKey: false,
+  altKey: false,
+  metaKey: false,
+}
 assert.equal(matchesKey(key('Space', { ctrl: true, shift: true }), ctrlShiftSpace), true)
 assert.equal(matchesKey(key('Space', { ctrl: true, shift: true }), ctrlSpace), false)
 ok('a key trigger requires the exact modifier set')
@@ -40,9 +63,39 @@ assert.equal(matchesMouse({ kind: 'mouse', button: 3 }, { button: 3 }), true)
 assert.equal(matchesMouse({ kind: 'mouse', button: 3 }, { button: 0 }), false)
 ok('a mouse trigger matches its own button only')
 
-assert.equal(expressionOf({ code: 'Space', key: ' ', ctrlKey: true, shiftKey: true, altKey: false, metaKey: false }), 'Ctrl+Shift+Space')
-assert.equal(expressionOf({ code: 'KeyV', key: 'v', ctrlKey: true, shiftKey: false, altKey: false, metaKey: false }), 'Ctrl+V')
-assert.equal(expressionOf({ code: 'ShiftLeft', key: 'Shift', ctrlKey: false, shiftKey: true, altKey: false, metaKey: false }), null)
+assert.equal(
+  expressionOf({
+    code: 'Space',
+    key: ' ',
+    ctrlKey: true,
+    shiftKey: true,
+    altKey: false,
+    metaKey: false,
+  }),
+  'Ctrl+Shift+Space',
+)
+assert.equal(
+  expressionOf({
+    code: 'KeyV',
+    key: 'v',
+    ctrlKey: true,
+    shiftKey: false,
+    altKey: false,
+    metaKey: false,
+  }),
+  'Ctrl+V',
+)
+assert.equal(
+  expressionOf({
+    code: 'ShiftLeft',
+    key: 'Shift',
+    ctrlKey: false,
+    shiftKey: true,
+    altKey: false,
+    metaKey: false,
+  }),
+  null,
+)
 assert.equal(expressionOf({ button: 3 }), 'Mouse:Back')
 assert.equal(expressionOf({ button: 4 }), 'Mouse:Forward')
 assert.equal(expressionOf({ button: 0 }), null)
@@ -67,10 +120,25 @@ ok('every capturable combination parses back into a working trigger')
 const altGraph = new Map()
 globalThis.window.addEventListener = (type, handler) => altGraph.set(type, handler)
 let altFired = 0
-const stopAlt = startTriggers([{ triggers: () => parseTriggers(['Ctrl+Alt+KeyE']), fire: () => { altFired += 1 } }])
+const stopAlt = startTriggers([
+  {
+    triggers: () => parseTriggers(['Ctrl+Alt+KeyE']),
+    fire: () => {
+      altFired += 1
+    },
+  },
+])
 altGraph.get('keydown')({
-  code: 'KeyE', key: '€', ctrlKey: true, altKey: true, shiftKey: false, metaKey: false,
-  repeat: false, isComposing: false, preventDefault: () => {}, stopPropagation: () => {},
+  code: 'KeyE',
+  key: '€',
+  ctrlKey: true,
+  altKey: true,
+  shiftKey: false,
+  metaKey: false,
+  repeat: false,
+  isComposing: false,
+  preventDefault: () => {},
+  stopPropagation: () => {},
   getModifierState: state => state === 'AltGraph',
 })
 assert.equal(altFired, 0)
@@ -82,12 +150,33 @@ const removed = []
 globalThis.window.addEventListener = (type, handler) => listeners.set(type, handler)
 globalThis.window.removeEventListener = type => removed.push(type)
 let fired = 0
-const dispose = startTriggers([{ triggers: () => parseTriggers(['Ctrl+Shift+Space', 'Mouse:Back']), fire: () => { fired += 1 } }])
+const dispose = startTriggers([
+  {
+    triggers: () => parseTriggers(['Ctrl+Shift+Space', 'Mouse:Back']),
+    fire: () => {
+      fired += 1
+    },
+  },
+])
 let prevented = false
-listeners.get('keydown')({ ...ctrlShiftSpace, repeat: false, isComposing: false, preventDefault: () => { prevented = true }, stopPropagation: () => {} })
+listeners.get('keydown')({
+  ...ctrlShiftSpace,
+  repeat: false,
+  isComposing: false,
+  preventDefault: () => {
+    prevented = true
+  },
+  stopPropagation: () => {},
+})
 assert.equal(fired, 1)
 assert.equal(prevented, true)
-listeners.get('keydown')({ ...ctrlSpace, repeat: false, isComposing: false, preventDefault: () => {}, stopPropagation: () => {} })
+listeners.get('keydown')({
+  ...ctrlSpace,
+  repeat: false,
+  isComposing: false,
+  preventDefault: () => {},
+  stopPropagation: () => {},
+})
 assert.equal(fired, 1)
 listeners.get('mousedown')({ button: 3, preventDefault: () => {}, stopPropagation: () => {} })
 assert.equal(fired, 2)
@@ -100,13 +189,40 @@ const groups = new Map()
 globalThis.window.addEventListener = (type, handler) => groups.set(type, handler)
 const hits = []
 const stopGroups = startTriggers([
-  { triggers: () => parseTriggers(['Ctrl+Shift+Space']), fire: () => { hits.push('voice') } },
-  { triggers: () => parseTriggers(['Ctrl+Alt+S']), fire: () => { hits.push('submit') } },
+  {
+    triggers: () => parseTriggers(['Ctrl+Shift+Space']),
+    fire: () => {
+      hits.push('voice')
+    },
+  },
+  {
+    triggers: () => parseTriggers(['Ctrl+Alt+S']),
+    fire: () => {
+      hits.push('submit')
+    },
+  },
 ])
-groups.get('keydown')({ code: 'KeyS', key: 's', ctrlKey: true, altKey: true, shiftKey: false, metaKey: false, repeat: false, isComposing: false, preventDefault: () => {}, stopPropagation: () => {} })
-groups.get('keydown')({ ...ctrlShiftSpace, repeat: false, isComposing: false, preventDefault: () => {}, stopPropagation: () => {} })
+groups.get('keydown')({
+  code: 'KeyS',
+  key: 's',
+  ctrlKey: true,
+  altKey: true,
+  shiftKey: false,
+  metaKey: false,
+  repeat: false,
+  isComposing: false,
+  preventDefault: () => {},
+  stopPropagation: () => {},
+})
+groups.get('keydown')({
+  ...ctrlShiftSpace,
+  repeat: false,
+  isComposing: false,
+  preventDefault: () => {},
+  stopPropagation: () => {},
+})
 assert.deepEqual(hits, ['submit', 'voice'])
 stopGroups()
-ok('independent bindings fire their own actions, never each other\'s')
+ok("independent bindings fire their own actions, never each other's")
 
 console.log(`\n${passed} assertions passed`)

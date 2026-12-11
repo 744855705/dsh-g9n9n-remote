@@ -33,7 +33,7 @@ async function readMediaKeys(): Promise<MediaKeysReply | null> {
   try {
     const response = await fetch(MEDIA_KEYS_URL, { cache: 'no-store' })
     if (!response.ok) return null
-    return await response.json() as MediaKeysReply
+    return (await response.json()) as MediaKeysReply
   } catch {
     return null
   }
@@ -49,48 +49,89 @@ export function MediaKeyBlock(props: { t: (key: string) => string }) {
   const [state, setState] = useState<MediaKeysReply | null>(null)
   const [copied, setCopied] = useState(false)
 
-  const refresh = (): void => { void readMediaKeys().then(setState) }
-  useEffect(() => { refresh() }, [])
+  const refresh = (): void => {
+    void readMediaKeys().then(setState)
+  }
+  useEffect(() => {
+    refresh()
+  }, [])
 
   if (state === null) return null
 
   const disabled = state.state === 'off'
 
-  return h('section', { style: STYLE.list },
-    h('div', { style: STYLE.row },
+  return h(
+    'section',
+    { style: STYLE.list },
+    h(
+      'div',
+      { style: STYLE.row },
       h('strong', null, t('settings.mediaKeys')),
-      h('span', { style: { ...STYLE.hint, color: disabled ? '#3fb950' : '#d29922' } },
-        disabled ? t('settings.mediaKeysOff') : t('settings.mediaKeysOn'))),
+      h(
+        'span',
+        { style: { ...STYLE.hint, color: disabled ? '#3fb950' : '#d29922' } },
+        disabled ? t('settings.mediaKeysOff') : t('settings.mediaKeysOn'),
+      ),
+    ),
 
     // The scope is the thing a person will get wrong: this is the session's
     // media keys, not this remote's. It sits above the command so it is read
     // before the command is copied.
     h('p', { style: STYLE.hint }, t('settings.mediaKeysHint')),
 
-    h('p', { style: STYLE.hint },
-      disabled ? t('settings.mediaKeysRestore') : t('settings.mediaKeysDisable')),
+    h(
+      'p',
+      { style: STYLE.hint },
+      disabled ? t('settings.mediaKeysRestore') : t('settings.mediaKeysDisable'),
+    ),
 
-    h('pre', {
-      style: {
-        margin: 0, padding: '8px 10px', borderRadius: '6px',
-        background: 'rgba(128,128,128,0.12)', overflowX: 'auto',
-        font: '12px/1.5 ui-monospace,monospace', whiteSpace: 'pre',
-      },
-    }, state.command),
-
-    h('div', { style: STYLE.actions },
-      h(Button, {
-        variant: 'primary',
-        onClick: () => {
-          void navigator.clipboard?.writeText(state.command).then(() => {
-            setCopied(true)
-            setTimeout(() => { setCopied(false) }, 2000)
-          })
+    h(
+      'pre',
+      {
+        style: {
+          margin: 0,
+          padding: '8px 10px',
+          borderRadius: '6px',
+          background: 'rgba(128,128,128,0.12)',
+          overflowX: 'auto',
+          font: '12px/1.5 ui-monospace,monospace',
+          whiteSpace: 'pre',
         },
-      }, copied ? t('settings.accessCopied') : t('settings.accessCopy')),
+      },
+      state.command,
+    ),
+
+    h(
+      'div',
+      { style: STYLE.actions },
+      h(
+        Button,
+        {
+          variant: 'primary',
+          onClick: () => {
+            void navigator.clipboard?.writeText(state.command).then(() => {
+              setCopied(true)
+              setTimeout(() => {
+                setCopied(false)
+              }, 2000)
+            })
+          },
+        },
+        copied ? t('settings.accessCopied') : t('settings.accessCopy'),
+      ),
 
       // The command runs outside the page, so the page has to be told to look
       // again — the state it shows is a reading, not a subscription.
-      h(Button, { variant: 'outline', onClick: () => { refresh() } }, t('settings.mediaKeysCheck'))),
+      h(
+        Button,
+        {
+          variant: 'outline',
+          onClick: () => {
+            refresh()
+          },
+        },
+        t('settings.mediaKeysCheck'),
+      ),
+    ),
   )
 }

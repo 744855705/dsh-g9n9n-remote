@@ -61,7 +61,7 @@ export async function probeAccess(
   // Some batches send reports macOS rejects outright. On those the profile is the
   // only way through, and saying "ready" without it would be a promise the page
   // cannot keep.
-  if (profileProblem() === null && !await isProfileInstalled({ fresh })) {
+  if (profileProblem() === null && !(await isProfileInstalled({ fresh }))) {
     return needs(
       'the remote is connected, but this batch sends key reports macOS drops; installing the logging profile is what lets them through',
       [

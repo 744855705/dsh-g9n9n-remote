@@ -61,7 +61,14 @@ function packageRoot(): string {
  * @returns the absolute path, whether or not it exists.
  */
 export function profilePath(): string {
-  return join(packageRoot(), 'host', 'platform', 'darwin', 'profiles', 'bluetooth-logging.mobileconfig')
+  return join(
+    packageRoot(),
+    'host',
+    'platform',
+    'darwin',
+    'profiles',
+    'bluetooth-logging.mobileconfig',
+  )
 }
 
 /**
@@ -98,13 +105,18 @@ const COMMAND_TIMEOUT_MS = 10_000
  * @returns stdout, or null when the command could not be run.
  */
 function run(file: string, args: readonly string[]): Promise<string | null> {
-  return new Promise((resolve) => {
-    execFile(file, [...args], { encoding: 'utf8', timeout: COMMAND_TIMEOUT_MS }, (_error, stdout) => {
-      // A command that ran and printed to stdout still counts: `profiles list`
-      // exits non-zero when there is nothing installed, which is an answer, not a
-      // failure. Silence is "could not tell", which the callers read as absent.
-      resolve(typeof stdout === 'string' && stdout !== '' ? stdout : null)
-    })
+  return new Promise(resolve => {
+    execFile(
+      file,
+      [...args],
+      { encoding: 'utf8', timeout: COMMAND_TIMEOUT_MS },
+      (_error, stdout) => {
+        // A command that ran and printed to stdout still counts: `profiles list`
+        // exits non-zero when there is nothing installed, which is an answer, not a
+        // failure. Silence is "could not tell", which the callers read as absent.
+        resolve(typeof stdout === 'string' && stdout !== '' ? stdout : null)
+      },
+    )
   })
 }
 

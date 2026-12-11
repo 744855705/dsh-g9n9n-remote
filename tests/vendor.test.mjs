@@ -14,7 +14,10 @@ const here = dirname(fileURLToPath(import.meta.url))
 const source = join(here, '..', 'src', 'vendor', 'voice-input')
 const provenance = JSON.parse(readFileSync(join(source, 'PROVENANCE.json'), 'utf8'))
 
-assert.deepEqual(vendorProblems({ localHash: provenance.hash, upstreamHash: provenance.hash, provenance }), [])
+assert.deepEqual(
+  vendorProblems({ localHash: provenance.hash, upstreamHash: provenance.hash, provenance }),
+  [],
+)
 console.log('ok 1 - an unmodified copy consistent with upstream passes')
 
 const copy = mkdtempSync(join(tmpdir(), 'va-vendor-'))
@@ -28,7 +31,11 @@ assert.equal(problems.length, 1)
 assert.match(problems[0], /edited/)
 console.log('ok 2 - one edited vendored file fails the check')
 
-const upstreamMoved = vendorProblems({ localHash: provenance.hash, upstreamHash: 'ffff', provenance })
+const upstreamMoved = vendorProblems({
+  localHash: provenance.hash,
+  upstreamHash: 'ffff',
+  provenance,
+})
 assert.equal(upstreamMoved.length, 1)
 assert.match(upstreamMoved[0], /differs/)
 console.log('ok 3 - an upstream change fails the check')

@@ -37,7 +37,9 @@ export function getCapabilitiesFrame() {
  * @returns the command frame.
  */
 export function microphoneOpenFrame(version, codec = 0x02) {
-    return version >= 0x0100 ? new Uint8Array([OP.microphoneOpen, 0x00]) : new Uint8Array([OP.microphoneOpen, 0x00, codec]);
+    return version >= 0x0100
+        ? new Uint8Array([OP.microphoneOpen, 0x00])
+        : new Uint8Array([OP.microphoneOpen, 0x00, codec]);
 }
 /**
  * Build MIC_CLOSE for one session.

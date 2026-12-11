@@ -179,5 +179,8 @@ export function readConfigPayload(profileDir) {
   // page the user closed.
   const revision = createHash('sha256').update(body).digest('hex').slice(0, 16)
   const parsed = JSON.parse(body)
-  return { payload: JSON.stringify({ ...parsed, revision, profile: basename(profileDir) }), revision }
+  return {
+    payload: JSON.stringify({ ...parsed, revision, profile: basename(profileDir) }),
+    revision,
+  }
 }

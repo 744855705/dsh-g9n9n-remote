@@ -50,16 +50,21 @@ function start(path, options = {}) {
 async function within(promise, ms, what) {
   return await Promise.race([
     promise,
-    new Promise((_, reject) => setTimeout(() => reject(new Error(`${what} did not happen within ${ms}ms`)), ms)),
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error(`${what} did not happen within ${ms}ms`)), ms),
+    ),
   ])
 }
 
 // 1. A helper that reports ready is usable, and stopping ends it.
 {
-  const path = script('ready.mjs', [
-    'process.stdout.write(JSON.stringify({ event: "ready" }) + "\\n")',
-    'setInterval(() => {}, 1000)',
-  ].join('\n'))
+  const path = script(
+    'ready.mjs',
+    [
+      'process.stdout.write(JSON.stringify({ event: "ready" }) + "\\n")',
+      'setInterval(() => {}, 1000)',
+    ].join('\n'),
+  )
   const transport = await start(path, { quitCommand: 'quit' })
   assert.equal(transport.send('anything'), true)
   transport.stop()
@@ -69,7 +74,10 @@ async function within(promise, ms, what) {
 
 // 2. An error before ready is why the link cannot open.
 {
-  const path = script('error-before.mjs', 'process.stdout.write(JSON.stringify({ event: "error", reason: "no bluetooth" }) + "\\n")')
+  const path = script(
+    'error-before.mjs',
+    'process.stdout.write(JSON.stringify({ event: "error", reason: "no bluetooth" }) + "\\n")',
+  )
   await assert.rejects(() => start(path), /no bluetooth/u)
   ok('an error before ready rejects with its reason')
 }
@@ -77,11 +85,14 @@ async function within(promise, ms, what) {
 // 3. An error after ready is the link ending, not a failed start.
 {
   const messages = []
-  const path = script('error-after.mjs', [
-    'process.stdout.write(JSON.stringify({ event: "ready" }) + "\\n")',
-    'setTimeout(() => { process.stdout.write(JSON.stringify({ event: "error", reason: "the remote went away" }) + "\\n") }, 30)',
-    'setInterval(() => {}, 1000)',
-  ].join('\n'))
+  const path = script(
+    'error-after.mjs',
+    [
+      'process.stdout.write(JSON.stringify({ event: "ready" }) + "\\n")',
+      'setTimeout(() => { process.stdout.write(JSON.stringify({ event: "error", reason: "the remote went away" }) + "\\n") }, 30)',
+      'setInterval(() => {}, 1000)',
+    ].join('\n'),
+  )
   const transport = await start(path, { onMessage: message => messages.push(message) })
   await within(transport.ended, 2_000, 'the end after a ready-time error')
   assert.equal(messages.at(-1).reason, 'the remote went away')
@@ -99,11 +110,14 @@ async function within(promise, ms, what) {
 
 // 5. A helper that dies before ready reports its LAST stderr line.
 {
-  const path = script('dies.mjs', [
-    'process.stderr.write("a harmless warning\\n")',
-    'process.stderr.write("CoreBluetooth is powered off\\n")',
-    'process.exit(1)',
-  ].join('\n'))
+  const path = script(
+    'dies.mjs',
+    [
+      'process.stderr.write("a harmless warning\\n")',
+      'process.stderr.write("CoreBluetooth is powered off\\n")',
+      'process.exit(1)',
+    ].join('\n'),
+  )
   await assert.rejects(() => start(path), /CoreBluetooth is powered off/u)
   ok('a helper that exits before ready reports the last stderr line')
 }

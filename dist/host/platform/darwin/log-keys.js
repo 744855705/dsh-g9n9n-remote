@@ -51,9 +51,7 @@ const LOG_COMMAND = process.env.G9N9N_LOG_COMMAND ?? 'log';
  * @returns the open session.
  */
 export async function openLogKeys(address, handlers) {
-    const child = spawn(LOG_COMMAND, [
-        'stream', '--style', 'ndjson', '--level', 'debug', '--predicate', PREDICATE,
-    ], { stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(LOG_COMMAND, ['stream', '--style', 'ndjson', '--level', 'debug', '--predicate', PREDICATE], { stdio: ['ignore', 'pipe', 'pipe'] });
     const attributor = new LogAttributor();
     const signal = createEndSignal();
     let closed = false;
@@ -68,11 +66,15 @@ export async function openLogKeys(address, handlers) {
         try {
             child.kill();
         }
-        catch { /* already gone */ }
+        catch {
+            /* already gone */
+        }
     };
     process.once('exit', guard);
     /** Detach the guard; called wherever the stream is known to be over. */
-    const release = () => { process.removeListener('exit', guard); };
+    const release = () => {
+        process.removeListener('exit', guard);
+    };
     // The busy subsystem can print anything, including a line with no newline in
     // sight. The splitter bounds what it carries; the helper's stdout uses the same
     // rule, so a bug in it surfaces in whichever stream is tested first.
@@ -108,7 +110,10 @@ export async function openLogKeys(address, handlers) {
     // A stream that dies has to be an end the host can act on, not a silent stop.
     // The guard goes with it: the process it was protecting is already gone, and a
     // listener left behind would accumulate one per reconnect attempt.
-    const finishOnce = () => { release(); signal.end(); };
+    const finishOnce = () => {
+        release();
+        signal.end();
+    };
     child.on('exit', finishOnce);
     child.on('error', finishOnce);
     return {
@@ -119,7 +124,9 @@ export async function openLogKeys(address, handlers) {
             try {
                 child.kill();
             }
-            catch { /* already gone */ }
+            catch {
+                /* already gone */
+            }
             finishOnce();
         },
     };

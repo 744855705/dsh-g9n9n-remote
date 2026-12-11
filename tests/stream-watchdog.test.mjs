@@ -15,14 +15,16 @@ class FakeSource {
     this.closed = false
     FakeSource.instances.push(this)
   }
-  close() { this.closed = true }
+  close() {
+    this.closed = true
+  }
 }
 
 globalThis.EventSource = FakeSource
 
 const { watchRemoteKeys } = await import('../src/remote/remote-keys.ts')
 
-const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms))
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 
 let passed = 0
 function ok(name) {
@@ -34,9 +36,16 @@ function ok(name) {
 {
   FakeSource.instances = []
   const statuses = []
-  const stop = watchRemoteKeys(() => {}, connected => statuses.push(connected), 'p1', {
-    retryMs: 40, silenceMs: 60, checkMs: 20,
-  })
+  const stop = watchRemoteKeys(
+    () => {},
+    connected => statuses.push(connected),
+    'p1',
+    {
+      retryMs: 40,
+      silenceMs: 60,
+      checkMs: 20,
+    },
+  )
   await sleep(5)
   assert.equal(FakeSource.instances.length, 1, 'one stream is opened')
   assert.equal(FakeSource.instances[0].url, '/g9n9n-remote/events?page=p1')
@@ -52,9 +61,16 @@ function ok(name) {
 {
   FakeSource.instances = []
   const events = []
-  const stop = watchRemoteKeys(event => events.push(event), () => {}, 'p2', {
-    retryMs: 20, silenceMs: 200, checkMs: 20,
-  })
+  const stop = watchRemoteKeys(
+    event => events.push(event),
+    () => {},
+    'p2',
+    {
+      retryMs: 20,
+      silenceMs: 200,
+      checkMs: 20,
+    },
+  )
   await sleep(5)
   const first = FakeSource.instances[0]
   const chatter = setInterval(() => {
@@ -64,7 +80,10 @@ function ok(name) {
   clearInterval(chatter)
   assert.equal(FakeSource.instances.length, 1, 'a stream that keeps talking is not replaced')
   assert.equal(first.closed, false)
-  assert.ok(events.some(event => event.kind === 'ping'), 'the heartbeat reaches the page as an event')
+  assert.ok(
+    events.some(event => event.kind === 'ping'),
+    'the heartbeat reaches the page as an event',
+  )
   stop()
   ok('a heartbeat keeps the stream and arrives as a ping event')
 }
@@ -72,7 +91,12 @@ function ok(name) {
 // 3. Teardown closes the stream and stops watching.
 {
   FakeSource.instances = []
-  const stop = watchRemoteKeys(() => {}, () => {}, 'p3', { retryMs: 10, silenceMs: 30, checkMs: 10 })
+  const stop = watchRemoteKeys(
+    () => {},
+    () => {},
+    'p3',
+    { retryMs: 10, silenceMs: 30, checkMs: 10 },
+  )
   await sleep(5)
   const only = FakeSource.instances[0]
   stop()

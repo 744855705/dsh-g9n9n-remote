@@ -18,7 +18,13 @@
 export type TranscriptFailure = 'unavailable' | 'not-ready' | 'empty' | 'timeout' | 'failed'
 
 /** The failure values a page accepts; the parser rebuilds the event from this. */
-const FAILURES: readonly TranscriptFailure[] = ['unavailable', 'not-ready', 'empty', 'timeout', 'failed']
+const FAILURES: readonly TranscriptFailure[] = [
+  'unavailable',
+  'not-ready',
+  'empty',
+  'timeout',
+  'failed',
+]
 
 /**
  * What the host is doing with one finished recording.
@@ -150,7 +156,8 @@ export function parseHostEvent(line: string): HostEvent | null {
       if (episode === 0) return null
       // Only the two phases the page has words for; a host from the future
       // naming a third must not make it render an empty sentence.
-      const phase = record.phase === 'waking' || record.phase === 'recognizing' ? record.phase : undefined
+      const phase =
+        record.phase === 'waking' || record.phase === 'recognizing' ? record.phase : undefined
       return { kind: 'transcribing', episode, ...(phase === undefined ? {} : { phase }) }
     }
     case 'textReady': {
@@ -169,18 +176,18 @@ export function parseHostEvent(line: string): HostEvent | null {
       if (typeof reason !== 'string' || !FAILURES.includes(reason as TranscriptFailure)) return null
       return { kind: 'textFailed', episode, reason: reason as TranscriptFailure }
     }
-      case 'key': {
-        const key = record.key
-        const edge = record.edge
-        if (typeof key !== 'string' || (edge !== 'down' && edge !== 'up')) return null
-        return { kind: 'key', key, edge }
-      }
-      case 'ping':
-        // Nothing to carry: the event is the liveness itself.
-        return { kind: 'ping' }
-      case 'voiceKey':
-        // Nothing to carry: the event is the press itself.
-        return { kind: 'voiceKey' }
+    case 'key': {
+      const key = record.key
+      const edge = record.edge
+      if (typeof key !== 'string' || (edge !== 'down' && edge !== 'up')) return null
+      return { kind: 'key', key, edge }
+    }
+    case 'ping':
+      // Nothing to carry: the event is the liveness itself.
+      return { kind: 'ping' }
+    case 'voiceKey':
+      // Nothing to carry: the event is the press itself.
+      return { kind: 'voiceKey' }
     case 'status': {
       // Every field is optional in the contract, so the object is rebuilt rather
       // than cast: a field added later cannot arrive as an unknown key.
@@ -189,7 +196,8 @@ export function parseHostEvent(line: string): HostEvent | null {
       const reason = typeof record.reason === 'string' ? record.reason : undefined
       // Only the two values a platform can actually report: a host from the
       // future naming a third path must not make this page render it.
-      const keyPath = record.keyPath === 'hid' || record.keyPath === 'log' ? record.keyPath : undefined
+      const keyPath =
+        record.keyPath === 'hid' || record.keyPath === 'log' ? record.keyPath : undefined
       return {
         kind: 'status',
         ...(connected === undefined ? {} : { connected }),

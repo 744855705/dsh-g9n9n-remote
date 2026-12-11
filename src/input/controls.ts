@@ -98,10 +98,14 @@ function controlOver(find: () => HTMLElement | null): VoiceControl {
 }
 
 /** The microphone inside the conversation composer. */
-export const composerControl: VoiceControl = controlOver(() => document.querySelector<HTMLElement>(COMPOSER_CONTAINER))
+export const composerControl: VoiceControl = controlOver(() =>
+  document.querySelector<HTMLElement>(COMPOSER_CONTAINER),
+)
 
 /** The microphone this plugin floats next to the focused field. */
-export const floatingControl: VoiceControl = controlOver(() => document.querySelector<HTMLElement>(FLOATING_ROOT))
+export const floatingControl: VoiceControl = controlOver(() =>
+  document.querySelector<HTMLElement>(FLOATING_ROOT),
+)
 
 /**
  * Read the floating control's own phase.

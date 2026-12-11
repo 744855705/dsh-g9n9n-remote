@@ -114,13 +114,16 @@ export function showRecording(label: string, phase: BadgePhase = 'recording'): (
   }
 
   const { dot, text } = mounted
-  dot.setAttribute('style', [
-    'width:8px',
-    'height:8px',
-    'border-radius:50%',
-    `background:${DOT_COLOUR[phase]}`,
-    `animation:${KEYFRAMES} 1.1s ease-in-out infinite`,
-  ].join(';'))
+  dot.setAttribute(
+    'style',
+    [
+      'width:8px',
+      'height:8px',
+      'border-radius:50%',
+      `background:${DOT_COLOUR[phase]}`,
+      `animation:${KEYFRAMES} 1.1s ease-in-out infinite`,
+    ].join(';'),
+  )
   text.textContent = label
 
   // Only this exact badge is removed. A remover handed out earlier must not tear
@@ -221,7 +224,8 @@ export function showNotice(label: string, level: NoticeLevel = 'info'): void {
     if (existing !== null) {
       const dot = existing.firstElementChild
       const text = existing.lastElementChild
-      if (dot instanceof HTMLElement && text instanceof HTMLElement && dot !== text) notice = { dot, text }
+      if (dot instanceof HTMLElement && text instanceof HTMLElement && dot !== text)
+        notice = { dot, text }
       else existing.remove()
     }
   }
@@ -240,10 +244,15 @@ export function showNotice(label: string, level: NoticeLevel = 'info'): void {
   }
 
   const { dot, text } = notice
-  dot.setAttribute('style', `width:8px;height:8px;border-radius:50%;background:${NOTICE_DOT[level]}`)
+  dot.setAttribute(
+    'style',
+    `width:8px;height:8px;border-radius:50%;background:${NOTICE_DOT[level]}`,
+  )
   text.textContent = label
   // One message at a time: the newest describes what just happened, and the
   // clock restarts so it is readable in full.
   if (noticeTimer !== null) clearTimeout(noticeTimer)
-  noticeTimer = setTimeout(() => { clearNotice() }, NOTICE_MS)
+  noticeTimer = setTimeout(() => {
+    clearNotice()
+  }, NOTICE_MS)
 }

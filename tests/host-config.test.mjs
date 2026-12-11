@@ -6,7 +6,16 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const { DEFAULT_BODY, configPath, ensureConfigFile, readConfigBody, readMicMode, profileDirOf, workDir, writeMicMode } = await import('../host/config.mjs')
+const {
+  DEFAULT_BODY,
+  configPath,
+  ensureConfigFile,
+  readConfigBody,
+  readMicMode,
+  profileDirOf,
+  workDir,
+  writeMicMode,
+} = await import('../host/config.mjs')
 
 let passed = 0
 function ok(name) {
@@ -28,7 +37,13 @@ try {
   assert.equal(readFileSync(file, 'utf8'), DEFAULT_BODY)
   ok('the first run creates the working directory and an empty configuration')
 
-  assert.deepEqual(JSON.parse(readConfigBody(root)), { allow: [], disable: [], triggers: [], submit: [], micMode: 'remote' })
+  assert.deepEqual(JSON.parse(readConfigBody(root)), {
+    allow: [],
+    disable: [],
+    triggers: [],
+    submit: [],
+    micMode: 'remote',
+  })
   ok('the route body parses as the expected shape, with the remote microphone on')
 
   writeFileSync(file, '{"allow":["#x"],"disable":["dialog"]}')

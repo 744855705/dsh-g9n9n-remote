@@ -23,15 +23,28 @@ const FIXED_SESSION = 'g9n9n-remote'
  */
 export function FloatingMic(props: any) {
   const {
-    createRecording, transcribe, openSettings, prepare, cancelPreparation, configure, selectMicrophone, signIn,
-    refreshReadiness, useSpeechReadiness, useMicrophoneDevice, usePluginNavigation, useAccountSignIn, t,
+    createRecording,
+    transcribe,
+    openSettings,
+    prepare,
+    cancelPreparation,
+    configure,
+    selectMicrophone,
+    signIn,
+    refreshReadiness,
+    useSpeechReadiness,
+    useMicrophoneDevice,
+    usePluginNavigation,
+    useAccountSignIn,
+    t,
   } = props
   const { target, box, locked, setExpanded, rootRef } = useSurfaceControl(refreshReadiness)
 
   if (target === null || box === null) return null
 
-    const inputActions = {
-      captureInsertion: (): InsertionSpan | null => target.element.isConnected
+  const inputActions = {
+    captureInsertion: (): InsertionSpan | null =>
+      target.element.isConnected
         ? captureSpan({ element: target.element, kind: target.kind })
         : null,
     // Append somewhere rather than claim success: reporting false keeps the
@@ -41,81 +54,109 @@ export function FloatingMic(props: any) {
 
   // A copy that no longer matches is still usable until it proves otherwise, so
   // the badge reports the state and only a render failure takes the control down.
-  const state = isBlocked() ? 'broken' : verdictOf()?.state ?? 'unknown'
-  const badge = state === 'match' ? null : h('span', {
-    title: t(`badge.${state}`),
-    style: {
-      position: 'absolute',
-      top: '-2px',
-      right: '-4px',
-      width: '6px',
-      height: '6px',
-      borderRadius: '50%',
-      background: state === 'unknown' ? '#ffbb00' : '#e5484d',
-      pointerEvents: 'none',
-    },
-  })
+  const state = isBlocked() ? 'broken' : (verdictOf()?.state ?? 'unknown')
+  const badge =
+    state === 'match'
+      ? null
+      : h('span', {
+          title: t(`badge.${state}`),
+          style: {
+            position: 'absolute',
+            top: '-2px',
+            right: '-4px',
+            width: '6px',
+            height: '6px',
+            borderRadius: '50%',
+            background: state === 'unknown' ? '#ffbb00' : '#e5484d',
+            pointerEvents: 'none',
+          },
+        })
 
   // The wrapper never takes a click: only the control inside does. A transparent
   // strip that accepted clicks would cover the dialog's own buttons underneath.
-  return createPortal(h('div', {
-    'data-g9n9n-remote-root': '',
-    ref: rootRef,
-    style: {
-      position: 'fixed',
-      left: `${box.left}px`,
-      top: `${box.top}px`,
-      width: `${box.width}px`,
-      // The box top is the band's centre line; translating by half the control's
-      // own height centres it without assuming that height.
-      transform: 'translateY(-50%)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      zIndex: 1050,
-      pointerEvents: 'none',
-    },
-  // The badge lives in its own positioned box: a flex sibling next to the row
-  // would take width from it and squeeze the control.
-  }, h('div', {
-    style: { position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%' },
-  }, [
-    h(ErrorBoundary, {
-      key: 'control',
-      onError: (error: unknown) => {
-        markBlocked()
-        report('render', error)
+  return createPortal(
+    h(
+      'div',
+      {
+        'data-g9n9n-remote-root': '',
+        ref: rootRef,
+        style: {
+          position: 'fixed',
+          left: `${box.left}px`,
+          top: `${box.top}px`,
+          width: `${box.width}px`,
+          // The box top is the band's centre line; translating by half the control's
+          // own height centres it without assuming that height.
+          transform: 'translateY(-50%)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1050,
+          pointerEvents: 'none',
+        },
+        // The badge lives in its own positioned box: a flex sibling next to the row
+        // would take width from it and squeeze the control.
       },
-    }, h('div', {
-    style: {
-      pointerEvents: 'auto',
-      width: '100%',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      // No decoration: the official row draws only its own controls, and an
-      // outer border or fill here would break that parity.
-      boxSizing: 'border-box',
-    },
-  }, h(VoiceInput, {
-    sessionId: FIXED_SESSION,
-    inputActions,
-    locked,
-    onActiveChange: setExpanded,
-    createRecording,
-    transcribe,
-    openSettings,
-    prepare,
-    cancelPreparation,
-    configure,
-    selectMicrophone,
-    useSpeechReadiness,
-    useMicrophoneDevice,
-    usePluginNavigation,
-    useAccountSignIn,
-    signIn,
-    t,
-  }))),
-    badge,
-  ])), document.body)
+      h(
+        'div',
+        {
+          style: {
+            position: 'relative',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: '100%',
+          },
+        },
+        [
+          h(
+            ErrorBoundary,
+            {
+              key: 'control',
+              onError: (error: unknown) => {
+                markBlocked()
+                report('render', error)
+              },
+            },
+            h(
+              'div',
+              {
+                style: {
+                  pointerEvents: 'auto',
+                  width: '100%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  // No decoration: the official row draws only its own controls, and an
+                  // outer border or fill here would break that parity.
+                  boxSizing: 'border-box',
+                },
+              },
+              h(VoiceInput, {
+                sessionId: FIXED_SESSION,
+                inputActions,
+                locked,
+                onActiveChange: setExpanded,
+                createRecording,
+                transcribe,
+                openSettings,
+                prepare,
+                cancelPreparation,
+                configure,
+                selectMicrophone,
+                useSpeechReadiness,
+                useMicrophoneDevice,
+                usePluginNavigation,
+                useAccountSignIn,
+                signIn,
+                t,
+              }),
+            ),
+          ),
+          badge,
+        ],
+      ),
+    ),
+    document.body,
+  )
 }

@@ -16,15 +16,24 @@ const artifact = join(here, '..', 'client.js')
 
 let loaded
 const stubs = {
-  'react': new Proxy({
-    createElement: (type, props) => ({ type, props }),
-    useState: initial => [initial, () => {}],
-    useRef: initial => ({ current: initial }),
-    useEffect: () => {},
-    useLayoutEffect: () => {},
-    // The vendored control is wrapped in an error boundary, which extends this.
-    Component: class { constructor(props) { this.props = props; this.state = {} } setState() {} },
-  }, { get: (target, key) => key in target ? target[key] : () => {} }),
+  'react': new Proxy(
+    {
+      createElement: (type, props) => ({ type, props }),
+      useState: initial => [initial, () => {}],
+      useRef: initial => ({ current: initial }),
+      useEffect: () => {},
+      useLayoutEffect: () => {},
+      // The vendored control is wrapped in an error boundary, which extends this.
+      Component: class {
+        constructor(props) {
+          this.props = props
+          this.state = {}
+        }
+        setState() {}
+      },
+    },
+    { get: (target, key) => (key in target ? target[key] : () => {}) },
+  ),
   'react/jsx-runtime': { jsx: () => null, jsxs: () => null, Fragment: '#fragment' },
   'react-dom': { createPortal: node => node },
   '@deepseek-ai/dsh-client-store': {
@@ -42,7 +51,11 @@ const stubs = {
 
 let removedStyles = 0
 globalThis.window = {
-  __ModuleLoader__: { load: descriptor => { loaded = descriptor } },
+  __ModuleLoader__: {
+    load: descriptor => {
+      loaded = descriptor
+    },
+  },
   addEventListener: () => {},
   removeEventListener: () => {},
   setInterval: () => 0,
@@ -51,7 +64,14 @@ globalThis.window = {
   innerHeight: 800,
 }
 globalThis.document = {
-  createElement: () => ({ setAttribute: () => {}, remove: () => { removedStyles += 1 }, style: {}, textContent: '' }),
+  createElement: () => ({
+    setAttribute: () => {},
+    remove: () => {
+      removedStyles += 1
+    },
+    style: {},
+    textContent: '',
+  }),
   head: { appendChild: () => {} },
   body: {},
   addEventListener: () => {},
@@ -68,24 +88,52 @@ globalThis.document = {
 }
 Object.defineProperty(globalThis, 'navigator', { value: {}, configurable: true })
 globalThis.localStorage = { getItem: () => null, setItem: () => {} }
-globalThis.fetch = async () => ({ ok: true, json: async () => ({ allow: [], disable: [], triggers: [], settingsPage: true, revision: 'r1', profile: 'web' }) })
+globalThis.fetch = async () => ({
+  ok: true,
+  json: async () => ({
+    allow: [],
+    disable: [],
+    triggers: [],
+    settingsPage: true,
+    revision: 'r1',
+    profile: 'web',
+  }),
+})
 class ElementStub {
-  closest() { return null }
-  getBoundingClientRect() { return { width: 200, height: 24, top: 0, left: 0, right: 200, bottom: 24 } }
-  getClientRects() { return [{}] }
+  closest() {
+    return null
+  }
+  getBoundingClientRect() {
+    return { width: 200, height: 24, top: 0, left: 0, right: 200, bottom: 24 }
+  }
+  getClientRects() {
+    return [{}]
+  }
   focus() {}
 }
 globalThis.Element = ElementStub
 globalThis.HTMLElement = class extends ElementStub {}
 globalThis.HTMLInputElement = class extends globalThis.HTMLElement {
-  constructor() { super(); this.type = 'text'; this.disabled = false; this.readOnly = false }
+  constructor() {
+    super()
+    this.type = 'text'
+    this.disabled = false
+    this.readOnly = false
+  }
 }
 globalThis.HTMLTextAreaElement = class extends globalThis.HTMLElement {
-  constructor() { super(); this.disabled = false; this.readOnly = false }
+  constructor() {
+    super()
+    this.disabled = false
+    this.readOnly = false
+  }
 }
 globalThis.Node = class {}
 globalThis.Event = class {}
-globalThis.requestAnimationFrame = callback => { callback(); return 0 }
+globalThis.requestAnimationFrame = callback => {
+  callback()
+  return 0
+}
 
 globalThis.__VA_DEBUG = true
 await import(pathToFileURL(artifact).href)
@@ -119,10 +167,16 @@ const ctx = {
   inject: () => () => {},
   slots: {
     inject: (key, callback) => callback(),
-    register: (options, component) => { calls.slots.push({ options, component }); return () => {} },
+    register: (options, component) => {
+      calls.slots.push({ options, component })
+      return () => {}
+    },
   },
   shortcuts: {
-    register: command => { calls.shortcuts.push(command); return () => {} },
+    register: command => {
+      calls.shortcuts.push(command)
+      return () => {}
+    },
   },
 }
 
@@ -160,21 +214,25 @@ function container(phase, onClick) {
   const cancel = { click: () => onClick('cancel') }
   const stop = { click: () => onClick('stop') }
   const buttons = phase === 'idle' ? [trigger] : [cancel, stop]
-  const row = phase === 'idle'
-    ? null
-    : { getAttribute: () => phase, querySelectorAll: () => buttons }
+  const row =
+    phase === 'idle' ? null : { getAttribute: () => phase, querySelectorAll: () => buttons }
   return {
     contains: () => true,
-    querySelector: selector => selector === '[data-voice-activity]' ? row : (selector === 'button' ? trigger : null),
+    querySelector: selector =>
+      selector === '[data-voice-activity]' ? row : selector === 'button' ? trigger : null,
     querySelectorAll: () => buttons,
   }
 }
 
 class ComposerTarget extends globalThis.Element {
-  closest(selector) { return selector === '[data-composer-card]' ? {} : null }
+  closest(selector) {
+    return selector === '[data-composer-card]' ? {} : null
+  }
 }
 class FieldTarget extends globalThis.Element {
-  closest() { return null }
+  closest() {
+    return null
+  }
 }
 const inComposer = new ComposerTarget()
 const inField = new FieldTarget()
@@ -251,7 +309,14 @@ assert.deepEqual(pressed, ['trigger'])
 ok('page focus: press falls back to the composer microphone')
 
 // A floating capture still transcribing must not be shadowed by the fallback.
-route({ floating: container('transcribing', () => { throw new Error('pressed a busy entry') }), composer: container('idle', () => { throw new Error('shadowed the floating entry') }) })
+route({
+  floating: container('transcribing', () => {
+    throw new Error('pressed a busy entry')
+  }),
+  composer: container('idle', () => {
+    throw new Error('shadowed the floating entry')
+  }),
+})
 assert.equal(command.resolve({ target: inField }).status, 'pass')
 ok('floating busy: the composer fallback stays out of the way')
 

@@ -9,7 +9,9 @@ import assert from 'node:assert/strict'
 
 const listeners = []
 globalThis.window = {
-  addEventListener: (type, fn) => { listeners.push({ type, fn }) },
+  addEventListener: (type, fn) => {
+    listeners.push({ type, fn })
+  },
   removeEventListener: () => {},
 }
 
@@ -27,10 +29,15 @@ function keyEvent(overrides = {}) {
     type: 'keydown',
     key: 'Enter',
     code: 'Enter',
-    ctrlKey: false, altKey: false, shiftKey: false, metaKey: false,
+    ctrlKey: false,
+    altKey: false,
+    shiftKey: false,
+    metaKey: false,
     repeat: false,
     isComposing: false,
-    preventDefault() { this.defaultPrevented = true },
+    preventDefault() {
+      this.defaultPrevented = true
+    },
     stopPropagation() {},
     getModifierState: () => false,
     ...overrides,
@@ -39,13 +46,20 @@ function keyEvent(overrides = {}) {
 
 /** Run the registered keydown listener with one event. */
 function dispatch(event) {
-  const entry = listeners.find((item) => item.type === 'keydown')
+  const entry = listeners.find(item => item.type === 'keydown')
   entry.fn(event)
 }
 
 let fires = 0
 const stop = startTriggers([
-  { triggers: () => [{ kind: 'key', code: 'Enter', ctrl: false, alt: false, shift: false, meta: false }], fire: () => { fires += 1 } },
+  {
+    triggers: () => [
+      { kind: 'key', code: 'Enter', ctrl: false, alt: false, shift: false, meta: false },
+    ],
+    fire: () => {
+      fires += 1
+    },
+  },
 ])
 
 // 1. A real key press still matches: the engine has not stopped working.
@@ -57,7 +71,7 @@ ok('a genuine press still fires its binding')
 const marked = keyEvent()
 Object.defineProperty(marked, 'g9n9nSynthetic', { value: true })
 dispatch(marked)
-assert.equal(fires, 1, 'the plugin\'s own key is not treated as a press')
+assert.equal(fires, 1, "the plugin's own key is not treated as a press")
 ok('a synthetic key is ignored by the engine')
 
 // 3. Another genuine press still works afterwards.

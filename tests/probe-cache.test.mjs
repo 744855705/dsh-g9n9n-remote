@@ -29,7 +29,9 @@ function request(chunks, headers = {}) {
   req.method = 'POST'
   req.headers = headers
   req.destroyed = false
-  req.destroy = () => { req.destroyed = true }
+  req.destroy = () => {
+    req.destroyed = true
+  }
   req[Symbol.asyncIterator] = async function* () {
     for (const chunk of chunks) yield chunk
   }
@@ -42,8 +44,14 @@ function response() {
     status: null,
     body: '',
     headers: {},
-    writeHead(status, headers = {}) { this.status = status; this.headers = headers; return this },
-    end(body = '') { this.body = body },
+    writeHead(status, headers = {}) {
+      this.status = status
+      this.headers = headers
+      return this
+    },
+    end(body = '') {
+      this.body = body
+    },
   }
 }
 
@@ -108,7 +116,9 @@ const { BODY_LIMIT, readAddressBody } = await import('../dist/host/devices-body.
 //     that rejection escape through the route handler.
 {
   const req = request([])
-  req[Symbol.asyncIterator] = async function* () { throw new Error('client hung up') }
+  req[Symbol.asyncIterator] = async function* () {
+    throw new Error('client hung up')
+  }
   const res = response()
   const read = await readAddressBody(req, res)
   assert.equal(read.kind, 'aborted')
@@ -168,10 +178,13 @@ process.on('exit', () => {
 //    started a timer and then never looked at it, so it would have passed against
 //    `execFileSync` exactly as happily as against the fix.
 {
-  const { discover, forgetDiscoveryCache, DISCOVERY_TTL_MS } = await import('../dist/host/platform/darwin/devices.js')
+  const { discover, forgetDiscoveryCache, DISCOVERY_TTL_MS } =
+    await import('../dist/host/platform/darwin/devices.js')
   forgetDiscoveryCache()
   let ticks = 0
-  const timer = setInterval(() => { ticks += 1 }, 10)
+  const timer = setInterval(() => {
+    ticks += 1
+  }, 10)
   const started = Date.now()
   const found = await discover()
   clearInterval(timer)
@@ -216,7 +229,8 @@ process.on('exit', () => {
 // 9. The profile probe is the same shape: cached for 30 s, fresh on demand, and
 //    it never runs `profiles` synchronously while the host is handling a key.
 {
-  const { isProfileInstalled, forgetProfileCache, PROFILE_TTL_MS } = await import('../dist/host/platform/darwin/profile.js')
+  const { isProfileInstalled, forgetProfileCache, PROFILE_TTL_MS } =
+    await import('../dist/host/platform/darwin/profile.js')
   assert.equal(PROFILE_TTL_MS, 30000, 'the profile answer is reused for thirty seconds')
   forgetProfileCache()
   const before = probeCalls()

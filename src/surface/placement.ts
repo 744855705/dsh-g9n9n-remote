@@ -62,7 +62,12 @@ function actionCluster(host: HTMLElement): ActionCluster | null {
   for (const item of [...lowest.items].sort((left, right) => left.rect.left - right.rect.left)) {
     const current = clusters[clusters.length - 1]
     const last = current?.[current.length - 1]
-    if (current !== undefined && last !== undefined && item.rect.left - last.rect.right <= CLUSTER_GAP) current.push(item)
+    if (
+      current !== undefined &&
+      last !== undefined &&
+      item.rect.left - last.rect.right <= CLUSTER_GAP
+    )
+      current.push(item)
     else clusters.push([item])
   }
   const cluster = clusters[clusters.length - 1]
@@ -71,12 +76,23 @@ function actionCluster(host: HTMLElement): ActionCluster | null {
   // A lone button is not an action row: the shortcut reference is a list whose
   // rows are buttons, and docking onto one of them would move the control into
   // the list.
-  if (cluster === undefined || cluster.length < MIN_ACTION_BUTTONS || first === undefined || parent === null || parent === undefined) {
+  if (
+    cluster === undefined ||
+    cluster.length < MIN_ACTION_BUTTONS ||
+    first === undefined ||
+    parent === null ||
+    parent === undefined
+  ) {
     return null
   }
   const top = Math.min(...cluster.map(item => item.rect.top))
   const bottom = Math.max(...cluster.map(item => item.rect.bottom))
-  return { left: Math.min(...cluster.map(item => item.rect.left)), top, height: bottom - top, parent }
+  return {
+    left: Math.min(...cluster.map(item => item.rect.left)),
+    top,
+    height: bottom - top,
+    parent,
+  }
 }
 
 /**
@@ -86,7 +102,11 @@ function actionCluster(host: HTMLElement): ActionCluster | null {
  * @param right - the row's right edge.
  * @returns the leftmost usable x.
  */
-function leftBoundary(rowElement: HTMLElement, band: { top: number; bottom: number }, right: number): number {
+function leftBoundary(
+  rowElement: HTMLElement,
+  band: { top: number; bottom: number },
+  right: number,
+): number {
   const rowRect = rowElement.getBoundingClientRect()
   let left = rowRect.left + ACTION_GAP
   for (const child of [...rowElement.children]) {
@@ -113,7 +133,11 @@ export function dockBox(host: HTMLElement, expanded: boolean): Placement | null 
   if (cluster === null) return null
   const right = cluster.left - ACTION_GAP
   const rowElement = cluster.parent.parentElement ?? cluster.parent
-  const left = leftBoundary(rowElement, { top: cluster.top, bottom: cluster.top + cluster.height }, right)
+  const left = leftBoundary(
+    rowElement,
+    { top: cluster.top, bottom: cluster.top + cluster.height },
+    right,
+  )
   // Report the band's centre: the control translates itself by half its own
   // height, so it stays centred whatever height the official row has.
   const top = cluster.top + cluster.height / 2
@@ -135,7 +159,10 @@ export function fieldBox(element: HTMLElement, expanded: boolean): Placement | n
   if (rect.width < 60 || rect.height < 16) return null
   if (!expanded) {
     return {
-      left: Math.max(8, Math.min(rect.right - BUTTON_SIZE - 4, window.innerWidth - BUTTON_SIZE - 6)),
+      left: Math.max(
+        8,
+        Math.min(rect.right - BUTTON_SIZE - 4, window.innerWidth - BUTTON_SIZE - 6),
+      ),
       top: rect.top + rect.height / 2,
       width: BUTTON_SIZE,
     }
@@ -186,7 +213,11 @@ export function dockProbe(host: HTMLElement): unknown {
   if (cluster === null) return { host: 'no-action-row' }
   const right = cluster.left - ACTION_GAP
   const rowElement = cluster.parent.parentElement ?? cluster.parent
-  const left = leftBoundary(rowElement, { top: cluster.top, bottom: cluster.top + cluster.height }, right)
+  const left = leftBoundary(
+    rowElement,
+    { top: cluster.top, bottom: cluster.top + cluster.height },
+    right,
+  )
   return {
     actionLeft: Math.round(cluster.left),
     right: Math.round(right),

@@ -23,7 +23,9 @@ export interface EndSignal {
  */
 export function createEndSignal(): EndSignal {
   let fire: () => void = () => {}
-  const ended = new Promise<void>((resolve) => { fire = resolve })
+  const ended = new Promise<void>(resolve => {
+    fire = resolve
+  })
   let done = false
   return {
     ended,

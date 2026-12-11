@@ -39,14 +39,16 @@ export function watchKeys(backend, address, hooks) {
     /** Consecutive open failures; the retry pause grows with it. */
     let failures = 0;
     let stopped = false;
-    const stop = () => { stopped = true; };
+    const stop = () => {
+        stopped = true;
+    };
     const done = (async () => {
         while (!stopped && !isStopped()) {
             let session;
             try {
                 // Every report goes through the same folding, whatever carried it.
                 session = await backend.openKeys(address, {
-                    onReport: (report) => {
+                    onReport: report => {
                         if (stopped || isStopped())
                             return;
                         for (const event of source.accept(report))
@@ -56,7 +58,7 @@ export function watchKeys(backend, address, hooks) {
                     // batches only produce reports through the log fallback, so this is the
                     // one signal that tells a user whether installing the profile did
                     // anything.
-                    onPath: (path) => {
+                    onPath: path => {
                         if (stopped || isStopped())
                             return;
                         onPath?.(path);
@@ -65,7 +67,7 @@ export function watchKeys(backend, address, hooks) {
                     // A device that opens and then never produces a report is not a link
                     // that dropped; retrying says "still trying" about something that
                     // cannot succeed. The reason is published once.
-                    onSilent: (reason) => {
+                    onSilent: reason => {
                         if (stopped || isStopped())
                             return;
                         console.warn(`[g9n9n-remote] keys silent: ${reason}`);
@@ -85,7 +87,9 @@ export function watchKeys(backend, address, hooks) {
                 }
                 // Unreferenced: a pause between two attempts is not a reason to keep the
                 // host alive after it has decided to stop.
-                await new Promise(resolve => { unrefTimeout(resolve, retryDelayMs(failures)); });
+                await new Promise(resolve => {
+                    unrefTimeout(resolve, retryDelayMs(failures));
+                });
                 continue;
             }
             failures = 0;
@@ -95,20 +99,24 @@ export function watchKeys(backend, address, hooks) {
             // it, or choosing another remote would leave this one listening forever.
             await Promise.race([
                 session.ended,
-                new Promise((resolve) => {
+                new Promise(resolve => {
                     const tick = setInterval(() => {
                         if (stopped || isStopped()) {
                             clearInterval(tick);
                             resolve();
                         }
                     }, STOP_POLL_MS);
-                    void session.ended.then(() => { clearInterval(tick); });
+                    void session.ended.then(() => {
+                        clearInterval(tick);
+                    });
                 }),
             ]);
             try {
                 session.close();
             }
-            catch { /* already gone */ }
+            catch {
+                /* already gone */
+            }
             // The keys were not released by the user, so no release is invented.
             source.reset();
             publish({ kind: 'status', keys: false });

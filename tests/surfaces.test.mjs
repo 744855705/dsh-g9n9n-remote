@@ -6,18 +6,35 @@
 import assert from 'node:assert/strict'
 
 class ElementStub {
-  closest() { return null }
-  matches() { return false }
-  getBoundingClientRect() { return { width: 200, height: 24, top: 0, left: 0, right: 200, bottom: 24 } }
-  getClientRects() { return [{}] }
+  closest() {
+    return null
+  }
+  matches() {
+    return false
+  }
+  getBoundingClientRect() {
+    return { width: 200, height: 24, top: 0, left: 0, right: 200, bottom: 24 }
+  }
+  getClientRects() {
+    return [{}]
+  }
   focus() {}
 }
 globalThis.HTMLElement = ElementStub
 globalThis.HTMLInputElement = class extends ElementStub {
-  constructor() { super(); this.type = 'text'; this.disabled = false; this.readOnly = false }
+  constructor() {
+    super()
+    this.type = 'text'
+    this.disabled = false
+    this.readOnly = false
+  }
 }
 globalThis.HTMLTextAreaElement = class extends ElementStub {
-  constructor() { super(); this.disabled = false; this.readOnly = false }
+  constructor() {
+    super()
+    this.disabled = false
+    this.readOnly = false
+  }
 }
 globalThis.window = { innerWidth: 1200, innerHeight: 800 }
 globalThis.document = { activeElement: null, querySelector: () => null, querySelectorAll: () => [] }
@@ -61,7 +78,8 @@ assert.equal(findSurface()?.kind, 'shortcuts')
 ok('the shortcut reference is its own surface')
 
 hosts([host('role="dialog"')])
-globalThis.document.querySelector = selector => (String(selector).includes('data-shortcut-modal="settings"') ? {} : null)
+globalThis.document.querySelector = selector =>
+  String(selector).includes('data-shortcut-modal="settings"') ? {} : null
 assert.equal(findSurface(), null)
 ok('a dialog behind an open settings panel stays hidden')
 

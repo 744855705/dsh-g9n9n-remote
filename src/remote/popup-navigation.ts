@@ -77,7 +77,8 @@ function barsOf(card: HTMLElement): HTMLElement[][] {
     )
     if (direct.length === 0) continue
     // A button inside an option is the option, not furniture.
-    if (direct.some(button => button.closest('[role="radio"], [role="checkbox"]') !== null)) continue
+    if (direct.some(button => button.closest('[role="radio"], [role="checkbox"]') !== null))
+      continue
     bars.push(direct)
   }
   return bars
@@ -93,7 +94,9 @@ export function rowsOf(card: HTMLElement): Row[] {
   for (const option of card.querySelectorAll<HTMLElement>('[role="radio"], [role="checkbox"]')) {
     rows.push({ kind: 'single', elements: [option] })
   }
-  const field = card.querySelector<HTMLElement>('textarea, input[type="text"], [contenteditable="true"]')
+  const field = card.querySelector<HTMLElement>(
+    'textarea, input[type="text"], [contenteditable="true"]',
+  )
   if (field !== null) rows.push({ kind: 'single', elements: [field] })
   for (const bar of barsOf(card)) {
     if (bar.length > 0) rows.push({ kind: 'bar', elements: bar })
@@ -162,10 +165,16 @@ export function moveRow(card: HTMLElement, step: 1 | -1): boolean {
   // A remembered row belongs to the card it was taken on; a shorter card would
   // otherwise open with the highlight past its end.
   const cursor = cursorOf(card)
-  if (cursor.row >= rows.length) { cursor.row = -1; cursor.column = 0 }
-  cursor.row = cursor.row === -1
-    ? (step === 1 ? 0 : rows.length - 1)
-    : (cursor.row + step + rows.length) % rows.length
+  if (cursor.row >= rows.length) {
+    cursor.row = -1
+    cursor.column = 0
+  }
+  cursor.row =
+    cursor.row === -1
+      ? step === 1
+        ? 0
+        : rows.length - 1
+      : (cursor.row + step + rows.length) % rows.length
   const row = rows[cursor.row]
   cursor.column = Math.min(cursor.column, row.elements.length - 1)
   if (cursor.column < 0) cursor.column = 0
@@ -174,7 +183,11 @@ export function moveRow(card: HTMLElement, step: 1 | -1): boolean {
   paint(card, element)
   // Focus follows the highlight, so the field is ready to type into the moment
   // it is reached and the horizontal keys fall back to moving its caret.
-  try { element.focus({ preventScroll: true }) } catch { /* a radio ignores focus */ }
+  try {
+    element.focus({ preventScroll: true })
+  } catch {
+    /* a radio ignores focus */
+  }
   return true
 }
 
@@ -197,7 +210,11 @@ export function moveColumn(card: HTMLElement, step: 1 | -1): boolean {
   const element = row.elements[next]
   if (element === undefined) return false
   paint(card, element)
-  try { element.focus({ preventScroll: true }) } catch { /* a bar button need not focus */ }
+  try {
+    element.focus({ preventScroll: true })
+  } catch {
+    /* a bar button need not focus */
+  }
   return true
 }
 
@@ -234,7 +251,11 @@ export function activate(card: HTMLElement): boolean {
   if (element === null) return false
   if (onField(card)) {
     const event = new KeyboardEvent('keydown', {
-      key: 'Enter', code: 'Enter', bubbles: true, cancelable: true, composed: true,
+      key: 'Enter',
+      code: 'Enter',
+      bubbles: true,
+      cancelable: true,
+      composed: true,
     })
     Object.defineProperty(event, 'g9n9nSynthetic', { value: true })
     element.dispatchEvent(event)
@@ -243,7 +264,6 @@ export function activate(card: HTMLElement): boolean {
   element.click()
   return true
 }
-
 
 /**
  * Drop the highlight from a card and forget where it was left.

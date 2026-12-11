@@ -36,7 +36,7 @@ export const KEYS_RULE = [
 ].join('\n');
 /** The exact shell lines the settings page offers to copy. */
 export const KEYS_COMMAND = [
-    'sudo tee /etc/udev/rules.d/70-g9n9n-remote.rules >/dev/null <<\'RULE\'',
+    "sudo tee /etc/udev/rules.d/70-g9n9n-remote.rules >/dev/null <<'RULE'",
     KEYS_RULE,
     'RULE',
     'sudo udevadm control --reload-rules',

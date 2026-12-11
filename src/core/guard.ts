@@ -48,7 +48,8 @@ export function evaluateOfficial(signals: OfficialSignals): OfficialVerdict {
 
   // Nothing to compare against: the official entry is not loaded (or the host
   // publishes no boot graph). Say so rather than guess.
-  if (rev === null) return { ...base, state: 'unknown', reason: 'official entry missing', adopt: false }
+  if (rev === null)
+    return { ...base, state: 'unknown', reason: 'official entry missing', adopt: false }
 
   // A baseline recorded by another build says nothing about this one.
   if (baseline !== null && baseline.built === builtVersion) {
@@ -60,7 +61,12 @@ export function evaluateOfficial(signals: OfficialSignals): OfficialVerdict {
   // First run (or first run after this build changed): the revision cannot be
   // compared yet, so fall back to the release version as a weak signal.
   if (releaseVersion !== null && releaseVersion !== builtVersion) {
-    return { ...base, state: 'unknown', reason: `host ${releaseVersion} != built ${builtVersion}`, adopt: true }
+    return {
+      ...base,
+      state: 'unknown',
+      reason: `host ${releaseVersion} != built ${builtVersion}`,
+      adopt: true,
+    }
   }
   return { ...base, state: 'match', reason: null, adopt: true }
 }

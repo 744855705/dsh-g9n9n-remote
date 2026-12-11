@@ -24,7 +24,11 @@ function ok(name) {
 // 1. The reference profile is the measured firmware (docs/voice-firmware-test.md).
 assert.equal(REFERENCE_FIRMWARE.control.startOpcode, 0x04)
 assert.equal(REFERENCE_FIRMWARE.control.stopOpcode, 0x00)
-assert.equal(REFERENCE_FIRMWARE.control.startEpisodeOffset, 3, 'the start frame names its press at byte 3')
+assert.equal(
+  REFERENCE_FIRMWARE.control.startEpisodeOffset,
+  3,
+  'the start frame names its press at byte 3',
+)
 assert.equal(REFERENCE_FIRMWARE.control.stopEpisodeOffset, null, 'the stop frame names nothing')
 assert.equal(REFERENCE_FIRMWARE.frameIntervalMs, 16)
 assert.equal(REFERENCE_FIRMWARE.stopDelayMs, 1_000)
@@ -41,10 +45,16 @@ assert.deepEqual(blank.profile, REFERENCE_FIRMWARE)
 ok('an unset override means the reference firmware')
 
 // 3. A valid override merges over the reference: only what changed is restated.
-const over = resolveFirmwareProfile('{"id":"batch-b","control":{"stopEpisodeOffset":1},"maxStreamMs":null}')
+const over = resolveFirmwareProfile(
+  '{"id":"batch-b","control":{"stopEpisodeOffset":1},"maxStreamMs":null}',
+)
 assert.equal(over.profile.id, 'batch-b')
 assert.equal(over.profile.control.stopEpisodeOffset, 1, 'the stop frame now names its press')
-assert.equal(over.profile.control.startEpisodeOffset, 3, 'the untouched fields keep the reference value')
+assert.equal(
+  over.profile.control.startEpisodeOffset,
+  3,
+  'the untouched fields keep the reference value',
+)
 assert.equal(over.profile.maxStreamMs, null, 'a firmware with no measured ceiling says so')
 assert.deepEqual(over.problems, [])
 ok('a partial override merges over the reference')
@@ -56,7 +66,11 @@ const bad = readFirmwareProfile({
   stopDelayMs: 'soon',
   control: { stopEpisodeOffset: 99 },
 })
-assert.equal(bad.profile.frameIntervalMs, REFERENCE_FIRMWARE.frameIntervalMs, 'a bad interval falls back')
+assert.equal(
+  bad.profile.frameIntervalMs,
+  REFERENCE_FIRMWARE.frameIntervalMs,
+  'a bad interval falls back',
+)
 assert.equal(bad.profile.stopDelayMs, REFERENCE_FIRMWARE.stopDelayMs, 'a bad delay falls back')
 assert.equal(bad.profile.control.stopEpisodeOffset, null, 'a bad offset falls back')
 assert.equal(bad.profile.id, 'typo', 'the name is still taken')
@@ -106,18 +120,34 @@ ok('the measured batches carry their capture numbers')
 assert.equal(profileForFirmware('26.2'), batch262)
 assert.equal(profileForFirmware(' 26.2 '), batch262, 'a padded value is the same firmware')
 assert.equal(profileForFirmware('26.5'), batch265)
-assert.equal(profileForFirmware('99.9'), REFERENCE_FIRMWARE, 'an unmeasured firmware is not guessed at')
+assert.equal(
+  profileForFirmware('99.9'),
+  REFERENCE_FIRMWARE,
+  'an unmeasured firmware is not guessed at',
+)
 assert.equal(profileForFirmware(null), REFERENCE_FIRMWARE)
 assert.equal(profileForFirmware(undefined), REFERENCE_FIRMWARE)
-assert.equal(profileForFirmware(''), REFERENCE_FIRMWARE, 'a platform that cannot say leaves the reference in place')
+assert.equal(
+  profileForFirmware(''),
+  REFERENCE_FIRMWARE,
+  'a platform that cannot say leaves the reference in place',
+)
 ok('the firmware a remote reports decides the profile')
 
 // 10. The override can still say how often to re-arm, including never.
 const rearm = readFirmwareProfile({ keepAliveMs: 30 })
 assert.equal(rearm.profile.keepAliveMs, 30)
 assert.deepEqual(rearm.problems, [])
-assert.equal(readFirmwareProfile({ keepAliveMs: 0 }).profile.keepAliveMs, 0, 'zero disables it, and is valid')
-assert.equal(readFirmwareProfile({ keepAliveMs: -1 }).profile.keepAliveMs, REFERENCE_FIRMWARE.keepAliveMs, 'a negative interval falls back')
+assert.equal(
+  readFirmwareProfile({ keepAliveMs: 0 }).profile.keepAliveMs,
+  0,
+  'zero disables it, and is valid',
+)
+assert.equal(
+  readFirmwareProfile({ keepAliveMs: -1 }).profile.keepAliveMs,
+  REFERENCE_FIRMWARE.keepAliveMs,
+  'a negative interval falls back',
+)
 assert.equal(readFirmwareProfile({ keepAliveMs: -1 }).problems.length, 1)
 ok('the override can set the keepalive interval')
 

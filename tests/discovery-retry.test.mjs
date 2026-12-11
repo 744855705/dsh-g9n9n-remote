@@ -34,7 +34,9 @@ let cleanup = () => {}
 try {
   // A backend that is empty until the test says otherwise.
   const fake = join(scratch, 'fake-backend.mjs')
-  writeFileSync(fake, `
+  writeFileSync(
+    fake,
+    `
     const ADDRESS = 'AA:BB:CC:DD:EE:01'
     // Never resolves: the link stays up for the life of the test, which is what
     // keeps the host's loops waiting instead of reconnecting in a tight cycle.
@@ -65,14 +67,18 @@ try {
         },
       }
     }
-  `)
+  `,
+  )
   process.env.G9N9N_PLATFORM_MODULE = fake
 
   const { apply } = await import('../index.js')
   const root = mkdtempSync(join(scratch, 'profile-'))
   const ctx = {
     profileContext: { dir: root },
-    effect: (run) => { cleanup = run() ?? (() => {}); return cleanup },
+    effect: run => {
+      cleanup = run() ?? (() => {})
+      return cleanup
+    },
     webServer: { register: () => () => {} },
   }
   apply(ctx)
@@ -88,8 +94,10 @@ try {
   // The interval is five seconds; wait past one of them.
   await new Promise(resolve => setTimeout(resolve, 6_500))
 
-  assert.ok(fakeModule.state.opens > 0,
-    'a remote that connects after start-up is opened without restarting the host')
+  assert.ok(
+    fakeModule.state.opens > 0,
+    'a remote that connects after start-up is opened without restarting the host',
+  )
   ok('a remote that appears later is picked up by the retry')
 } finally {
   cleanup()

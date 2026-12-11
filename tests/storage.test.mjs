@@ -7,10 +7,13 @@ import assert from 'node:assert/strict'
 const store = new Map()
 globalThis.localStorage = {
   getItem: key => (store.has(key) ? store.get(key) : null),
-  setItem: (key, value) => { store.set(key, value) },
+  setItem: (key, value) => {
+    store.set(key, value)
+  },
 }
 
-const { closePage, isPageClosed, loadTriggerText, saveTriggerText } = await import('../src/core/storage.ts')
+const { closePage, isPageClosed, loadTriggerText, saveTriggerText } =
+  await import('../src/core/storage.ts')
 
 let passed = 0
 function ok(name) {
@@ -23,7 +26,10 @@ ok('with nothing saved the configuration value is used')
 
 saveTriggerText(['Ctrl+Shift+Space'])
 assert.deepEqual(loadTriggerText(['Ctrl+/']), ['Ctrl+Shift+Space'])
-assert.deepEqual(JSON.parse(store.get('dsh.g9n9n-remote.triggers')), { v: 1, triggers: ['Ctrl+Shift+Space'] })
+assert.deepEqual(JSON.parse(store.get('dsh.g9n9n-remote.triggers')), {
+  v: 1,
+  triggers: ['Ctrl+Shift+Space'],
+})
 ok('a saved list wins over the configuration and is stored versioned')
 
 store.set('dsh.g9n9n-remote.triggers', JSON.stringify(['Ctrl+Alt+KeyK']))
@@ -41,7 +47,9 @@ assert.equal(isPageClosed('a2', 'web'), false)
 assert.equal(isPageClosed('a1', 'other'), false)
 ok('the close mark is scoped to one revision and one profile')
 
-const refusing = () => { throw new Error('denied') }
+const refusing = () => {
+  throw new Error('denied')
+}
 const writable = globalThis.localStorage
 globalThis.localStorage = { getItem: refusing, setItem: refusing }
 assert.deepEqual(loadTriggerText(['Ctrl+/']), ['Ctrl+/'])

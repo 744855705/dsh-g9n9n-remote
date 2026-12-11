@@ -1,0 +1,15 @@
+node_modules/
+client.js
+dist/
+build/
+src/vendor/
+package-lock.json
+.dsh/
+.dsh-code-index/
+.playwright-cli/
+docs/
+*.md
+locale/
+*.svg
+*.mobileconfig
+*.yml

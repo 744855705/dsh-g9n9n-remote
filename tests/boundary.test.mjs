@@ -17,7 +17,12 @@ registerHooks({
 const { ErrorBoundary } = await import('../src/components/error-boundary.ts')
 
 let reported = null
-const boundary = new ErrorBoundary({ children: 'control', onError: error => { reported = error } })
+const boundary = new ErrorBoundary({
+  children: 'control',
+  onError: error => {
+    reported = error
+  },
+})
 assert.equal(boundary.render(), 'control')
 console.log('ok 1 - a healthy control renders')
 

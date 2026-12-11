@@ -15,18 +15,34 @@ class FieldStub {
     this.events = []
   }
 
-  get value() { return this._value }
-  set value(next) { this._value = next }
-  closest() { return null }
+  get value() {
+    return this._value
+  }
+  set value(next) {
+    this._value = next
+  }
+  closest() {
+    return null
+  }
   focus() {}
   setSelectionRange() {}
-  getBoundingClientRect() { return { width: 200, height: 24, top: 0, left: 0, right: 200, bottom: 24 } }
-  getClientRects() { return [{}] }
-  dispatchEvent(event) { this.events.push(event.type); return true }
+  getBoundingClientRect() {
+    return { width: 200, height: 24, top: 0, left: 0, right: 200, bottom: 24 }
+  }
+  getClientRects() {
+    return [{}]
+  }
+  dispatchEvent(event) {
+    this.events.push(event.type)
+    return true
+  }
 }
 
 class EditableStub extends FieldStub {
-  constructor() { super(''); this.isContentEditable = true }
+  constructor() {
+    super('')
+    this.isContentEditable = true
+  }
 }
 
 globalThis.HTMLElement = FieldStub

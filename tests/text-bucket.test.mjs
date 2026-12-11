@@ -71,7 +71,11 @@ const text = (episode, value = `words ${episode}`) => ({
   bucket.put(text(6))
   bucket.put(text(7))
   const waiting = bucket.peek()
-  assert.deepEqual(waiting.map(item => item.episode), [6, 7], 'oldest first')
+  assert.deepEqual(
+    waiting.map(item => item.episode),
+    [6, 7],
+    'oldest first',
+  )
   assert.equal(bucket.size, 2, 'peeking takes nothing')
   assert.equal(bucket.peek().length, 2)
   ok('peeking lists what is waiting without taking it')
@@ -100,8 +104,14 @@ const text = (episode, value = `words ${episode}`) => ({
   assert.equal(bucket.size, 16, 'sixteen fit')
   bucket.put(text(17))
   assert.equal(bucket.size, 16, 'the seventeenth does not grow the bucket')
-  assert.deepEqual(bucket.peek().map(item => item.episode).slice(0, 2), [2, 3],
-    'the oldest went, not the newest')
+  assert.deepEqual(
+    bucket
+      .peek()
+      .map(item => item.episode)
+      .slice(0, 2),
+    [2, 3],
+    'the oldest went, not the newest',
+  )
   assert.equal(bucket.peek().at(-1)?.episode, 17)
   ok('more than sixteen waiting transcripts drops the oldest')
 }
@@ -114,7 +124,11 @@ const text = (episode, value = `words ${episode}`) => ({
   bucket.put(text(20))
   now += 6 * 60_000
   bucket.put(text(21, 'fresh'))
-  assert.deepEqual(bucket.peek().map(item => item.episode), [21], 'the stale one is gone, the new one stays')
+  assert.deepEqual(
+    bucket.peek().map(item => item.episode),
+    [21],
+    'the stale one is gone, the new one stays',
+  )
   ok('putting a transcript first drops the expired ones')
 }
 

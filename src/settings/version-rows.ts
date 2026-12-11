@@ -29,9 +29,12 @@ export function versionRows(t: (key: string) => string): VersionRow[] {
     build.plugin,
     running,
   )
-  const described = verdict.state === 'match'
-    ? t('settings.versionMatch')
-    : verdict.state === 'differs' ? t('settings.versionDiffers') : t('settings.versionUnknown')
+  const described =
+    verdict.state === 'match'
+      ? t('settings.versionMatch')
+      : verdict.state === 'differs'
+        ? t('settings.versionDiffers')
+        : t('settings.versionUnknown')
   return [
     { label: t('settings.version'), value: build.plugin },
     { label: t('settings.versionBuilt'), value: built },

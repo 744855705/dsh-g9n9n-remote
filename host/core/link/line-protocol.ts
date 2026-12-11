@@ -114,10 +114,16 @@ export function parseChunk(buffer: string): ParsedChunk {
       const value = JSON.parse(line) as unknown
       // An object with a known event name is a message; anything else is not,
       // and skipping it keeps a stray print from breaking the stream.
-      if (value !== null && typeof value === 'object' && typeof (value as { event?: unknown }).event === 'string') {
+      if (
+        value !== null &&
+        typeof value === 'object' &&
+        typeof (value as { event?: unknown }).event === 'string'
+      ) {
         messages.push(value as HelperMessage)
       }
-    } catch { /* not JSON: skip the line, keep the stream */ }
+    } catch {
+      /* not JSON: skip the line, keep the stream */
+    }
   }
   return { messages, rest: splitter.pending, overflowed: splitter.overflow }
 }

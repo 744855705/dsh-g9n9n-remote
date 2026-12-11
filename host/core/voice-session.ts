@@ -359,17 +359,11 @@ export class VoiceSession {
       this.onKeyFrame(data)
       return
     }
-    if (this.frameSize === null) {
-      const caps = parseCapabilities(data)
-      if (caps !== null) {
-        this.frameSize = caps.frameSize
-        this.version = caps.version
-        this.episodes.setCapabilities(caps.frameSize, caps.sampleRate)
-        // A start may have arrived before the reply; it waited for the version
-        // that addresses the extend command, so arm its timer now.
-        if (this.episodes.open) this.armKeepAlive()
-        return
-      }
+    if (this.adoptCapabilities(data)) {
+      // A start may have arrived before the reply; it waited for the version
+      // that addresses the extend command, so arm its timer now.
+      if (this.episodes.open) this.armKeepAlive()
+      return
     }
     if (classifyFrame(data, this.frameSize) === 'audio') {
       this.episodes.audio(data)
@@ -397,15 +391,7 @@ export class VoiceSession {
    * @param data - the raw frame.
    */
   private onKeyFrame(data: Uint8Array): void {
-    if (this.frameSize === null) {
-      const caps = parseCapabilities(data)
-      if (caps !== null) {
-        this.frameSize = caps.frameSize
-        this.version = caps.version
-        this.episodes.setCapabilities(caps.frameSize, caps.sampleRate)
-        return
-      }
-    }
+    if (this.adoptCapabilities(data)) return
     if (classifyFrame(data, this.frameSize) === 'audio') {
       if (!this.pressPending || this.pressSent) return
       this.pressSent = true
@@ -425,6 +411,25 @@ export class VoiceSession {
   private resetPress(): void {
     this.pressPending = false
     this.pressSent = false
+  }
+
+  /**
+   * Adopt a capability reply, when this frame is one.
+   *
+   * The reply is what makes audio decodable at all: it carries the frame size,
+   * and without it every audio frame is dropped. Both receive paths need the
+   * same adoption; only the remote-microphone path re-arms an open press.
+   * @param data - the raw frame.
+   * @returns whether the frame was a capability reply.
+   */
+  private adoptCapabilities(data: Uint8Array): boolean {
+    if (this.frameSize !== null) return false
+    const caps = parseCapabilities(data)
+    if (caps === null) return false
+    this.frameSize = caps.frameSize
+    this.version = caps.version
+    this.episodes.setCapabilities(caps.frameSize, caps.sampleRate)
+    return true
   }
 
   /**

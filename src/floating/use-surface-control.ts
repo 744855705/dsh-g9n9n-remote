@@ -12,7 +12,7 @@ import { note } from '../core/diagnostics.ts'
 import { dockProbe, placementFor, type Placement } from '../surface/placement.ts'
 import { findSurface } from '../input/surfaces.ts'
 import { shouldReleaseSurface } from './surface-lifecycle.ts'
-import type { EditableKind } from '../input/targets.ts'
+import type { EditableKind } from '../input/editable-types.ts'
 
 /** How often the surface is re-resolved when no event fires. */
 const SYNC_MS = 300

@@ -7,7 +7,8 @@
  */
 import { currentConfig, type VoiceConfig } from '../core/config.ts'
 import { isSurfaceVisible } from './policy.ts'
-import { classify, type EditableKind } from './targets.ts'
+import type { EditableKind } from './editable-types.ts'
+import { classify } from './targets.ts'
 import { SELECTORS } from './selectors.ts'
 import type { SurfaceKind } from '../core/types.ts'
 

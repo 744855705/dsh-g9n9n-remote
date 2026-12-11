@@ -13,18 +13,7 @@
  * when nothing has focus: the field the person was typing in, not the first one
  * of whichever dialog happens to be on screen.
  */
-import type { EditableKind } from './targets.ts'
-
-/** A caret inside one editable. */
-export type Caret =
-  | { readonly kind: 'field'; readonly start: number; readonly end: number }
-  | {
-      readonly kind: 'editor'
-      readonly startContainer: Node
-      readonly startOffset: number
-      readonly endContainer: Node
-      readonly endOffset: number
-    }
+import type { Caret, EditableKind } from './editable-types.ts'
 
 /** An editable and the caret last seen in it. */
 export interface CaretHost {

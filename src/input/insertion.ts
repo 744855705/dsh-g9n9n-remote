@@ -6,14 +6,9 @@
  * so the official component keeps the transcript pending instead of dropping it.
  */
 import { findSurface } from './surfaces.ts'
-import { caretFor, lastEditable, type Caret } from './caret.ts'
-import {
-  classify,
-  composerField,
-  insertText,
-  type EditableKind,
-  type EditableTarget,
-} from './targets.ts'
+import type { Caret, EditableKind } from './editable-types.ts'
+import { caretFor, lastEditable } from './caret.ts'
+import { classify, composerField, insertText, type EditableTarget } from './targets.ts'
 
 /** The element captured when the recording started, and the caret it held. */
 export interface InsertionSpan {

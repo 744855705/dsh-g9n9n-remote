@@ -5,11 +5,8 @@
  * placement, and so the rules can be reasoned about without a mounted page.
  */
 
-/** A field inserts through its value setter; an editor inserts through the selection. */
-export type EditableKind = 'field' | 'editor'
-
+import type { Caret, EditableKind } from './editable-types.ts'
 import { SELECTORS } from './selectors.ts'
-import type { Caret } from './caret.ts'
 
 export interface EditableTarget {
   readonly element: HTMLElement

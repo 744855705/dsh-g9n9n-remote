@@ -9,6 +9,7 @@
  */
 import assert from 'node:assert/strict'
 import { VoiceSession } from '../dist/host/core/voice-session.js'
+import { REFERENCE_FIRMWARE } from '../dist/host/core/voice-firmware.js'
 
 const CAPS = Uint8Array.from([0x0b, 0x01, 0x00, 0x02, 0x03, 0x00, 0xf7, 0x01, 0x00])
 /** A press announcement; the last byte is the firmware's session id. */
@@ -29,7 +30,7 @@ function ok(name) {
  * A session on a stubbed transport.
  * @param options - how the link behaves.
  */
-function harness({ writable = true, closeThrows = false, mode = 'remote', keepAliveMs } = {}) {
+function harness({ writable = true, closeThrows = false, mode = 'remote', keepAliveMs, profile } = {}) {
   const seen = { starts: [], captures: [], empties: [], links: [], voiceKeys: [], frames: [], opens: 0, writes: 0, closes: 0 }
   let push = () => {}
   let endLink = () => {}
@@ -57,7 +58,7 @@ function harness({ writable = true, closeThrows = false, mode = 'remote', keepAl
         onLink: (connected) => { seen.links.push(connected) },
         onVoiceKey: () => { seen.voiceKeys.push(seen.voiceKeys.length + 1) },
       },
-      undefined,
+      profile,
       mode,
       keepAliveMs,
     )
@@ -305,6 +306,23 @@ function harness({ writable = true, closeThrows = false, mode = 'remote', keepAl
     'system mode never arms the keepalive')
   session.stop()
   ok('system mode does not arm the remote keepalive')
+}
+
+// 17. The interval itself belongs to the firmware: a profile that says how often
+//     to re-arm is obeyed without the caller passing a number.
+{
+  const profile = { ...REFERENCE_FIRMWARE, id: 'test-batch', keepAliveMs: 40 }
+  const { session, seen, send } = harness({ profile })
+  await sleep(10)
+  send(CAPS)
+  send(START(0x41))
+  send(AUDIO)
+  await sleep(130)
+  const during = seen.frames.filter(frame => frame.length === 2 && frame[0] === 0x0e)
+  assert.ok(during.length >= 2, 'the profile interval is the one that fires')
+  assert.ok(during.every(frame => frame[1] === 0x41), 'each extend names its own press')
+  session.stop()
+  ok('the keepalive interval is read from the firmware profile')
 }
 
 console.log(`\n${passed} assertions passed`)

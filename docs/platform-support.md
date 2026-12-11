@@ -624,6 +624,44 @@ if (this.waiter !== null) return Promise.resolve({ kind: 'busy' })
   `ATTRS{name}=="Chromecast Remote"` 的 `uaccess`，否则 PnP 0 的节点能发现却读不了。
 - 测试必须包含真实回归样本（PnP 0 + Chromecast + 合法地址）与反例（PnP 0 + 其他名字）。
 
+### 18. macOS 上蓝牙注册不带 PnP id：设置页「未连接」，整只遥控器都不可用
+
+**症状**：macOS 设置页显示「未连接」；蓝牙里 `Chromecast Remote` 明明在线（BLE、电量 100%）、地址正确。
+同一只遥控器接到 Linux 上一切正常。
+
+**根因**：`system_profiler SPBluetoothDataType -json` 的 connected 项只有 `device_address`、
+`device_batteryLevelMain`、`device_minorType`、`device_services` 四个字段——**没有 `device_vendorID`、
+没有 `device_productID`**。darwin 的发现逻辑要求这两个 PnP id 精确等于 `0x18d1` / `0x9450`，缺字段即判
+「不是这只遥控器」，列表为空；于是语音拿不到地址、按键拿不到节点，整只遥控器都不可用。
+同一只遥控器的 HID 节点（`ioreg -r -c IOHIDDevice`）反而齐全：`VendorID = 6353`、`ProductID = 37968`、
+`DeviceAddress = "47-54-51-78-68-6e"`、`kBTFirmwareRevisionKey = "26.2"`、`ModelNumber = "A0"`。
+PnP id 来自蓝牙 SDP 记录，HID id 来自 HID 描述符，不是同一个来源，所以能一边缺失、一边完好。
+
+**避免**：
+
+- 正常路径仍是 PnP id 精确匹配；**只在缺失时**走退化路径：按 `DeviceAddress` 把蓝牙条目与 HID 节点对上，
+  再要求 HID 的 vendor/product 等于型号、且 `kBTFirmwareRevisionKey` 在 `KNOWN_FIRMWARES` 里。
+- 固件是**实测过才有资格**认：26.2/A0 在 60 秒处自己关段，认错固件会把这条行为当成别的固件。
+  新增一个批次 = `KNOWN_FIRMWARES` 加一行 + 一条 fixture，不是放宽条件。
+- 不能只按名字认：名字用户能改、别的设备能共用；HID id + 地址才是契约。
+- `ioreg` 的 dump 约 1.5 MB，超过 `execFile` 默认 1 MiB 的 `maxBuffer`，必须显式放宽，
+  否则读到一半被截断，现象是「一个节点都没有」。
+- 只有蓝牙列表里出现「无 PnP 的条目」时才去读 registry，其它情况不付这 0.4 秒。
+
+### 19. 固件 → voice profile 由设备自己决定
+
+**为什么**：各批次的帧间隔、松手延迟、保活需求不一样，写死一套参数就是让另一个批次跑错。
+
+**规则**：
+
+- 每次开语音会话时按地址读一次固件号（macOS 取 `ioreg` 的 `kBTFirmwareRevisionKey`；Linux 侧暂未实现，
+  返回 `null` 即回落），用 `profileForFirmware()` 选 profile；读不到就回落 reference —— 与旧行为一致。
+- 表在 `host/core/voice-firmware.ts` 的 `MEASURED_PROFILES`：目前 `26.2`（20 ms 帧、松手 14 ms、60 s 上限、需保活）
+  与 `26.5`（30 ms 帧、松手 24 ms、未见上限）。数值只能来自实测文档，不能从别的批次推。
+- `G9N9N_VOICE_PROFILE` 环境变量优先级最高，用来试一个还没进表的批次。
+- `keepAliveMs` 是 profile 字段：26.2 必须每 10 秒补一次 `MIC_EXTEND`，26.5 忽略该命令（发了也无害）。
+- 会话启动时日志会打出 `voice profile <id> (firmware <版本>)`，真机上以此确认走的是哪一套。
+
 ## 九、哪些只能真机验，哪些自动测试已经覆盖
 
 把边界写清楚，是因为「看起来都测了」比「明说没测」更危险。

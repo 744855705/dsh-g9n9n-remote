@@ -150,6 +150,54 @@ for (const broken of [null, undefined, {}, { SPBluetoothDataType: 'nonsense' }, 
 }
 ok('a report the system did not really produce yields no remotes')
 
+// 10b. A registration that carries no PnP record at all — the 26.2/A0 batch.
+//      The Bluetooth list then has an address and nothing to match on, while the
+//      HID node at that address still names the model and the firmware.
+const { hidNodesFrom, KNOWN_FIRMWARES } = await import('../dist/host/platform/darwin/devices.js')
+
+const registry = [
+  '+-o IOHIDUserDevice  <class IOHIDUserDevice, id 0x10000539a, registered, matched, active, busy 0 (6 ms), retain 9>',
+  '  | {',
+  '  |   "PrimaryUsagePage" = 12',
+  '  |   "VersionNumber" = 272',
+  '  |   "VendorID" = 6353',
+  '  |   "DeviceAddress" = "47-54-51-78-68-6e"',
+  '  |   "kBTFirmwareRevisionKey" = "26.2"',
+  '  |   "Product" = "Chromecast Remote"',
+  '  |   "ProductID" = 37968',
+  '  |   "kBTHardwareRevisionKey" = "PVT/MP"',
+  '  | }',
+  '+-o IOHIDDevice  <class IOHIDDevice, id 0x100005500>',
+  '  | {',
+  '  |   "VendorID" = 1452',
+  '  |   "ProductID" = 33378',
+  '  | }',
+].join('\n')
+
+const nodes = hidNodesFrom(registry)
+assert.equal(nodes.length, 1, 'a node with no address is not a remote')
+assert.equal(nodes[0].address, '47:54:51:78:68:6E', 'the address is canonical whatever the registry prints')
+assert.equal(nodes[0].vendorId, 6353)
+assert.equal(nodes[0].productId, 37968)
+assert.equal(nodes[0].firmware, '26.2')
+
+const noPnp = { SPBluetoothDataType: [{ device_connected: [
+  { 'Chromecast Remote': { device_address: '47:54:51:78:68:6e', device_batteryLevelMain: '100%', device_minorType: 'Keyboard', device_services: '0x400000 < BLE >' } },
+] }] }
+
+const matched = remotesFrom(noPnp, nodes)
+assert.equal(matched.length, 1, 'the remote is found through its HID node')
+assert.equal(matched[0].address, '47:54:51:78:68:6E')
+assert.equal(matched[0].firmware, '26.2', 'the firmware it was matched by is carried out')
+assert.deepEqual(remotesFrom(noPnp), [], 'without the node it is invisible, exactly as before')
+assert.deepEqual(remotesFrom(noPnp, [{ ...nodes[0], firmware: '99.9' }]), [], 'a firmware this host has not measured is refused')
+assert.deepEqual(remotesFrom(noPnp, [{ ...nodes[0], firmware: null }]), [], 'a node that does not say which firmware is refused')
+assert.deepEqual(remotesFrom(noPnp, [{ ...nodes[0], productId: 37969 }]), [], 'another model at the same address is refused')
+assert.deepEqual(remotesFrom(noPnp, [{ ...nodes[0], address: '47:54:51:78:68:6F' }]), [], 'a node at another address is not this remote')
+assert.ok(KNOWN_FIRMWARES.includes('26.2'), 'the batch this host measured is listed')
+assert.equal(remotesFrom(report, nodes).length, 1, 'an id-carrying report is still matched by its ids')
+ok('a registration with no PnP record is matched by firmware through the HID node')
+
 // 11. Choosing follows the remotes that are actually there.
 const one = [{ address: '30:A1:81:E1:4D:4E', name: 'Chromecast Remote', path: '30:A1:81:E1:4D:4E' }]
 const two = [...one, { address: '30:A1:81:E1:4D:4F', name: 'Chromecast Remote', path: '30:A1:81:E1:4D:4F' }]

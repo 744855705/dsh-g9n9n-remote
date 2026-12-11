@@ -27,6 +27,14 @@ export interface FirmwareProfile {
   readonly maxStreamMs: number | null
   /** Whether a press waits until the previous press's stop frame has been sent. */
   readonly queuesPressBehindStop: boolean
+  /**
+   * How often a streaming press is re-armed, in milliseconds; 0 disables it.
+   *
+   * A batch closes the press at a fixed ceiling and needs the host to re-arm it;
+   * a batch that ignores the command pays nothing for being sent one. Which of
+   * the two a remote is belongs to the firmware, not to the host.
+   */
+  readonly keepAliveMs: number
 }
 
 /** The firmware this plugin was built against. */
@@ -37,7 +45,51 @@ export const REFERENCE_FIRMWARE: FirmwareProfile = Object.freeze({
   stopDelayMs: 1_000,
   maxStreamMs: 60_000,
   queuesPressBehindStop: true,
+  keepAliveMs: 10_000,
 })
+
+/**
+ * The batches this host has measured, by the firmware string the remote reports.
+ *
+ * Every number was read off a capture — `docs/voice-firmware-26.2.md` and
+ * `docs/voice-firmware-26.5.md` hold the rounds — never inferred from another
+ * batch. A firmware that is not listed runs on the reference profile, which is
+ * exactly what the plugin did before it could tell batches apart.
+ */
+export const MEASURED_PROFILES: Readonly<Record<string, FirmwareProfile>> = Object.freeze({
+  // 26.2/A0: 160-byte frames every 20 ms, release followed by `00 02` 13-14 ms
+  // later, and its own stop frame at 60.0 s unless the host re-arms the press.
+  '26.2': Object.freeze({
+    id: 'g9n9n-26.2',
+    control: REFERENCE_CONTROL_LAYOUT,
+    frameIntervalMs: 20,
+    stopDelayMs: 14,
+    maxStreamMs: 60_000,
+    queuesPressBehindStop: false,
+    keepAliveMs: 10_000,
+  }),
+  // 26.5: 240-byte frames every 30 ms, stop within 0-24 ms, and no ceiling
+  // observed; it ignores MIC_EXTEND, so the keepalive is harmless but idle.
+  '26.5': Object.freeze({
+    id: 'g9n9n-26.5',
+    control: REFERENCE_CONTROL_LAYOUT,
+    frameIntervalMs: 30,
+    stopDelayMs: 24,
+    maxStreamMs: null,
+    queuesPressBehindStop: false,
+    keepAliveMs: 10_000,
+  }),
+})
+
+/**
+ * The profile for the firmware a remote reports.
+ * @param firmware - the firmware string, or null when the platform cannot say.
+ * @returns the measured profile, or the reference one for an unmeasured batch.
+ */
+export function profileForFirmware(firmware: string | null | undefined): FirmwareProfile {
+  if (typeof firmware !== 'string') return REFERENCE_FIRMWARE
+  return MEASURED_PROFILES[firmware.trim()] ?? REFERENCE_FIRMWARE
+}
 
 /** What a profile read produced: the usable profile and anything it ignored. */
 export interface ProfileResolution {
@@ -139,6 +191,7 @@ export function readFirmwareProfile(value: unknown): ProfileResolution {
       stopDelayMs: readInteger(raw.stopDelayMs, 0, 60_000, 'stopDelayMs', problems) ?? REFERENCE_FIRMWARE.stopDelayMs,
       maxStreamMs,
       queuesPressBehindStop: typeof queues === 'boolean' ? queues : REFERENCE_FIRMWARE.queuesPressBehindStop,
+      keepAliveMs: readInteger(raw.keepAliveMs, 0, 600_000, 'keepAliveMs', problems) ?? REFERENCE_FIRMWARE.keepAliveMs,
     },
     problems,
   }

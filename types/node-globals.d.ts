@@ -117,7 +117,9 @@ declare module 'node:child_process' {
   export function execFile(
     file: string,
     args: readonly string[],
-    options: { encoding: 'utf8'; timeout?: number },
+    // `maxBuffer` is here for the IO registry: its dump runs past a megabyte, and
+    // the default would cut it off mid-node instead of answering.
+    options: { encoding: 'utf8'; timeout?: number; maxBuffer?: number },
     callback: (error: Error | null, stdout: string) => void,
   ): void
   export function execFileSync(

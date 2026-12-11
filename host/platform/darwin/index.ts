@@ -13,7 +13,7 @@
  */
 import type { Backend, KeyTransport, Remote, VoiceTransport } from '../backend.ts'
 import { probeAccess } from './access.ts'
-import { discover, resolveAddress } from './devices.ts'
+import { discover, firmwareAt, resolveAddress } from './devices.ts'
 import { openKeys } from './keys.ts'
 import { describe as describeMediaKeys } from './media-keys.ts'
 import { openAtvv } from './voice.ts'
@@ -36,6 +36,9 @@ export async function create(platform: string): Promise<Backend> {
     openKeys: (address, handlers): Promise<KeyTransport> => openKeys(address, handlers),
     access: (address, options) => probeAccess(address, options),
     mediaKeys: { describe: describeMediaKeys },
+    // The firmware decides which profile the voice session assumes; the HID node
+    // is the only place on this platform that reports it without a connection.
+    firmware: (address): Promise<string | null> => firmwareAt(address),
     // Discovery asks the system, which takes a fraction of a second: it answers
     // through the contract's asynchronous half rather than blocking the host.
     list: (): Promise<Remote[]> => discover(),

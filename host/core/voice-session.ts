@@ -51,16 +51,6 @@ const RETRY_MS = 2_000
  */
 const IDLE_WATCHDOG_MS = 10 * 60_000
 
-/**
- * How often a streaming press is re-armed with MIC_EXTEND.
- *
- * The 26.2/A0 batch closes the press at 60.0 s unless the host keeps the
- * session alive; the reference app re-arms every ten seconds. Other batches
- * ignore the command, so the interval is a host policy rather than a
- * firmware difference.
- */
-const KEEP_ALIVE_MS = 10_000
-
 /** What the session reports. */
 export interface SessionHooks {
   /** The remote started streaming; `id` identifies this press. */
@@ -128,9 +118,10 @@ export class VoiceSession {
    * @param hooks - what the host tells the page.
    * @param profile - the firmware this remote runs; defaults to the measured one.
    * @param mode - which microphone a press drives; defaults to the remote's own.
-   * @param keepAliveMs - how often a streaming press is re-armed; 0 disables it.
+   * @param keepAliveMs - how often a streaming press is re-armed; defaults to the
+   * firmware's own interval, and 0 disables it.
    */
-  constructor(open: TransportOpener, hooks: SessionHooks, profile: FirmwareProfile = REFERENCE_FIRMWARE, mode: MicMode = 'remote', keepAliveMs = KEEP_ALIVE_MS) {
+  constructor(open: TransportOpener, hooks: SessionHooks, profile: FirmwareProfile = REFERENCE_FIRMWARE, mode: MicMode = 'remote', keepAliveMs = profile.keepAliveMs) {
     this.open = open
     this.hooks = hooks
     this.profile = profile

@@ -218,6 +218,14 @@ export interface Backend extends VoiceLinkFactory, KeyLinkFactory, Discovery, Ac
    * page, so the page cannot show an instruction that belongs to another OS.
    */
   readonly mediaKeys?: MediaKeySwitch
+  /**
+   * The firmware the remote at this address reports, when the platform can say.
+   *
+   * Optional on purpose: the voice profile is chosen per connection, and a
+   * platform that cannot report a firmware leaves the reference profile in place
+   * rather than guessing a batch.
+   */
+  readonly firmware?: (address: string) => Promise<string | null>
 }
 // ── Constructors a platform uses, so the vocabulary stays in one place ──────
 

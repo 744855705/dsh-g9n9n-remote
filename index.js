@@ -20,7 +20,7 @@ import { watchKeys } from './dist/host/core/keys/key-session.js'
 import { TextBucket } from './dist/host/text-bucket.js'
 import { Transcriber } from './dist/host/core/transcriber.js'
 import { VoiceSession } from './dist/host/core/voice-session.js'
-import { resolveFirmwareProfile } from './dist/host/core/voice-firmware.js'
+import { profileForFirmware, resolveFirmwareProfile } from './dist/host/core/voice-firmware.js'
 import { normalizeAddress } from './dist/host/device.js'
 import { accessFor, loadBackend } from './dist/host/platform/index.js'
 import { readAddressBody } from './dist/host/devices-body.js'
@@ -190,6 +190,9 @@ export function apply(ctx) {
   // new firmware is data rather than a change to the state machine. A broken
   // override falls back to the measured profile instead of silencing the mic.
   const firmware = resolveFirmwareProfile(process.env.G9N9N_VOICE_PROFILE)
+  // An explicit override outranks what the remote reports: it is the escape
+  // hatch for a batch this build has not measured yet.
+  const profileOverride = (process.env.G9N9N_VOICE_PROFILE ?? '').trim() !== ''
   if (firmware.problems.length > 0) {
     console.warn(`[g9n9n-remote] voice profile: ${firmware.problems.join('; ')}`)
   }
@@ -454,6 +457,14 @@ export function apply(ctx) {
         hub.publish({ kind: 'status', connected: false, keys: false, reason: access.detail })
         return
       }
+      // Which firmware this remote runs decides how its frames are read, so the
+      // profile is chosen per connection rather than once at mount. A platform
+      // that cannot report the firmware leaves the reference profile in place.
+      const reportedFirmware = typeof backend.firmware === 'function'
+        ? await backend.firmware(address).catch(() => null)
+        : null
+      const activeProfile = profileOverride ? firmware.profile : profileForFirmware(reportedFirmware)
+      console.log(`[g9n9n-remote] voice profile ${activeProfile.id} (firmware ${reportedFirmware ?? 'unknown'})`)
       session = new VoiceSession(
         (handlers) => backend.openVoice(address, handlers),
         {
@@ -485,7 +496,7 @@ export function apply(ctx) {
             // recording: the page toggles exactly as it does for its own key.
             onVoiceKey: () => { deliverToFront({ kind: 'voiceKey' }) },
           },
-          firmware.profile,
+          activeProfile,
           micMode,
         )
         voiceSession = session

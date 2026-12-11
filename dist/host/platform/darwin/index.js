@@ -1,5 +1,5 @@
 import { probeAccess } from "./access.js";
-import { discover, resolveAddress } from "./devices.js";
+import { discover, firmwareAt, resolveAddress } from "./devices.js";
 import { openKeys } from "./keys.js";
 import { describe as describeMediaKeys } from "./media-keys.js";
 import { openAtvv } from "./voice.js";
@@ -21,6 +21,9 @@ export async function create(platform) {
         openKeys: (address, handlers) => openKeys(address, handlers),
         access: (address, options) => probeAccess(address, options),
         mediaKeys: { describe: describeMediaKeys },
+        // The firmware decides which profile the voice session assumes; the HID node
+        // is the only place on this platform that reports it without a connection.
+        firmware: (address) => firmwareAt(address),
         // Discovery asks the system, which takes a fraction of a second: it answers
         // through the contract's asynchronous half rather than blocking the host.
         list: () => discover(),

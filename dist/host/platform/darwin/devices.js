@@ -18,6 +18,13 @@
  * The system's report is parsed by a pure function so the matching itself can be
  * tested: a test that needed a paired remote would only ever run on one machine.
  *
+ * The Bluetooth list is not always enough. A registration can carry no PnP
+ * record at all (the 26.2/A0 batch does), and then the entry has an address and
+ * nothing to match on. The same remote's HID node still reports the model ids,
+ * its address and `kBTFirmwareRevisionKey`, so the missing PnP record is
+ * answered from there: the ids prove the model, the firmware proves this host
+ * has measured what the remote will do.
+ *
  * The probe is asynchronous and its answer is reused for a few seconds. The
  * command measures about 200 ms here, and it used to run synchronously on every
  * settings-page open: that blocked the event loop, and with it every key frame
@@ -31,6 +38,19 @@ export const VENDOR_ID = '0x18d1';
 export const PRODUCT_ID = '0x9450';
 /** What a person sees when the firmware reports no name. */
 export const FALLBACK_NAME = 'Chromecast Remote';
+/** The model ids as the IO registry prints them — decimal numbers, not strings. */
+const VENDOR_NUMBER = Number.parseInt(VENDOR_ID, 16);
+const PRODUCT_NUMBER = Number.parseInt(PRODUCT_ID, 16);
+/**
+ * Firmwares this host has measured, by the name the HID node reports.
+ *
+ * Only used when a registration carried no PnP ids: an id-carrying entry is
+ * still matched by its ids alone, whatever firmware it runs. Listing a firmware
+ * here is a measurement, not a formality — the 26.2/A0 batch closes a press at
+ * 60 s unless the host keeps it alive, and an unmeasured firmware must not
+ * inherit those assumptions.
+ */
+export const KNOWN_FIRMWARES = ['26.2'];
 /**
  * How long a discovery answer stays usable.
  *
@@ -50,18 +70,66 @@ export function canonical(raw) {
     // and tests already use.
     return normalizeAddress(typeof raw === 'string' ? raw : null);
 }
+/** One property line of the registry's text form: `"Key" = value`. */
+const PROPERTY = /"([^"]+)"\s*=\s*(.+)$/u;
+/** The properties a node has to carry to be worth matching against. */
+const WANTED = new Set(['VendorID', 'ProductID', 'DeviceAddress', 'kBTFirmwareRevisionKey']);
+/**
+ * Pick the HID nodes out of one `ioreg` dump.
+ *
+ * The registry prints a tree, one `+-o` entry per node, each followed by its
+ * properties. Only the four properties matching needs are read, and only nodes
+ * that carry an address are kept: a child node inherits the tree but not the
+ * identity.
+ * @param text - the registry's text output.
+ * @returns every node that names a model, an address and a firmware.
+ */
+export function hidNodesFrom(text) {
+    if (typeof text !== 'string' || text === '')
+        return [];
+    const nodes = [];
+    let properties = {};
+    const flush = () => {
+        const address = canonical(properties.DeviceAddress);
+        const vendorId = Number.parseInt(properties.VendorID ?? '', 10);
+        const productId = Number.parseInt(properties.ProductID ?? '', 10);
+        if (address !== null && Number.isInteger(vendorId) && Number.isInteger(productId)) {
+            const firmware = properties.kBTFirmwareRevisionKey;
+            nodes.push({ address, vendorId, productId, firmware: firmware === undefined || firmware === '' ? null : firmware });
+        }
+        properties = {};
+    };
+    for (const line of text.split('\n')) {
+        if (line.includes('+-o ')) {
+            flush();
+            continue;
+        }
+        const match = PROPERTY.exec(line);
+        if (match === null || !WANTED.has(match[1]))
+            continue;
+        const raw = match[2].trim();
+        properties[match[1]] = raw.startsWith('"') && raw.endsWith('"') ? raw.slice(1, -1) : raw;
+    }
+    flush();
+    return nodes;
+}
 /**
  * Pick the remotes out of one `system_profiler` report.
  *
  * A remote that reconnects can be listed twice during a handover, so an address
  * is kept once: the two entries are the same remote.
+ * An entry whose registration carried no PnP ids has nothing to match on by
+ * itself; it is accepted only when the HID node at the same address names this
+ * model and a firmware this host has measured.
  * @param report - the parsed JSON the system printed.
+ * @param hid - the HID nodes, when discovery had to read them.
  * @returns every connected remote, in the order the system listed them.
  */
-export function remotesFrom(report) {
+export function remotesFrom(report, hid = []) {
     const controllers = report?.SPBluetoothDataType;
     if (!Array.isArray(controllers))
         return [];
+    const nodes = new Map(hid.map(node => [node.address, node]));
     const found = [];
     for (const controller of controllers) {
         const connected = controller?.device_connected;
@@ -74,18 +142,31 @@ export function remotesFrom(report) {
                 if (info === null || typeof info !== 'object')
                     continue;
                 const device = info;
-                // Identity, not the name: a name is something a user can change and
-                // another device can share, so it is not a contract.
-                if (String(device.device_vendorID ?? '').toLowerCase() !== VENDOR_ID)
-                    continue;
-                if (String(device.device_productID ?? '').toLowerCase() !== PRODUCT_ID)
-                    continue;
                 const address = canonical(device.device_address);
                 if (address === null)
                     continue;
-                // macOS hands out no hidraw-style node: the address is what every later
-                // call is made with, so that is the handle the settings page reports.
-                found.push({ address, name: name || FALLBACK_NAME, path: address });
+                // Identity, not the name: a name is something a user can change and
+                // another device can share, so it is not a contract.
+                const vendorId = String(device.device_vendorID ?? '').toLowerCase();
+                const productId = String(device.device_productID ?? '').toLowerCase();
+                if (vendorId === VENDOR_ID && productId === PRODUCT_ID) {
+                    // macOS hands out no hidraw-style node: the address is what every later
+                    // call is made with, so that is the handle the settings page reports.
+                    found.push({ address, name: name || FALLBACK_NAME, path: address });
+                    continue;
+                }
+                // A registration that reported no PnP ids at all (the 26.2/A0 batch) is
+                // not another model by default: it is a remote whose ids are missing, and
+                // the HID node at the same address is what can still prove the model and
+                // say which firmware has to be expected.
+                if (vendorId !== '' || productId !== '')
+                    continue;
+                const node = nodes.get(address);
+                if (node === undefined || node.vendorId !== VENDOR_NUMBER || node.productId !== PRODUCT_NUMBER)
+                    continue;
+                if (node.firmware === null || !KNOWN_FIRMWARES.includes(node.firmware))
+                    continue;
+                found.push({ address, name: name || FALLBACK_NAME, path: address, firmware: node.firmware });
             }
         }
     }
@@ -113,6 +194,52 @@ function readReport(timeoutMs) {
 }
 /** How long the system may take to answer a discovery probe. */
 const DISCOVERY_TIMEOUT_MS = 10_000;
+/**
+ * Ask the IO registry which HID nodes exist, without blocking.
+ *
+ * Only asked when the Bluetooth list holds an entry with no PnP record: `ioreg`
+ * walks every node on the machine and costs more than the Bluetooth probe that
+ * answers the question on its own for every other remote.
+ * @param timeoutMs - how long the registry may take to answer.
+ * @returns the nodes that name a model, an address and a firmware.
+ */
+function readHidNodes(timeoutMs) {
+    return new Promise((resolve) => {
+        execFile('ioreg', ['-r', '-c', 'IOHIDDevice', '-l', '-w', '0'], { encoding: 'utf8', timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024 }, (_error, stdout) => {
+            resolve(hidNodesFrom(stdout));
+        });
+    });
+}
+/**
+ * Whether any connected entry arrived without PnP ids.
+ *
+ * This is the only case a HID node can answer, so it is the only case worth the
+ * second probe.
+ * @param report - the parsed JSON the system printed.
+ * @returns true when the Bluetooth list alone cannot decide.
+ */
+function needsHid(report) {
+    const controllers = report?.SPBluetoothDataType;
+    if (!Array.isArray(controllers))
+        return false;
+    for (const controller of controllers) {
+        const connected = controller?.device_connected;
+        if (!Array.isArray(connected))
+            continue;
+        for (const entry of connected) {
+            if (entry === null || typeof entry !== 'object')
+                continue;
+            for (const info of Object.values(entry)) {
+                if (info === null || typeof info !== 'object')
+                    continue;
+                const device = info;
+                if (device.device_vendorID === undefined && device.device_productID === undefined)
+                    return true;
+            }
+        }
+    }
+    return false;
+}
 /** A cached discovery answer and when it was taken. */
 let cached = null;
 /**
@@ -125,7 +252,8 @@ export async function discover(options = {}) {
     if (options.fresh !== true && cached !== null && now - cached.at < DISCOVERY_TTL_MS) {
         return cached.value;
     }
-    const value = remotesFrom(await readReport(DISCOVERY_TIMEOUT_MS));
+    const report = await readReport(DISCOVERY_TIMEOUT_MS);
+    const value = remotesFrom(report, needsHid(report) ? await readHidNodes(DISCOVERY_TIMEOUT_MS) : []);
     cached = { value, at: now };
     return value;
 }
@@ -134,6 +262,21 @@ export async function discover(options = {}) {
  */
 export function forgetDiscoveryCache() {
     cached = null;
+}
+/**
+ * The firmware the HID node for one address reports.
+ *
+ * Asked once per connection, not on every settings-page read: the profile it
+ * selects is what the voice state machine then assumes for the whole session.
+ * @param address - the remote's Bluetooth address.
+ * @returns the firmware string, or null when the system cannot say.
+ */
+export async function firmwareAt(address) {
+    const wanted = canonical(address);
+    if (wanted === null)
+        return null;
+    const nodes = await readHidNodes(DISCOVERY_TIMEOUT_MS);
+    return nodes.find(node => node.address === wanted)?.firmware ?? null;
 }
 /**
  * Which remote to use when the user has not chosen one.

@@ -8,7 +8,9 @@
  */
 import assert from 'node:assert/strict'
 import {
+  MEASURED_PROFILES,
   REFERENCE_FIRMWARE,
+  profileForFirmware,
   readFirmwareProfile,
   resolveFirmwareProfile,
 } from '../dist/host/core/voice-firmware.js'
@@ -78,5 +80,45 @@ const future = readFirmwareProfile({ id: 'future', somethingNew: true })
 assert.equal(future.profile.id, 'future')
 assert.deepEqual(future.problems, [])
 ok('an unknown field is ignored rather than rejected')
+
+// 8. Each measured batch is data, and the numbers are the ones in its capture
+//    document — a profile is a measurement, so a wrong number here lies.
+const batch262 = MEASURED_PROFILES['26.2']
+assert.ok(batch262 !== undefined, 'the 26.2/A0 batch is listed')
+assert.equal(batch262.id, 'g9n9n-26.2')
+assert.equal(batch262.frameIntervalMs, 20, '160-byte frames every 20 ms')
+assert.equal(batch262.stopDelayMs, 14, 'release to stop frame, measured 13-14 ms')
+assert.equal(batch262.maxStreamMs, 60_000, 'its own ceiling at 60.0 s')
+assert.equal(batch262.keepAliveMs, 10_000, 'and it has to be re-armed every ten seconds')
+assert.equal(batch262.control.startEpisodeOffset, 3)
+assert.equal(batch262.control.stopEpisodeOffset, null, 'the stop frame carries no press number')
+
+const batch265 = MEASURED_PROFILES['26.5']
+assert.ok(batch265 !== undefined, 'the 26.5 batch is listed')
+assert.equal(batch265.id, 'g9n9n-26.5')
+assert.equal(batch265.frameIntervalMs, 30, '240-byte frames every 30 ms')
+assert.equal(batch265.stopDelayMs, 24, 'release to stop frame, measured 0-24 ms')
+assert.equal(batch265.maxStreamMs, null, 'no ceiling was observed on this batch')
+ok('the measured batches carry their capture numbers')
+
+// 9. Choosing is by the firmware the remote reports, and an unmeasured batch
+//    keeps the behaviour this plugin always had.
+assert.equal(profileForFirmware('26.2'), batch262)
+assert.equal(profileForFirmware(' 26.2 '), batch262, 'a padded value is the same firmware')
+assert.equal(profileForFirmware('26.5'), batch265)
+assert.equal(profileForFirmware('99.9'), REFERENCE_FIRMWARE, 'an unmeasured firmware is not guessed at')
+assert.equal(profileForFirmware(null), REFERENCE_FIRMWARE)
+assert.equal(profileForFirmware(undefined), REFERENCE_FIRMWARE)
+assert.equal(profileForFirmware(''), REFERENCE_FIRMWARE, 'a platform that cannot say leaves the reference in place')
+ok('the firmware a remote reports decides the profile')
+
+// 10. The override can still say how often to re-arm, including never.
+const rearm = readFirmwareProfile({ keepAliveMs: 30 })
+assert.equal(rearm.profile.keepAliveMs, 30)
+assert.deepEqual(rearm.problems, [])
+assert.equal(readFirmwareProfile({ keepAliveMs: 0 }).profile.keepAliveMs, 0, 'zero disables it, and is valid')
+assert.equal(readFirmwareProfile({ keepAliveMs: -1 }).profile.keepAliveMs, REFERENCE_FIRMWARE.keepAliveMs, 'a negative interval falls back')
+assert.equal(readFirmwareProfile({ keepAliveMs: -1 }).problems.length, 1)
+ok('the override can set the keepalive interval')
 
 console.log(`\n${passed} assertions passed`)

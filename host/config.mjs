@@ -95,6 +95,27 @@ export function readRemoteAddress(profileDir) {
 }
 
 /**
+ * Read the configuration, let the caller change it, and write it back.
+ *
+ * Both one-word choices the settings page stores live beside the page allowlist,
+ * so they share one read-modify-write: one format, and one fallback for a file
+ * that cannot be parsed.
+ * @param profileDir - the profile directory.
+ * @param apply - receives the parsed body and changes it in place.
+ */
+function patchConfig(profileDir, apply) {
+  const file = ensureConfigFile(profileDir)
+  let body = {}
+  try {
+    body = JSON.parse(readFileSync(file, 'utf8'))
+  } catch {
+    // A file that cannot be parsed is replaced by a minimal one below.
+  }
+  apply(body)
+  writeFileSync(file, `${JSON.stringify(body, null, 2)}\n`)
+}
+
+/**
  * Remember which remote this profile uses.
  *
  * Written back into the same file rather than a second one: one place decides
@@ -103,16 +124,10 @@ export function readRemoteAddress(profileDir) {
  * @param address - the Bluetooth address, or null to clear the choice.
  */
 export function writeRemoteAddress(profileDir, address) {
-  const file = ensureConfigFile(profileDir)
-  let body = {}
-  try {
-    body = JSON.parse(readFileSync(file, 'utf8'))
-  } catch {
-    // A file that cannot be parsed is replaced by a minimal one below.
-  }
-  if (address === null || address === '') delete body.remote
-  else body.remote = address.toUpperCase()
-  writeFileSync(file, `${JSON.stringify(body, null, 2)}\n`)
+  patchConfig(profileDir, body => {
+    if (address === null || address === '') delete body.remote
+    else body.remote = address.toUpperCase()
+  })
 }
 
 /**
@@ -138,15 +153,9 @@ export function readMicMode(profileDir) {
  * @param mode - `remote` or `system`; anything else is stored as `remote`.
  */
 export function writeMicMode(profileDir, mode) {
-  const file = ensureConfigFile(profileDir)
-  let body = {}
-  try {
-    body = JSON.parse(readFileSync(file, 'utf8'))
-  } catch {
-    // A file that cannot be parsed is replaced by a minimal one below.
-  }
-  body.micMode = mode === 'system' ? 'system' : 'remote'
-  writeFileSync(file, `${JSON.stringify(body, null, 2)}\n`)
+  patchConfig(profileDir, body => {
+    body.micMode = mode === 'system' ? 'system' : 'remote'
+  })
 }
 
 /**

@@ -15,6 +15,7 @@ const {
   profileDirOf,
   workDir,
   writeMicMode,
+  writeRemoteAddress,
 } = await import('../host/config.mjs')
 
 let passed = 0
@@ -63,6 +64,23 @@ try {
   writeFileSync(file, '{ not json')
   assert.equal(readConfigBody(root), DEFAULT_BODY)
   ok('a broken file falls back to the default instead of failing')
+
+  // The remote choice is stored beside the allowlist and must not disturb the
+  // fields around it; the same write path stores it upper-case.
+  writeFileSync(file, '{"allow":["#x"],"micMode":"system"}')
+  writeRemoteAddress(root, 'aa:bb:cc:dd:ee:ff')
+  assert.equal(JSON.parse(readFileSync(file, 'utf8')).remote, 'AA:BB:CC:DD:EE:FF')
+  assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')).allow, ['#x'])
+  writeMicMode(root, 'remote')
+  assert.equal(JSON.parse(readFileSync(file, 'utf8')).remote, 'AA:BB:CC:DD:EE:FF')
+  ok('the remote address round-trips upper-case and does not disturb its neighbours')
+
+  // A file that cannot be parsed is replaced by a minimal one: the one field
+  // the write carried survives, and nothing else is invented.
+  writeFileSync(file, '{ not json')
+  writeMicMode(root, 'system')
+  assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), { micMode: 'system' })
+  ok('a write over a broken file keeps only the field it carried')
 } finally {
   rmSync(root, { recursive: true, force: true })
 }

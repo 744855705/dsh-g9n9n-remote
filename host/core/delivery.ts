@@ -136,7 +136,13 @@ export class Delivery {
     if (this.focused === page) this.focused = null
   }
 
-  /** Forget every press and both page records; used when the link is replaced. */
+  /**
+   * Forget every press and both page records.
+   *
+   * Only the delivery's own state. The caller that replaces the link also clears
+   * the waiting text and the transcriber queue, in that order: episode numbers
+   * restart at 1 on a new link, so old text must not be claimable again.
+   */
   reset(): void {
     this.owners.clear()
     this.focused = null

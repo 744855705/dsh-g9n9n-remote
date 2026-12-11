@@ -98,6 +98,13 @@ function eventsOf(stream) {
     .map(chunk => JSON.parse(chunk.slice('data: '.length)))
 }
 
+/** The route with one path, so the test does not depend on registration order. */
+function routeOf(routes, path) {
+  const found = routes.find(candidate => candidate.path === path)
+  assert.notEqual(found, undefined, `the route ${path} was registered`)
+  return found
+}
+
 /** Mount the host against the fake backend. */
 async function mount({ micMode } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'g9n9n-host-'))
@@ -143,9 +150,9 @@ async function mount({ micMode } = {}) {
 {
   const host = await mount()
   try {
-    const a = subscribe(host.routes[7], 'A')
-    const b = subscribe(host.routes[7], 'B')
-    await call(host.routes[2], {
+    const a = subscribe(routeOf(host.routes, '/g9n9n-remote/events'), 'A')
+    const b = subscribe(routeOf(host.routes, '/g9n9n-remote/events'), 'B')
+    await call(routeOf(host.routes, '/g9n9n-remote/focus'), {
       method: 'POST',
       url: '/g9n9n-remote/focus?page=A&focused=1',
     })
@@ -168,8 +175,8 @@ async function mount({ micMode } = {}) {
 {
   const host = await mount()
   try {
-    const a = subscribe(host.routes[7], 'A')
-    const b = subscribe(host.routes[7], 'B')
+    const a = subscribe(routeOf(host.routes, '/g9n9n-remote/events'), 'A')
+    const b = subscribe(routeOf(host.routes, '/g9n9n-remote/events'), 'B')
     host.send(CAPS)
     host.send(START(0x11))
     await sleep(5)
@@ -190,15 +197,15 @@ async function mount({ micMode } = {}) {
 {
   const host = await mount()
   try {
-    const a = subscribe(host.routes[7], 'A')
-    const b = subscribe(host.routes[7], 'B')
-    await call(host.routes[2], {
+    const a = subscribe(routeOf(host.routes, '/g9n9n-remote/events'), 'A')
+    const b = subscribe(routeOf(host.routes, '/g9n9n-remote/events'), 'B')
+    await call(routeOf(host.routes, '/g9n9n-remote/focus'), {
       method: 'POST',
       url: '/g9n9n-remote/focus?page=A&focused=1',
     })
     host.send(CAPS)
     host.send(START(0x11))
-    await call(host.routes[2], {
+    await call(routeOf(host.routes, '/g9n9n-remote/focus'), {
       method: 'POST',
       url: '/g9n9n-remote/focus?page=B&focused=1',
     })
@@ -221,9 +228,9 @@ async function mount({ micMode } = {}) {
 {
   const host = await mount({ micMode: 'system' })
   try {
-    const a = subscribe(host.routes[7], 'A')
-    const b = subscribe(host.routes[7], 'B')
-    await call(host.routes[2], {
+    const a = subscribe(routeOf(host.routes, '/g9n9n-remote/events'), 'A')
+    const b = subscribe(routeOf(host.routes, '/g9n9n-remote/events'), 'B')
+    await call(routeOf(host.routes, '/g9n9n-remote/focus'), {
       method: 'POST',
       url: '/g9n9n-remote/focus?page=A&focused=1',
     })

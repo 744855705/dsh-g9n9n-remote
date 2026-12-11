@@ -85,9 +85,9 @@ export function apply(ctx) {
   // left over from the previous link would describe a device that is gone.
   let keyPath = null
   const hub = new EventHub()
-  // What the host holds for a page that has not asked yet, and which page each
-  // press belongs to. Both are session state: episode numbers restart at 1 on a
-  // new link, so text left by the old one must never be claimable by the new.
+  // What the host holds for a page that has not asked yet, and where a press's
+  // events go. Both are session state: episode numbers restart at 1 on a new
+  // link, so text left by the old one must never be claimable by the new.
   const bucket = new TextBucket()
   const delivery = new Delivery(hub, () => bucket.peek())
   // What this firmware is assumed to do. The measured profile is the default;

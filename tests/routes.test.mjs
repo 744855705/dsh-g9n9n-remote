@@ -53,6 +53,13 @@ function call(route, req) {
   })
 }
 
+/** The route with one path, so the test does not depend on registration order. */
+function routeOf(routes, path) {
+  const found = routes.find(candidate => candidate.path === path)
+  assert.notEqual(found, undefined, `the route ${path} was registered`)
+  return found
+}
+
 /** A request whose body the route can read. */
 function withBody({ method, url, body }) {
   const text = body === undefined ? '' : JSON.stringify(body)
@@ -108,7 +115,7 @@ async function mount() {
   const host = await mount()
   try {
     const answer = await call(
-      host.routes[5],
+      routeOf(host.routes, '/g9n9n-remote/devices'),
       withBody({ method: 'GET', url: '/g9n9n-remote/devices' }),
     )
     assert.equal(answer.status, 200)
@@ -129,7 +136,7 @@ async function mount() {
   const host = await mount()
   try {
     const answer = await call(
-      host.routes[5],
+      routeOf(host.routes, '/g9n9n-remote/devices'),
       withBody({
         method: 'POST',
         url: '/g9n9n-remote/devices',
@@ -151,7 +158,7 @@ async function mount() {
   const host = await mount()
   try {
     const answer = await call(
-      host.routes[5],
+      routeOf(host.routes, '/g9n9n-remote/devices'),
       withBody({
         method: 'POST',
         url: '/g9n9n-remote/devices',
@@ -172,12 +179,12 @@ async function mount() {
   const host = await mount()
   try {
     const refused = await call(
-      host.routes[1],
+      routeOf(host.routes, '/g9n9n-remote/text'),
       withBody({ method: 'GET', url: '/g9n9n-remote/text' }),
     )
     assert.equal(refused.status, 405)
     const empty = await call(
-      host.routes[1],
+      routeOf(host.routes, '/g9n9n-remote/text'),
       withBody({ method: 'POST', url: '/g9n9n-remote/text' }),
     )
     assert.equal(empty.status, 200)
@@ -194,7 +201,7 @@ async function mount() {
   const host = await mount()
   try {
     const answer = await call(
-      host.routes[6],
+      routeOf(host.routes, '/g9n9n-remote/bluetooth-logging.mobileconfig'),
       withBody({ method: 'GET', url: '/g9n9n-remote/bluetooth-logging.mobileconfig' }),
     )
     assert.ok([200, 404].includes(answer.status), 'the route answers 200 or 404')

@@ -16,6 +16,7 @@
 import { liveTarget } from '../input/insertion.ts'
 import { activate, moveColumn, moveRow, onBar, onField, openCard } from './popup-navigation.ts'
 import { planSubmit } from '../input/submit.ts'
+import { dispatchSyntheticKey } from '../input/synthetic.ts'
 import { classify } from '../input/targets.ts'
 import { dispatchExpression, type KeyDefault } from './key-bindings.ts'
 
@@ -51,17 +52,7 @@ const lastRun = new Map<string, number>()
 function sendKey(key: string, code: string): void {
   const target = document.activeElement
   if (!(target instanceof HTMLElement)) return
-  for (const type of ['keydown', 'keyup'] as const) {
-    const event = new KeyboardEvent(type, {
-      key,
-      code,
-      bubbles: true,
-      cancelable: true,
-      composed: true,
-    })
-    Object.defineProperty(event, 'g9n9nSynthetic', { value: true })
-    target.dispatchEvent(event)
-  }
+  dispatchSyntheticKey(target, { key, code, bubbles: true, cancelable: true, composed: true })
 }
 
 /**

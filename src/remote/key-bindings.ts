@@ -7,6 +7,7 @@
  * "a key combination" in this plugin rather than two that drift apart.
  */
 import { parseTrigger, type Trigger } from '../trigger/expression.ts'
+import { dispatchSyntheticKey } from '../input/synthetic.ts'
 
 const BINDINGS_KEY = 'dsh.g9n9n-remote.key-bindings'
 
@@ -213,12 +214,8 @@ export function dispatchExpression(expression: string): boolean {
     cancelable: true,
     composed: true,
   }
-  for (const type of ['keydown', 'keyup'] as const) {
-    const event = new KeyboardEvent(type, options)
-    // Marked, so the trigger engine does not treat the plugin's own key as the
-    // user pressing it again.
-    Object.defineProperty(event, 'g9n9nSynthetic', { value: true })
-    target.dispatchEvent(event)
-  }
+  // Marked, so the trigger engine does not treat the plugin's own key as the
+  // user pressing it again.
+  dispatchSyntheticKey(target, options)
   return true
 }

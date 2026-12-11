@@ -15,14 +15,14 @@ let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-
 var _g9n9n_remote_build_default = {
 	"official": "0.3.0-alpha.1",
 	"officialHash": "0804ca324504d7a0de6a76cb402ef517f6ddfab58d745657c0b7a5b3f28c6aae",
-	"builtAt": "2026-12-11T23:25:34.744Z",
+	"builtAt": "2026-12-11T23:26:50.510Z",
 	"engines": null,
 	"plugin": "0.3.0-alpha.1.0.1",
 	"basis": {
 		"version": "0.3.0-alpha.1",
 		"commit": "741a7ae1a5"
 	},
-	"srcHash": "57e35b011d33c7ef"
+	"srcHash": "74e2c668b70a9d4c"
 };
 //#endregion
 //#region src/input/controls.ts
@@ -1218,37 +1218,37 @@ function voiceGuidance(catalog, connected) {
 //#endregion
 //#region \0g9n9n-remote-css:/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
 var VoiceInput_module_default = {
-	"progress": "UOoSYW_progress",
-	"inlineAction": "UOoSYW_inlineAction",
-	"preparation": "UOoSYW_preparation",
-	"preparationError": "UOoSYW_preparationError",
-	"waveform": "UOoSYW_waveform",
-	"settingsCard": "UOoSYW_settingsCard",
-	"billing": "UOoSYW_billing",
-	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
-	"downloadFailure": "UOoSYW_downloadFailure",
 	"sourceChoice": "UOoSYW_sourceChoice",
-	"roundButton": "UOoSYW_roundButton",
-	"summaryTitle": "UOoSYW_summaryTitle",
-	"link": "UOoSYW_link",
-	"preferences": "UOoSYW_preferences",
-	"deviceMeter": "UOoSYW_deviceMeter",
-	"triggerAnchor": "UOoSYW_triggerAnchor",
-	"deviceError": "UOoSYW_deviceError",
-	"steps": "UOoSYW_steps",
-	"trigger": "UOoSYW_trigger",
-	"metric": "UOoSYW_metric",
-	"selectionHint": "UOoSYW_selectionHint",
-	"summaryRow": "UOoSYW_summaryRow",
-	"stepBody": "UOoSYW_stepBody",
-	"inputLevel": "UOoSYW_inputLevel",
-	"captureRow": "UOoSYW_captureRow",
-	"deviceRow": "UOoSYW_deviceRow",
-	"preparationActions": "UOoSYW_preparationActions",
 	"setupEstimate": "UOoSYW_setupEstimate",
-	"stepProgress": "UOoSYW_stepProgress",
+	"triggerAnchor": "UOoSYW_triggerAnchor",
+	"activityMessage": "UOoSYW_activityMessage",
+	"trigger": "UOoSYW_trigger",
+	"summaryTitle": "UOoSYW_summaryTitle",
+	"preparationError": "UOoSYW_preparationError",
+	"settingsCard": "UOoSYW_settingsCard",
+	"preparation": "UOoSYW_preparation",
+	"captureRow": "UOoSYW_captureRow",
+	"metric": "UOoSYW_metric",
+	"link": "UOoSYW_link",
+	"roundButton": "UOoSYW_roundButton",
+	"deviceRow": "UOoSYW_deviceRow",
+	"inlineAction": "UOoSYW_inlineAction",
 	"deviceField": "UOoSYW_deviceField",
-	"activityMessage": "UOoSYW_activityMessage"
+	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
+	"inputLevel": "UOoSYW_inputLevel",
+	"steps": "UOoSYW_steps",
+	"preferences": "UOoSYW_preferences",
+	"billing": "UOoSYW_billing",
+	"stepProgress": "UOoSYW_stepProgress",
+	"waveform": "UOoSYW_waveform",
+	"selectionHint": "UOoSYW_selectionHint",
+	"progress": "UOoSYW_progress",
+	"deviceMeter": "UOoSYW_deviceMeter",
+	"preparationActions": "UOoSYW_preparationActions",
+	"deviceError": "UOoSYW_deviceError",
+	"stepBody": "UOoSYW_stepBody",
+	"downloadFailure": "UOoSYW_downloadFailure",
+	"summaryRow": "UOoSYW_summaryRow"
 };
 //#endregion
 //#region src/vendor/voice-input/Waveform.tsx
@@ -3133,6 +3133,39 @@ function createDictation(deps) {
 	};
 }
 //#endregion
+//#region src/input/synthetic.ts
+/**
+* The one way this plugin fakes a key press.
+*
+* Three places dispatch a key the user did not type: a recorded binding, a
+* fixed key's fallback when the selection API cannot move, and OK on a card's
+* field. Every one of them has to carry the same marker, because the trigger
+* engine ignores marked events — without it the page would treat the plugin's
+* own output as user input and fire the shortcut that produced it.
+*/
+/** The property the trigger engine checks. */
+const SYNTHETIC = "g9n9nSynthetic";
+/**
+* Dispatch one synthetic key event.
+* @param target - the element to dispatch on.
+* @param type - keydown or keyup.
+* @param init - the KeyboardEvent init; `key` and `code` travel here.
+*/
+function syntheticKeyEvent(target, type, init) {
+	const event = new KeyboardEvent(type, init);
+	Object.defineProperty(event, SYNTHETIC, { value: true });
+	target.dispatchEvent(event);
+}
+/**
+* Press and release one synthetic key.
+* @param target - the element to dispatch on.
+* @param init - the KeyboardEvent init; `key` and `code` travel here.
+*/
+function dispatchSyntheticKey(target, init) {
+	syntheticKeyEvent(target, "keydown", init);
+	syntheticKeyEvent(target, "keyup", init);
+}
+//#endregion
 //#region src/remote/popup-navigation.ts
 /**
 * Moving through a question card with the remote.
@@ -3331,15 +3364,13 @@ function activate(card) {
 	const element = highlighted(card);
 	if (element === null) return false;
 	if (onField(card)) {
-		const event = new KeyboardEvent("keydown", {
+		syntheticKeyEvent(element, "keydown", {
 			key: "Enter",
 			code: "Enter",
 			bubbles: true,
 			cancelable: true,
 			composed: true
 		});
-		Object.defineProperty(event, "g9n9nSynthetic", { value: true });
-		element.dispatchEvent(event);
 		return true;
 	}
 	element.click();
@@ -3787,7 +3818,7 @@ function dispatchExpression(expression) {
 	if (trigger === null || trigger.kind !== "key") return false;
 	const target = document.activeElement;
 	if (!(target instanceof HTMLElement)) return false;
-	const options = {
+	dispatchSyntheticKey(target, {
 		key: trigger.code,
 		code: trigger.code,
 		ctrlKey: trigger.ctrl,
@@ -3797,12 +3828,7 @@ function dispatchExpression(expression) {
 		bubbles: true,
 		cancelable: true,
 		composed: true
-	};
-	for (const type of ["keydown", "keyup"]) {
-		const event = new KeyboardEvent(type, options);
-		Object.defineProperty(event, "g9n9nSynthetic", { value: true });
-		target.dispatchEvent(event);
-	}
+	});
 	return true;
 }
 //#endregion
@@ -3851,17 +3877,13 @@ const lastRun = /* @__PURE__ */ new Map();
 function sendKey(key, code) {
 	const target = document.activeElement;
 	if (!(target instanceof HTMLElement)) return;
-	for (const type of ["keydown", "keyup"]) {
-		const event = new KeyboardEvent(type, {
-			key,
-			code,
-			bubbles: true,
-			cancelable: true,
-			composed: true
-		});
-		Object.defineProperty(event, "g9n9nSynthetic", { value: true });
-		target.dispatchEvent(event);
-	}
+	dispatchSyntheticKey(target, {
+		key,
+		code,
+		bubbles: true,
+		cancelable: true,
+		composed: true
+	});
 }
 /**
 * Delete one character before the caret.

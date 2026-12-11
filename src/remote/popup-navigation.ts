@@ -13,6 +13,7 @@
  * answer being refused — stays in the component that already decides it.
  */
 import { SELECTORS } from '../input/selectors.ts'
+import { syntheticKeyEvent } from '../input/synthetic.ts'
 
 /** How a highlighted element is marked. */
 const HIGHLIGHT = 'g9n9n-highlight'
@@ -250,15 +251,13 @@ export function activate(card: HTMLElement): boolean {
   const element = highlighted(card)
   if (element === null) return false
   if (onField(card)) {
-    const event = new KeyboardEvent('keydown', {
+    syntheticKeyEvent(element, 'keydown', {
       key: 'Enter',
       code: 'Enter',
       bubbles: true,
       cancelable: true,
       composed: true,
     })
-    Object.defineProperty(event, 'g9n9nSynthetic', { value: true })
-    element.dispatchEvent(event)
     return true
   }
   element.click()

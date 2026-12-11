@@ -25,7 +25,6 @@ const COMMAND_LABEL: Record<'zh' | 'en' | 'ja' | 'es' | 'fr' | 'de' | 'ru' | 'pt
 const SETTINGS_TEXT: Record<'zh' | 'en', Record<string, string>> = {
   zh: {
     'settings.label': 'G9N9N 遥控器',
-    'settings.hint': '为不使用键盘的场景录制触发键：键盘组合、鼠标键、遥控器发出的键都可以。',
     'settings.voice': '语音输入',
     'settings.voiceHint': '按下它开始录音，再按一次停止并转写。',
     'settings.submit': '提交',
@@ -48,7 +47,6 @@ const SETTINGS_TEXT: Record<'zh' | 'en', Record<string, string>> = {
     'settings.deviceNone': '未连接',
     'settings.deviceOnly': '已连接（唯一）',
     'settings.deviceMany': '有多只，请选择',
-    'settings.deviceChoose': '请选择一只',
     'settings.deviceStale': '已记住的那只不在线，请选择',
     'settings.deviceGone': '不在线',
     'settings.access': '权限',
@@ -59,8 +57,6 @@ const SETTINGS_TEXT: Record<'zh' | 'en', Record<string, string>> = {
     'settings.accessCopied': '已复制',
     'settings.accessRecheck': '重新检测',
     'settings.accessProfileDownload': '下载按键兼容性描述文件（.mobileconfig）',
-    'settings.accessProfileHint':
-      '安装后 macOS 才会记录这台遥控器被丢弃的短报文。可在「系统设置 → 通用 → 设备管理」随时移除。',
     'settings.mediaKeys': '媒体键',
     'settings.mediaKeysOn': '系统仍在把媒体键交给播放器',
     'settings.mediaKeysOff': '已停用',
@@ -156,8 +152,6 @@ const SETTINGS_TEXT: Record<'zh' | 'en', Record<string, string>> = {
   },
   en: {
     'settings.label': 'G9N9N Remote',
-    'settings.hint':
-      'Record triggers for keyboard-free use: a key combination, a mouse button, or a key sent by a remote.',
     'settings.voice': 'Voice input',
     'settings.voiceHint': 'Press it to start recording, press it again to stop and transcribe.',
     'settings.submit': 'Submit',
@@ -183,7 +177,6 @@ const SETTINGS_TEXT: Record<'zh' | 'en', Record<string, string>> = {
     'settings.deviceNone': 'Not connected',
     'settings.deviceOnly': 'Connected (the only one)',
     'settings.deviceMany': 'Several connected; choose one',
-    'settings.deviceChoose': 'Choose one',
     'settings.deviceStale': 'The remembered one is not connected; choose one',
     'settings.deviceGone': 'not connected',
     'settings.access': 'Permission',
@@ -194,8 +187,6 @@ const SETTINGS_TEXT: Record<'zh' | 'en', Record<string, string>> = {
     'settings.accessCopied': 'Copied',
     'settings.accessRecheck': 'Check again',
     'settings.accessProfileDownload': 'Download the key compatibility profile (.mobileconfig)',
-    'settings.accessProfileHint':
-      'macOS only records the short reports it drops once this is installed. It can be removed at any time in System Settings → General → Device Management.',
     'settings.mediaKeys': 'Media keys',
     'settings.mediaKeysOn': 'the system still hands media keys to a player',
     'settings.mediaKeysOff': 'disabled',

@@ -15,14 +15,14 @@ let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-
 var _g9n9n_remote_build_default = {
 	"official": "0.3.0-alpha.1",
 	"officialHash": "0804ca324504d7a0de6a76cb402ef517f6ddfab58d745657c0b7a5b3f28c6aae",
-	"builtAt": "2026-12-11T23:19:57.273Z",
+	"builtAt": "2026-12-11T23:21:52.411Z",
 	"engines": null,
 	"plugin": "0.3.0-alpha.1.0.1",
 	"basis": {
 		"version": "0.3.0-alpha.1",
 		"commit": "741a7ae1a5"
 	},
-	"srcHash": "b7f41ffcc3482dd3"
+	"srcHash": "54345ec724bacd16"
 };
 //#endregion
 //#region src/input/controls.ts
@@ -1218,37 +1218,37 @@ function voiceGuidance(catalog, connected) {
 //#endregion
 //#region \0g9n9n-remote-css:/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
 var VoiceInput_module_default = {
-	"preparationActions": "UOoSYW_preparationActions",
-	"deviceRow": "UOoSYW_deviceRow",
-	"trigger": "UOoSYW_trigger",
-	"preparation": "UOoSYW_preparation",
-	"deviceField": "UOoSYW_deviceField",
-	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
-	"summaryRow": "UOoSYW_summaryRow",
-	"billing": "UOoSYW_billing",
-	"steps": "UOoSYW_steps",
-	"sourceChoice": "UOoSYW_sourceChoice",
-	"summaryTitle": "UOoSYW_summaryTitle",
-	"progress": "UOoSYW_progress",
-	"inlineAction": "UOoSYW_inlineAction",
-	"settingsCard": "UOoSYW_settingsCard",
-	"roundButton": "UOoSYW_roundButton",
-	"metric": "UOoSYW_metric",
-	"deviceMeter": "UOoSYW_deviceMeter",
-	"preferences": "UOoSYW_preferences",
-	"captureRow": "UOoSYW_captureRow",
-	"stepBody": "UOoSYW_stepBody",
-	"downloadFailure": "UOoSYW_downloadFailure",
-	"inputLevel": "UOoSYW_inputLevel",
 	"waveform": "UOoSYW_waveform",
-	"triggerAnchor": "UOoSYW_triggerAnchor",
-	"selectionHint": "UOoSYW_selectionHint",
-	"stepProgress": "UOoSYW_stepProgress",
+	"downloadFailure": "UOoSYW_downloadFailure",
+	"billing": "UOoSYW_billing",
+	"roundButton": "UOoSYW_roundButton",
 	"setupEstimate": "UOoSYW_setupEstimate",
-	"deviceError": "UOoSYW_deviceError",
-	"preparationError": "UOoSYW_preparationError",
+	"metric": "UOoSYW_metric",
+	"stepProgress": "UOoSYW_stepProgress",
+	"summaryRow": "UOoSYW_summaryRow",
+	"link": "UOoSYW_link",
+	"preferences": "UOoSYW_preferences",
+	"inputLevel": "UOoSYW_inputLevel",
+	"deviceField": "UOoSYW_deviceField",
+	"stepBody": "UOoSYW_stepBody",
+	"inlineAction": "UOoSYW_inlineAction",
 	"activityMessage": "UOoSYW_activityMessage",
-	"link": "UOoSYW_link"
+	"steps": "UOoSYW_steps",
+	"deviceError": "UOoSYW_deviceError",
+	"captureRow": "UOoSYW_captureRow",
+	"preparationActions": "UOoSYW_preparationActions",
+	"sourceChoice": "UOoSYW_sourceChoice",
+	"settingsCard": "UOoSYW_settingsCard",
+	"deviceMeter": "UOoSYW_deviceMeter",
+	"selectionHint": "UOoSYW_selectionHint",
+	"progress": "UOoSYW_progress",
+	"summaryTitle": "UOoSYW_summaryTitle",
+	"triggerAnchor": "UOoSYW_triggerAnchor",
+	"preparation": "UOoSYW_preparation",
+	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
+	"preparationError": "UOoSYW_preparationError",
+	"trigger": "UOoSYW_trigger",
+	"deviceRow": "UOoSYW_deviceRow"
 };
 //#endregion
 //#region src/vendor/voice-input/Waveform.tsx
@@ -5377,7 +5377,6 @@ const COMMAND_LABEL = {
 const SETTINGS_TEXT = {
 	zh: {
 		"settings.label": "G9N9N 遥控器",
-		"settings.hint": "为不使用键盘的场景录制触发键：键盘组合、鼠标键、遥控器发出的键都可以。",
 		"settings.voice": "语音输入",
 		"settings.voiceHint": "按下它开始录音，再按一次停止并转写。",
 		"settings.submit": "提交",
@@ -5399,7 +5398,6 @@ const SETTINGS_TEXT = {
 		"settings.deviceNone": "未连接",
 		"settings.deviceOnly": "已连接（唯一）",
 		"settings.deviceMany": "有多只，请选择",
-		"settings.deviceChoose": "请选择一只",
 		"settings.deviceStale": "已记住的那只不在线，请选择",
 		"settings.deviceGone": "不在线",
 		"settings.access": "权限",
@@ -5410,7 +5408,6 @@ const SETTINGS_TEXT = {
 		"settings.accessCopied": "已复制",
 		"settings.accessRecheck": "重新检测",
 		"settings.accessProfileDownload": "下载按键兼容性描述文件（.mobileconfig）",
-		"settings.accessProfileHint": "安装后 macOS 才会记录这台遥控器被丢弃的短报文。可在「系统设置 → 通用 → 设备管理」随时移除。",
 		"settings.mediaKeys": "媒体键",
 		"settings.mediaKeysOn": "系统仍在把媒体键交给播放器",
 		"settings.mediaKeysOff": "已停用",
@@ -5502,7 +5499,6 @@ const SETTINGS_TEXT = {
 	},
 	en: {
 		"settings.label": "G9N9N Remote",
-		"settings.hint": "Record triggers for keyboard-free use: a key combination, a mouse button, or a key sent by a remote.",
 		"settings.voice": "Voice input",
 		"settings.voiceHint": "Press it to start recording, press it again to stop and transcribe.",
 		"settings.submit": "Submit",
@@ -5524,7 +5520,6 @@ const SETTINGS_TEXT = {
 		"settings.deviceNone": "Not connected",
 		"settings.deviceOnly": "Connected (the only one)",
 		"settings.deviceMany": "Several connected; choose one",
-		"settings.deviceChoose": "Choose one",
 		"settings.deviceStale": "The remembered one is not connected; choose one",
 		"settings.deviceGone": "not connected",
 		"settings.access": "Permission",
@@ -5535,7 +5530,6 @@ const SETTINGS_TEXT = {
 		"settings.accessCopied": "Copied",
 		"settings.accessRecheck": "Check again",
 		"settings.accessProfileDownload": "Download the key compatibility profile (.mobileconfig)",
-		"settings.accessProfileHint": "macOS only records the short reports it drops once this is installed. It can be removed at any time in System Settings → General → Device Management.",
 		"settings.mediaKeys": "Media keys",
 		"settings.mediaKeysOn": "the system still hands media keys to a player",
 		"settings.mediaKeysOff": "disabled",

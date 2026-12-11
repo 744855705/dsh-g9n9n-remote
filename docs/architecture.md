@@ -80,13 +80,13 @@ interface Backend extends VoiceLinkFactory, KeyLinkFactory, Discovery, AccessPro
   两个平台只保留各自的权限探测。
 - `core/link/frame-dedupe.ts`：20ms 去重上移到 Node，按 handle 分槽；
   两个 helper 只随帧转发 handle（CBUUID / D-Bus path），不再自己丢弃通知。
+- `main.swift` 的 `list` 模式已删除；`access` 保留，权限探测仍在调用它。
 
 **没做（下一批）**：
 
 | 项 | 为什么没做 | 做的时候要注意 |
 |---|---|---|
 | Linux 驱动内部结构调整 | 驱动逻辑已在真机跑通，本次只统一它外面的传输层 | 改 Python 前先按下面的清单跑一遍基线 |
-| `main.swift` 的死代码清理（`list` / `access` 模式） | 属于另一份清单，与本次分层无关 | 删之前确认没有调用者；`tests/darwin.test.mjs` 里读源码文本的断言是伪测试，删的时候不会红 |
 
 ## 七、Linux 真机验收清单
 

@@ -28,6 +28,7 @@ import { watchKeys } from './dist/host/core/keys/key-session.js'
 import { TextBucket } from './dist/host/text-bucket.js'
 import { Transcriber } from './dist/host/core/transcriber.js'
 import { VoiceSession } from './dist/host/core/voice-session.js'
+import { Delivery } from './dist/host/core/delivery.js'
 import { profileForFirmware, resolveFirmwareProfile } from './dist/host/core/voice-firmware.js'
 import { normalizeAddress } from './dist/host/device.js'
 import { accessFor, loadBackend } from './dist/host/platform/index.js'
@@ -199,10 +200,7 @@ export function apply(ctx) {
   // press belongs to. Both are session state: episode numbers restart at 1 on a
   // new link, so text left by the old one must never be claimable by the new.
   const bucket = new TextBucket()
-  const owners = new Map()
-  let focusedPage = null
-  let lastPage = null
-  const OWNER_LIMIT = 64
+  const delivery = new Delivery(hub, () => bucket.peek())
   // What this firmware is assumed to do. The measured profile is the default;
   // the override exists for a batch whose frames are laid out differently, so a
   // new firmware is data rather than a change to the state machine. A broken
@@ -218,101 +216,11 @@ export function apply(ctx) {
   // by the route below; the page only decides what to show.
   let micMode = readMicMode(profileDir)
 
-  /**
-   * Remember which page one press belongs to.
-   * @param episode - the press.
-   * @param page - the page that took it.
-   */
-  const remember = (episode, page) => {
-    owners.set(episode, page)
-    // Press numbers only grow within one session, so the oldest entry is the
-    // least likely to be asked for again; the cap is what keeps a long session
-    // from turning this bookkeeping map into a leak.
-    while (owners.size > OWNER_LIMIT) owners.delete(owners.keys().next().value)
-  }
-
-  /**
-   * Forget one press's page.
-   * @param episode - the press whose words are done with.
-   */
-  const forget = episode => {
-    owners.delete(episode)
-  }
-
-  /**
-   * Determine which page a press belongs to.
-   *
-   * Decided when the press starts and not re-decided afterwards: a caret that
-   * moves mid-recording must not send the words to the window the user has just
-   * switched to. The id is remembered so a later page cannot take them over.
-   * @param episode - the press.
-   * @returns the page, or null when there is no page to give it to.
-   */
-  const ownerOf = episode => {
-    const known = owners.get(episode)
-    if (known !== undefined) return known
-    const chosen = focusedPage ?? lastPage
-    if (chosen !== null) remember(episode, chosen)
-    return chosen
-  }
-
-  /**
-   * Send one press's event to one page.
-   *
-   * The owner first, then the page in front, then the page that connected last.
-   * `publishTo` answers false for a page whose stream has ended, so a dead
-   * connection is skipped instead of swallowing the event.
-   * @param episode - the press.
-   * @param event - what the page is told.
-   */
-  const sendEpisode = (episode, event) => {
-    const owner = ownerOf(episode)
-    if (owner !== null && hub.publishTo(owner, event)) return
-    for (const page of [focusedPage, lastPage]) {
-      if (page === null || page === owner) continue
-      if (hub.publishTo(page, event)) {
-        remember(episode, page)
-        return
-      }
-    }
-  }
-
-  /**
-   * Send one event to the page in front.
-   *
-   * A microphone toggle must reach exactly one page: two pages starting their
-   * own capture is not twice as useful. The owner is the focused page, then the
-   * page that connected last; with neither, the event is broadcast, so a single
-   * tab still works.
-   * @param event - what the page is told.
-   */
-  const deliverToFront = event => {
-    const front = focusedPage ?? lastPage
-    if (front !== null && hub.publishTo(front, event)) return
-    hub.publish(event)
-  }
-
-  /**
-   * Tell one page about every transcript still waiting.
-   *
-   * A page that arrives late — a reload, a reconnect, a window opened after the
-   * press — learns what it missed here rather than by asking the host.
-   * @param page - the page to tell.
-   */
-  const flushText = page => {
-    if (page === null) return
-    for (const item of bucket.peek()) {
-      hub.publishTo(page, { kind: 'textReady', episode: item.episode, seconds: item.seconds })
-    }
-  }
-
   /** Drop everything that belongs to the current remote session. */
   const resetDelivery = () => {
     bucket.clear()
     transcriber.clear()
-    owners.clear()
-    focusedPage = null
-    lastPage = null
+    delivery.reset()
   }
 
   /**
@@ -353,16 +261,20 @@ export function apply(ctx) {
   const transcriber = new Transcriber(() => ctx.get('speechToText'), {
     text: (capture, text) => {
       bucket.put({ episode: capture.id, text, seconds: capture.seconds, reason: capture.reason })
-      sendEpisode(capture.id, { kind: 'textReady', episode: capture.id, seconds: capture.seconds })
+      delivery.send(capture.id, {
+        kind: 'textReady',
+        episode: capture.id,
+        seconds: capture.seconds,
+      })
     },
     failed: (capture, reason) => {
-      sendEpisode(capture.id, { kind: 'textFailed', episode: capture.id, reason })
-      forget(capture.id)
+      delivery.send(capture.id, { kind: 'textFailed', episode: capture.id, reason })
+      delivery.forget(capture.id)
     },
     // The model finished loading: the press moves from "waking" to
     // "recognizing", which is the only phase change the page cannot see.
     phase: (capture, phase) => {
-      sendEpisode(capture.id, { kind: 'transcribing', episode: capture.id, phase })
+      delivery.send(capture.id, { kind: 'transcribing', episode: capture.id, phase })
     },
   })
 
@@ -503,15 +415,15 @@ export function apply(ctx) {
         handlers => backend.openVoice(address, handlers),
         {
           onStart: episode => {
-            sendEpisode(episode, { kind: 'voice', episode })
+            delivery.send(episode, { kind: 'voice', episode })
           },
           onCapture: capture => {
             // A click is not a word: it is ended here rather than sent on, so a
             // run of clicks costs the recognizer nothing and the page still
             // gets the one event that clears its badge.
             if (capture.seconds < MIN_UTTERANCE_SECONDS) {
-              sendEpisode(capture.id, { kind: 'voiceEmpty', episode: capture.id })
-              forget(capture.id)
+              delivery.send(capture.id, { kind: 'voiceEmpty', episode: capture.id })
+              delivery.forget(capture.id)
               console.log(
                 `[g9n9n-remote] skipped a ${Math.round(capture.seconds * 1000)}ms press (episode ${capture.id})`,
               )
@@ -520,14 +432,14 @@ export function apply(ctx) {
             // The page is told which of the two things is happening: waiting
             // for a model, or recognizing. The host keeps the audio either way.
             const phase = recognitionPhase()
-            sendEpisode(capture.id, { kind: 'transcribing', episode: capture.id, phase })
+            delivery.send(capture.id, { kind: 'transcribing', episode: capture.id, phase })
             transcriber.enqueue(capture, phase === 'waking')
           },
           onEmpty: episode => {
             // A tap ends that press and nothing else: the page is told which
             // one, so a newer recording keeps its badge.
-            sendEpisode(episode, { kind: 'voiceEmpty', episode })
-            forget(episode)
+            delivery.send(episode, { kind: 'voiceEmpty', episode })
+            delivery.forget(episode)
           },
           onLink: connected => {
             hub.publish({ kind: 'status', connected })
@@ -535,7 +447,7 @@ export function apply(ctx) {
           // In system-microphone mode the key is the page's shortcut, not a
           // recording: the page toggles exactly as it does for its own key.
           onVoiceKey: () => {
-            deliverToFront({ kind: 'voiceKey' })
+            delivery.front({ kind: 'voiceKey' })
           },
         },
         activeProfile,
@@ -627,7 +539,7 @@ export function apply(ctx) {
             res.end(JSON.stringify({ ok: false, reason: 'not-ready' }))
             return
           }
-          forget(claimed.episode)
+          delivery.forget(claimed.episode)
           res.end(
             JSON.stringify({
               ok: true,
@@ -662,14 +574,7 @@ export function apply(ctx) {
             res.writeHead(400).end()
             return
           }
-          if (paramsOf(req.url).get('focused') === '1') {
-            focusedPage = page
-            // Whatever is waiting belongs to whoever is in front now: the page that
-            // owned it may be gone, and this one can still put it where the caret is.
-            flushText(page)
-          } else if (focusedPage === page) {
-            focusedPage = null
-          }
+          delivery.focus(page, paramsOf(req.url).get('focused') === '1')
           res.writeHead(204, { 'cache-control': 'no-store' }).end()
         },
       }),
@@ -894,17 +799,13 @@ export function apply(ctx) {
           // starts reporting as soon as the plugin mounts, and it reopens the stream
           // after the host has forgotten. Handing it what is waiting here is the one
           // chance those words have to arrive.
-          if (page !== null) {
-            lastPage = page
-            if (focusedPage === null || focusedPage === page) flushText(page)
-          }
+          if (page !== null) delivery.connected(page)
           const close = () => {
             clearInterval(heartbeat)
             unsubscribe()
             // Both records describe a connection that is now gone; a page that
             // reconnects reports its focus again.
-            if (lastPage === page) lastPage = null
-            if (focusedPage === page) focusedPage = null
+            delivery.disconnected(page)
             if (!res.writableEnded) res.end()
           }
           req.on('close', close)

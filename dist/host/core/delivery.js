@@ -1,0 +1,153 @@
+/** How many presses are remembered; the oldest is dropped first. */
+const OWNER_LIMIT = 64;
+/**
+ * Where a press's events go.
+ */
+export class Delivery {
+    /** The pages listening right now. */
+    hub;
+    /** The transcripts a page that arrives late should be told about. */
+    waiting;
+    /** Press number to the page that owns it. */
+    owners = new Map();
+    /** The page that reported being in front, if any. */
+    focused = null;
+    /** The page whose stream connected last. */
+    last = null;
+    /**
+     * @param hub - the open page streams.
+     * @param waiting - the transcripts a late page should learn about.
+     */
+    constructor(hub, waiting) {
+        this.hub = hub;
+        this.waiting = waiting;
+    }
+    /**
+     * Forget one press's page.
+     * @param episode - the press whose words are done with.
+     */
+    forget(episode) {
+        this.owners.delete(episode);
+    }
+    /**
+     * Send one press's event to one page.
+     *
+     * The owner first, then the page in front, then the page that connected last.
+     * `publishTo` answers false for a stream that has ended, so a dead connection
+     * is skipped instead of swallowing the event.
+     * @param episode - the press.
+     * @param event - what the page is told.
+     */
+    send(episode, event) {
+        const owner = this.ownerOf(episode);
+        if (owner !== null && this.hub.publishTo(owner, event))
+            return;
+        for (const page of [this.focused, this.last]) {
+            if (page === null || page === owner)
+                continue;
+            if (this.hub.publishTo(page, event)) {
+                this.remember(episode, page);
+                return;
+            }
+        }
+    }
+    /**
+     * Send one event to the page in front, broadcast only when there is none.
+     *
+     * A microphone toggle must reach exactly one page: two pages starting their
+     * own capture is not twice as useful. With no page at all the event is
+     * broadcast, so a single tab still works.
+     * @param event - what the page is told.
+     */
+    front(event) {
+        const front = this.focused ?? this.last;
+        if (front !== null && this.hub.publishTo(front, event))
+            return;
+        this.hub.publish(event);
+    }
+    /**
+     * A page reported whether it is in front.
+     *
+     * Taking focus also hands it every transcript still waiting: the page that
+     * owned them may be gone, and this one can still put them where the caret is.
+     * @param page - the page reporting.
+     * @param focused - whether it is in front.
+     */
+    focus(page, focused) {
+        if (focused) {
+            this.focused = page;
+            this.flush(page);
+            return;
+        }
+        if (this.focused === page)
+            this.focused = null;
+    }
+    /**
+     * A page's stream opened.
+     *
+     * It is now the page that connected last; when nothing is in front, or it is
+     * the page in front, it also learns what is waiting.
+     * @param page - the page whose stream opened.
+     */
+    connected(page) {
+        this.last = page;
+        if (this.focused === null || this.focused === page)
+            this.flush(page);
+    }
+    /**
+     * A page's stream is gone.
+     * @param page - the page whose stream closed.
+     */
+    disconnected(page) {
+        if (this.last === page)
+            this.last = null;
+        if (this.focused === page)
+            this.focused = null;
+    }
+    /** Forget every press and both page records; used when the link is replaced. */
+    reset() {
+        this.owners.clear();
+        this.focused = null;
+        this.last = null;
+    }
+    /**
+     * @param episode - the press.
+     * @returns the page that owns it, or null when there is none to give it to.
+     */
+    ownerOf(episode) {
+        const known = this.owners.get(episode);
+        if (known !== undefined)
+            return known;
+        const chosen = this.focused ?? this.last;
+        if (chosen !== null)
+            this.remember(episode, chosen);
+        return chosen;
+    }
+    /**
+     * Remember which page one press belongs to.
+     *
+     * Press numbers only grow within a session, so the oldest entry is the least
+     * likely to be asked for again; the cap keeps a long session from turning
+     * this bookkeeping into a leak.
+     * @param episode - the press.
+     * @param page - the page that took it.
+     */
+    remember(episode, page) {
+        this.owners.set(episode, page);
+        while (this.owners.size > OWNER_LIMIT) {
+            const oldest = this.owners.keys().next();
+            if (oldest.done === true)
+                return;
+            this.owners.delete(oldest.value);
+        }
+    }
+    /**
+     * Tell one page about every transcript still waiting.
+     * @param page - the page to tell.
+     */
+    flush(page) {
+        for (const item of this.waiting()) {
+            this.hub.publishTo(page, { kind: 'textReady', episode: item.episode, seconds: item.seconds });
+        }
+    }
+}

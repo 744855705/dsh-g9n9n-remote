@@ -1,0 +1,246 @@
+/**
+ * Where one press's events go: the page that was in front when the key went
+ * down, and no other. This drives the real host entry against a fake platform
+ * backend and the real SSE routes, so the ownership rules are pinned through
+ * the same surface a page uses.
+ *
+ * The cases are written against the implementation as it stands before the
+ * delivery bookkeeping moves into host/core/delivery.ts; they are unchanged by
+ * that move and stay as the proof that the behaviour did not.
+ */
+import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { pathToFileURL } from 'node:url'
+
+const backendDir = mkdtempSync(join(tmpdir(), 'g9n9n-backend-'))
+const backendFile = join(backendDir, 'backend.mjs')
+writeFileSync(
+  backendFile,
+  "// A fake platform backend for the ownership test: it opens a voice transport\n// and leaves the frame handler on globalThis so the test can push frames.\nexport async function create() {\n  const state = globalThis.__g9n9nFrames\n  return {\n    platform: 'linux',\n    openVoice: async (address, handlers) => {\n      state.opened += 1\n      state.push = handlers.onFrame\n      let end = () => {}\n      const ended = new Promise(resolve => { end = resolve })\n      return {\n        write: data => { state.writes.push(data); return true },\n        ended,\n        close: () => end(),\n      }\n    },\n    openKeys: async () => ({ path: '/dev/null', ended: new Promise(() => {}), close() {} }),\n    access: async () => ({ state: 'ready' }),\n    list: () => [{ address: 'AA:BB:CC:DD:EE:FF', name: 'remote', path: '/dev/null' }],\n    choose: chosen => chosen ?? 'AA:BB:CC:DD:EE:FF',\n  }\n}\n",
+)
+process.env.G9N9N_PLATFORM_MODULE = pathToFileURL(backendFile).href
+delete process.env.G9N9N_NO_LISTENER
+
+const { apply } = await import('../index.js')
+
+const CAPS = Uint8Array.from([0x0b, 0x01, 0x00, 0x02, 0x03, 0x00, 0xf7, 0x01, 0x00])
+const START = session => Uint8Array.from([0x04, 0x03, 0x02, session])
+const STOP = Uint8Array.from([0x00, 0x02])
+const AUDIO = new Uint8Array(128)
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+
+let passed = 0
+function ok(name) {
+  passed += 1
+  console.log(`ok ${passed} - ${name}`)
+}
+
+/** Call one route and collect the JSON answer it writes. */
+function call(route, req) {
+  return new Promise(resolve => {
+    const res = {
+      status: 0,
+      body: '',
+      writeHead(status) {
+        this.status = status
+        return this
+      },
+      end(body) {
+        this.body = body ?? ''
+        resolve(this)
+      },
+    }
+    route.handler(req, res)
+  })
+}
+
+/** Open one page's event stream and collect what the host writes to it. */
+function subscribe(route, page) {
+  const chunks = []
+  let closeRequest = null
+  const req = {
+    method: 'GET',
+    url: `/g9n9n-remote/events?page=${page}`,
+    on(event, handler) {
+      if (event === 'close') closeRequest = handler
+    },
+  }
+  const res = {
+    writableEnded: false,
+    writeHead() {
+      return this
+    },
+    write(chunk) {
+      chunks.push(String(chunk))
+      return true
+    },
+    on() {},
+    end() {
+      this.writableEnded = true
+    },
+  }
+  route.handler(req, res)
+  return {
+    chunks,
+    close() {
+      closeRequest?.()
+    },
+  }
+}
+
+/** The events in one stream, in order, without the SSE framing. */
+function eventsOf(stream) {
+  return stream.chunks
+    .filter(chunk => chunk.startsWith('data: '))
+    .map(chunk => JSON.parse(chunk.slice('data: '.length)))
+}
+
+/** Mount the host against the fake backend. */
+async function mount({ micMode } = {}) {
+  const dir = mkdtempSync(join(tmpdir(), 'g9n9n-host-'))
+  if (micMode !== undefined) {
+    mkdirSync(join(dir, 'g9n9n-remote'), { recursive: true })
+    writeFileSync(join(dir, 'g9n9n-remote', 'config.json'), JSON.stringify({ micMode }))
+  }
+  globalThis.__g9n9nFrames = { opened: 0, push: null, writes: [] }
+  const routes = []
+  const disposers = []
+  apply({
+    profileContext: { dir },
+    effect(run) {
+      disposers.push(run())
+    },
+    webServer: {
+      register(route) {
+        routes.push(route)
+        return () => {}
+      },
+    },
+    get: () => undefined,
+  })
+  for (let attempt = 0; attempt < 200 && globalThis.__g9n9nFrames.push === null; attempt += 1) {
+    await sleep(5)
+  }
+  assert.notEqual(globalThis.__g9n9nFrames.push, null, 'the fake remote was opened')
+  return {
+    routes,
+    send: frame => globalThis.__g9n9nFrames.push(frame),
+    close() {
+      for (const dispose of disposers) {
+        try {
+          dispose?.()
+        } catch {}
+      }
+      rmSync(dir, { recursive: true, force: true })
+    },
+  }
+}
+
+// 1. The page in front when the key went down owns the press.
+{
+  const host = await mount()
+  try {
+    const a = subscribe(host.routes[7], 'A')
+    const b = subscribe(host.routes[7], 'B')
+    await call(host.routes[2], {
+      method: 'POST',
+      url: '/g9n9n-remote/focus?page=A&focused=1',
+    })
+    host.send(CAPS)
+    host.send(START(0x11))
+    await sleep(5)
+    assert.deepEqual(
+      eventsOf(a).filter(event => event.kind === 'voice'),
+      [{ kind: 'voice', episode: 1 }],
+      'the focused page is told about the press',
+    )
+    assert.deepEqual(eventsOf(b), [], 'the other page hears nothing')
+    ok('the page in front owns the press')
+  } finally {
+    host.close()
+  }
+}
+
+// 2. With no page in front, the page that connected last takes the press.
+{
+  const host = await mount()
+  try {
+    const a = subscribe(host.routes[7], 'A')
+    const b = subscribe(host.routes[7], 'B')
+    host.send(CAPS)
+    host.send(START(0x11))
+    await sleep(5)
+    assert.deepEqual(
+      eventsOf(b).filter(event => event.kind === 'voice'),
+      [{ kind: 'voice', episode: 1 }],
+      'the newest page takes it',
+    )
+    assert.deepEqual(eventsOf(a), [], 'the older page hears nothing')
+    ok('with no focus, the page that connected last takes the press')
+  } finally {
+    host.close()
+  }
+}
+
+// 3. The owner is fixed when the press starts: moving focus before the press
+//    ends must not deliver the empty-press notice to the new page.
+{
+  const host = await mount()
+  try {
+    const a = subscribe(host.routes[7], 'A')
+    const b = subscribe(host.routes[7], 'B')
+    await call(host.routes[2], {
+      method: 'POST',
+      url: '/g9n9n-remote/focus?page=A&focused=1',
+    })
+    host.send(CAPS)
+    host.send(START(0x11))
+    await call(host.routes[2], {
+      method: 'POST',
+      url: '/g9n9n-remote/focus?page=B&focused=1',
+    })
+    host.send(STOP)
+    await sleep(5)
+    assert.deepEqual(
+      eventsOf(a).map(event => event.kind),
+      ['voice', 'voiceEmpty'],
+      'both events of the press go to the page that owned it',
+    )
+    assert.deepEqual(eventsOf(b), [], 'the newly focused page does not inherit the press')
+    ok('the owner is fixed at press start, not at delivery time')
+  } finally {
+    host.close()
+  }
+}
+
+// 4. In system-microphone mode the voice key is the page's shortcut, and it
+//    goes to exactly one page — never broadcast to every tab.
+{
+  const host = await mount({ micMode: 'system' })
+  try {
+    const a = subscribe(host.routes[7], 'A')
+    const b = subscribe(host.routes[7], 'B')
+    await call(host.routes[2], {
+      method: 'POST',
+      url: '/g9n9n-remote/focus?page=A&focused=1',
+    })
+    host.send(CAPS)
+    host.send(START(0x11))
+    host.send(AUDIO)
+    await sleep(5)
+    assert.deepEqual(
+      eventsOf(a).map(event => event.kind),
+      ['voiceKey'],
+      'the focused page is told to toggle',
+    )
+    assert.deepEqual(eventsOf(b), [], 'and only that page')
+    ok('the system-microphone toggle reaches one page')
+  } finally {
+    host.close()
+  }
+}
+
+console.log(`\n${passed} assertions passed`)

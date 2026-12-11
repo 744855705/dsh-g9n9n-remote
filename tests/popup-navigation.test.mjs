@@ -107,7 +107,7 @@ function ok(name) {
   assert.equal(rows[2].kind, 'single')
   assert.equal(rows[3].kind, 'bar', 'the pager is a bar')
   assert.equal(rows[4].kind, 'bar', 'the footer is a bar')
-  console.log('ok 1 - the rows are options, field, then the bars')
+  ok('the rows are options, field, then the bars')
 }
 
 // 2. Down walks the options, then the field, then the two bars in order.
@@ -123,7 +123,7 @@ function ok(name) {
     [optionA, optionB, field, prev, skip],
     'the walk is options, field, pager, footer',
   )
-  console.log('ok 2 - down reaches the pager and the footer in reading order')
+  ok('down reaches the pager and the footer in reading order')
 }
 
 // 3. Right and left move inside a bar only.
@@ -138,7 +138,7 @@ function ok(name) {
   nav.moveRow(card, -1)
   assert.equal(nav.onBar(card), true, 'the pager is a bar too')
   assert.equal(nav.highlighted(card), next, 'the column survived the row change')
-  console.log('ok 3 - the horizontal keys walk a bar')
+  ok('the horizontal keys walk a bar')
 }
 
 // 4. A single row has no columns, so the horizontal keys do nothing there.
@@ -148,7 +148,7 @@ function ok(name) {
   const before = nav.highlighted(card)
   assert.equal(nav.moveColumn(card, 1), false)
   assert.equal(nav.highlighted(card), before)
-  console.log('ok 4 - an option row has no columns')
+  ok('an option row has no columns')
 }
 
 // 5. OK presses a button, and a field is given Return instead.
@@ -165,7 +165,7 @@ function ok(name) {
   assert.equal(nav.highlighted(card), prev)
   nav.activate(card)
   assert.equal(prev.clicked, 1, 'the pager button was pressed')
-  console.log('ok 5 - OK presses buttons and gives the field Return')
+  ok('OK presses buttons and gives the field Return')
 }
 
 // 6. The pager buttons are ordinary rows: OK presses them, and a disabled one
@@ -176,7 +176,7 @@ function ok(name) {
   assert.equal(nav.highlighted(card), prev, 'the pager row is reachable')
   nav.activate(card)
   assert.equal(prev.clicked, 2, 'and pressing it steps back')
-  console.log('ok 6 - the pager row is pressed like any other button')
+  ok('the pager row is pressed like any other button')
 }
 
 // 7. Two cards keep their own places: walking one must not move the other.
@@ -197,7 +197,7 @@ function ok(name) {
   nav.moveRow(other, 1)
   assert.equal(nav.highlighted(other), otherA, 'the second card starts at its own first row')
   assert.equal(nav.highlighted(card), optionB, 'and the first card did not move')
-  console.log('ok 7 - two cards keep separate positions')
+  ok('two cards keep separate positions')
 }
 
 console.log(`\n${passed} assertions passed`)

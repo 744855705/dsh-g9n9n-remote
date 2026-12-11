@@ -1,3 +1,5 @@
+import type { KeyPath } from '../../shared/protocol.ts'
+
 /**
  * The contract every platform implements.
  *
@@ -86,8 +88,13 @@ export interface MediaKeySwitch {
   describe(): Promise<{ readonly state: MediaKeyState; readonly command: string } | null>
 }
 
-/** How a key report reached the host. */
-export type KeyPath = 'hid' | 'log'
+/**
+ * How a key report reached the host.
+ *
+ * One definition, in the shared contract: the page and the host both speak it,
+ * and a shape defined twice is a shape that drifts.
+ */
+export type { KeyPath }
 
 /** One remote that the host has seen. */
 export interface Remote {

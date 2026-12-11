@@ -15,14 +15,14 @@ let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-
 var _g9n9n_remote_build_default = {
 	"official": "0.3.0-alpha.1",
 	"officialHash": "0804ca324504d7a0de6a76cb402ef517f6ddfab58d745657c0b7a5b3f28c6aae",
-	"builtAt": "2026-12-11T23:27:59.414Z",
+	"builtAt": "2026-12-11T23:29:07.920Z",
 	"engines": null,
 	"plugin": "0.3.0-alpha.1.0.1",
 	"basis": {
 		"version": "0.3.0-alpha.1",
 		"commit": "741a7ae1a5"
 	},
-	"srcHash": "19eb5f292b81acbe"
+	"srcHash": "f9903ea99c2a138f"
 };
 //#endregion
 //#region src/input/controls.ts
@@ -1240,37 +1240,37 @@ function voiceGuidance(catalog, connected) {
 //#endregion
 //#region \0g9n9n-remote-css:/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
 var VoiceInput_module_default = {
-	"triggerAnchor": "UOoSYW_triggerAnchor",
-	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
-	"deviceMeter": "UOoSYW_deviceMeter",
-	"preparationError": "UOoSYW_preparationError",
+	"deviceRow": "UOoSYW_deviceRow",
+	"inputLevel": "UOoSYW_inputLevel",
 	"metric": "UOoSYW_metric",
-	"deviceField": "UOoSYW_deviceField",
-	"roundButton": "UOoSYW_roundButton",
 	"captureRow": "UOoSYW_captureRow",
 	"billing": "UOoSYW_billing",
-	"progress": "UOoSYW_progress",
-	"settingsCard": "UOoSYW_settingsCard",
-	"stepProgress": "UOoSYW_stepProgress",
-	"preferences": "UOoSYW_preferences",
 	"activityMessage": "UOoSYW_activityMessage",
-	"downloadFailure": "UOoSYW_downloadFailure",
-	"deviceError": "UOoSYW_deviceError",
-	"inputLevel": "UOoSYW_inputLevel",
-	"inlineAction": "UOoSYW_inlineAction",
-	"summaryRow": "UOoSYW_summaryRow",
-	"preparation": "UOoSYW_preparation",
-	"steps": "UOoSYW_steps",
-	"summaryTitle": "UOoSYW_summaryTitle",
 	"setupEstimate": "UOoSYW_setupEstimate",
-	"waveform": "UOoSYW_waveform",
-	"trigger": "UOoSYW_trigger",
-	"sourceChoice": "UOoSYW_sourceChoice",
-	"link": "UOoSYW_link",
-	"deviceRow": "UOoSYW_deviceRow",
 	"preparationActions": "UOoSYW_preparationActions",
+	"deviceError": "UOoSYW_deviceError",
+	"sourceChoice": "UOoSYW_sourceChoice",
+	"trigger": "UOoSYW_trigger",
+	"link": "UOoSYW_link",
+	"stepProgress": "UOoSYW_stepProgress",
+	"triggerAnchor": "UOoSYW_triggerAnchor",
+	"inlineAction": "UOoSYW_inlineAction",
+	"waveform": "UOoSYW_waveform",
+	"steps": "UOoSYW_steps",
+	"preparationError": "UOoSYW_preparationError",
+	"preparation": "UOoSYW_preparation",
+	"downloadFailure": "UOoSYW_downloadFailure",
+	"summaryTitle": "UOoSYW_summaryTitle",
+	"summaryRow": "UOoSYW_summaryRow",
+	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
+	"deviceField": "UOoSYW_deviceField",
+	"roundButton": "UOoSYW_roundButton",
+	"stepBody": "UOoSYW_stepBody",
+	"preferences": "UOoSYW_preferences",
 	"selectionHint": "UOoSYW_selectionHint",
-	"stepBody": "UOoSYW_stepBody"
+	"deviceMeter": "UOoSYW_deviceMeter",
+	"settingsCard": "UOoSYW_settingsCard",
+	"progress": "UOoSYW_progress"
 };
 //#endregion
 //#region src/vendor/voice-input/Waveform.tsx
@@ -5881,6 +5881,21 @@ function Notice(props) {
 	}, props.text);
 }
 //#endregion
+//#region src/settings/capture.ts
+/**
+* Listen for the next key or mouse press.
+* @param handler - receives every candidate event, in the capture phase.
+* @returns the unsubscribe function.
+*/
+function listenForCapture(handler) {
+	window.addEventListener("keydown", handler, true);
+	window.addEventListener("mousedown", handler, true);
+	return () => {
+		window.removeEventListener("keydown", handler, true);
+		window.removeEventListener("mousedown", handler, true);
+	};
+}
+//#endregion
 //#region src/settings/styles.ts
 /**
 * Inline spacing for the settings page.
@@ -6322,12 +6337,7 @@ function KeyInspector(props) {
 			setMessage(`${t("settings.captured")} ${expression}`);
 			setRecording(false);
 		};
-		window.addEventListener("keydown", capture, true);
-		window.addEventListener("mousedown", capture, true);
-		return () => {
-			window.removeEventListener("keydown", capture, true);
-			window.removeEventListener("mousedown", capture, true);
-		};
+		return listenForCapture(capture);
 	}, [
 		recording,
 		bindings,
@@ -6870,11 +6880,9 @@ function SettingsSection(props) {
 			setMessage(`${t("settings.captured")} ${expression}`);
 			setCapturing$1(null);
 		};
-		window.addEventListener("keydown", capture, true);
-		window.addEventListener("mousedown", capture, true);
+		const stopListening = listenForCapture(capture);
 		return () => {
-			window.removeEventListener("keydown", capture, true);
-			window.removeEventListener("mousedown", capture, true);
+			stopListening();
 			setCapturing(false);
 		};
 	}, [

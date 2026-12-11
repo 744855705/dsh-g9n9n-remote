@@ -18,6 +18,7 @@ import {
 } from '../core/storage.ts'
 import { expressionOf } from '../trigger/expression.ts'
 import { Notice } from '../components/notice.ts'
+import { listenForCapture } from './capture.ts'
 import { AccessBlock } from './access-block.ts'
 import { DeviceBlock } from './device-block.ts'
 import { MediaKeyBlock } from './media-key-block.ts'
@@ -148,11 +149,9 @@ export function SettingsSection(props: any) {
       setMessage(`${t('settings.captured')} ${expression}`)
       setCapturing(null)
     }
-    window.addEventListener('keydown', capture, true)
-    window.addEventListener('mousedown', capture, true)
+    const stopListening = listenForCapture(capture)
     return () => {
-      window.removeEventListener('keydown', capture, true)
-      window.removeEventListener('mousedown', capture, true)
+      stopListening()
       setGlobalCapturing(false)
     }
   }, [capturing, voice, submit, t])

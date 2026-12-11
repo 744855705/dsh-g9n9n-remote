@@ -9,6 +9,7 @@
 import { createElement as h, useEffect, useState } from 'react'
 import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
 import { expressionOf } from '../trigger/expression.ts'
+import { listenForCapture } from './capture.ts'
 import {
   BINDABLE_KEYS,
   HID_KEYS,
@@ -71,12 +72,7 @@ export function KeyInspector(props: {
       setMessage(`${t('settings.captured')} ${expression}`)
       setRecording(false)
     }
-    window.addEventListener('keydown', capture, true)
-    window.addEventListener('mousedown', capture, true)
-    return () => {
-      window.removeEventListener('keydown', capture, true)
-      window.removeEventListener('mousedown', capture, true)
-    }
+    return listenForCapture(capture)
   }, [recording, bindings, selected, t])
 
   const bindable = (BINDABLE_KEYS as readonly string[]).includes(selected)

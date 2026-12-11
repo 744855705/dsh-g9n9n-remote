@@ -15,14 +15,14 @@ let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-
 var _g9n9n_remote_build_default = {
 	"official": "0.3.0-alpha.1",
 	"officialHash": "0804ca324504d7a0de6a76cb402ef517f6ddfab58d745657c0b7a5b3f28c6aae",
-	"builtAt": "2026-12-11T23:49:45.917Z",
+	"builtAt": "2026-12-11T23:57:42.120Z",
 	"engines": null,
 	"plugin": "0.3.0-alpha.1.0.1",
 	"basis": {
 		"version": "0.3.0-alpha.1",
 		"commit": "741a7ae1a5"
 	},
-	"srcHash": "2643f9caf7218767"
+	"srcHash": "c1a2d966e81e9067"
 };
 //#endregion
 //#region src/input/controls.ts
@@ -1240,37 +1240,37 @@ function voiceGuidance(catalog, connected) {
 //#endregion
 //#region \0g9n9n-remote-css:/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
 var VoiceInput_module_default = {
-	"downloadFailure": "UOoSYW_downloadFailure",
-	"roundButton": "UOoSYW_roundButton",
-	"steps": "UOoSYW_steps",
-	"stepProgress": "UOoSYW_stepProgress",
-	"trigger": "UOoSYW_trigger",
-	"summaryTitle": "UOoSYW_summaryTitle",
-	"selectionHint": "UOoSYW_selectionHint",
-	"deviceError": "UOoSYW_deviceError",
-	"inlineAction": "UOoSYW_inlineAction",
-	"triggerAnchor": "UOoSYW_triggerAnchor",
-	"summaryRow": "UOoSYW_summaryRow",
-	"preferences": "UOoSYW_preferences",
-	"captureRow": "UOoSYW_captureRow",
-	"inputLevel": "UOoSYW_inputLevel",
-	"setupEstimate": "UOoSYW_setupEstimate",
-	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
-	"waveform": "UOoSYW_waveform",
-	"settingsCard": "UOoSYW_settingsCard",
-	"stepBody": "UOoSYW_stepBody",
 	"link": "UOoSYW_link",
-	"activityMessage": "UOoSYW_activityMessage",
-	"deviceField": "UOoSYW_deviceField",
-	"billing": "UOoSYW_billing",
+	"stepProgress": "UOoSYW_stepProgress",
 	"sourceChoice": "UOoSYW_sourceChoice",
-	"progress": "UOoSYW_progress",
-	"metric": "UOoSYW_metric",
-	"deviceRow": "UOoSYW_deviceRow",
+	"downloadFailure": "UOoSYW_downloadFailure",
 	"deviceMeter": "UOoSYW_deviceMeter",
-	"preparation": "UOoSYW_preparation",
+	"inputLevel": "UOoSYW_inputLevel",
+	"activityMessage": "UOoSYW_activityMessage",
+	"trigger": "UOoSYW_trigger",
+	"inlineAction": "UOoSYW_inlineAction",
+	"captureRow": "UOoSYW_captureRow",
 	"preparationError": "UOoSYW_preparationError",
-	"preparationActions": "UOoSYW_preparationActions"
+	"summaryTitle": "UOoSYW_summaryTitle",
+	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
+	"triggerAnchor": "UOoSYW_triggerAnchor",
+	"billing": "UOoSYW_billing",
+	"deviceError": "UOoSYW_deviceError",
+	"deviceField": "UOoSYW_deviceField",
+	"preferences": "UOoSYW_preferences",
+	"selectionHint": "UOoSYW_selectionHint",
+	"summaryRow": "UOoSYW_summaryRow",
+	"waveform": "UOoSYW_waveform",
+	"preparationActions": "UOoSYW_preparationActions",
+	"roundButton": "UOoSYW_roundButton",
+	"stepBody": "UOoSYW_stepBody",
+	"deviceRow": "UOoSYW_deviceRow",
+	"preparation": "UOoSYW_preparation",
+	"setupEstimate": "UOoSYW_setupEstimate",
+	"metric": "UOoSYW_metric",
+	"settingsCard": "UOoSYW_settingsCard",
+	"steps": "UOoSYW_steps",
+	"progress": "UOoSYW_progress"
 };
 //#endregion
 //#region src/vendor/voice-input/Waveform.tsx

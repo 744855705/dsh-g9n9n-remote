@@ -24,7 +24,7 @@ import {
   writeRemoteAddress,
 } from './host/config.mjs'
 import { EventHub } from './dist/host/events.js'
-import { registerRoutes } from './dist/host/routes/index.js'
+import { registerConfigRouteBeforeMount, registerRoutes } from './dist/host/routes/index.js'
 import { watchKeys } from './dist/host/core/keys/key-session.js'
 import { TextBucket } from './dist/host/text-bucket.js'
 import { Transcriber } from './dist/host/core/transcriber.js'
@@ -104,6 +104,37 @@ export function apply(ctx) {
   // Which microphone the voice key drives. Read once per mount and kept in sync
   // by the route below; the page only decides what to show.
   let micMode = readMicMode(profileDir)
+
+  // The state the routes read: the values the session machine changes arrive
+  // as getters, so a route always sees the current choice rather than the one
+  // that existed when it was registered.
+  const routes = {
+    profileDir,
+    hub,
+    bucket,
+    delivery,
+    readConfigPayload,
+    readAddressBody,
+    readProfile,
+    loadBackend,
+    accessFor,
+    writeRemoteAddress,
+    writeMicMode,
+    address: () => address,
+    keyPath: () => keyPath,
+    micMode: () => micMode,
+    setMicMode: mode => {
+      micMode = mode
+    },
+    setAddress: next => {
+      address = next
+    },
+    connectRemote: () => connectRemote(),
+    voiceSession: () => voiceSession,
+  }
+  // The page asks for its configuration before the remote exists, which is the
+  // position this route has always had.
+  registerConfigRouteBeforeMount(ctx, routes)
 
   /** Drop everything that belongs to the current remote session. */
   const resetDelivery = () => {
@@ -399,32 +430,5 @@ export function apply(ctx) {
     }
   }, 'g9n9n-remote: remote')
 
-  // The state the routes read: the values the session machine changes arrive
-  // as getters, so a route always sees the current choice rather than the one
-  // that existed when it was registered.
-  const routes = {
-    profileDir,
-    hub,
-    bucket,
-    delivery,
-    readConfigPayload,
-    readAddressBody,
-    readProfile,
-    loadBackend,
-    accessFor,
-    writeRemoteAddress,
-    writeMicMode,
-    address: () => address,
-    keyPath: () => keyPath,
-    micMode: () => micMode,
-    setMicMode: mode => {
-      micMode = mode
-    },
-    setAddress: next => {
-      address = next
-    },
-    connectRemote: () => connectRemote(),
-    voiceSession: () => voiceSession,
-  }
   registerRoutes(ctx, routes)
 }

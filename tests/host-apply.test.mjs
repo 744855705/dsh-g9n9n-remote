@@ -23,11 +23,13 @@ ok('the entry declares the web server and profile dependencies')
 const root = mkdtempSync(join(process.cwd(), '.tmp-apply-'))
 try {
   const routes = []
+  const labels = []
   let effects = 0
   const ctx = {
     profileContext: { dir: root },
-    effect: run => {
+    effect: (run, label) => {
       effects += 1
+      labels.push(label)
       run()
     },
     webServer: {
@@ -60,6 +62,25 @@ try {
   ok(
     'apply registers the configuration, text, focus, access, media-key, devices, profile, event and microphone routes',
   )
+
+  // The configuration route is the first effect and the remote mount comes next:
+  // the page asks for its configuration before the remote exists, and the rest
+  // of the routes follow the mount. Registering them in another order would not
+  // change an HTTP answer, but it would change teardown order and the partial
+  // state of a mount that throws — this pins the order the entry has always had.
+  assert.deepEqual(labels, [
+    'g9n9n-remote: config route',
+    'g9n9n-remote: remote',
+    'g9n9n-remote: text route',
+    'g9n9n-remote: focus route',
+    'g9n9n-remote: access route',
+    'g9n9n-remote: media key switch',
+    'g9n9n-remote: device list',
+    'g9n9n-remote: logging profile',
+    'g9n9n-remote: event stream',
+    'g9n9n-remote: microphone mode',
+  ])
+  ok('the effects are registered in the order the page expects')
 
   // The media-key route answers 200 only where the switch was measured, and 404
   // everywhere else. That 404 is the whole isolation: the settings page renders

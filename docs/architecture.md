@@ -98,7 +98,19 @@ interface Backend extends VoiceLinkFactory, KeyLinkFactory, Discovery, AccessPro
 6. 退出 DSH 后 `pgrep -f 'python3 -c'` 不再新增进程（退出守卫生效）。
 7. 若语音失败，先看 `journalctl -b | grep g9n9n` 与进程退出码，再对照 `docs/voice-firmware-test.md` 的判读表。
 
-## 八、测试映射
+## 八、2026-12-12 结构重构
+
+这一轮只动结构，不动行为（`npm run verify` 在每个提交后保持全绿）：
+
+- **格式化与门禁**：`prettier` 3.10.2 进 devDependency，`format:check` 进 `verify`；
+  `scripts/same-syntax.mjs` 比较格式化前后的语法树（忽略注释与位置），并带一个「改一个常量必须判红」的坏样本。
+- **宿主侧**：`core/delivery.ts`（页面归属与投递）、`routes/`（九条路由一文件一条，`deps` 用 getter 读可变状态）；
+  `index.js` 869 → 430 行，只剩会话机与接线。
+- **客户端**：`components/pill.ts`、`input/synthetic.ts`、`settings/capture.ts`、`remote/caret-ops.ts`、`input/editable-types.ts`；
+  `key-actions.ts` 357 → 167 行，import 环从 1 降到 0。
+- **测试**：62 文件 / 473 断言；新增 `delivery`、`delivery-ownership`、`routes`、`capture-listener` 四个文件。
+
+## 九、测试映射
 
 | 模块 | 测试 |
 |---|---|
@@ -113,3 +125,6 @@ interface Backend extends VoiceLinkFactory, KeyLinkFactory, Discovery, AccessPro
 | `core/link/frame-dedupe` | `tests/frame-dedupe.test.mjs` |
 | `host/text-bucket` | `tests/text-bucket.test.mjs` |
 | `host/core/transcriber` | `tests/transcriber.test.mjs` |
+| `host/core/delivery` | `tests/delivery.test.mjs` |
+| `host/routes`（设备列表/选择、领取文字、日志描述文件） | `tests/routes.test.mjs` |
+| `index.js` 的投递接线（真实路由 + 假后端） | `tests/delivery-ownership.test.mjs` |

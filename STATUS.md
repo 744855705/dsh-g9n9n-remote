@@ -32,7 +32,9 @@ host/
 ├── core/      平台无关的编排
 │   ├── voice-session.ts   长按语音会话状态机
 │   ├── transcriber.ts     串行转写队列（音频不出进程）
+│   ├── delivery.ts        页面归属与投递（谁拥有这次按压）
 │   └── key-source.ts      报文快照转按键边沿
+├── routes/    九条宿主路由，一文件一条（config/text/focus/access/…）
 ├── platform/  平台专属传输
 │   ├── index.mjs          按 process.platform 选择后端
 │   └── linux/             BlueZ + hidraw
@@ -86,6 +88,15 @@ macOS 已有骨架（契约齐备、传输层抛「未实现」）；Windows 仍
 Node 侧 `helper-process.ts` 只负责行协议，`voice.ts` 与 `keys.ts` 各自适配成
 `VoiceTransport` / `KeyTransport`。ATVV 帧、ADPCM、consumer usage 仍在
 `host/devices/`，两个平台逐字节共用。
+## 结构重构（2026-12-12）
+
+动作与验收：只动结构、不改行为。`prettier` + `format:check` 进了 `verify`，
+格式化前后用 `scripts/same-syntax.mjs` 比较语法树（忽略注释与位置）；新增
+`host/core/delivery.ts` 与 `host/routes/`，`index.js` 869 → 430 行；`key-actions.ts`
+拆出 `caret-ops.ts`（357 → 167 行）；`EditableKind`/`Caret` 移到 `input/editable-types.ts`，
+import 环归零；客户端新增 `components/pill.ts`、`input/synthetic.ts`、`settings/capture.ts`。
+截至本轮：62 个测试文件 / 473 断言，`npm run verify` 全绿。
+
 ## 安装状态
 
 插件安装在 profile `web`，版本 `0.3.0-alpha.1.0.1`；安装形态是**指向本仓库的软链**

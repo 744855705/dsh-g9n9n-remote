@@ -56,6 +56,21 @@ export function microphoneCloseFrame(version: number, sessionId: number): Uint8A
     : new Uint8Array([OP.microphoneClose])
 }
 
+/**
+ * Build MIC_EXTEND for one session.
+ *
+ * The 26.2/A0 batch closes a streaming press at 60.0 s unless the host
+ * re-arms it; the reference implementation sends this every ten seconds.
+ * Older peers predate the command and get null, so the caller never has to
+ * know which batch it is talking to.
+ * @param version - negotiated protocol version.
+ * @param sessionId - session the open press was announced with.
+ * @returns the command frame, or null when the peer predates 1.0.
+ */
+export function microphoneExtendFrame(version: number, sessionId: number): Uint8Array | null {
+  return version >= 0x0100 ? new Uint8Array([OP.microphoneExtend, sessionId & 0xff]) : null
+}
+
 /** What the remote reported in its capability frame. */
 export interface Capabilities {
   /** Protocol version, e.g. 0x0100. */

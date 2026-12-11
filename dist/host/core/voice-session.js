@@ -13,11 +13,11 @@
  * Reconnecting is part of the job, not an error path: the link drops when the
  * remote sleeps, and the microphone has to be there again when it wakes.
  */
-import { getCapabilitiesFrame, parseCapabilities, parseControl } from "../devices/atvv.js";
+import { getCapabilitiesFrame, microphoneExtendFrame, parseCapabilities, parseControl } from "../devices/atvv.js";
 import { classifyFrame } from "../devices/frame-classifier.js";
 import { VoiceEpisodes } from "./voice-episodes.js";
 import { REFERENCE_FIRMWARE } from "./voice-firmware.js";
-import { unrefTimeout } from "./timers.js";
+import { unrefInterval, unrefTimeout } from "./timers.js";
 /** Wait between reconnect attempts. */
 const RETRY_MS = 2_000;
 /**
@@ -32,6 +32,15 @@ const RETRY_MS = 2_000;
  * that has genuinely stopped.
  */
 const IDLE_WATCHDOG_MS = 10 * 60_000;
+/**
+ * How often a streaming press is re-armed with MIC_EXTEND.
+ *
+ * The 26.2/A0 batch closes the press at 60.0 s unless the host keeps the
+ * session alive; the reference app re-arms every ten seconds. Other batches
+ * ignore the command, so the interval is a host policy rather than a
+ * firmware difference.
+ */
+const KEEP_ALIVE_MS = 10_000;
 /**
  * Keep one transport open and turn each streaming episode into a capture.
  */
@@ -50,17 +59,27 @@ export class VoiceSession {
     pressPending = false;
     /** Whether that press already asked the page to toggle. */
     pressSent = false;
+    /** Protocol version the capability reply negotiated, or null before it. */
+    version = null;
+    /** Session number of the press whose stream is open, or null. */
+    sessionId = null;
+    /** Re-arms the open press; null when no press is streaming. */
+    keepAliveTimer = null;
+    /** How often the keepalive timer fires; 0 disables it. */
+    keepAliveMs;
     /**
      * @param open - opens a transport for each connection attempt.
      * @param hooks - what the host tells the page.
      * @param profile - the firmware this remote runs; defaults to the measured one.
      * @param mode - which microphone a press drives; defaults to the remote's own.
+     * @param keepAliveMs - how often a streaming press is re-armed; 0 disables it.
      */
-    constructor(open, hooks, profile = REFERENCE_FIRMWARE, mode = 'remote') {
+    constructor(open, hooks, profile = REFERENCE_FIRMWARE, mode = 'remote', keepAliveMs = KEEP_ALIVE_MS) {
         this.open = open;
         this.hooks = hooks;
         this.profile = profile;
         this.mode = mode;
+        this.keepAliveMs = keepAliveMs;
         this.episodes = new VoiceEpisodes({
             onStart: (id) => {
                 // Without the capability reply every audio frame is dropped, and the page
@@ -95,6 +114,8 @@ export class VoiceSession {
         if (next === this.mode)
             return;
         this.mode = next;
+        this.stopKeepAlive();
+        this.sessionId = null;
         this.resetPress();
         if (next === 'system')
             this.episodes.reset();
@@ -102,6 +123,9 @@ export class VoiceSession {
     /** Close the transport and stop reconnecting. */
     stop() {
         this.stopped = true;
+        this.stopKeepAlive();
+        this.sessionId = null;
+        this.version = null;
         this.clearTimers();
         try {
             this.transport?.close();
@@ -158,6 +182,9 @@ export class VoiceSession {
                 // Drop the transport first, so a late frame from the old link cannot be
                 // decoded into the new episode.
                 this.transport = null;
+                this.stopKeepAlive();
+                this.sessionId = null;
+                this.version = null;
                 // The words already received are real, and this is the only stop this
                 // episode will get: delivering it is what keeps a sleeping remote from
                 // silently discarding the sentence it was holding.
@@ -197,6 +224,9 @@ export class VoiceSession {
     dropTransport(transport) {
         if (this.transport === transport)
             this.transport = null;
+        this.stopKeepAlive();
+        this.sessionId = null;
+        this.version = null;
         try {
             transport.close();
         }
@@ -213,6 +243,7 @@ export class VoiceSession {
             void this.connect();
             // A fresh connection must re-state what the previous one negotiated.
             this.frameSize = null;
+            this.version = null;
         }, RETRY_MS);
     }
     /**
@@ -266,7 +297,12 @@ export class VoiceSession {
             const caps = parseCapabilities(data);
             if (caps !== null) {
                 this.frameSize = caps.frameSize;
+                this.version = caps.version;
                 this.episodes.setCapabilities(caps.frameSize, caps.sampleRate);
+                // A start may have arrived before the reply; it waited for the version
+                // that addresses the extend command, so arm its timer now.
+                if (this.episodes.open)
+                    this.armKeepAlive();
                 return;
             }
         }
@@ -274,7 +310,15 @@ export class VoiceSession {
             this.episodes.audio(data);
             return;
         }
-        this.episodes.accept(parseControl(data, this.profile.control));
+        const event = parseControl(data, this.profile.control);
+        if (event.kind === 'audio-start') {
+            this.sessionId = event.sessionId;
+            this.armKeepAlive();
+        }
+        else if (event.kind === 'audio-stop') {
+            this.endPress();
+        }
+        this.episodes.accept(event);
     }
     /**
      * Handle one notification while the system microphone is the one in use.
@@ -292,6 +336,7 @@ export class VoiceSession {
             const caps = parseCapabilities(data);
             if (caps !== null) {
                 this.frameSize = caps.frameSize;
+                this.version = caps.version;
                 this.episodes.setCapabilities(caps.frameSize, caps.sampleRate);
                 return;
             }
@@ -316,6 +361,49 @@ export class VoiceSession {
     resetPress() {
         this.pressPending = false;
         this.pressSent = false;
+    }
+    /**
+     * Keep the streaming press alive for as long as the remote keeps sending.
+     *
+     * The 26.2/A0 batch closes a press at 60.0 s unless the host sends
+     * MIC_EXTEND with the session number; the reference app re-arms every ten
+     * seconds. A batch that ignores the command simply keeps its old behavior,
+     * so the timer is armed for every remote-microphone press once the
+     * capability reply has named the protocol version.
+     */
+    armKeepAlive() {
+        if (this.keepAliveTimer !== null)
+            return;
+        if (!(this.keepAliveMs > 0))
+            return;
+        if (this.mode !== 'remote' || this.version === null || this.sessionId === null)
+            return;
+        this.keepAliveTimer = unrefInterval(() => { this.sendKeepAlive(); }, this.keepAliveMs);
+    }
+    /** Re-arm the open press, or drop the timer when the link or press is gone. */
+    sendKeepAlive() {
+        if (this.stopped || this.mode !== 'remote') {
+            this.stopKeepAlive();
+            return;
+        }
+        if (this.transport === null || this.version === null || this.sessionId === null) {
+            this.stopKeepAlive();
+            return;
+        }
+        const frame = microphoneExtendFrame(this.version, this.sessionId);
+        if (frame === null || !this.transport.write(frame))
+            this.stopKeepAlive();
+    }
+    /** Stop the keepalive timer; safe to call when it is not running. */
+    stopKeepAlive() {
+        if (this.keepAliveTimer !== null)
+            clearInterval(this.keepAliveTimer);
+        this.keepAliveTimer = null;
+    }
+    /** A press ended: stop re-arming it and forget its session number. */
+    endPress() {
+        this.stopKeepAlive();
+        this.sessionId = null;
     }
     /** Ask the firmware what it will send; a link that cannot be written ends itself. */
     askCapabilities() {

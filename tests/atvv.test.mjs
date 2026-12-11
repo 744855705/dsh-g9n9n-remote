@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import {
   getCapabilitiesFrame,
   microphoneCloseFrame,
+  microphoneExtendFrame,
   microphoneOpenFrame,
   parseCapabilities,
   parseControl,
@@ -28,6 +29,8 @@ console.log('ok 2 - frames that are not 1.0 capabilities are refused')
 assert.deepEqual(Array.from(getCapabilitiesFrame()), [0x0a, 0x01, 0x00, 0x00, 0x03, 0x03])
 assert.deepEqual(Array.from(microphoneOpenFrame(0x0100)), [0x0c, 0x00])
 assert.deepEqual(Array.from(microphoneCloseFrame(0x0100, 7)), [0x0d, 0x07])
+assert.deepEqual(Array.from(microphoneExtendFrame(0x0100, 7)), [0x0e, 0x07])
+assert.equal(microphoneExtendFrame(0x0001, 7), null, 'a pre-1.0 peer has no extend command')
 console.log('ok 3 - commands carry the negotiated version')
 
 assert.deepEqual(parseControl(Uint8Array.from([0x04, 0x03, 0x02, 0x05])), { kind: 'audio-start', sessionId: 5 })

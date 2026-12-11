@@ -167,6 +167,18 @@ node docs/voice-test/analyze.mjs /tmp/t1.log
 **作废**：中途按了任何键（会引入新的 start/stop）。
 **参考固件**：1 段 + 松手后 30.3 秒零帧。
 
+### T8 长按 120 秒 + 每 10 秒 MIC_EXTEND
+
+**回答**：这一版固件的 60 秒上限能不能被 `MIC_EXTEND` 续掉。
+**操作**：
+1. 按住语音键**不要松**，至少 120 秒（宁长勿短）
+2. 期间说话、停顿都行
+3. 松手，点「完成」
+4. 抓帧进程必须带 `MIC_EXTEND_MS=10000`（Linux 用 `docs/voice-test/capture-linux.mjs`）
+**作废**：中途松手；或抓帧日志里没有 `# MIC_EXTEND sent` 行。
+**参考固件（26.2/A0，2026-12-11）**：190.96 秒长按，19 次 `0e <sid>`，音频 190.763 秒；
+60 秒处无 `00 08`、无断流；松手后 15 ms 收到 `00 02`。
+
 ## 六、数据字段
 
 `analyze.mjs` 每个 press 输出这些字段：
@@ -234,6 +246,22 @@ node docs/voice-test/analyze.mjs /tmp/t1.log
 
 **本次未测**（不要当成已知）：75 秒长按与音频上限、15 秒沉默按住、句中停顿、松手后空闲 30 秒，以及 T4「说完立刻再按 ×3」。
 
+### 第三台遥控器（26.2 / A0，2026-12-11，Linux，`47:54:51:78:71:43`）
+
+> 第三只遥控器、第三版固件。`MIC_EXTEND` 在这一版有效；逐项对照与完整数据见
+> [`voice-firmware-26.2.md`](./voice-firmware-26.2.md)。
+
+| 测量项 | 本机实测 |
+|---|---|
+| 帧长 / 帧率 | 160 B / 20 ms / 50.0 fps（GET_CAPS 回包 160） |
+| 按下 → 首帧音频 | 181 ms |
+| 松手 → `audio-stop` | 13~15 ms |
+| 点按 | 0 帧，start 后 149 ms 发 `00 02` |
+| 60 秒处 | **+60.004 秒主动发 `00 08` 并停流**（不发保活时） |
+| `MIC_EXTEND` | 每 10 秒 `0e <sid>`；实测 190.96 秒无上限，60 秒无断流 |
+| 额外控制帧 | `08`（START_SEARCH，紧跟 start）+ `sync`（约每 320 ms） |
+| 会话号 | 单字节，实测 `0x2e` → `0x2f` |
+
 ## 八、固件标定：测量项 ↔ 代码假设 ↔ 不同时怎么办
 
 每个测量项都撑着插件里的一个判断。只要有一项与基线不同，就按最后一列处理，
@@ -300,7 +328,8 @@ node docs/voice-test/analyze.mjs /tmp/t1.log
 | macOS | `host/platform/darwin/voice.ts` 的 `openAtvv` | `(address, name, { onFrame })` |
 | Linux | `host/platform/linux/atvv-bluez.ts` 的 `openAtvv` | `(address, { onFrame })`（没有 name） |
 
-把 `capture.mjs` 顶部的两行 import 换成 Linux 版并去掉 `name` 即可，其余不用动。
+Linux 直接用 `docs/voice-test/capture-linux.mjs`（已带 `MIC_EXTEND_MS`）；
+它与 `capture.mjs` 的差别只在顶部的 import、`openAtvv` 去掉 `name`、以及保活定时器。
 
 ## 十三、参考固件的行为模型（2026-12-04 实测）
 

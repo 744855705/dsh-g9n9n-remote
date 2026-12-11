@@ -53,7 +53,13 @@ ok('the helper is located, and its absence explains itself')
 const state = await probeAccess('30:A1:81:E1:4D:4E')
 assert.ok(['ready', 'needs', 'unsupported'].includes(state.state), 'the probe answers with a real state')
 if (state.state === 'needs') {
-  assert.ok(state.detail?.includes('remote'), 'a not-ready answer names what is missing')
+  // A machine without the helper stops before the permission question; that
+  // answer names the helper instead of the remote, which is still the thing
+  // missing. Both are honest not-ready answers.
+  assert.ok(
+    state.detail?.includes('remote') || state.detail?.includes('helper'),
+    'a not-ready answer names what is missing',
+  )
   // A step fixes one of two ways: a settings switch with nothing to run, or a file
   // the user installs through the system UI. macOS no longer installs a profile
   // from the command line, so offering one would be an instruction that fails.

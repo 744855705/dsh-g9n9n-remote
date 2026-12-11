@@ -29,8 +29,8 @@ function ok(name) {
  * A session on a stubbed transport.
  * @param options - how the link behaves.
  */
-function harness({ writable = true, closeThrows = false, mode = 'remote' } = {}) {
-  const seen = { starts: [], captures: [], empties: [], links: [], voiceKeys: [], opens: 0, writes: 0, closes: 0 }
+function harness({ writable = true, closeThrows = false, mode = 'remote', keepAliveMs } = {}) {
+  const seen = { starts: [], captures: [], empties: [], links: [], voiceKeys: [], frames: [], opens: 0, writes: 0, closes: 0 }
   let push = () => {}
   let endLink = () => {}
   const session = new VoiceSession(
@@ -41,7 +41,7 @@ function harness({ writable = true, closeThrows = false, mode = 'remote' } = {})
       const ended = new Promise(resolve => { end = resolve })
       endLink = end
       return {
-        write: () => { seen.writes += 1; return writable },
+        write: (data) => { seen.writes += 1; seen.frames.push(data); return writable },
         ended,
         close: () => {
           seen.closes += 1
@@ -59,6 +59,7 @@ function harness({ writable = true, closeThrows = false, mode = 'remote' } = {})
       },
       undefined,
       mode,
+      keepAliveMs,
     )
   session.start()
   return { session, seen, send: (frame) => { push(frame) }, endLink: () => { endLink() } }
@@ -269,6 +270,41 @@ function harness({ writable = true, closeThrows = false, mode = 'remote' } = {})
   assert.equal(seen.captures.length, 1, 'switching back records from the remote microphone again')
   session.stop()
   ok('switching microphones takes effect on the live link')
+}
+
+// 15. A press that outlives the firmware's 60 s ceiling is kept alive with
+//     MIC_EXTEND naming its own session, and the timer stops with the press.
+{
+  const { session, seen, send } = harness({ keepAliveMs: 40 })
+  await sleep(10)
+  send(CAPS)
+  send(START(0x21))
+  send(AUDIO)
+  await sleep(130)
+  const during = seen.frames.filter(frame => frame.length === 2 && frame[0] === 0x0e)
+  assert.ok(during.length >= 2, 'the press is re-armed on the interval')
+  assert.ok(during.every(frame => frame[1] === 0x21), 'each extend names its own press')
+  const beforeStop = seen.frames.length
+  send(STOP)
+  await sleep(90)
+  assert.equal(seen.frames.length, beforeStop, 'no extend is sent after the stop')
+  session.stop()
+  ok('a streaming press is kept alive with MIC_EXTEND until its stop')
+}
+
+// 16. System mode leaves the remote microphone alone: no audio is recorded,
+//     so there is nothing to keep alive.
+{
+  const { session, seen, send } = harness({ mode: 'system', keepAliveMs: 40 })
+  await sleep(10)
+  send(CAPS)
+  send(START(0x31))
+  send(AUDIO)
+  await sleep(90)
+  assert.equal(seen.frames.filter(frame => frame.length === 2 && frame[0] === 0x0e).length, 0,
+    'system mode never arms the keepalive')
+  session.stop()
+  ok('system mode does not arm the remote keepalive')
 }
 
 console.log(`\n${passed} assertions passed`)

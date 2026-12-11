@@ -96,6 +96,40 @@ export function insertText(
 }
 
 /**
+ * Write a text control's value through its own setter.
+ *
+ * Assigning `.value` bypasses React's value tracker, so the component would
+ * keep showing the old text; the prototype setter plus one bubbling `input`
+ * event is what keeps the DOM and the component's own state in step. Shared by
+ * the transcript insert and the delete key, so the two cannot write the DOM
+ * differently.
+ * @param element - input or textarea.
+ * @param next - the value to write.
+ * @returns whether the control accepted the write.
+ */
+export function writeFieldValue(
+  element: HTMLInputElement | HTMLTextAreaElement,
+  next: string,
+): boolean {
+  const prototype =
+    element instanceof HTMLTextAreaElement
+      ? HTMLTextAreaElement.prototype
+      : HTMLInputElement.prototype
+  const setter = Object.getOwnPropertyDescriptor(prototype, 'value')?.set
+  if (setter === undefined) return false
+  setter.call(element, next)
+  return true
+}
+
+/**
+ * Tell a text control that its value changed, the way its framework listens.
+ * @param element - input or textarea.
+ */
+export function notifyFieldValue(element: HTMLInputElement | HTMLTextAreaElement): void {
+  element.dispatchEvent(new Event('input', { bubbles: true }))
+}
+
+/**
  * React controls read their value back from the DOM on the native `input`
  * event, so the prototype setter (which bypasses React's value tracker) plus
  * one bubbling event is the path that keeps the component's own state in sync.
@@ -108,12 +142,6 @@ function insertField(
   text: string,
   caret: Caret | null = null,
 ): boolean {
-  const prototype =
-    element instanceof HTMLTextAreaElement
-      ? HTMLTextAreaElement.prototype
-      : HTMLInputElement.prototype
-  const setter = Object.getOwnPropertyDescriptor(prototype, 'value')?.set
-  if (setter === undefined) return false
   // Insert at the caret, which is where the user was typing. The snapshot
   // captured when the recording started outranks the control's own selection:
   // pressing the microphone moved focus away, and a control that re-rendered
@@ -137,7 +165,7 @@ function insertField(
   const trail = after.length > 0 && !/^\s/u.test(after) ? ' ' : ''
   const inserted = lead + text + trail
   const next = before + inserted + after
-  setter.call(element, next)
+  if (!writeFieldValue(element, next)) return false
   element.focus({ preventScroll: true })
   const afterCaret = before.length + inserted.length
   try {
@@ -145,7 +173,7 @@ function insertField(
   } catch {
     // Some input types reject selection writes; the value still landed.
   }
-  element.dispatchEvent(new Event('input', { bubbles: true }))
+  notifyFieldValue(element)
   return true
 }
 

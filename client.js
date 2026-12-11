@@ -15,14 +15,14 @@ let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-
 var _g9n9n_remote_build_default = {
 	"official": "0.3.0-alpha.1",
 	"officialHash": "0804ca324504d7a0de6a76cb402ef517f6ddfab58d745657c0b7a5b3f28c6aae",
-	"builtAt": "2026-12-11T23:26:50.510Z",
+	"builtAt": "2026-12-11T23:27:59.414Z",
 	"engines": null,
 	"plugin": "0.3.0-alpha.1.0.1",
 	"basis": {
 		"version": "0.3.0-alpha.1",
 		"commit": "741a7ae1a5"
 	},
-	"srcHash": "74e2c668b70a9d4c"
+	"srcHash": "19eb5f292b81acbe"
 };
 //#endregion
 //#region src/input/controls.ts
@@ -391,6 +391,32 @@ function insertText(target, text, caret = null) {
 	return target.kind === "field" ? insertField(target.element, text, caret) : insertEditor(target.element, text, caret);
 }
 /**
+* Write a text control's value through its own setter.
+*
+* Assigning `.value` bypasses React's value tracker, so the component would
+* keep showing the old text; the prototype setter plus one bubbling `input`
+* event is what keeps the DOM and the component's own state in step. Shared by
+* the transcript insert and the delete key, so the two cannot write the DOM
+* differently.
+* @param element - input or textarea.
+* @param next - the value to write.
+* @returns whether the control accepted the write.
+*/
+function writeFieldValue(element, next) {
+	const prototype = element instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+	const setter = Object.getOwnPropertyDescriptor(prototype, "value")?.set;
+	if (setter === void 0) return false;
+	setter.call(element, next);
+	return true;
+}
+/**
+* Tell a text control that its value changed, the way its framework listens.
+* @param element - input or textarea.
+*/
+function notifyFieldValue(element) {
+	element.dispatchEvent(new Event("input", { bubbles: true }));
+}
+/**
 * React controls read their value back from the DOM on the native `input`
 * event, so the prototype setter (which bypasses React's value tracker) plus
 * one bubbling event is the path that keeps the component's own state in sync.
@@ -399,9 +425,6 @@ function insertText(target, text, caret = null) {
 * @returns true after the event is dispatched.
 */
 function insertField(element, text, caret = null) {
-	const prototype = element instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
-	const setter = Object.getOwnPropertyDescriptor(prototype, "value")?.set;
-	if (setter === void 0) return false;
 	const current = element.value;
 	const captured = caret !== null && caret.kind === "field" ? caret : null;
 	const start = captured === null ? element.selectionStart : captured.start;
@@ -413,14 +436,13 @@ function insertField(element, text, caret = null) {
 	const lead = before.length > 0 && !/\s$/u.test(before) ? " " : "";
 	const trail = after.length > 0 && !/^\s/u.test(after) ? " " : "";
 	const inserted = lead + text + trail;
-	const next = before + inserted + after;
-	setter.call(element, next);
+	if (!writeFieldValue(element, before + inserted + after)) return false;
 	element.focus({ preventScroll: true });
 	const afterCaret = before.length + inserted.length;
 	try {
 		element.setSelectionRange(afterCaret, afterCaret);
 	} catch {}
-	element.dispatchEvent(new Event("input", { bubbles: true }));
+	notifyFieldValue(element);
 	return true;
 }
 /**
@@ -1218,37 +1240,37 @@ function voiceGuidance(catalog, connected) {
 //#endregion
 //#region \0g9n9n-remote-css:/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
 var VoiceInput_module_default = {
-	"sourceChoice": "UOoSYW_sourceChoice",
-	"setupEstimate": "UOoSYW_setupEstimate",
 	"triggerAnchor": "UOoSYW_triggerAnchor",
-	"activityMessage": "UOoSYW_activityMessage",
-	"trigger": "UOoSYW_trigger",
-	"summaryTitle": "UOoSYW_summaryTitle",
-	"preparationError": "UOoSYW_preparationError",
-	"settingsCard": "UOoSYW_settingsCard",
-	"preparation": "UOoSYW_preparation",
-	"captureRow": "UOoSYW_captureRow",
-	"metric": "UOoSYW_metric",
-	"link": "UOoSYW_link",
-	"roundButton": "UOoSYW_roundButton",
-	"deviceRow": "UOoSYW_deviceRow",
-	"inlineAction": "UOoSYW_inlineAction",
-	"deviceField": "UOoSYW_deviceField",
 	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
-	"inputLevel": "UOoSYW_inputLevel",
-	"steps": "UOoSYW_steps",
-	"preferences": "UOoSYW_preferences",
-	"billing": "UOoSYW_billing",
-	"stepProgress": "UOoSYW_stepProgress",
-	"waveform": "UOoSYW_waveform",
-	"selectionHint": "UOoSYW_selectionHint",
-	"progress": "UOoSYW_progress",
 	"deviceMeter": "UOoSYW_deviceMeter",
-	"preparationActions": "UOoSYW_preparationActions",
-	"deviceError": "UOoSYW_deviceError",
-	"stepBody": "UOoSYW_stepBody",
+	"preparationError": "UOoSYW_preparationError",
+	"metric": "UOoSYW_metric",
+	"deviceField": "UOoSYW_deviceField",
+	"roundButton": "UOoSYW_roundButton",
+	"captureRow": "UOoSYW_captureRow",
+	"billing": "UOoSYW_billing",
+	"progress": "UOoSYW_progress",
+	"settingsCard": "UOoSYW_settingsCard",
+	"stepProgress": "UOoSYW_stepProgress",
+	"preferences": "UOoSYW_preferences",
+	"activityMessage": "UOoSYW_activityMessage",
 	"downloadFailure": "UOoSYW_downloadFailure",
-	"summaryRow": "UOoSYW_summaryRow"
+	"deviceError": "UOoSYW_deviceError",
+	"inputLevel": "UOoSYW_inputLevel",
+	"inlineAction": "UOoSYW_inlineAction",
+	"summaryRow": "UOoSYW_summaryRow",
+	"preparation": "UOoSYW_preparation",
+	"steps": "UOoSYW_steps",
+	"summaryTitle": "UOoSYW_summaryTitle",
+	"setupEstimate": "UOoSYW_setupEstimate",
+	"waveform": "UOoSYW_waveform",
+	"trigger": "UOoSYW_trigger",
+	"sourceChoice": "UOoSYW_sourceChoice",
+	"link": "UOoSYW_link",
+	"deviceRow": "UOoSYW_deviceRow",
+	"preparationActions": "UOoSYW_preparationActions",
+	"selectionHint": "UOoSYW_selectionHint",
+	"stepBody": "UOoSYW_stepBody"
 };
 //#endregion
 //#region src/vendor/voice-input/Waveform.tsx
@@ -3902,15 +3924,11 @@ function deleteBackward() {
 		const end = active.selectionEnd ?? start;
 		if (start === 0 && end === 0) return;
 		const from = start === end ? start - 1 : start;
-		const next = active.value.slice(0, from) + active.value.slice(end);
-		const prototype = active instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
-		const setter = Object.getOwnPropertyDescriptor(prototype, "value")?.set;
-		if (setter === void 0) return;
-		setter.call(active, next);
+		if (!writeFieldValue(active, active.value.slice(0, from) + active.value.slice(end))) return;
 		try {
 			active.setSelectionRange(from, from);
 		} catch {}
-		active.dispatchEvent(new Event("input", { bubbles: true }));
+		notifyFieldValue(active);
 		return;
 	}
 	const target = (active instanceof Element ? active.closest("[contenteditable=\"true\"], [contenteditable=\"\"]") : null) ?? active;

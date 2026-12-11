@@ -17,7 +17,7 @@ import { liveTarget } from '../input/insertion.ts'
 import { activate, moveColumn, moveRow, onBar, onField, openCard } from './popup-navigation.ts'
 import { planSubmit } from '../input/submit.ts'
 import { dispatchSyntheticKey } from '../input/synthetic.ts'
-import { classify } from '../input/targets.ts'
+import { classify, notifyFieldValue, writeFieldValue } from '../input/targets.ts'
 import { dispatchExpression, type KeyDefault } from './key-bindings.ts'
 
 /**
@@ -79,19 +79,13 @@ function deleteBackward(): void {
     if (start === 0 && end === 0) return
     const from = start === end ? start - 1 : start
     const next = active.value.slice(0, from) + active.value.slice(end)
-    const prototype =
-      active instanceof HTMLTextAreaElement
-        ? HTMLTextAreaElement.prototype
-        : HTMLInputElement.prototype
-    const setter = Object.getOwnPropertyDescriptor(prototype, 'value')?.set
-    if (setter === undefined) return
-    setter.call(active, next)
+    if (!writeFieldValue(active, next)) return
     try {
       active.setSelectionRange(from, from)
     } catch {
       /* some types refuse */
     }
-    active.dispatchEvent(new Event('input', { bubbles: true }))
+    notifyFieldValue(active)
     return
   }
 

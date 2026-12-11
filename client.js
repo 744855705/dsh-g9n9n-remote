@@ -15,14 +15,14 @@ let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-
 var _g9n9n_remote_build_default = {
 	"official": "0.3.0-alpha.1",
 	"officialHash": "0804ca324504d7a0de6a76cb402ef517f6ddfab58d745657c0b7a5b3f28c6aae",
-	"builtAt": "2026-12-11T23:29:07.920Z",
+	"builtAt": "2026-12-11T23:31:13.104Z",
 	"engines": null,
 	"plugin": "0.3.0-alpha.1.0.1",
 	"basis": {
 		"version": "0.3.0-alpha.1",
 		"commit": "741a7ae1a5"
 	},
-	"srcHash": "f9903ea99c2a138f"
+	"srcHash": "603f4fd41749b774"
 };
 //#endregion
 //#region src/input/controls.ts
@@ -1240,37 +1240,37 @@ function voiceGuidance(catalog, connected) {
 //#endregion
 //#region \0g9n9n-remote-css:/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
 var VoiceInput_module_default = {
-	"deviceRow": "UOoSYW_deviceRow",
-	"inputLevel": "UOoSYW_inputLevel",
-	"metric": "UOoSYW_metric",
-	"captureRow": "UOoSYW_captureRow",
-	"billing": "UOoSYW_billing",
-	"activityMessage": "UOoSYW_activityMessage",
-	"setupEstimate": "UOoSYW_setupEstimate",
-	"preparationActions": "UOoSYW_preparationActions",
-	"deviceError": "UOoSYW_deviceError",
-	"sourceChoice": "UOoSYW_sourceChoice",
-	"trigger": "UOoSYW_trigger",
-	"link": "UOoSYW_link",
-	"stepProgress": "UOoSYW_stepProgress",
 	"triggerAnchor": "UOoSYW_triggerAnchor",
 	"inlineAction": "UOoSYW_inlineAction",
-	"waveform": "UOoSYW_waveform",
-	"steps": "UOoSYW_steps",
-	"preparationError": "UOoSYW_preparationError",
-	"preparation": "UOoSYW_preparation",
-	"downloadFailure": "UOoSYW_downloadFailure",
-	"summaryTitle": "UOoSYW_summaryTitle",
-	"summaryRow": "UOoSYW_summaryRow",
-	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
 	"deviceField": "UOoSYW_deviceField",
-	"roundButton": "UOoSYW_roundButton",
-	"stepBody": "UOoSYW_stepBody",
-	"preferences": "UOoSYW_preferences",
-	"selectionHint": "UOoSYW_selectionHint",
-	"deviceMeter": "UOoSYW_deviceMeter",
+	"deviceRow": "UOoSYW_deviceRow",
+	"preparationActions": "UOoSYW_preparationActions",
 	"settingsCard": "UOoSYW_settingsCard",
-	"progress": "UOoSYW_progress"
+	"metric": "UOoSYW_metric",
+	"preparation": "UOoSYW_preparation",
+	"selectionHint": "UOoSYW_selectionHint",
+	"billing": "UOoSYW_billing",
+	"link": "UOoSYW_link",
+	"deviceMeter": "UOoSYW_deviceMeter",
+	"deviceError": "UOoSYW_deviceError",
+	"roundButton": "UOoSYW_roundButton",
+	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
+	"trigger": "UOoSYW_trigger",
+	"stepProgress": "UOoSYW_stepProgress",
+	"preparationError": "UOoSYW_preparationError",
+	"preferences": "UOoSYW_preferences",
+	"summaryRow": "UOoSYW_summaryRow",
+	"captureRow": "UOoSYW_captureRow",
+	"sourceChoice": "UOoSYW_sourceChoice",
+	"inputLevel": "UOoSYW_inputLevel",
+	"summaryTitle": "UOoSYW_summaryTitle",
+	"stepBody": "UOoSYW_stepBody",
+	"waveform": "UOoSYW_waveform",
+	"setupEstimate": "UOoSYW_setupEstimate",
+	"downloadFailure": "UOoSYW_downloadFailure",
+	"progress": "UOoSYW_progress",
+	"activityMessage": "UOoSYW_activityMessage",
+	"steps": "UOoSYW_steps"
 };
 //#endregion
 //#region src/vendor/voice-input/Waveform.tsx
@@ -2743,6 +2743,55 @@ function recordRemoteEvent(level, key) {
 	if (events.length > LIMIT) events.length = LIMIT;
 }
 //#endregion
+//#region src/components/pill.ts
+/**
+* Find the pill with one id, or create it.
+*
+* A node may outlive the module variable after a reload, so the DOM is asked
+* first; a node with the id but not this shape is a leftover worth replacing
+* rather than reusing.
+* @param id - the element id.
+* @param style - the inline style the pill carries.
+* @returns the pill, whether adopted or created.
+*/
+function ensurePill(id, style) {
+	const existing = document.getElementById(id);
+	if (existing !== null) {
+		const dot = existing.firstElementChild;
+		const text = existing.lastElementChild;
+		if (dot instanceof HTMLElement && text instanceof HTMLElement && dot !== text) return {
+			node: existing,
+			dot,
+			text
+		};
+		existing.remove();
+	}
+	const node = document.createElement("div");
+	node.id = id;
+	node.setAttribute("role", "status");
+	node.setAttribute("aria-live", "polite");
+	node.setAttribute("style", style);
+	const dot = document.createElement("span");
+	const text = document.createElement("span");
+	node.append(dot, text);
+	document.body.appendChild(node);
+	return {
+		node,
+		dot,
+		text
+	};
+}
+/**
+* Remove one pill.
+*
+* The pill is the dot's parent; removing one level further would take the body
+* with it, so the parent is named rather than walked to.
+* @param pill - the pill to take down.
+*/
+function removePill(pill) {
+	pill.dot.parentElement?.remove();
+}
+//#endregion
 //#region src/remote/remote-indicator.ts
 /**
 * The remote's recording badge.
@@ -2814,33 +2863,7 @@ function ensureStyle() {
 function showRecording(label, phase = "recording") {
 	if (typeof document === "undefined") return () => {};
 	ensureStyle();
-	if (mounted === null) {
-		const existing = document.getElementById(ID);
-		if (existing !== null) {
-			const dot = existing.firstElementChild;
-			const text = existing.lastElementChild;
-			if (dot instanceof HTMLElement && text instanceof HTMLElement && dot !== text) mounted = {
-				dot,
-				text
-			};
-			else existing.remove();
-		}
-	}
-	if (mounted === null) {
-		const badge = document.createElement("div");
-		badge.id = ID;
-		badge.setAttribute("role", "status");
-		badge.setAttribute("aria-live", "polite");
-		badge.setAttribute("style", STYLE$1);
-		const dot = document.createElement("span");
-		const text = document.createElement("span");
-		badge.append(dot, text);
-		document.body.appendChild(badge);
-		mounted = {
-			dot,
-			text
-		};
-	}
+	mounted ??= ensurePill(ID, STYLE$1);
 	const { dot, text } = mounted;
 	dot.setAttribute("style", [
 		"width:8px",
@@ -2855,7 +2878,7 @@ function showRecording(label, phase = "recording") {
 	return () => {
 		if (removed) return;
 		removed = true;
-		own.dot.parentElement?.remove();
+		removePill(own);
 		if (mounted === own) mounted = null;
 	};
 }
@@ -2869,7 +2892,7 @@ function clearRecording() {
 	if (mounted === null) return;
 	const own = mounted;
 	mounted = null;
-	own.dot.parentElement?.remove();
+	removePill(own);
 }
 /**
 * The one-line message a dictation owes the user when it produced no words.
@@ -2907,7 +2930,7 @@ function clearNotice() {
 	}
 	const own = notice;
 	notice = null;
-	own?.dot.parentElement?.remove();
+	if (own !== null) removePill(own);
 }
 /**
 * Show one sentence, replacing whatever was there.
@@ -2916,33 +2939,7 @@ function clearNotice() {
 */
 function showNotice(label, level = "info") {
 	if (typeof document === "undefined" || typeof document.getElementById !== "function") return;
-	if (notice === null) {
-		const existing = document.getElementById(NOTICE_ID);
-		if (existing !== null) {
-			const dot = existing.firstElementChild;
-			const text = existing.lastElementChild;
-			if (dot instanceof HTMLElement && text instanceof HTMLElement && dot !== text) notice = {
-				dot,
-				text
-			};
-			else existing.remove();
-		}
-	}
-	if (notice === null) {
-		const box = document.createElement("div");
-		box.id = NOTICE_ID;
-		box.setAttribute("role", "status");
-		box.setAttribute("aria-live", "polite");
-		box.setAttribute("style", NOTICE_STYLE);
-		const dot = document.createElement("span");
-		const text = document.createElement("span");
-		box.append(dot, text);
-		document.body.appendChild(box);
-		notice = {
-			dot,
-			text
-		};
-	}
+	notice ??= ensurePill(NOTICE_ID, NOTICE_STYLE);
 	const { dot, text } = notice;
 	dot.setAttribute("style", `width:8px;height:8px;border-radius:50%;background:${NOTICE_DOT[level]}`);
 	text.textContent = label;

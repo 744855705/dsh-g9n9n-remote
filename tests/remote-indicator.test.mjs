@@ -11,58 +11,45 @@
  * step is what makes a leak visible.
  */
 import assert from 'node:assert/strict'
-import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs'
-import { join } from 'node:path'
-import { tmpdir } from 'node:os'
-import { createRequire } from 'node:module'
 
-// The module is a browser file: it is bundled into client.js rather than
-// compiled into dist/, so a test cannot import it directly. TypeScript is
-// already a dependency of the build, and transpiling this one file with it
-// keeps the test reading the real source instead of a hand-stripped copy that
-// could drift from it.
-function loadModule() {
-  const typescript = createRequire(import.meta.url)('typescript')
-  const source = readFileSync(new URL('../src/remote/remote-indicator.ts', import.meta.url), 'utf8')
-  const { outputText } = typescript.transpileModule(source, {
-    compilerOptions: {
-      module: typescript.ModuleKind.ESNext,
-      target: typescript.ScriptTarget.ES2022,
-    },
-  })
-  const dir = mkdtempSync(join(tmpdir(), 'g9n9n-badge-'))
-  const file = join(dir, 'indicator.mjs')
-  writeFileSync(file, outputText)
-  return import(file)
-}
+// The module is plain TypeScript with no JSX, and Node strips the types itself:
+// the test reads the real source instead of a hand-stripped copy that could
+// drift from it.
 
 /** A document that can count the badge nodes appended to it. */
 function makeDocument() {
   const nodes = []
-  const element = tag => ({
-    tag,
-    id: '',
-    textContent: '',
-    children: [],
-    parentElement: null,
-    firstElementChild: null,
-    lastElementChild: null,
-    append(...kids) {
-      for (const kid of kids) {
-        kid.parentElement = this
-        this.children.push(kid)
-      }
-      this.firstElementChild = this.children[0] ?? null
-      this.lastElementChild = this.children[this.children.length - 1] ?? null
-    },
-    setAttribute(key, value) {
-      if (key === 'id') this.id = value
-    },
-    remove() {
-      const at = nodes.indexOf(this)
-      if (at >= 0) nodes.splice(at, 1)
-    },
-  })
+  // A node has to satisfy the module's `instanceof HTMLElement` check, or an
+  // adopted leftover would silently be replaced instead of reused.
+  const element = tag =>
+    Object.setPrototypeOf(
+      {
+        tag,
+        id: '',
+        textContent: '',
+        children: [],
+        parentElement: null,
+        firstElementChild: null,
+        lastElementChild: null,
+        append(...kids) {
+          for (const kid of kids) {
+            kid.parentElement = this
+            this.children.push(kid)
+          }
+          this.firstElementChild = this.children[0] ?? null
+          this.lastElementChild = this.children[this.children.length - 1] ?? null
+        },
+        setAttribute(key, value) {
+          if (key === 'id') this.id = value
+        },
+        remove() {
+          this.parentElement = null
+          const at = nodes.indexOf(this)
+          if (at >= 0) nodes.splice(at, 1)
+        },
+      },
+      HTMLElement.prototype,
+    )
   const body = {
     appendChild(node) {
       nodes.push(node)
@@ -79,11 +66,14 @@ function makeDocument() {
   return { document, nodes }
 }
 
+// A stub class, so a node can pass the `instanceof HTMLElement` check the module
+// makes when it adopts a leftover.
+globalThis.HTMLElement = class HTMLElement {}
 const { document: fakeDocument, nodes } = makeDocument()
 globalThis.document = fakeDocument
-globalThis.HTMLElement = class HTMLElement {}
 
-const { showRecording, clearRecording } = await loadModule()
+const { clearNotice, clearRecording, showNotice, showRecording } =
+  await import('../src/remote/remote-indicator.ts')
 
 let passed = 0
 const ok = what => {
@@ -168,6 +158,42 @@ const ok = what => {
   clearRecording()
   assert.equal(nodes.length, 0, 'and is safe to call when nothing is mounted')
   ok('clearRecording removes a badge the caller has no handle for')
+}
+
+// 6. The notice is the same pill under another id: an orphan from a reload is
+//    adopted, its text is updated in place, and the teardown stops its timer.
+{
+  clearNotice()
+  const orphan = fakeDocument.createElement('div')
+  orphan.setAttribute('id', 'g9n9n-remote-notice')
+  const dot = fakeDocument.createElement('span')
+  const text = fakeDocument.createElement('span')
+  orphan.append(dot, text)
+  fakeDocument.body.appendChild(orphan)
+  assert.equal(nodes.length, 1)
+
+  showNotice('hello', 'info')
+  assert.equal(nodes.length, 1, 'the orphaned notice is adopted, not stacked')
+  assert.equal(orphan.lastElementChild.textContent, 'hello', 'and its text is updated in place')
+  clearNotice()
+  assert.equal(nodes.length, 0, 'clearNotice takes it down')
+  ok('a notice left by an earlier module instance is adopted, not stacked')
+}
+
+// 7. A node with the right id but the wrong shape is replaced, not reused.
+{
+  clearRecording()
+  const wrong = fakeDocument.createElement('div')
+  wrong.setAttribute('id', 'g9n9n-remote-recording')
+  fakeDocument.body.appendChild(wrong)
+  assert.equal(nodes.length, 1)
+
+  const hide = showRecording('recording', 'recording')
+  assert.equal(nodes.length, 1, 'the malformed leftover is replaced in place')
+  assert.equal(wrong.parentElement, null, 'and the old node is gone')
+  hide()
+  assert.equal(nodes.length, 0)
+  ok('a leftover with the right id but the wrong shape is replaced')
 }
 
 console.log(`\n${passed} assertions passed`)

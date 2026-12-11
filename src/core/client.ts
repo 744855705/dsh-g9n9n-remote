@@ -83,10 +83,6 @@ function fail(kind: string, error: unknown): void {
 }
 
 /**
- * Mount the floating microphone, its triggers and its settings page.
- * @param ctx - client plugin context.
- */
-/**
  * Run one press of a remote key: its fixed action, its recorded binding, or
  * its default.
  *
@@ -106,6 +102,10 @@ function runRemoteKey(key: string, source: 'down' | 'repeat'): boolean {
   return fallback !== undefined && runKeyDefault(fallback)
 }
 
+/**
+ * Mount the floating microphone, its triggers and its settings page.
+ * @param ctx - client plugin context.
+ */
 export function apply(ctx: any): void {
   installDiagnostics({ build })
 

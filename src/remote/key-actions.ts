@@ -262,12 +262,6 @@ function scrollBy(delta: number): void {
 }
 
 /**
- * Run the action for one fixed key.
- *
- * @param key - the key that went down.
- * @returns whether this key is one of the fixed ones.
- */
-/**
  * Delete one character before the caret, in whatever is being edited.
  *
  * Focus first: a remote press arrives while the eye is on the conversation, and
@@ -281,6 +275,13 @@ function deleteOneCharacter(): void {
   })
 }
 
+/**
+ * Run the action for one fixed key.
+ *
+ * @param key - the key that went down.
+ * @param source - a real press or the repeat timer, which skips the debounce.
+ * @returns whether the key did anything.
+ */
 export function runFixedKey(key: string, source: 'down' | 'repeat' = 'down'): boolean {
   // A hold repeats on its own clock, so only a real press is folded here: two
   // presses that arrive together are a bounce, while a repeat is intended.

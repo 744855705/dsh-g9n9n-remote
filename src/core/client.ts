@@ -79,6 +79,26 @@ function fail(kind: string, error: unknown): void {
  * Mount the floating microphone, its triggers and its settings page.
  * @param ctx - client plugin context.
  */
+/**
+ * Run one press of a remote key: its fixed action, its recorded binding, or
+ * its default.
+ *
+ * One function for all three paths is what lets a held key repeat whatever a
+ * press did; the voice key never reaches here because it is not a HID key.
+ * @param key - the key that went down.
+ * @param source - a real press or the repeat timer.
+ * @returns whether the key did anything.
+ */
+function runRemoteKey(key: string, source: 'down' | 'repeat'): boolean {
+  if (runFixedKey(key, source)) return true
+  // Read per press so a binding edited in settings applies without a reload.
+  if (runBinding(key, loadKeyBindings())) return true
+  // A bindable key with a default falls back to it once its recorded
+  // combination is gone: deleting a binding restores the key's own meaning.
+  const fallback = defaultOf(key)
+  return fallback !== undefined && runKeyDefault(fallback)
+}
+
 export function apply(ctx: any): void {
   installDiagnostics({ build })
 
@@ -226,20 +246,13 @@ export function apply(ctx: any): void {
             // delivered the report its own way, and what the system makes of it
             // is the system's business.
             if (isIgnored(event.key, loadIgnoredKeys())) return
-            // Held keys repeat through one timer, so every repeating key moves
-            // the same way and an action stays a single step.
-            if (runFixedKey(event.key, 'down')) {
-              pressAndHold(event.key, () => { runFixedKey(event.key, 'repeat') })
+            // One path for a fixed action, a recorded binding and a key's
+            // default, so the repeat timer runs exactly what the press ran.
+            // Every HID key repeats; the voice key never reaches this handler.
+            if (runRemoteKey(event.key, 'down')) {
+              pressAndHold(event.key, () => { runRemoteKey(event.key, 'repeat') })
               return
             }
-            // Read per press so a binding edited in settings applies without a
-            // reload; the map is a handful of strings, so this costs nothing.
-            if (runBinding(event.key, loadKeyBindings())) return
-            // A bindable key with a default falls back to it once its recorded
-            // combination is gone: deleting a binding restores the key's own
-            // meaning instead of leaving the key dead.
-            const fallback = defaultOf(event.key)
-            if (fallback !== undefined && runKeyDefault(fallback)) return
             note({ keyUnbound: event.key })
             return
           }

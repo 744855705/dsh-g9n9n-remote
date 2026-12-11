@@ -13,16 +13,16 @@ let _deepseek_ai_dsh_client_ui_primitives_client = require("@deepseek-ai/dsh-cli
 let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-primitives");
 //#region \0g9n9n-remote:build
 var _g9n9n_remote_build_default = {
-	"official": "0.2.3-alpha.4",
+	"official": "0.3.0-alpha.1",
 	"officialHash": "0804ca324504d7a0de6a76cb402ef517f6ddfab58d745657c0b7a5b3f28c6aae",
-	"builtAt": "2026-12-11T15:32:55.119Z",
+	"builtAt": "2026-12-11T21:59:18.455Z",
 	"engines": null,
-	"plugin": "0.2.3-alpha.4.0.1",
+	"plugin": "0.3.0-alpha.1.0.1",
 	"basis": {
-		"version": "0.2.3-alpha.4",
-		"commit": "da0d984"
+		"version": "0.3.0-alpha.1",
+		"commit": "741a7ae1a5"
 	},
-	"srcHash": "cff42620ce715bb3"
+	"srcHash": "9068fd1d54d806f9"
 };
 //#endregion
 //#region src/input/controls.ts
@@ -1218,37 +1218,37 @@ function voiceGuidance(catalog, connected) {
 //#endregion
 //#region \0g9n9n-remote-css:/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
 var VoiceInput_module_default = {
-	"stepProgress": "UOoSYW_stepProgress",
-	"preparationError": "UOoSYW_preparationError",
-	"sourceChoice": "UOoSYW_sourceChoice",
-	"preparationActions": "UOoSYW_preparationActions",
-	"summaryRow": "UOoSYW_summaryRow",
-	"deviceField": "UOoSYW_deviceField",
-	"summaryTitle": "UOoSYW_summaryTitle",
-	"inlineAction": "UOoSYW_inlineAction",
-	"setupEstimate": "UOoSYW_setupEstimate",
-	"deviceError": "UOoSYW_deviceError",
-	"deviceMeter": "UOoSYW_deviceMeter",
-	"billing": "UOoSYW_billing",
-	"link": "UOoSYW_link",
-	"captureRow": "UOoSYW_captureRow",
-	"progress": "UOoSYW_progress",
-	"steps": "UOoSYW_steps",
-	"roundButton": "UOoSYW_roundButton",
 	"triggerAnchor": "UOoSYW_triggerAnchor",
-	"waveform": "UOoSYW_waveform",
-	"selectionHint": "UOoSYW_selectionHint",
-	"stepBody": "UOoSYW_stepBody",
-	"preferences": "UOoSYW_preferences",
-	"metric": "UOoSYW_metric",
-	"deviceRow": "UOoSYW_deviceRow",
-	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
-	"settingsCard": "UOoSYW_settingsCard",
 	"trigger": "UOoSYW_trigger",
-	"preparation": "UOoSYW_preparation",
-	"inputLevel": "UOoSYW_inputLevel",
+	"deviceRow": "UOoSYW_deviceRow",
+	"metric": "UOoSYW_metric",
+	"sourceChoice": "UOoSYW_sourceChoice",
+	"billing": "UOoSYW_billing",
 	"downloadFailure": "UOoSYW_downloadFailure",
-	"activityMessage": "UOoSYW_activityMessage"
+	"steps": "UOoSYW_steps",
+	"settingsCard": "UOoSYW_settingsCard",
+	"activityMessage": "UOoSYW_activityMessage",
+	"captureRow": "UOoSYW_captureRow",
+	"preparation": "UOoSYW_preparation",
+	"preparationError": "UOoSYW_preparationError",
+	"inlineAction": "UOoSYW_inlineAction",
+	"deviceField": "UOoSYW_deviceField",
+	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
+	"selectionHint": "UOoSYW_selectionHint",
+	"setupEstimate": "UOoSYW_setupEstimate",
+	"progress": "UOoSYW_progress",
+	"deviceMeter": "UOoSYW_deviceMeter",
+	"roundButton": "UOoSYW_roundButton",
+	"waveform": "UOoSYW_waveform",
+	"inputLevel": "UOoSYW_inputLevel",
+	"stepProgress": "UOoSYW_stepProgress",
+	"link": "UOoSYW_link",
+	"summaryRow": "UOoSYW_summaryRow",
+	"preparationActions": "UOoSYW_preparationActions",
+	"stepBody": "UOoSYW_stepBody",
+	"summaryTitle": "UOoSYW_summaryTitle",
+	"deviceError": "UOoSYW_deviceError",
+	"preferences": "UOoSYW_preferences"
 };
 //#endregion
 //#region src/vendor/voice-input/Waveform.tsx
@@ -4123,24 +4123,21 @@ function runKeyDefault(fallback) {
 * Holding a key to repeat it.
 *
 * The remote reports a press and a release and nothing in between, so a held
-* key arrives once. A caret that has to be nudged across a line, or a sentence
-* that has to be erased a character at a time, would then need a press per
-* character — which is not how a remote is used.
+* key arrives once. A caret that has to be nudged across a line, a sentence
+* that has to be erased a character at a time, or a bound shortcut the user
+* wants to fire repeatedly would then need a press per step — which is not how
+* a remote is used.
 *
-* The repeat is driven here, at the input edge, rather than inside each action:
-* one timer per held key means every repeating key behaves the same way, and an
+* Every key the plugin handles repeats; the voice key does not, because it is
+* not a HID key at all (it travels over ATVV and drives the microphone). The
+* repeat is driven here, at the input edge, rather than inside each action: one
+* timer per held key means every repeating key behaves the same way, and an
 * action stays a single step that the caller may call again.
 */
-/** Keys that repeat while held. Submission and scrolling deliberately do not. */
-const REPEATING = new Set([
-	"up",
-	"down",
-	"left",
-	"right",
-	"back"
-]);
+/** Keys that repeat while held: every HID key; the voice key is not one. */
+const REPEATING = new Set(HID_KEYS);
 /** How long a key must be held before it starts repeating. */
-const HOLD_MS = 400;
+const HOLD_MS = 500;
 /** Delay between repeated actions once the hold has started. */
 const REPEAT_MS = 80;
 /** The one hold in progress, if any. */
@@ -7272,6 +7269,22 @@ function fail(kind, error) {
 * Mount the floating microphone, its triggers and its settings page.
 * @param ctx - client plugin context.
 */
+/**
+* Run one press of a remote key: its fixed action, its recorded binding, or
+* its default.
+*
+* One function for all three paths is what lets a held key repeat whatever a
+* press did; the voice key never reaches here because it is not a HID key.
+* @param key - the key that went down.
+* @param source - a real press or the repeat timer.
+* @returns whether the key did anything.
+*/
+function runRemoteKey(key, source) {
+	if (runFixedKey(key, source)) return true;
+	if (runBinding(key, loadKeyBindings())) return true;
+	const fallback = defaultOf(key);
+	return fallback !== void 0 && runKeyDefault(fallback);
+}
 function apply(ctx) {
 	installDiagnostics({ build: _g9n9n_remote_build_default });
 	const signals = readBootSignals();
@@ -7403,15 +7416,12 @@ function apply(ctx) {
 				}
 				if (event.kind === "key" && event.edge === "down") {
 					if (isIgnored(event.key, loadIgnoredKeys())) return;
-					if (runFixedKey(event.key, "down")) {
+					if (runRemoteKey(event.key, "down")) {
 						pressAndHold(event.key, () => {
-							runFixedKey(event.key, "repeat");
+							runRemoteKey(event.key, "repeat");
 						});
 						return;
 					}
-					if (runBinding(event.key, loadKeyBindings())) return;
-					const fallback = defaultOf(event.key);
-					if (fallback !== void 0 && runKeyDefault(fallback)) return;
 					note({ keyUnbound: event.key });
 					return;
 				}

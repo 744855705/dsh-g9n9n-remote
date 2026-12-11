@@ -14,7 +14,7 @@
 | 来源 | ATVV 厂商 GATT 服务 | 内核 HID 设备 |
 | 传输 | BlueZ D-Bus（`host/platform/linux/atvv-bluez.mjs`） | hidraw（`host/platform/linux/hidraw.mjs`） |
 | 权限 | 无需特权 | 需要一条 udev 规则（设置页引导） |
-| 交互 | 按住说话 | 单击即触发，长按连续触发（上下左右与删除） |
+| 交互 | 按住说话 | 单击即触发；除麦克风键外的所有按键长按超过 500ms 后每 80ms 连续触发 |
 
 系统麦克风那条路完全独立：快捷键、浮动按钮与官方麦克风仍走浏览器的 `getUserMedia`，
 两条路只在「转写」和「插入文本」两处汇合，插入位置是光标处。
@@ -88,6 +88,6 @@ Node 侧 `helper-process.ts` 只负责行协议，`voice.ts` 与 `keys.ts` 各�
 `host/devices/`，两个平台逐字节共用。
 ## 安装状态
 
-插件安装在 profile `web`，版本 `0.2.3-alpha.4.0.1`；安装形态是**指向本仓库的软链**
+插件安装在 profile `web`，版本 `0.3.0-alpha.1.0.1`；安装形态是**指向本仓库的软链**
 （`~/.dsh/profiles/web/node_modules/dsh-g9n9n-remote -> ~/dsh-plugin/dsh-g9n9n-remote`），
 所以 `npm run build` 之后刷新页面即生效，只有改宿主侧代码才需要重启 DSH 进程。

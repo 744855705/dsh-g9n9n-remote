@@ -3,8 +3,8 @@
  *
  * The remote sends one press and one release, so a hold is manufactured here.
  * These cases pin the parts that matter: a short press acts once, a long press
- * starts repeating and stops on release, and only the keys that make sense to
- * repeat are allowed to.
+ * starts repeating and stops on release, every HID key is allowed to repeat,
+ * and the voice key (not a HID key) is not.
  */
 import assert from 'node:assert/strict'
 
@@ -15,6 +15,7 @@ globalThis.setInterval = (fn, ms) => { timers.push({ fn, ms, kind: 'interval' })
 globalThis.clearInterval = (id) => { timers[id - 1] = null }
 
 const { pressAndHold, release, releaseAll, REPEATING } = await import('../src/remote/key-repeat.ts')
+const { HID_KEYS } = await import('../src/remote/key-bindings.ts')
 
 let passed = 0
 function ok(name) {
@@ -27,6 +28,7 @@ function fireTimeout() {
   const entry = timers.find((item) => item !== null && item.kind === 'timeout')
   assert.ok(entry, 'a hold scheduled its delay')
   entry.fn()
+  return entry
 }
 
 /** Run the first pending interval once. */
@@ -36,11 +38,12 @@ function fireInterval() {
   entry.fn()
 }
 
-// 1. Only the caret keys and delete repeat; consequences do not.
-assert.deepEqual([...REPEATING].sort(), ['back', 'down', 'left', 'right', 'up'])
-assert.equal(REPEATING.has('ok'), false, 'a held OK must not submit repeatedly')
-assert.equal(REPEATING.has('volume_up'), false, 'a held volume key must not page repeatedly')
-ok('only movement and deletion repeat')
+// 1. Every HID key repeats; the voice key is not a HID key.
+assert.deepEqual([...REPEATING].sort(), [...HID_KEYS].sort())
+assert.equal(REPEATING.has('ok'), true, 'a held OK repeats like the rest')
+assert.equal(REPEATING.has('volume_up'), true, 'a held volume key repeats like the rest')
+assert.equal(REPEATING.has('voice'), false, 'the voice key never repeats')
+ok('every HID key repeats; the voice key does not')
 
 // 2. Scheduling a hold does not act: the press already happened in the caller.
 {
@@ -56,7 +59,8 @@ ok('only movement and deletion repeat')
   timers.length = 0
   let runs = 0
   pressAndHold('down', () => { runs += 1 })
-  fireTimeout()
+  const hold = fireTimeout()
+  assert.equal(hold.ms, 500, 'a hold waits half a second before repeating')
   fireInterval()
   fireInterval()
   assert.equal(runs, 2, 'exactly the repeats, none doubled')
@@ -64,15 +68,15 @@ ok('only movement and deletion repeat')
   ok('a hold repeats until the key comes up')
 }
 
-// 4. A key that does not repeat schedules nothing extra.
+// 4. The voice key is not a HID key, so it schedules nothing extra.
 {
   timers.length = 0
   let runs = 0
-  pressAndHold('ok', () => { runs += 1 })
-  assert.equal(runs, 0, 'nothing was run for a key that does not repeat')
+  pressAndHold('voice', () => { runs += 1 })
+  assert.equal(runs, 0, 'nothing was run for the voice key')
   assert.equal(timers.filter((item) => item !== null && item.kind === 'interval').length, 0, 'no repeat was scheduled')
   releaseAll()
-  ok('a key that should not repeat schedules no repeat')
+  ok('the voice key schedules no repeat')
 }
 
 // 5. Another key's release must not cancel a hold still under the thumb.

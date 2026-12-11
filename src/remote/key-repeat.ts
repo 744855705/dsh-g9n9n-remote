@@ -2,20 +2,24 @@
  * Holding a key to repeat it.
  *
  * The remote reports a press and a release and nothing in between, so a held
- * key arrives once. A caret that has to be nudged across a line, or a sentence
- * that has to be erased a character at a time, would then need a press per
- * character — which is not how a remote is used.
+ * key arrives once. A caret that has to be nudged across a line, a sentence
+ * that has to be erased a character at a time, or a bound shortcut the user
+ * wants to fire repeatedly would then need a press per step — which is not how
+ * a remote is used.
  *
- * The repeat is driven here, at the input edge, rather than inside each action:
- * one timer per held key means every repeating key behaves the same way, and an
+ * Every key the plugin handles repeats; the voice key does not, because it is
+ * not a HID key at all (it travels over ATVV and drives the microphone). The
+ * repeat is driven here, at the input edge, rather than inside each action: one
+ * timer per held key means every repeating key behaves the same way, and an
  * action stays a single step that the caller may call again.
  */
+import { HID_KEYS } from './key-bindings.ts'
 
-/** Keys that repeat while held. Submission and scrolling deliberately do not. */
-export const REPEATING = new Set(['up', 'down', 'left', 'right', 'back'])
+/** Keys that repeat while held: every HID key; the voice key is not one. */
+export const REPEATING = new Set<string>(HID_KEYS)
 
 /** How long a key must be held before it starts repeating. */
-const HOLD_MS = 400
+const HOLD_MS = 500
 
 /** Delay between repeated actions once the hold has started. */
 const REPEAT_MS = 80

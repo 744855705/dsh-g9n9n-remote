@@ -131,7 +131,7 @@ export class Delivery {
    * A page's stream is gone.
    * @param page - the page whose stream closed.
    */
-  disconnected(page: string): void {
+  disconnected(page: string | null): void {
     if (this.last === page) this.last = null
     if (this.focused === page) this.focused = null
   }

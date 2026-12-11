@@ -23,7 +23,8 @@ import {
   writeMicMode,
   writeRemoteAddress,
 } from './host/config.mjs'
-import { EventHub, sseMessage } from './dist/host/events.js'
+import { EventHub } from './dist/host/events.js'
+import { registerRoutes } from './dist/host/routes/index.js'
 import { watchKeys } from './dist/host/core/keys/key-session.js'
 import { TextBucket } from './dist/host/text-bucket.js'
 import { Transcriber } from './dist/host/core/transcriber.js'
@@ -40,15 +41,6 @@ export const name = 'g9n9n-remote'
 /** The route needs the host web server; the plugin parks until it exists. */
 export const inject = ['webServer', 'profileContext']
 
-/** Public route; the body is the plugin's allowlist, never a secret. */
-const ROUTE = '/g9n9n-remote/config.json'
-
-/** Hands the page the words one press produced, exactly once. */
-const TEXT_ROUTE = '/g9n9n-remote/text'
-
-/** Records which page is in front, so one press's words go to one window. */
-const FOCUS_ROUTE = '/g9n9n-remote/focus'
-
 /**
  * Shortest press worth recognizing, in seconds of audio.
  *
@@ -60,89 +52,6 @@ const FOCUS_ROUTE = '/g9n9n-remote/focus'
  * woken again.
  */
 const MIN_UTTERANCE_SECONDS = 0.3
-
-/** Server-sent stream of what the remote did. */
-const EVENTS_ROUTE = '/g9n9n-remote/events'
-
-/**
- * How often an idle event stream is told it is still alive.
- *
- * A page cannot see a comment line, and a half-open socket never raises an
- * error, so liveness has to travel as an event the page can timestamp.
- */
-const HEARTBEAT_MS = 15_000
-
-/** Reports whether the key device is readable, for the settings page. */
-const ACCESS_ROUTE = '/g9n9n-remote/access'
-
-/** Lists the remotes that are connected, and lets the page choose one. */
-const DEVICES_ROUTE = '/g9n9n-remote/devices'
-
-/**
- * The system media-key switch, on the one device and system profile it was
- * measured on. Everywhere else the route answers 404, which is what keeps the
- * settings page from offering a command whose effect there was never checked.
- */
-const MEDIA_KEYS_ROUTE = '/g9n9n-remote/media-keys'
-
-/**
- * Which microphone the remote's voice key drives.
- *
- * The remote's own microphone is the default. Switching it off turns the key
- * into a toggle for the system microphone — the same thing the page's shortcut
- * does — and the firmware's audio is discarded. The value is a profile fact,
- * shared by every platform, so it lives in the configuration file.
- */
-const MIC_ROUTE = '/g9n9n-remote/mic'
-
-/**
- * The configuration profile that unlocks the dropped key reports.
- *
- * Served rather than copied by hand because it has to be installable exactly as
- * built: a profile edited on the way to disk is one the plugin can no longer
- * reason about. The page offers it as a download, and the body is the shipped
- * file byte for byte.
- */
-const PROFILE_ROUTE = '/g9n9n-remote/bluetooth-logging.mobileconfig'
-
-/**
- * The query of a request, as Node reports its target.
- * @param url - the request's target.
- * @returns the parameters; empty when the target carries no query.
- */
-function paramsOf(url) {
-  if (typeof url !== 'string') return new URLSearchParams()
-  const at = url.indexOf('?')
-  return new URLSearchParams(at < 0 ? '' : url.slice(at + 1))
-}
-
-/** A page id the routes and the stream both accept. */
-const PAGE_ID = /^[A-Za-z0-9_-]{1,64}$/u
-
-/**
- * The press a text request names.
- *
- * The page sends back the number the host gave the press, so words that became
- * ready later are never mistaken for the sentence spoken now. A request without
- * the number claims the oldest one waiting, which is what a hand-made probe can
- * still do.
- * @param url - the request's target, as Node reports it.
- * @returns the press number, or 0 for "the oldest one waiting".
- */
-function episodeOf(url) {
-  const number = Number(paramsOf(url).get('episode'))
-  return Number.isInteger(number) && number > 0 ? number : 0
-}
-
-/**
- * The page a request names, when it names a well-formed one.
- * @param url - the request's target, as Node reports it.
- * @returns the page id, or null when there is no usable one.
- */
-function pageOf(url) {
-  const page = (paramsOf(url).get('page') ?? '').trim()
-  return PAGE_ID.test(page) ? page : null
-}
 
 /**
  * Create the working directory and register the host routes.
@@ -162,26 +71,6 @@ export function apply(ctx) {
     )
     return
   }
-  // The route is anonymous on purpose: the body is the user's selector list,
-  // never a secret, and requiring a session would silently disable every plain
-  // field whenever the browser's fetch is not admitted.
-  ctx.effect(
-    () =>
-      ctx.webServer.register({
-        kind: 'exact',
-        path: ROUTE,
-        auth: 'anonymous',
-        resource: async () =>
-          new Response(readConfigPayload(profileDir).payload, {
-            headers: {
-              'content-type': 'application/json; charset=utf-8',
-              'cache-control': 'no-store',
-            },
-          }),
-      }),
-    'g9n9n-remote: config route',
-  )
-
   // The remote is a choice this profile keeps, not a constant: a second remote
   // with the same ids would otherwise be silently interchangeable.
   //
@@ -510,360 +399,32 @@ export function apply(ctx) {
     }
   }, 'g9n9n-remote: remote')
 
-  // Anonymous for the same reason as the configuration: the answer is words the
-  // local user just spoke, and a session check here would make the remote work
-  // only while the page happened to be admitted.
-  //
-  // Claiming is atomic: the text is removed here, so a second tab — or the same
-  // tab asking twice — is told there is nothing left instead of writing the same
-  // sentence a second time.
-  ctx.effect(
-    () =>
-      ctx.webServer.register({
-        kind: 'exact',
-        path: TEXT_ROUTE,
-        auth: 'anonymous',
-        handler: async (req, res) => {
-          if (req.method !== 'POST') {
-            res.writeHead(405).end()
-            return
-          }
-          const episode = episodeOf(req.url)
-          const claimed = bucket.take(episode === 0 ? undefined : episode)
-          res.writeHead(200, {
-            'content-type': 'application/json; charset=utf-8',
-            'cache-control': 'no-store',
-          })
-          if (claimed === null) {
-            // Nothing for that press: already taken, or older than the age limit.
-            res.end(JSON.stringify({ ok: false, reason: 'not-ready' }))
-            return
-          }
-          delivery.forget(claimed.episode)
-          res.end(
-            JSON.stringify({
-              ok: true,
-              episode: claimed.episode,
-              text: claimed.text,
-              seconds: claimed.seconds,
-              reason: claimed.reason,
-            }),
-          )
-        },
-      }),
-    'g9n9n-remote: text route',
-  )
-
-  // Which page is in front is a fact only the page can report, and it decides
-  // where the next sentence lands. Anonymous for the same reason as the others:
-  // the answer is this machine's own state, and a session check would make the
-  // remote stop working whenever the page happened not to be admitted.
-  ctx.effect(
-    () =>
-      ctx.webServer.register({
-        kind: 'exact',
-        path: FOCUS_ROUTE,
-        auth: 'anonymous',
-        handler: (req, res) => {
-          if (req.method !== 'POST') {
-            res.writeHead(405).end()
-            return
-          }
-          const page = pageOf(req.url)
-          if (page === null) {
-            res.writeHead(400).end()
-            return
-          }
-          delivery.focus(page, paramsOf(req.url).get('focused') === '1')
-          res.writeHead(204, { 'cache-control': 'no-store' }).end()
-        },
-      }),
-    'g9n9n-remote: focus route',
-  )
-
-  // The settings page asks this before showing its permission hint, so the
-  // rule never has to be described from memory: the answer comes from the
-  // device itself.
-  ctx.effect(
-    () =>
-      ctx.webServer.register({
-        kind: 'exact',
-        path: ACCESS_ROUTE,
-        auth: 'anonymous',
-        resource: async req => {
-          // The platform declares what it needs; this route only forwards it, so the
-          // page never carries an instruction that belongs to another OS.
-          //
-          // The answer is cached by the platform, and the page's own "Check again"
-          // button is the one caller that must not be: it exists for a user who just
-          // changed something and expects to see the change now.
-          const fresh = String(req?.url ?? '').includes('fresh=1')
-          const backend = await loadBackend().catch(() => null)
-          const access =
-            backend === null
-              ? accessFor(process.platform)
-              : await backend
-                  .access(address, { fresh })
-                  .catch(() => ({ state: 'unknown', detail: 'the permission probe failed' }))
-          // Which path the keys are actually arriving by, when the platform has more
-          // than one. The field is omitted, not sent as null: a platform with a single
-          // path has nothing to say here, and a null reached the settings page as the
-          // macOS wording on Linux.
-          return new Response(
-            JSON.stringify({
-              platform: process.platform,
-              ...(keyPath === null ? {} : { keyPath }),
-              ...access,
-            }),
-            {
-              headers: {
-                'content-type': 'application/json; charset=utf-8',
-                'cache-control': 'no-store',
-              },
-            },
-          )
-        },
-      }),
-    'g9n9n-remote: access route',
-  )
-
-  ctx.effect(
-    () =>
-      ctx.webServer.register({
-        kind: 'exact',
-        path: MEDIA_KEYS_ROUTE,
-        auth: 'anonymous',
-        handler: async (req, res) => {
-          if (req.method !== 'GET') {
-            res.writeHead(405).end()
-            return
-          }
-          const backend = await loadBackend().catch(() => null)
-          const mediaKeys = backend?.mediaKeys
-          // Absent on every platform but the one that implements it, and null on a
-          // machine whose profile was not measured. Both are 404: an inapplicable
-          // instruction is worse than none.
-          if (mediaKeys === undefined) {
-            res.writeHead(404).end()
-            return
-          }
-          const answer = await mediaKeys.describe().catch(() => null)
-          if (answer === null) {
-            res.writeHead(404).end()
-            return
-          }
-          res.writeHead(200, {
-            'content-type': 'application/json; charset=utf-8',
-            'cache-control': 'no-store',
-          })
-          res.end(JSON.stringify(answer))
-        },
-      }),
-    'g9n9n-remote: media key switch',
-  )
-
-  // Discovery and choice for the page. Reading lists, writing selects: a remote
-  // is chosen once and remembered, so the settings page can offer the list and
-  // the host can keep using the answer after the page closes.
-  ctx.effect(
-    () =>
-      ctx.webServer.register({
-        kind: 'exact',
-        path: DEVICES_ROUTE,
-        auth: 'anonymous',
-        handler: async (req, res) => {
-          const backend = await loadBackend().catch(() => null)
-          const send = body => {
-            res.writeHead(200, {
-              'content-type': 'application/json; charset=utf-8',
-              'cache-control': 'no-store',
-            })
-            res.end(JSON.stringify(body))
-          }
-          if (backend === null) {
-            send({ available: [], chosen: null })
-            return
-          }
-          if (req.method === 'POST') {
-            // The body names an address; validate it against what is actually here
-            // so a stale page cannot bind the profile to a remote that went away.
-            //
-            // The route is anonymous, so any process on this machine can reach it.
-            // Without a ceiling the body was concatenated until the allocator gave
-            // up, which is a one-line memory exhaustion for a request that can never
-            // legitimately be more than an address. The limit is checked both before
-            // reading (a declared length that is already too big) and while reading
-            // (a body that lies about its length, or sends none at all).
-            const read = await readAddressBody(req, res)
-            // The reader has already answered 413 for a body that was too large, and
-            // there is nobody left to answer a client that hung up mid-body.
-            if (read.kind === 'too-large' || read.kind === 'aborted') return
-            const known = read.kind === 'address' ? await backend.choose(read.address) : null
-            if (known === null) {
-              res.writeHead(409, { 'content-type': 'application/json; charset=utf-8' })
-              res.end(JSON.stringify({ error: 'that remote is not connected' }))
-              return
-            }
-            writeRemoteAddress(profileDir, known)
-            const changed = known !== address
-            address = known
-            // The page said the choice changed, so the streams have to change too:
-            // leaving them on the old device would make the confirmation a lie.
-            if (changed) connectRemote()
-            send({ available: await backend.list(), chosen: known })
-            return
-          }
-          send({ available: await backend.list(), chosen: address })
-        },
-      }),
-    'g9n9n-remote: device list',
-  )
-
-  // The profile is only useful on macOS, but the route is registered everywhere:
-  // a page that offers a download link must not 404 on the platform where it is
-  // not needed, or the link looks broken rather than inapplicable.
-  ctx.effect(
-    () =>
-      ctx.webServer.register({
-        kind: 'exact',
-        path: PROFILE_ROUTE,
-        auth: 'anonymous',
-        handler: async (req, res) => {
-          if (req.method !== 'GET' && req.method !== 'HEAD') {
-            res.writeHead(405).end()
-            return
-          }
-          const body = readProfile()
-          if (body === null) {
-            res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' })
-            res.end('this build does not ship the configuration profile')
-            return
-          }
-          // Downloaded, not rendered: a browser that displays it would invite the user
-          // to save a copy that no longer matches the file the plugin checks for.
-          res.writeHead(200, {
-            'content-type': 'application/x-apple-aspen-config',
-            'content-disposition':
-              'attachment; filename="g9n9n-remote-bluetooth-logging.mobileconfig"',
-            'cache-control': 'no-store',
-          })
-          res.end(body)
-        },
-      }),
-    'g9n9n-remote: logging profile',
-  )
-
-  // One long-lived stream rather than polling: a key press acted on a second
-  // late is worse than one that never arrives.
-  ctx.effect(
-    () =>
-      ctx.webServer.register({
-        kind: 'exact',
-        path: EVENTS_ROUTE,
-        auth: 'anonymous',
-        handler: (req, res) => {
-          if (req.method !== 'GET') {
-            res.writeHead(405).end()
-            return
-          }
-          res.writeHead(200, {
-            'content-type': 'text/event-stream; charset=utf-8',
-            'cache-control': 'no-store',
-            connection: 'keep-alive',
-          })
-          // A comment line opens the stream immediately; without it a proxy may
-          // hold the response until the first real event, which breaks the
-          // reconnect timing the page relies on.
-          res.write(': open\n\n')
-          const page = pageOf(req.url)
-          // One path decides whether this connection is still there: the page's
-          // watchdog treats a long silence as death, so a stream that stops
-          // heartbeat is a stream the page will replace.
-          const heartbeat = setInterval(() => {
-            try {
-              if (!res.writableEnded) res.write(sseMessage({ kind: 'ping' }))
-            } catch {
-              // The close handler below owns the cleanup.
-            }
-          }, HEARTBEAT_MS)
-          heartbeat.unref?.()
-          const unsubscribe = hub.subscribe(event => {
-            // Throwing rather than returning is deliberate: the hub drops a
-            // subscriber that throws, and `publishTo` can then answer false for a
-            // page it could not reach. A silent return would count as a delivery and
-            // leave the words in the bucket forever.
-            if (res.writableEnded) throw new Error('the page stream has ended')
-            res.write(sseMessage(event))
-          }, page)
-          // The page may have reported its focus before this stream existed: it
-          // starts reporting as soon as the plugin mounts, and it reopens the stream
-          // after the host has forgotten. Handing it what is waiting here is the one
-          // chance those words have to arrive.
-          if (page !== null) delivery.connected(page)
-          const close = () => {
-            clearInterval(heartbeat)
-            unsubscribe()
-            // Both records describe a connection that is now gone; a page that
-            // reconnects reports its focus again.
-            delivery.disconnected(page)
-            if (!res.writableEnded) res.end()
-          }
-          req.on('close', close)
-          res.on('close', close)
-        },
-      }),
-    'g9n9n-remote: event stream',
-  )
-
-  // The remote's microphone is a choice this profile keeps, so the page can
-  // switch it off without switching anything else off. Read with GET, changed
-  // with POST ?mode=…: the body would only ever carry one word, and the focus
-  // report next door already speaks this way.
-  ctx.effect(
-    () =>
-      ctx.webServer.register({
-        kind: 'exact',
-        path: MIC_ROUTE,
-        auth: 'anonymous',
-        handler: (req, res) => {
-          const send = body => {
-            res.writeHead(200, {
-              'content-type': 'application/json; charset=utf-8',
-              'cache-control': 'no-store',
-            })
-            res.end(JSON.stringify(body))
-          }
-          if (req.method === 'GET') {
-            send({ mode: micMode })
-            return
-          }
-          if (req.method !== 'POST') {
-            res.writeHead(405).end()
-            return
-          }
-          const wanted = paramsOf(req.url).get('mode')
-          if (wanted !== 'remote' && wanted !== 'system') {
-            res.writeHead(400, { 'content-type': 'application/json; charset=utf-8' })
-            res.end(JSON.stringify({ error: 'mode must be remote or system' }))
-            return
-          }
-          try {
-            writeMicMode(profileDir, wanted)
-          } catch (error) {
-            console.warn(
-              `[g9n9n-remote] cannot store the microphone mode: ${error instanceof Error ? error.message : String(error)}`,
-            )
-            res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' })
-            res.end(JSON.stringify({ error: 'the configuration file could not be written' }))
-            return
-          }
-          micMode = wanted
-          // The link is already open in most cases; a mode change must not need a
-          // restart, and must not wait for the next reconnect.
-          voiceSession?.setMicMode(micMode)
-          send({ ok: true, mode: micMode })
-        },
-      }),
-    'g9n9n-remote: microphone mode',
-  )
+  // The state the routes read: the values the session machine changes arrive
+  // as getters, so a route always sees the current choice rather than the one
+  // that existed when it was registered.
+  const routes = {
+    profileDir,
+    hub,
+    bucket,
+    delivery,
+    readConfigPayload,
+    readAddressBody,
+    readProfile,
+    loadBackend,
+    accessFor,
+    writeRemoteAddress,
+    writeMicMode,
+    address: () => address,
+    keyPath: () => keyPath,
+    micMode: () => micMode,
+    setMicMode: mode => {
+      micMode = mode
+    },
+    setAddress: next => {
+      address = next
+    },
+    connectRemote: () => connectRemote(),
+    voiceSession: () => voiceSession,
+  }
+  registerRoutes(ctx, routes)
 }

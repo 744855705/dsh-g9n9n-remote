@@ -15,14 +15,14 @@ let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-
 var _g9n9n_remote_build_default = {
 	"official": "0.3.0-alpha.1",
 	"officialHash": "0804ca324504d7a0de6a76cb402ef517f6ddfab58d745657c0b7a5b3f28c6aae",
-	"builtAt": "2026-12-11T23:34:55.124Z",
+	"builtAt": "2026-12-11T23:37:56.840Z",
 	"engines": null,
 	"plugin": "0.3.0-alpha.1.0.1",
 	"basis": {
 		"version": "0.3.0-alpha.1",
 		"commit": "741a7ae1a5"
 	},
-	"srcHash": "701379f81c63a35e"
+	"srcHash": "18a14aa16b96cc1e"
 };
 //#endregion
 //#region src/input/controls.ts
@@ -1240,37 +1240,37 @@ function voiceGuidance(catalog, connected) {
 //#endregion
 //#region \0g9n9n-remote-css:/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
 var VoiceInput_module_default = {
-	"preferences": "UOoSYW_preferences",
-	"summaryRow": "UOoSYW_summaryRow",
-	"deviceMeter": "UOoSYW_deviceMeter",
-	"sourceChoice": "UOoSYW_sourceChoice",
-	"summaryTitle": "UOoSYW_summaryTitle",
-	"preparationActions": "UOoSYW_preparationActions",
-	"link": "UOoSYW_link",
-	"inputLevel": "UOoSYW_inputLevel",
-	"stepBody": "UOoSYW_stepBody",
 	"preparationError": "UOoSYW_preparationError",
-	"roundButton": "UOoSYW_roundButton",
-	"setupEstimate": "UOoSYW_setupEstimate",
-	"deviceError": "UOoSYW_deviceError",
-	"waveform": "UOoSYW_waveform",
-	"preparation": "UOoSYW_preparation",
-	"activityMessage": "UOoSYW_activityMessage",
-	"downloadFailure": "UOoSYW_downloadFailure",
-	"selectionHint": "UOoSYW_selectionHint",
-	"billing": "UOoSYW_billing",
 	"progress": "UOoSYW_progress",
-	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
+	"downloadFailure": "UOoSYW_downloadFailure",
 	"metric": "UOoSYW_metric",
-	"stepProgress": "UOoSYW_stepProgress",
-	"steps": "UOoSYW_steps",
-	"trigger": "UOoSYW_trigger",
-	"inlineAction": "UOoSYW_inlineAction",
-	"settingsCard": "UOoSYW_settingsCard",
-	"deviceRow": "UOoSYW_deviceRow",
+	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
+	"captureRow": "UOoSYW_captureRow",
+	"billing": "UOoSYW_billing",
+	"deviceMeter": "UOoSYW_deviceMeter",
 	"deviceField": "UOoSYW_deviceField",
+	"summaryRow": "UOoSYW_summaryRow",
+	"setupEstimate": "UOoSYW_setupEstimate",
+	"summaryTitle": "UOoSYW_summaryTitle",
+	"waveform": "UOoSYW_waveform",
+	"link": "UOoSYW_link",
+	"activityMessage": "UOoSYW_activityMessage",
+	"settingsCard": "UOoSYW_settingsCard",
+	"steps": "UOoSYW_steps",
+	"preferences": "UOoSYW_preferences",
+	"roundButton": "UOoSYW_roundButton",
+	"trigger": "UOoSYW_trigger",
+	"selectionHint": "UOoSYW_selectionHint",
+	"deviceRow": "UOoSYW_deviceRow",
+	"sourceChoice": "UOoSYW_sourceChoice",
+	"preparation": "UOoSYW_preparation",
+	"stepProgress": "UOoSYW_stepProgress",
+	"preparationActions": "UOoSYW_preparationActions",
+	"inlineAction": "UOoSYW_inlineAction",
 	"triggerAnchor": "UOoSYW_triggerAnchor",
-	"captureRow": "UOoSYW_captureRow"
+	"stepBody": "UOoSYW_stepBody",
+	"deviceError": "UOoSYW_deviceError",
+	"inputLevel": "UOoSYW_inputLevel"
 };
 //#endregion
 //#region src/vendor/voice-input/Waveform.tsx
@@ -3152,6 +3152,189 @@ function createDictation(deps) {
 	};
 }
 //#endregion
+//#region src/remote/caret-ops.ts
+/**
+* The editing primitives the remote's keys drive.
+*
+* A remote is a pointing device for a text conversation: it moves the caret,
+* deletes a character, scrolls the message list. Everything here touches the
+* document; nothing here decides which key means what — key-actions.ts does.
+*
+* Two rules keep this honest. First, the caret is moved through
+* `Selection.modify` rather than by dispatching arrow keys: a synthetic key
+* would bubble to the page, where the trigger engine would treat it as a
+* shortcut and start a whole dictation — repeated presses then stack captures
+* until the tab dies. Second, nothing here walks the editor's text: a range
+* comparison answers "at an end?" in constant time, while serialising the
+* contents grows with the conversation.
+*/
+/**
+* Delete one character before the caret.
+*
+* Not a synthetic Backspace: a rich editor decides for itself whether to honour
+* an untrusted key event, and the ones here do not — the key silently did
+* nothing. `execCommand('delete')` is the same primitive the transcript path
+* already uses to write text, so it reaches the editor's own model instead of
+* guessing at it. The event the command fires keeps the current key marking,
+* so it still cannot be mistaken for the user typing.
+*/
+function deleteBackward() {
+	const active = document.activeElement;
+	if (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement) {
+		const start = active.selectionStart ?? active.value.length;
+		const end = active.selectionEnd ?? start;
+		if (start === 0 && end === 0) return;
+		const from = start === end ? start - 1 : start;
+		if (!writeFieldValue(active, active.value.slice(0, from) + active.value.slice(end))) return;
+		try {
+			active.setSelectionRange(from, from);
+		} catch {}
+		notifyFieldValue(active);
+		return;
+	}
+	const target = (active instanceof Element ? active.closest("[contenteditable=\"true\"], [contenteditable=\"\"]") : null) ?? active;
+	if (!(target instanceof HTMLElement)) return;
+	const before = target.innerText ?? target.textContent ?? "";
+	const event = new InputEvent("beforeinput", {
+		inputType: "deleteContentBackward",
+		bubbles: true,
+		cancelable: true,
+		composed: true
+	});
+	Object.defineProperty(event, "g9n9nSynthetic", { value: true });
+	target.dispatchEvent(event);
+	if ((target.innerText ?? target.textContent ?? "") === before) try {
+		document.execCommand("delete", false);
+	} catch {}
+}
+/**
+* Focus a target so caret operations have somewhere to land.
+*
+* Focus is not enough for a rich editor: Lexical reconciles its selection on the
+* frame after it gains focus, and a caret move issued before that is discarded.
+* @returns the focused element, or null when there is nothing to focus.
+*/
+function focusTarget() {
+	const focused = classify(document.activeElement);
+	if (focused !== null) return focused.element;
+	const target = liveTarget();
+	if (target === null) return null;
+	try {
+		target.element.focus({ preventScroll: true });
+	} catch {
+		return null;
+	}
+	return target.element;
+}
+/**
+* Move the caret with the selection API.
+*
+* `modify` is what a caret is for: it moves without producing any event, so the
+* page can never react to its own movement. Boundaries are handled by the caller,
+* because the browser clamps at the ends instead of wrapping.
+* @param direction - which way the caret should travel.
+* @param unit - `character` for left and right, `line` for up and down.
+* @param extend - whether to extend the selection instead of moving it.
+* @returns whether the selection was moved.
+*/
+function moveCaret(direction, unit, extend = false) {
+	const selection = document.getSelection();
+	if (selection === null) return false;
+	const modify = selection.modify;
+	if (typeof modify !== "function") return false;
+	try {
+		modify.call(selection, extend ? "extend" : "move", direction, unit);
+		return true;
+	} catch {
+		return false;
+	}
+}
+/**
+* The editor the caret is inside, if any.
+* @returns the contenteditable root, or null.
+*/
+function caretEditor() {
+	const selection = document.getSelection();
+	if (selection === null || selection.rangeCount === 0) return null;
+	const node = selection.getRangeAt(0).startContainer;
+	return (node instanceof Element ? node : node.parentElement)?.closest("[contenteditable=\"true\"], [contenteditable=\"\"]") ?? null;
+}
+/**
+* Whether the caret sits at one end of its editor.
+*
+* A range comparison answers this without touching the text, so the cost does not
+* grow with the length of the conversation.
+* @param where - which end to test.
+* @returns whether the caret is there, or null when there is no caret to test.
+*/
+function atEdge(where) {
+	const selection = document.getSelection();
+	if (selection === null || selection.rangeCount === 0) return null;
+	const editor = caretEditor();
+	if (editor === null) return null;
+	const caret = selection.getRangeAt(0);
+	const edge = document.createRange();
+	edge.selectNodeContents(editor);
+	if (where === "start") {
+		edge.setEnd(caret.startContainer, caret.startOffset);
+		return edge.toString().length === 0;
+	}
+	edge.setStart(caret.endContainer, caret.endOffset);
+	return edge.toString().length === 0;
+}
+/**
+* Put the caret at one end of an editor.
+* @param atEnd - true for the end, false for the start.
+*/
+function caretToEdge(atEnd) {
+	const editor = caretEditor();
+	const selection = document.getSelection();
+	if (editor === null || selection === null) return;
+	const range = document.createRange();
+	range.selectNodeContents(editor);
+	range.collapse(!atEnd);
+	selection.removeAllRanges();
+	selection.addRange(range);
+}
+/**
+* Scroll the nearest scrollable ancestor, or the window.
+*
+* The message list is its own scroll container, so `window.scrollBy` alone would
+* move the wrong thing whenever the list has focus.
+* @param delta - pixels to move; negative goes up.
+*/
+function scrollBy(delta) {
+	let node = document.activeElement instanceof Element ? document.activeElement : null;
+	while (node !== null && node !== document.body && node !== document.documentElement) {
+		const style = getComputedStyle(node);
+		if ((style.overflowY === "auto" || style.overflowY === "scroll") && node.scrollHeight > node.clientHeight) {
+			node.scrollBy({
+				top: delta,
+				behavior: "auto"
+			});
+			return;
+		}
+		node = node.parentElement;
+	}
+	window.scrollBy({
+		top: delta,
+		behavior: "auto"
+	});
+}
+/**
+* Delete one character before the caret, in whatever is being edited.
+*
+* Focus first: a remote press arrives while the eye is on the conversation, and
+* a caret operation with nothing focused would land nowhere. The frame of grace
+* is for rich editors, which install their own selection after gaining focus.
+*/
+function deleteOneCharacter() {
+	if (focusTarget() === null) return;
+	requestAnimationFrame(() => {
+		deleteBackward();
+	});
+}
+//#endregion
 //#region src/input/synthetic.ts
 /**
 * The one way this plugin fakes a key press.
@@ -3183,217 +3366,6 @@ function syntheticKeyEvent(target, type, init) {
 function dispatchSyntheticKey(target, init) {
 	syntheticKeyEvent(target, "keydown", init);
 	syntheticKeyEvent(target, "keyup", init);
-}
-//#endregion
-//#region src/remote/popup-navigation.ts
-/**
-* Moving through a question card with the remote.
-*
-* A card is the one surface where the vertical keys do not mean "move the
-* caret": it offers options, buttons and a field, and the remote has no pointer.
-* So the card is walked as a grid — up and down change row, left and right
-* change column within a row — and OK presses whatever is highlighted.
-*
-* Nothing here reimplements the card's rules. OK presses the highlighted
-* element, which is exactly what a mouse does; the field is the exception only
-* because typing is not clicking, so it receives Return instead. Every
-* consequence — a single choice advancing, a multi choice toggling, an empty
-* answer being refused — stays in the component that already decides it.
-*/
-/** How a highlighted element is marked. */
-const HIGHLIGHT = "g9n9n-highlight";
-const cursors = /* @__PURE__ */ new WeakMap();
-/**
-* The cursor for one card, created on first use.
-* @param card - the open card.
-* @returns its cursor, which the caller may mutate.
-*/
-function cursorOf(card) {
-	const found = cursors.get(card);
-	if (found !== void 0) return found;
-	const fresh = {
-		row: -1,
-		column: 0
-	};
-	cursors.set(card, fresh);
-	return fresh;
-}
-/**
-* The question card on screen, if any.
-* @returns the card, or null when no question is being asked.
-*/
-function openCard() {
-	const card = document.querySelector(SELECTORS.questionCard);
-	return card !== null && card.isConnected ? card : null;
-}
-/**
-* The buttons that belong to the card's own furniture rather than to an option.
-*
-* Every button is taken and the option rows are then filtered out, because the
-* card gives its controls no stable names: two of them are icon-only and
-* labelled in the page's language. Position inside their bars is what the walk
-* uses, so a bar can gain a button without breaking this.
-* @param card - the open card.
-* @returns the bars, in reading order.
-*/
-function barsOf(card) {
-	const bars = [];
-	for (const bar of card.querySelectorAll("div, footer")) {
-		const direct = Array.from(bar.children).filter((child) => child instanceof HTMLElement && child.tagName === "BUTTON");
-		if (direct.length === 0) continue;
-		if (direct.some((button) => button.closest("[role=\"radio\"], [role=\"checkbox\"]") !== null)) continue;
-		bars.push(direct);
-	}
-	return bars;
-}
-/**
-* The rows the vertical keys walk, in the order a person reads them.
-* @param card - the open card.
-* @returns one row per option, then the field, then each bar of buttons.
-*/
-function rowsOf(card) {
-	const rows = [];
-	for (const option of card.querySelectorAll("[role=\"radio\"], [role=\"checkbox\"]")) rows.push({
-		kind: "single",
-		elements: [option]
-	});
-	const field = card.querySelector("textarea, input[type=\"text\"], [contenteditable=\"true\"]");
-	if (field !== null) rows.push({
-		kind: "single",
-		elements: [field]
-	});
-	for (const bar of barsOf(card)) if (bar.length > 0) rows.push({
-		kind: "bar",
-		elements: bar
-	});
-	return rows;
-}
-/**
-* Take the highlight off one element, restoring what it looked like before.
-* @param element - the element to clean.
-*/
-function undecorate(element) {
-	element.removeAttribute(HIGHLIGHT);
-	element.style.outline = "";
-	element.style.outlineOffset = "";
-	element.style.borderRadius = "";
-}
-/**
-* Mark one element and clear every other mark.
-*
-* The whole card is scanned rather than a remembered list: a row that kept its
-* outline would stay ringed after the highlight moved on.
-* @param card - the open card.
-* @param element - the element to mark.
-*/
-function paint(card, element) {
-	for (const marked of card.querySelectorAll(`[${HIGHLIGHT}]`)) undecorate(marked);
-	for (const marked of document.querySelectorAll(`[${HIGHLIGHT}]`)) undecorate(marked);
-	element.setAttribute(HIGHLIGHT, "");
-	element.style.outline = "2px solid #3b82f6";
-	element.style.outlineOffset = "2px";
-	element.style.borderRadius = "6px";
-}
-/**
-* The element the highlight is on.
-* @param card - the open card.
-* @returns the element, or null when nothing is highlighted.
-*/
-function highlighted(card) {
-	const rows = rowsOf(card);
-	const cursor = cursorOf(card);
-	return rows[cursor.row]?.elements[cursor.column] ?? null;
-}
-/**
-* Move the highlight one row, keeping the column when the row is wide enough.
-* @param card - the open card.
-* @param step - +1 for down, -1 for up.
-* @returns whether something is highlighted afterwards.
-*/
-function moveRow(card, step) {
-	const rows = rowsOf(card);
-	if (rows.length === 0) return false;
-	const cursor = cursorOf(card);
-	if (cursor.row >= rows.length) {
-		cursor.row = -1;
-		cursor.column = 0;
-	}
-	cursor.row = cursor.row === -1 ? step === 1 ? 0 : rows.length - 1 : (cursor.row + step + rows.length) % rows.length;
-	const row = rows[cursor.row];
-	cursor.column = Math.min(cursor.column, row.elements.length - 1);
-	if (cursor.column < 0) cursor.column = 0;
-	const element = row.elements[cursor.column];
-	if (element === void 0) return false;
-	paint(card, element);
-	try {
-		element.focus({ preventScroll: true });
-	} catch {}
-	return true;
-}
-/**
-* Move the highlight within the current bar.
-*
-* Only a bar has columns. An option and the field are single, so the horizontal
-* keys mean nothing there — the caller moves the caret instead.
-* @param card - the open card.
-* @param step - +1 for right, -1 for left.
-* @returns whether the highlight moved.
-*/
-function moveColumn(card, step) {
-	const rows = rowsOf(card);
-	const cursor = cursorOf(card);
-	const row = rows[cursor.row];
-	if (row === void 0 || row.kind !== "bar") return false;
-	const next = (cursor.column + step + row.elements.length) % row.elements.length;
-	cursor.column = next;
-	const element = row.elements[next];
-	if (element === void 0) return false;
-	paint(card, element);
-	try {
-		element.focus({ preventScroll: true });
-	} catch {}
-	return true;
-}
-/**
-* Whether the highlight is on a bar of buttons.
-* @param card - the open card.
-* @returns whether the current row is a bar.
-*/
-function onBar(card) {
-	return rowsOf(card)[cursorOf(card).row]?.kind === "bar";
-}
-/**
-* Whether the highlight is on the card's custom field.
-* @param card - the open card.
-* @returns whether the current row is the field.
-*/
-function onField(card) {
-	const element = rowsOf(card)[cursorOf(card).row]?.elements[0];
-	return element !== void 0 && !element.hasAttribute("role") && element.tagName !== "BUTTON";
-}
-/**
-* Act on the highlighted element, the way the user would.
-*
-* A button is pressed and so is an option; the field is given Return, because
-* typing is not clicking. Whatever the card does next is its own business.
-* @param card - the open card.
-* @returns whether anything was activated.
-*/
-function activate(card) {
-	const element = highlighted(card);
-	if (element === null) return false;
-	if (onField(card)) {
-		syntheticKeyEvent(element, "keydown", {
-			key: "Enter",
-			code: "Enter",
-			bubbles: true,
-			cancelable: true,
-			composed: true
-		});
-		return true;
-	}
-	element.click();
-	return true;
 }
 //#endregion
 //#region src/input/submit.ts
@@ -3851,6 +3823,217 @@ function dispatchExpression(expression) {
 	return true;
 }
 //#endregion
+//#region src/remote/popup-navigation.ts
+/**
+* Moving through a question card with the remote.
+*
+* A card is the one surface where the vertical keys do not mean "move the
+* caret": it offers options, buttons and a field, and the remote has no pointer.
+* So the card is walked as a grid — up and down change row, left and right
+* change column within a row — and OK presses whatever is highlighted.
+*
+* Nothing here reimplements the card's rules. OK presses the highlighted
+* element, which is exactly what a mouse does; the field is the exception only
+* because typing is not clicking, so it receives Return instead. Every
+* consequence — a single choice advancing, a multi choice toggling, an empty
+* answer being refused — stays in the component that already decides it.
+*/
+/** How a highlighted element is marked. */
+const HIGHLIGHT = "g9n9n-highlight";
+const cursors = /* @__PURE__ */ new WeakMap();
+/**
+* The cursor for one card, created on first use.
+* @param card - the open card.
+* @returns its cursor, which the caller may mutate.
+*/
+function cursorOf(card) {
+	const found = cursors.get(card);
+	if (found !== void 0) return found;
+	const fresh = {
+		row: -1,
+		column: 0
+	};
+	cursors.set(card, fresh);
+	return fresh;
+}
+/**
+* The question card on screen, if any.
+* @returns the card, or null when no question is being asked.
+*/
+function openCard() {
+	const card = document.querySelector(SELECTORS.questionCard);
+	return card !== null && card.isConnected ? card : null;
+}
+/**
+* The buttons that belong to the card's own furniture rather than to an option.
+*
+* Every button is taken and the option rows are then filtered out, because the
+* card gives its controls no stable names: two of them are icon-only and
+* labelled in the page's language. Position inside their bars is what the walk
+* uses, so a bar can gain a button without breaking this.
+* @param card - the open card.
+* @returns the bars, in reading order.
+*/
+function barsOf(card) {
+	const bars = [];
+	for (const bar of card.querySelectorAll("div, footer")) {
+		const direct = Array.from(bar.children).filter((child) => child instanceof HTMLElement && child.tagName === "BUTTON");
+		if (direct.length === 0) continue;
+		if (direct.some((button) => button.closest("[role=\"radio\"], [role=\"checkbox\"]") !== null)) continue;
+		bars.push(direct);
+	}
+	return bars;
+}
+/**
+* The rows the vertical keys walk, in the order a person reads them.
+* @param card - the open card.
+* @returns one row per option, then the field, then each bar of buttons.
+*/
+function rowsOf(card) {
+	const rows = [];
+	for (const option of card.querySelectorAll("[role=\"radio\"], [role=\"checkbox\"]")) rows.push({
+		kind: "single",
+		elements: [option]
+	});
+	const field = card.querySelector("textarea, input[type=\"text\"], [contenteditable=\"true\"]");
+	if (field !== null) rows.push({
+		kind: "single",
+		elements: [field]
+	});
+	for (const bar of barsOf(card)) if (bar.length > 0) rows.push({
+		kind: "bar",
+		elements: bar
+	});
+	return rows;
+}
+/**
+* Take the highlight off one element, restoring what it looked like before.
+* @param element - the element to clean.
+*/
+function undecorate(element) {
+	element.removeAttribute(HIGHLIGHT);
+	element.style.outline = "";
+	element.style.outlineOffset = "";
+	element.style.borderRadius = "";
+}
+/**
+* Mark one element and clear every other mark.
+*
+* The whole card is scanned rather than a remembered list: a row that kept its
+* outline would stay ringed after the highlight moved on.
+* @param card - the open card.
+* @param element - the element to mark.
+*/
+function paint(card, element) {
+	for (const marked of card.querySelectorAll(`[${HIGHLIGHT}]`)) undecorate(marked);
+	for (const marked of document.querySelectorAll(`[${HIGHLIGHT}]`)) undecorate(marked);
+	element.setAttribute(HIGHLIGHT, "");
+	element.style.outline = "2px solid #3b82f6";
+	element.style.outlineOffset = "2px";
+	element.style.borderRadius = "6px";
+}
+/**
+* The element the highlight is on.
+* @param card - the open card.
+* @returns the element, or null when nothing is highlighted.
+*/
+function highlighted(card) {
+	const rows = rowsOf(card);
+	const cursor = cursorOf(card);
+	return rows[cursor.row]?.elements[cursor.column] ?? null;
+}
+/**
+* Move the highlight one row, keeping the column when the row is wide enough.
+* @param card - the open card.
+* @param step - +1 for down, -1 for up.
+* @returns whether something is highlighted afterwards.
+*/
+function moveRow(card, step) {
+	const rows = rowsOf(card);
+	if (rows.length === 0) return false;
+	const cursor = cursorOf(card);
+	if (cursor.row >= rows.length) {
+		cursor.row = -1;
+		cursor.column = 0;
+	}
+	cursor.row = cursor.row === -1 ? step === 1 ? 0 : rows.length - 1 : (cursor.row + step + rows.length) % rows.length;
+	const row = rows[cursor.row];
+	cursor.column = Math.min(cursor.column, row.elements.length - 1);
+	if (cursor.column < 0) cursor.column = 0;
+	const element = row.elements[cursor.column];
+	if (element === void 0) return false;
+	paint(card, element);
+	try {
+		element.focus({ preventScroll: true });
+	} catch {}
+	return true;
+}
+/**
+* Move the highlight within the current bar.
+*
+* Only a bar has columns. An option and the field are single, so the horizontal
+* keys mean nothing there — the caller moves the caret instead.
+* @param card - the open card.
+* @param step - +1 for right, -1 for left.
+* @returns whether the highlight moved.
+*/
+function moveColumn(card, step) {
+	const rows = rowsOf(card);
+	const cursor = cursorOf(card);
+	const row = rows[cursor.row];
+	if (row === void 0 || row.kind !== "bar") return false;
+	const next = (cursor.column + step + row.elements.length) % row.elements.length;
+	cursor.column = next;
+	const element = row.elements[next];
+	if (element === void 0) return false;
+	paint(card, element);
+	try {
+		element.focus({ preventScroll: true });
+	} catch {}
+	return true;
+}
+/**
+* Whether the highlight is on a bar of buttons.
+* @param card - the open card.
+* @returns whether the current row is a bar.
+*/
+function onBar(card) {
+	return rowsOf(card)[cursorOf(card).row]?.kind === "bar";
+}
+/**
+* Whether the highlight is on the card's custom field.
+* @param card - the open card.
+* @returns whether the current row is the field.
+*/
+function onField(card) {
+	const element = rowsOf(card)[cursorOf(card).row]?.elements[0];
+	return element !== void 0 && !element.hasAttribute("role") && element.tagName !== "BUTTON";
+}
+/**
+* Act on the highlighted element, the way the user would.
+*
+* A button is pressed and so is an option; the field is given Return, because
+* typing is not clicking. Whatever the card does next is its own business.
+* @param card - the open card.
+* @returns whether anything was activated.
+*/
+function activate(card) {
+	const element = highlighted(card);
+	if (element === null) return false;
+	if (onField(card)) {
+		syntheticKeyEvent(element, "keydown", {
+			key: "Enter",
+			code: "Enter",
+			bubbles: true,
+			cancelable: true,
+			composed: true
+		});
+		return true;
+	}
+	element.click();
+	return true;
+}
+//#endregion
 //#region src/remote/key-actions.ts
 /**
 * What each ordinary key does when pressed.
@@ -3860,20 +4043,9 @@ function dispatchExpression(expression) {
 * move the caret, the back arrow deletes one character, OK sends, and the volume
 * pair scrolls. Everything else is bound by the user.
 *
-* Two rules keep this honest. First, the caret is moved through `Selection.modify`
-* rather than by dispatching arrow keys: a synthetic key would bubble to the page,
-* where the trigger engine would treat it as a shortcut and start a whole dictation
-* — repeated presses then stack captures until the tab dies. Second, nothing here
-* walks the editor's text: a range comparison answers "at the start?" in constant
-* time, while serialising the contents grows with the conversation.
+* The DOM work lives in caret-ops.ts; this file only decides which primitive a
+* key runs.
 */
-/**
-* How far one volume press scrolls.
-*
-* Small on purpose: a remote is held in the hand and pressed repeatedly, so a
-* page per press would overshoot everything the user wanted to read.
-*/
-const SCROLL_STEP = 120;
 /**
 * Shortest gap between two actions of the same key.
 *
@@ -3902,171 +4074,6 @@ function sendKey(key, code) {
 		bubbles: true,
 		cancelable: true,
 		composed: true
-	});
-}
-/**
-* Delete one character before the caret.
-*
-* Not a synthetic Backspace: a rich editor decides for itself whether to honour
-* an untrusted key event, and the ones here do not — the key silently did
-* nothing. `execCommand('delete')` is the same primitive the transcript path
-* already uses to write text, so it reaches the editor's own model instead of
-* guessing at it. The event the command fires keeps the current key marking,
-* so it still cannot be mistaken for the user typing.
-*/
-function deleteBackward() {
-	const active = document.activeElement;
-	if (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement) {
-		const start = active.selectionStart ?? active.value.length;
-		const end = active.selectionEnd ?? start;
-		if (start === 0 && end === 0) return;
-		const from = start === end ? start - 1 : start;
-		if (!writeFieldValue(active, active.value.slice(0, from) + active.value.slice(end))) return;
-		try {
-			active.setSelectionRange(from, from);
-		} catch {}
-		notifyFieldValue(active);
-		return;
-	}
-	const target = (active instanceof Element ? active.closest("[contenteditable=\"true\"], [contenteditable=\"\"]") : null) ?? active;
-	if (!(target instanceof HTMLElement)) return;
-	const before = target.innerText ?? target.textContent ?? "";
-	const event = new InputEvent("beforeinput", {
-		inputType: "deleteContentBackward",
-		bubbles: true,
-		cancelable: true,
-		composed: true
-	});
-	Object.defineProperty(event, "g9n9nSynthetic", { value: true });
-	target.dispatchEvent(event);
-	if ((target.innerText ?? target.textContent ?? "") === before) try {
-		document.execCommand("delete", false);
-	} catch {}
-}
-/**
-* Focus a target so caret operations have somewhere to land.
-*
-* Focus is not enough for a rich editor: Lexical reconciles its selection on the
-* frame after it gains focus, and a caret move issued before that is discarded.
-* @returns the focused element, or null when there is nothing to focus.
-*/
-function focusTarget() {
-	const focused = classify(document.activeElement);
-	if (focused !== null) return focused.element;
-	const target = liveTarget();
-	if (target === null) return null;
-	try {
-		target.element.focus({ preventScroll: true });
-	} catch {
-		return null;
-	}
-	return target.element;
-}
-/**
-* Move the caret with the selection API.
-*
-* `modify` is what a caret is for: it moves without producing any event, so the
-* page can never react to its own movement. Boundaries are handled by the caller,
-* because the browser clamps at the ends instead of wrapping.
-* @param direction - which way the caret should travel.
-* @param unit - `character` for left and right, `line` for up and down.
-* @returns whether the selection was moved.
-*/
-function moveCaret(direction, unit, extend = false) {
-	const selection = document.getSelection();
-	if (selection === null) return false;
-	const modify = selection.modify;
-	if (typeof modify !== "function") return false;
-	try {
-		modify.call(selection, extend ? "extend" : "move", direction, unit);
-		return true;
-	} catch {
-		return false;
-	}
-}
-/**
-* The editor the caret is inside, if any.
-* @returns the contenteditable root, or null.
-*/
-function caretEditor() {
-	const selection = document.getSelection();
-	if (selection === null || selection.rangeCount === 0) return null;
-	const node = selection.getRangeAt(0).startContainer;
-	return (node instanceof Element ? node : node.parentElement)?.closest("[contenteditable=\"true\"], [contenteditable=\"\"]") ?? null;
-}
-/**
-* Whether the caret sits at one end of its editor.
-*
-* A range comparison answers this without touching the text, so the cost does not
-* grow with the length of the conversation.
-* @param where - which end to test.
-* @returns whether the caret is there, or null when there is no caret to test.
-*/
-function atEdge(where) {
-	const selection = document.getSelection();
-	if (selection === null || selection.rangeCount === 0) return null;
-	const editor = caretEditor();
-	if (editor === null) return null;
-	const caret = selection.getRangeAt(0);
-	const edge = document.createRange();
-	edge.selectNodeContents(editor);
-	if (where === "start") {
-		edge.setEnd(caret.startContainer, caret.startOffset);
-		return edge.toString().length === 0;
-	}
-	edge.setStart(caret.endContainer, caret.endOffset);
-	return edge.toString().length === 0;
-}
-/**
-* Put the caret at one end of an editor.
-* @param atEnd - true for the end, false for the start.
-*/
-function caretToEdge(atEnd) {
-	const editor = caretEditor();
-	const selection = document.getSelection();
-	if (editor === null || selection === null) return;
-	const range = document.createRange();
-	range.selectNodeContents(editor);
-	range.collapse(!atEnd);
-	selection.removeAllRanges();
-	selection.addRange(range);
-}
-/**
-* Scroll the nearest scrollable ancestor, or the window.
-*
-* The message list is its own scroll container, so `window.scrollBy` alone would
-* move the wrong thing whenever the list has focus.
-* @param delta - pixels to move; negative goes up.
-*/
-function scrollBy(delta) {
-	let node = document.activeElement instanceof Element ? document.activeElement : null;
-	while (node !== null && node !== document.body && node !== document.documentElement) {
-		const style = getComputedStyle(node);
-		if ((style.overflowY === "auto" || style.overflowY === "scroll") && node.scrollHeight > node.clientHeight) {
-			node.scrollBy({
-				top: delta,
-				behavior: "auto"
-			});
-			return;
-		}
-		node = node.parentElement;
-	}
-	window.scrollBy({
-		top: delta,
-		behavior: "auto"
-	});
-}
-/**
-* Delete one character before the caret, in whatever is being edited.
-*
-* Focus first: a remote press arrives while the eye is on the conversation, and
-* a caret operation with nothing focused would land nowhere. The frame of grace
-* is for rich editors, which install their own selection after gaining focus.
-*/
-function deleteOneCharacter() {
-	if (focusTarget() === null) return;
-	requestAnimationFrame(() => {
-		deleteBackward();
 	});
 }
 /**
@@ -4130,7 +4137,7 @@ function runFixedKey(key, source = "down") {
 		case "volume_up":
 		case "volume_down":
 			if (openCard() !== null) return false;
-			scrollBy(key === "volume_up" ? -120 : SCROLL_STEP);
+			scrollBy(key === "volume_up" ? -120 : 120);
 			return true;
 		default:
 			lastRun.delete(key);

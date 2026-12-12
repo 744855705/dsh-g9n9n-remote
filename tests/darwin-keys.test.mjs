@@ -41,14 +41,24 @@ function fakeNative() {
   const logState = { opened: 0, closed: 0 }
   const openLog = async () => {
     logState.opened += 1
-    return { path: 'log', ended: new Promise(() => {}), close() { logState.closed += 1 } }
+    return {
+      path: 'log',
+      ended: new Promise(() => {}),
+      close() {
+        logState.closed += 1
+      },
+    }
   }
   const seen = { reports: 0, paths: [] }
   const transport = await openKeys(
     '47:54:51:78:68:6E',
     {
-      onReport: () => { seen.reports += 1 },
-      onPath: path => { seen.paths.push(path) },
+      onReport: () => {
+        seen.reports += 1
+      },
+      onPath: path => {
+        seen.paths.push(path)
+      },
     },
     { startNative: native.start, openLog, profileInstalled: async () => true },
   )
@@ -73,11 +83,15 @@ function fakeNative() {
     'addr',
     {
       onReport: () => {},
-      onSilent: () => { seen.silent += 1 },
+      onSilent: () => {
+        seen.silent += 1
+      },
     },
     {
       startNative: native.start,
-      openLog: async () => { throw new Error('must not open without the profile') },
+      openLog: async () => {
+        throw new Error('must not open without the profile')
+      },
       profileInstalled: async () => false,
       recheckMs: 20,
     },
@@ -111,8 +125,12 @@ function fakeNative() {
   const transport = await openKeys(
     'addr',
     {
-      onReport: () => { seen.reports += 1 },
-      onPath: path => { seen.paths.push(path) },
+      onReport: () => {
+        seen.reports += 1
+      },
+      onPath: path => {
+        seen.paths.push(path)
+      },
     },
     {
       startNative: native.start,

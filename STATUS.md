@@ -99,6 +99,6 @@ import 环归零；客户端新增 `components/pill.ts`、`input/synthetic.ts`�
 
 ## 安装状态
 
-插件安装在 profile `web`，版本 `0.3.0-alpha.1.0.1`；安装形态是**指向本仓库的软链**
+插件安装在 profile `web`，版本 `0.3.0-rc.1.0.1`；安装形态是**指向本仓库的软链**
 （`~/.dsh/profiles/web/node_modules/dsh-g9n9n-remote -> ~/dsh-plugin/dsh-g9n9n-remote`），
 所以 `npm run build` 之后刷新页面即生效，只有改宿主侧代码才需要重启 DSH 进程。

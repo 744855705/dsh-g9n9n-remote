@@ -33,7 +33,7 @@ interface AccessReply {
   readonly detail?: string
   readonly steps?: readonly AccessStep[]
   /** Which path the keys are arriving by, once one has been seen. */
-  readonly keyPath?: 'hid' | 'log'
+  readonly keyPath?: 'hid' | 'log' | 'etw'
 }
 
 /** Display names, so the page never shows a Node identifier. */
@@ -113,7 +113,13 @@ export function AccessBlock(props: { t: (key: string) => string }) {
       : h(
           'p',
           { style: STYLE.hint },
-          `${t('settings.keyPath')}: ${state.keyPath === 'log' ? t('settings.keyPathLog') : t('settings.keyPathHid')}`,
+          `${t('settings.keyPath')}: ${
+            state.keyPath === 'log'
+              ? t('settings.keyPathLog')
+              : state.keyPath === 'etw'
+                ? t('settings.keyPathEtw')
+                : t('settings.keyPathHid')
+          }`,
         ),
 
     // Only a platform that needs something renders steps, and they sit under

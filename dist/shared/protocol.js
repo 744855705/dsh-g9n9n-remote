@@ -106,9 +106,11 @@ export function parseHostEvent(line) {
             const connected = typeof record.connected === 'boolean' ? record.connected : undefined;
             const keys = typeof record.keys === 'boolean' ? record.keys : undefined;
             const reason = typeof record.reason === 'string' ? record.reason : undefined;
-            // Only the two values a platform can actually report: a host from the
-            // future naming a third path must not make this page render it.
-            const keyPath = record.keyPath === 'hid' || record.keyPath === 'log' ? record.keyPath : undefined;
+            // Only the values a platform can actually report: a host from the future
+            // naming another path must not make this page render it.
+            const keyPath = record.keyPath === 'hid' || record.keyPath === 'log' || record.keyPath === 'etw'
+                ? record.keyPath
+                : undefined;
             return {
                 kind: 'status',
                 ...(connected === undefined ? {} : { connected }),

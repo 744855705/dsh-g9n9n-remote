@@ -61,14 +61,20 @@ if (measured.state === 'needs') {
 }
 ok('the Linux probe reports what it actually found')
 
-// 6. Dispatch: Linux has a backend, and a platform with none says so honestly.
+// 6. Dispatch: Linux and Windows have a backend, and a platform with none says so honestly.
 const linux = await loadBackend('linux')
 assert.equal(linux?.platform, 'linux')
 assert.equal(typeof linux?.access, 'function', 'the backend answers the permission question')
-// macOS has a directory of its own now, so the platform with no backend at all
-// is Windows: that is the answer this assertion is actually about.
-assert.equal(await loadBackend('win32'), null)
-assert.equal(accessFor('win32').state, 'unsupported')
+const win = await loadBackend('win32')
+assert.equal(win?.platform, 'win32')
+assert.equal(
+  typeof win?.access,
+  'function',
+  'the Windows backend answers the permission question too',
+)
+// An id with no platform directory is the one that must report unsupported.
+assert.equal(await loadBackend('freebsd'), null)
+assert.equal(accessFor('freebsd').state, 'unsupported')
 ok('a backend carries its own permission probe, a missing one does not')
 
 // 7. Discovery names the remote by address, and the rule carries no name to clash.

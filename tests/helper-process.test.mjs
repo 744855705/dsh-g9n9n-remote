@@ -21,6 +21,11 @@ process.on('exit', () => {
   rmSync(scratch, { recursive: true, force: true })
 })
 
+// The stand-ins are Node scripts. On macOS a shebang runs them directly; Windows cannot
+// do that, so the module is told which program should interpret them. Production spawns
+// the compiled helper with no prefix at all.
+process.env.G9N9N_HELPER_PREFIX = process.execPath
+
 /**
  * Write an executable stand-in for the helper.
  * @param name - file name, so failures name the script they came from.

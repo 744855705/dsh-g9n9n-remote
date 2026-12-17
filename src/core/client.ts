@@ -109,8 +109,9 @@ function runRemoteKey(key: string, source: 'down' | 'repeat'): boolean {
 export function apply(ctx: any): void {
   installDiagnostics({ build })
 
-  // The boot graph carries a content hash of the official client entry, so the
-  // comparison needs no filesystem and behaves the same on every platform.
+  // The boot graph carries the host's artifact revision for the official client
+  // entry. Its baseline is per browser session because packaged DSH derives
+  // that revision from filesystem metadata, which a relaunch may change.
   const signals = readBootSignals()
   const official = evaluateOfficial({
     rev: signals.rev,

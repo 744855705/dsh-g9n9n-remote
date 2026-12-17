@@ -13,10 +13,10 @@ import { join, relative } from 'node:path'
 // change there has to invalidate both artifacts' hashes.
 const ROOTS = ['src', 'host', 'shared']
 const MANIFESTS = ['package.json', 'cordis.patch.yml']
-// `swift` is here because the macOS helper is compiled from it: a change to that
-// file that was never rebuilt would otherwise leave every check green while the
-// shipped binary still behaved like the old source.
-const EXTENSIONS = /\.(ts|mjs|js|json|yml|css|swift)$/u
+// `swift` and `cpp` are here because the platform helpers are compiled from
+// them: a change to a helper source that was never rebuilt would otherwise leave
+// every check green while the shipped binary still behaved like the old source.
+const EXTENSIONS = /\.(ts|mjs|js|json|yml|css|swift|cpp)$/u
 
 /**
  * Compute the hash.

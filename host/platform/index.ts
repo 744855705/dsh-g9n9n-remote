@@ -10,6 +10,7 @@
  * is no list of operating systems here to keep in step, so adding one is adding
  * a directory and nothing else — which is the whole point of the shape.
  */
+import { pathToFileURL } from 'node:url'
 import { unsupported, type Backend } from './backend.ts'
 
 /** What a platform directory must export. */
@@ -37,10 +38,31 @@ const override = (): string | undefined => process.env.G9N9N_PLATFORM_MODULE
  */
 export async function loadBackend(platform: string = process.platform): Promise<Backend | null> {
   const chosen = override()
-  const specifier = chosen === undefined ? `./${platform}/index.ts` : chosen
-  const module: PlatformModule | null = (await import(/* @vite-ignore */ specifier).catch(
-    () => null,
-  )) as PlatformModule | null
+  // An override is a path or a file URL; the discovered one is a specifier relative
+  // to this module. A bare Windows path is not importable — `import('C:\\...')` is
+  // read as the URL scheme "c:" — so paths go through pathToFileURL.
+  const specifier =
+    chosen === undefined
+      ? `./${platform}/index.ts`
+      : chosen.startsWith('file:')
+        ? chosen
+        : pathToFileURL(chosen).href
+  let module: PlatformModule | null
+  try {
+    module = (await import(/* @vite-ignore */ specifier)) as PlatformModule | null
+  } catch (error) {
+    // The override exists so a test can supply a backend; a broken one is a mistake
+    // worth naming, not a machine that has no backend. Reporting the two the same
+    // way is what hid a path that could not be imported at all.
+    if (chosen !== undefined) {
+      throw new Error(
+        `the platform backend at ${chosen} could not be loaded: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      )
+    }
+    return null
+  }
   if (module === null || typeof module.create !== 'function') return null
   const backend = await module.create(platform)
   // The side effect that matters: a platform whose shape has drifted fails here,

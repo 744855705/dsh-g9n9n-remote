@@ -21,6 +21,10 @@ process.on('exit', () => {
   rmSync(scratch, { recursive: true, force: true })
 })
 
+// The stand-in is a Node script, so Windows needs to be told what interprets it; macOS
+// runs it by shebang. Production spawns `log` with no prefix at all.
+process.env.G9N9N_LOG_PREFIX = process.execPath
+
 /**
  * Write an executable stand-in for `log stream`.
  * @param name - file name, so a failure names the script it came from.

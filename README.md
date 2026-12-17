@@ -24,7 +24,7 @@
  设置页可以把遥控器麦克风关掉：那时语音键就是插件快捷键，按一下开始系统录音、再按一下结束。
  这个开关属于 profile，与操作系统无关，Linux / macOS 同一个实现。
 
-**平台状态：Linux 全部功能完成并实测；macOS 语音与设备发现完成并实测，按键受系统限制；Windows 只有入口。**
+**平台状态：Linux 全部功能完成并实测；macOS 语音与设备发现完成并实测，按键受系统限制；Windows 语音、设备发现与按键已实现，并在 26.2/A0 与 26.5/A3 真机验证。**
 见 [扩展新平台](#扩展新平台) 与 [docs/platform-support.md](docs/platform-support.md)。
 
 ## 功能
@@ -64,7 +64,7 @@ dsh plugin install github:744855705/dsh-g9n9n-remote#master
 
 ### 2. 授予按键读取权限
 
-（以下为 Linux 的按键权限步骤；macOS 的按键尚不可用，见文末「已知限制」。）
+（以下为 Linux 的按键权限步骤；Windows 的一次性命令见下方；macOS 的按键尚不可用，见文末「已知限制」。）
 
 按键走 `/dev/hidraw*` 原始报告，需要一条 udev 规则。进「设置 → G9N9N 遥控器」，
 「权限」一栏会显示当前状态与**可直接复制的命令**：
@@ -82,6 +82,14 @@ sudo udevadm trigger --subsystem-match=hidraw
 
 > 为什么不用系统键盘通道？这颗遥控器的固件声明的描述符与它实际发送的报文不匹配，
 > 内核解析出的设备**一个键码都没有**。必须直接读原始报告，这也是三个平台做法一致的原因。
+
+**Windows 11 需要两条路径：** 语音走 WinRT GATT（ATVV）；26.5 等普通批次的按键走原始 HID 报告；
+26.2/A0 的 8 字节索引批次被 Windows HID 丢掉，必须从 BthPort ETW（Event 402）读取。
+设置页「权限」一栏在缺少 ETW 配置时会显示一条**可复制的 PowerShell 命令**，在管理员 PowerShell
+运行一次即可（写入 `EtwLogSensitiveData=1`、`MaxEtwBytes=1024`、`EtwDropLargeEvents=0` 并重启蓝牙适配器；
+若提示需要重启系统，就重启 Windows）。命令执行后回到设置页点「重新检测」。运行期不需要管理员提权。
+在 Windows 上 `npm run build` 需要安装 Visual Studio Build Tools（Desktop development with C++），
+它会自动把 C++/WinRT 辅助进程编译到 `build/win32/g9n9n-helper.exe`。
 
 ## 按键映射
 
@@ -190,7 +198,8 @@ host/                 宿主侧（Node）
 ├── platform/         ★ 平台扩展点
 │   ├── backend.ts      契约：Backend / AccessState / KeyTransport
 │   ├── index.ts        按目录名发现平台，不含任何平台名字
-│   └── linux/          Linux 实现
+│   ├── linux/          Linux 实现
+│   └── win32/          Windows 实现（C++/WinRT helper + TS 平台层）
 ├── config.mjs        profile 工作目录与配置读写
 ├── events.ts         SSE 事件中心（广播 + 定向投递）
 └── text-bucket.ts    页面还没取走的文字（按编号，取走即删）
@@ -234,7 +243,7 @@ host/platform/
 ├── index.ts       发现逻辑，无平台名字
 ├── linux/         ✅ 已完成
 ├── darwin/        🟢 语音 + 发现已完成；按键受 macOS 限制
-└── win32/         ⬜ 待实现
+└── win32/         ✅ 语音 / 发现 / 按键（26.2 走 BthPort ETW，其余走原始 HID）
 ```
 
 实现一个平台就是新建一个目录，提供四样东西：
@@ -247,7 +256,7 @@ host/platform/
 | `list()` / `choose()` | 设备发现与选择 |
 
 **详细的移植指引见 [docs/platform-support.md](docs/platform-support.md)**，
-里面有每个平台的坑：macOS 的 IOHID 拿不到这台遥控器的按键、语音要走 `retrieveConnectedPeripherals`、Windows 用 HID API 通常无需提权，
+里面有每个平台的坑：macOS 的 IOHID 拿不到这台遥控器的按键、语音要走 `retrieveConnectedPeripherals`、Windows 26.2 的 HID 报告被系统丢掉而要走 BthPort ETW、
 以及完成后的自检清单。
 
 分支约定：各平台在自己的分支上开发（`platform/linux`、`platform/win32`、`platform/darwin`），
@@ -277,9 +286,12 @@ npm run build    # 重新产出 client.js
 
 ## 已知限制
 
-- **Linux 全部可用；macOS 语音可用、按键不可用；Windows 未实现。**
+- **Linux 全部可用；macOS 语音可用、按键不可用；Windows 语音、发现、按键在 26.2 / 26.5 上可用（需一次性 ETW 配置；Windows 10 未验证）。**
   macOS 的限制是系统性的（IOHID 必然过描述符解析，这台遥控器的 consumer 设备不产生投递），
   实测细节与剩余方案见 [docs/platform-support.md](docs/platform-support.md) 第三节。
+- **Windows 26.2 按键依赖 BthPort ETW：** 需要管理员一次性设置，之后普通用户（本机为 `Performance Log Users`）即可读取；
+  普通批次（26.5）不依赖该路径。不同固件的分流与遥控器归属都在 helper 内完成：按选中的蓝牙地址读取固件，
+  26.2 用语音 GATT 连接握手得到的 HCI 句柄过滤 ETW，其余批次只打开该地址的 HID 节点。
 - **长录音按批次**：录音期间宿主每 10 秒发一次 ATVV `MIC_EXTEND`。0x0110 / FW 26.2（A0）实测可连续录 190.96 秒、不在 60 秒断流；26.5 与 0x011B 批次忽略保活，仍按约 60 秒断流。断流即结束并提示，已收到的内容照常转写。
 - **不自动提交**：文字只插入输入框，提交始终由你决定。
 - **语音键**（`0x00cd`）不进 usage 表：按下它时固件会顺带把之前按住的键标记为松开。

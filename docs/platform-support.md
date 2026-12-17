@@ -1,7 +1,8 @@
 # 平台支持与移植指引
 
 **Linux 全部功能完成并实测；macOS 语音与设备发现完成并实测，按键受系统限制（见第三节）；
-Windows 只有入口。** 这份文档说明移植时要补什么、接口是什么、以及每个平台的坑。
+Windows 语音、设备发现与按键已实现，并在 26.2/A0 与 26.5/A3 真机验证（见第四节）。**
+这份文档说明移植时要补什么、接口是什么、以及每个平台的坑。
 
 ## 一、已经留好的入口
 
@@ -26,7 +27,15 @@ host/platform/
 │   ├── devices.ts       设备发现：system_profiler 的蓝牙视图，5 秒缓存
 │   ├── profile.ts       描述文件是否已装，30 秒缓存，异步探测
 │   └── access.ts        权限探测：向辅助进程问 Input Monitoring 的真实状态
-└── win32/               待实现（新建目录即可）
+└── win32/               Windows 实现
+    ├── index.ts         create()，装配共享的地址绑定表
+    ├── helper/main.cpp  C++/WinRT 辅助进程（list / firmware / voice / keys）
+    ├── helper-process.ts 行协议驱动与固件读取
+    ├── binding-store.ts GATT 连接与 ETW 连接句柄的绑定
+    ├── voice.ts         ATVV 语音 + 连接句柄发布
+    ├── keys.ts          按键：按固件选 ETW（26.2）或原始 HID（其余）
+    ├── devices.ts       SetupAPI 枚举 consumer HID，按蓝牙地址去重
+    └── access.ts        权限探测：BthPort 的三项 ETW 注册表值与可复制命令
 ```
 
 ## 二、后端契约
@@ -239,18 +248,49 @@ macOS 会把遥控器 OK 键产生的媒体事件交给 `com.apple.rcd`（用户
 ### 语音
 
 用 WinRT 的 `BluetoothLEDevice` + `GattCharacteristic.WriteValueAsync` /
-`ValueChanged`。注意 `GattSession.MaintainConnection` 会影响独占，
-以及 WinRT 的异步 API 在 Node 里需要通过原生模块桥接。
+`ValueChanged`，由 C++/WinRT 辅助进程实现（Node 不能直接调用 WinRT）。26.2 与 26.5 的
+ATVV 特征属性都是 **Notify**；必须用 `WriteClientCharacteristicConfigurationDescriptorAsync(Notify)`
+并等两个订阅都成功后 helper 才发 `ready`。不能用 Indicate（26.5 返回 `0x80650080`）。
+
+`firmware` 模式读 Device Information Service 的 `0x2A26` 固件字符串；宿主据此选
+`g9n9n-26.2` / `g9n9n-26.5` 语音配置。
 
 ### 按键
 
-用 `CreateFile` 打开 HID 设备 + `HidD_GetInputReport` / `ReadFile` 读原始报告。
+先读固件，按批次选路（**按蓝牙地址选中的那一只**，不按型号或报文长度猜）：
+
+- **26.5 / A3**（普通 G9N9N）：用 `CreateFile(GENERIC_READ)` 打开该地址的 consumer HID
+  collection，`ReadFile` 读原始报告。26.5 的 3 字节报告 `01 06 00`（OK）直接交给共享 `keysOf`。
+- **26.2 / A0**：Windows HID 栈不交付报告（`ReadFile` 永远无数据，WinRT HID `AccessDenied`），
+  且它在空中发的是描述符之外的 8 字节 `[idx, 0, ...]`。只能读 BthPort ETW Event 402 的 ATT 通知，
+  包在 helper 里把 8 字节归一化成共享解码器能读的 report 1。
+
+**地址归属（防止另一只遥控器触发）：**
+
+- 26.2 的 ETW 只看到 HCI 连接句柄，看不到蓝牙地址。语音 helper 在自己的 GATT 连接上发送一条
+  无害的 ATVV `GET_CAPS` 写命令（Write Without Response，**永远不会被 GATT 缓存**），
+  在 ETW 的 ACL Sent 包里匹配这条 `52 <handle> 0a 01 00 00 03 03`，
+  得到该地址的 HCI 连接句柄，并通过 `AddressBindings` 交给按键 helper。
+- 按键 helper 在 ETW 入站通知里**只接受这个连接句柄**的 HID 属性（`0x0029`/`0x0046`）8 字节批次。
+  另一个遥控器（哪怕同型号同固件）的连接句柄不同，通知被丢弃。26.5 只打开该地址自己的 HID 节点，
+  另一只 26.5 的节点不会进入这条流。
+- helper 启动 ETW 前先让实时消费者就绪；不要用 `GetGattServicesForUuidAsync` 的随机 UUID
+  作为探针：Windows 11 的 GATT 缓存会直接返回空结果而不发 ATT 包，导致无法绑定。
+  若 helper 被强杀留下同名会话，下一次启动用相同的按地址/角色命名会话，先 `ControlTrace` 停掉旧会话再启动。
+
+### 权限
+
+BthPort ETW 需要注册表参数 `EtwLogSensitiveData=1`、`MaxEtwBytes>=1024`、`EtwDropLargeEvents=0`，
+由用户在管理员 PowerShell 执行设置页显示的复制命令一次（之后 `Performance Log Users` 或管理员可运行，
+普通用户运行期不提权）。设置页 `access()` 读这三项，缺失时返回 `needs` + 可复制命令；
+helper 的 `list` / `voice` / `keys` 不需要管理员。
+
+Windows 11 验证（本机）：26.2/A0 与 26.5/A3 均通过语音能力回包与按键实测；
+26.2 ETW 绑定句柄 512 随连接建立得到，26.5 走 `win32-hid`。Windows 10 未验证——
+参考项目记录过部分 Windows 10 的 Event 402 不发 ACL Sent 包，此时 26.2 无法绑定连接句柄。
 
 找设备：`SetupDiGetClassDevs` 按 HID 类枚举，匹配 `VID_18D1` / `PID_9450`。
 **不要按路径或名字找**——和 Linux 上踩过的坑一样，名字不是契约。
-
-好消息：Windows 读 HID 通常**不需要提权**，所以 `access()` 大概率直接返回
-`{ state: 'ready' }`。
 
 ## 五、移植步骤
 
@@ -302,7 +342,7 @@ macOS 会把遥控器 OK 键产生的媒体事件交给 `com.apple.rcd`（用户
 | --- | --- | --- | --- |
 | Linux | BlueZ D-Bus | hidraw 原始报告 | udev 规则（一次即可） |
 | macOS | CoreBluetooth | 需描述文件 + 统一日志 | 输入监控授权 |
-| Windows | WinRT GATT | HID API 原始报告 | 通常无需 |
+| Windows | WinRT GATT（C++/WinRT helper） | 26.2：BthPort ETW（语音连接句柄过滤）；其余：原始 HID | BthPort ETW 注册表设置（一次性管理员命令）；运行期无需提权 |
 
 语音部分每个平台都要重写（ATVV 是 GATT 服务，没有跨平台的「原始」层）。
 按键部分三个平台都拿原始字节，**解码逻辑完全共用**，这是当初选内核路线的理由。

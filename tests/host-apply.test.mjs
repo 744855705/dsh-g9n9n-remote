@@ -197,7 +197,10 @@ try {
   const emptyBody = await empty.json()
   assert.equal(typeof emptyBody.revision, 'string')
   assert.ok(emptyBody.revision.length > 0, 'the response carries the file revision')
-  assert.equal(emptyBody.profile, root.split('/').pop())
+  // The last segment of a path, on every platform: Windows hands back backslashes, so
+  // splitting on '/' alone returned the whole path and the assertion compared a path
+  // against a directory name.
+  assert.equal(emptyBody.profile, root.split(/[\\/]/u).pop())
   ok('the route serves the file as JSON with its revision')
 
   writeFileSync(file, '{"allow":["#x"],"disable":[]}')

@@ -20,6 +20,7 @@
 import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 let passed = 0
 function ok(name) {
@@ -85,7 +86,7 @@ try {
 
   // Let the first resolution happen: empty, so it reports and arms a retry.
   await new Promise(resolve => setTimeout(resolve, 300))
-  const fakeModule = await import(fake)
+  const fakeModule = await import(pathToFileURL(fake).href)
   assert.equal(fakeModule.state.opens, 0, 'nothing is opened while no remote is connected')
   ok('an empty discovery opens no transport')
 

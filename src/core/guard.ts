@@ -1,11 +1,14 @@
 /**
  * Decide whether the vendored official UI still matches the running one.
  *
- * The evidence is the boot graph's `rev`: a content hash of the official client
- * artifact, available on every platform. A revision change means the official
- * code changed; an unchanged revision means it did not, whatever the release
- * version says. The guard never refuses to run — a copy that still works keeps
- * working — it only tells the user what to do next.
+ * The evidence is the boot graph's `rev`: the host's artifact revision for the
+ * official client entry, available on every platform. DSH derives it from the
+ * packaged artifact's filesystem metadata, not its bytes, so it is stable for
+ * one host process but changes when a packaged app is relaunched even with the
+ * same code. The caller therefore keeps its baseline per browser session: a
+ * revision change within that session reports a live rebuild; a fresh drive
+ * adopts the revision it sees. The guard never refuses to run — a copy that
+ * still works keeps working — it only tells the user what to do next.
  */
 import type { OfficialBaseline } from './official-baseline.ts'
 

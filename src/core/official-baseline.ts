@@ -1,11 +1,13 @@
 /**
  * Where the official client's identity comes from, and where the baseline lives.
  *
- * The page already carries a content hash for every client entry: the boot
- * graph's `rev`. Comparing that with a recorded baseline detects a changed
- * official build on any platform, without reading package directories. The
- * baseline is per browser, so a fresh browser compares the release version and
- * adopts what it finds.
+ * The page already carries a revision for every client entry: the boot graph's
+ * `rev`. DSH derives it from the packaged artifact's filesystem metadata, so it
+ * is stable while one host process is alive but changes when a packaged app is
+ * relaunched. The baseline therefore lives in `sessionStorage`: a fresh DSH
+ * launch (or fresh tab) adopts the revision it finds instead of reporting a
+ * false "official component changed" warning; a live rebuild within the same
+ * tab still differs from the baseline and is reported.
  */
 
 /** Storage key for the recorded official revision. */
@@ -49,11 +51,11 @@ export function readBootSignals(): BootSignals {
 
 /**
  * Read the recorded baseline.
- * @returns the baseline, or null when this browser has none or it is unreadable.
+ * @returns the baseline, or null when this tab has none or it is unreadable.
  */
 export function readBaseline(): OfficialBaseline | null {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(BASELINE_KEY) ?? 'null')
+    const parsed: unknown = JSON.parse(sessionStorage.getItem(BASELINE_KEY) ?? 'null')
     if (parsed === null || typeof parsed !== 'object') return null
     const built = (parsed as { built?: unknown }).built
     const rev = (parsed as { rev?: unknown }).rev
@@ -69,8 +71,8 @@ export function readBaseline(): OfficialBaseline | null {
  */
 export function writeBaseline(baseline: OfficialBaseline): void {
   try {
-    localStorage.setItem(BASELINE_KEY, JSON.stringify(baseline))
+    sessionStorage.setItem(BASELINE_KEY, JSON.stringify(baseline))
   } catch {
-    // Private mode: the guard still works, it just cannot remember across runs.
+    // Storage refused: the guard still works without remembering the baseline.
   }
 }

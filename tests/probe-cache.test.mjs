@@ -141,6 +141,15 @@ const { BODY_LIMIT, readAddressBody } = await import('../dist/host/devices-body.
 }
 // ── The probes do not block the event loop, and their answers are reused ────
 
+// The rest of this file fakes the macOS commands with POSIX shell scripts on PATH.
+// Those stand-ins cannot execute on Windows (no shebang), so those Darwin-probe
+// assertions are skipped there rather than failing for the test harness's reason.
+if (process.platform === 'win32') {
+  console.log('\nDarwin command-probe cache tests skipped on win32')
+  console.log(`\n${passed} assertions passed`)
+  process.exit(0)
+}
+
 // The probes shell out, so the cache is counted rather than timed: a millisecond
 // comparison measures the machine, and two 0 ms readings are indistinguishable —
 // which is exactly how this test came to fail at random. Two fake commands are

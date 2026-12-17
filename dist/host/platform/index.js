@@ -18,6 +18,7 @@ var __rewriteRelativeImportExtension = (this && this.__rewriteRelativeImportExte
  * is no list of operating systems here to keep in step, so adding one is adding
  * a directory and nothing else — which is the whole point of the shape.
  */
+import { pathToFileURL } from 'node:url';
 import { unsupported } from "./backend.js";
 /**
  * A platform module to load instead of the discovered one, for tests.
@@ -38,8 +39,27 @@ const override = () => process.env.G9N9N_PLATFORM_MODULE;
  */
 export async function loadBackend(platform = process.platform) {
     const chosen = override();
-    const specifier = chosen === undefined ? `./${platform}/index.ts` : chosen;
-    const module = (await import(__rewriteRelativeImportExtension(/* @vite-ignore */ specifier)).catch(() => null));
+    // An override is a path or a file URL; the discovered one is a specifier relative
+    // to this module. A bare Windows path is not importable — `import('C:\\...')` is
+    // read as the URL scheme "c:" — so paths go through pathToFileURL.
+    const specifier = chosen === undefined
+        ? `./${platform}/index.ts`
+        : chosen.startsWith('file:')
+            ? chosen
+            : pathToFileURL(chosen).href;
+    let module;
+    try {
+        module = (await import(__rewriteRelativeImportExtension(/* @vite-ignore */ specifier)));
+    }
+    catch (error) {
+        // The override exists so a test can supply a backend; a broken one is a mistake
+        // worth naming, not a machine that has no backend. Reporting the two the same
+        // way is what hid a path that could not be imported at all.
+        if (chosen !== undefined) {
+            throw new Error(`the platform backend at ${chosen} could not be loaded: ${error instanceof Error ? error.message : String(error)}`);
+        }
+        return null;
+    }
     if (module === null || typeof module.create !== 'function')
         return null;
     const backend = await module.create(platform);

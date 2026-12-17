@@ -46,6 +46,25 @@ const PREDICATE = 'subsystem == "com.apple.bluetooth"'
 const LOG_COMMAND = process.env.G9N9N_LOG_COMMAND ?? 'log'
 
 /**
+ * A program that runs the stand-in command, for tests.
+ *
+ * Same reason as `helper-process.ts`: the stand-in is a script, and a script cannot be
+ * executed by shebang on Windows, so without this the suite failed there before it
+ * reached any of the properties it checks. The shipped build never sets it.
+ */
+const LOG_PREFIX = process.env.G9N9N_LOG_PREFIX
+
+/**
+ * What to spawn for the log stream.
+ * @param args - the `log stream` arguments.
+ * @returns the command and its arguments, with the test prefix applied when one is set.
+ */
+function invocation(args: readonly string[]): { command: string; argv: string[] } {
+  if (LOG_PREFIX === undefined) return { command: LOG_COMMAND, argv: [...args] }
+  return { command: LOG_PREFIX, argv: [LOG_COMMAND, ...args] }
+}
+
+/**
  * Open the log-recovery key stream.
  *
  * The returned session reports its own end: the stream is a child process, so it
@@ -58,11 +77,16 @@ export async function openLogKeys(
   address: string,
   handlers: { onReport: (data: Uint8Array) => void },
 ): Promise<KeyTransport> {
-  const child: ChildProcess = spawn(
-    LOG_COMMAND,
-    ['stream', '--style', 'ndjson', '--level', 'debug', '--predicate', PREDICATE],
-    { stdio: ['ignore', 'pipe', 'pipe'] },
-  )
+  const run = invocation([
+    'stream',
+    '--style',
+    'ndjson',
+    '--level',
+    'debug',
+    '--predicate',
+    PREDICATE,
+  ])
+  const child: ChildProcess = spawn(run.command, run.argv, { stdio: ['ignore', 'pipe', 'pipe'] })
 
   const attributor = new LogAttributor()
   const signal = createEndSignal()

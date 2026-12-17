@@ -127,28 +127,30 @@ function makeHub() {
   ok('the owner window is capped at 64 presses')
 }
 
-// 5. Reset forgets the presses and both page records.
+// 5. Reset forgets press ownership and keeps the page records: a link swap
+//    must not silence voice delivery to the page the user is typing in.
 {
   const hub = makeHub()
   hub.live.add('A')
+  hub.live.add('B')
   const delivery = new Delivery(hub, () => [])
   delivery.focus('A', true)
   delivery.send(1, { kind: 'voice', episode: 1 })
+  delivery.focus('B', true)
   delivery.reset()
-  delivery.send(1, { kind: 'voice', episode: 1 })
+  delivery.send(1, { kind: 'voiceEmpty', episode: 1 })
   assert.deepEqual(
-    hub.calls.filter(call => call.event.kind === 'voice'),
-    [{ to: 'A', event: { kind: 'voice', episode: 1 } }],
-    'after a reset nothing is delivered until a page connects again',
+    hub.calls.filter(call => call.event.kind === 'voiceEmpty').map(call => call.to),
+    ['B'],
+    'the press belongs to the page in front again after the owners are cleared',
   )
-  delivery.connected('A')
   delivery.front({ kind: 'voiceKey' })
   assert.deepEqual(
     hub.calls.filter(call => call.event.kind === 'voiceKey').map(call => call.to),
-    ['A'],
-    'and the page records are gone with it',
+    ['B'],
+    'and the page in front still receives the front-delivered event',
   )
-  ok('reset forgets the presses and both page records')
+  ok('reset forgets presses and keeps the page records')
 }
 
 // 6. A page that takes focus is told about every transcript still waiting.

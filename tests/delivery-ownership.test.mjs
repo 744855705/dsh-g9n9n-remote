@@ -18,7 +18,7 @@ const backendDir = mkdtempSync(join(tmpdir(), 'g9n9n-backend-'))
 const backendFile = join(backendDir, 'backend.mjs')
 writeFileSync(
   backendFile,
-  "// A fake platform backend for the ownership test: it opens a voice transport\n// and leaves the frame handler on globalThis so the test can push frames.\nexport async function create() {\n  const state = globalThis.__g9n9nFrames\n  return {\n    platform: 'linux',\n    openVoice: async (address, handlers) => {\n      state.opened += 1\n      state.push = handlers.onFrame\n      let end = () => {}\n      const ended = new Promise(resolve => { end = resolve })\n      return {\n        write: data => { state.writes.push(data); return true },\n        ended,\n        close: () => end(),\n      }\n    },\n    openKeys: async () => ({ path: '/dev/null', ended: new Promise(() => {}), close() {} }),\n    access: async () => ({ state: 'ready' }),\n    list: () => [{ address: 'AA:BB:CC:DD:EE:FF', name: 'remote', path: '/dev/null' }],\n    choose: chosen => chosen ?? 'AA:BB:CC:DD:EE:FF',\n  }\n}\n",
+  "// A fake platform backend for the ownership test: it opens a voice transport\n// and leaves the frame handler on globalThis so the test can push frames.\nexport async function create() {\n  const state = globalThis.__g9n9nFrames\n  const remotes = [\n    { address: 'AA:BB:CC:DD:EE:FF', name: 'remote one', path: '/dev/null' },\n    { address: '11:22:33:44:55:66', name: 'remote two', path: '/dev/null' },\n  ]\n  return {\n    platform: 'linux',\n    openVoice: async (address, handlers) => {\n      state.opened += 1\n      state.address = address\n      state.push = handlers.onFrame\n      let end = () => {}\n      const ended = new Promise(resolve => { end = resolve })\n      return {\n        write: data => { state.writes.push(data); return true },\n        ended,\n        close: () => end(),\n      }\n    },\n    openKeys: async () => ({ path: '/dev/null', ended: new Promise(() => {}), close() {} }),\n    access: async () => ({ state: 'ready' }),\n    list: () => remotes,\n    choose: chosen => {\n      if (chosen === null || chosen === undefined) return remotes[0].address\n      const normalized = String(chosen).toUpperCase()\n      const match = remotes.find(remote => remote.address === normalized)\n      return match === undefined ? null : match.address\n    },\n  }\n}\n",
 )
 process.env.G9N9N_PLATFORM_MODULE = pathToFileURL(backendFile).href
 delete process.env.G9N9N_NO_LISTENER
@@ -55,6 +55,20 @@ function call(route, req) {
     }
     route.handler(req, res)
   })
+}
+
+/** A request whose body the route can read. */
+function withBody({ method, url, body }) {
+  const text = body === undefined ? '' : JSON.stringify(body)
+  return {
+    method,
+    url,
+    headers: body === undefined ? {} : { 'content-length': String(Buffer.byteLength(text)) },
+    async *[Symbol.asyncIterator]() {
+      if (body !== undefined) yield Buffer.from(text)
+    },
+    destroy() {},
+  }
 }
 
 /** Open one page's event stream and collect what the host writes to it. */
@@ -248,6 +262,63 @@ async function mount({ micMode } = {}) {
   } finally {
     host.close()
   }
+}
+
+// 5. Switching the remote through the devices route must keep voice events
+//    going to the focused page: the key broadcast would hide a lost page record,
+//    but the microphone events need that record to arrive.
+{
+  const host = await mount()
+  try {
+    const a = subscribe(routeOf(host.routes, '/g9n9n-remote/events'), 'A')
+    await call(routeOf(host.routes, '/g9n9n-remote/focus'), {
+      method: 'POST',
+      url: '/g9n9n-remote/focus?page=A&focused=1',
+    })
+    host.send(CAPS)
+    host.send(START(0x11))
+    await sleep(5)
+    assert.deepEqual(
+      eventsOf(a).filter(event => event.kind === 'voice'),
+      [{ kind: 'voice', episode: 1 }],
+      'the focused page gets the first press',
+    )
+    const switched = await call(
+      routeOf(host.routes, '/g9n9n-remote/devices'),
+      withBody({
+        method: 'POST',
+        url: '/g9n9n-remote/devices',
+        body: { address: '11:22:33:44:55:66' },
+      }),
+    )
+    assert.equal(switched.status, 200, 'the second remote was accepted')
+    for (
+      let attempt = 0;
+      attempt < 200 && globalThis.__g9n9nFrames.address !== '11:22:33:44:55:66';
+      attempt += 1
+    ) {
+      await sleep(5)
+    }
+    assert.equal(
+      globalThis.__g9n9nFrames.address,
+      '11:22:33:44:55:66',
+      'the voice link reopened on the other remote',
+    )
+    host.send(CAPS)
+    host.send(START(0x12))
+    await sleep(5)
+    assert.deepEqual(
+      eventsOf(a).filter(event => event.kind === 'voice'),
+      [
+        { kind: 'voice', episode: 1 },
+        { kind: 'voice', episode: 1 },
+      ],
+      'the focused page still receives voice events after the switch',
+    )
+  } finally {
+    host.close()
+  }
+  ok('switching remotes keeps voice events reaching the focused page')
 }
 
 console.log(`\n${passed} assertions passed`)

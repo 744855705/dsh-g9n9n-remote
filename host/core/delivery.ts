@@ -137,16 +137,18 @@ export class Delivery {
   }
 
   /**
-   * Forget every press and both page records.
+   * Forget every press, keeping the page records.
    *
    * Only the delivery's own state. The caller that replaces the link also clears
    * the waiting text and the transcriber queue, in that order: episode numbers
-   * restart at 1 on a new link, so old text must not be claimable again.
+   * restart at 1 on a new link, so old text must not be claimable again. The
+   * pages themselves do not change when the link does: dropping focused/last
+   * here would leave voice events with nobody to deliver to, while the broadcast
+   * keys would keep working, which is exactly how a remote switch silenced the
+   * microphone until the page was reloaded.
    */
   reset(): void {
     this.owners.clear()
-    this.focused = null
-    this.last = null
   }
 
   /**

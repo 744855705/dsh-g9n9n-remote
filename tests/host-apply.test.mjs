@@ -129,7 +129,13 @@ try {
   if (process.platform === 'linux' && access.state === 'needs') {
     assert.ok(typeof access.detail === 'string', 'a needed permission explains itself')
     assert.ok(Array.isArray(access.steps) && access.steps.length > 0, 'and offers a step')
-    assert.ok(access.steps[0].command.includes('udev'), 'the step is the udev rule')
+    const step = access.steps[0]
+    assert.ok(
+      typeof step.command === 'string'
+        ? step.command.includes('udev')
+        : /more than one remote|not connected/.test(access.detail),
+      'the step is the udev rule, or the reason is a missing or ambiguous remote',
+    )
   }
   ok('the access route reports the measured state and its remedy')
 

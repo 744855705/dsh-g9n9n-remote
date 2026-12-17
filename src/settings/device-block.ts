@@ -8,21 +8,10 @@
  */
 import { createElement as h, useEffect, useState } from 'react'
 import { STYLE } from './styles.ts'
+import { deviceChoice, type DevicesReply } from './device-choice.ts'
 
 /** Where the host lists and accepts the choice. */
 const DEVICES_URL = '/g9n9n-remote/devices'
-
-/** One connected remote. */
-interface Found {
-  readonly address: string
-  readonly name: string
-}
-
-/** What the host answers. */
-interface DevicesReply {
-  readonly available: readonly Found[]
-  readonly chosen: string | null
-}
 
 /**
  * Read the connected remotes and the current choice.
@@ -85,15 +74,13 @@ export function DeviceBlock(props: { t: (key: string) => string }) {
       })
   }
 
-  const none = state.available.length === 0
   const single = state.available.length === 1
-  // Whether the remote in use is among the connected ones. A remembered address
-  // that is not here — a unit replaced, a paired-then-removed remote, and on
-  // macOS a peripheral whose per-host identifier changed — is a selection that
-  // has to be makeable, however few remotes are connected right now.
-  const chosenHere =
-    state.chosen !== null && state.available.some(found => found.address === state.chosen)
-  const needsChoice = !none && !chosenHere
+  // The decision lives in a pure function so the "several are connected" case
+  // can be exercised without a DOM. A remembered address that is not here — a
+  // unit replaced, a paired-then-removed remote, and on macOS a peripheral
+  // whose per-host identifier changed — is a selection that has to be
+  // makeable, however few remotes are connected right now.
+  const choice = deviceChoice(state)
 
   return h(
     'section',
@@ -102,25 +89,12 @@ export function DeviceBlock(props: { t: (key: string) => string }) {
       'div',
       { style: STYLE.row },
       h('strong', null, t('settings.device')),
-      h(
-        'span',
-        { style: STYLE.hint },
-        none
-          ? t('settings.deviceNone')
-          : needsChoice
-            ? single
-              ? t('settings.deviceStale')
-              : t('settings.deviceMany')
-            : single
-              ? t('settings.deviceOnly')
-              : t('settings.deviceMany'),
-      ),
+      h('span', { style: STYLE.hint }, t(choice.hint)),
     ),
 
-    // One connected remote that is also the one in use is not a choice. One
-    // connected remote that is *not* the one in use is: the selector has to be
-    // there, or the only remote on the machine cannot be picked at all.
-    !needsChoice
+    // The selector stays for several connected remotes even when one is already
+    // selected, or the others could never be picked from this page.
+    !choice.showSelector
       ? null
       : h(
           'select',
@@ -141,7 +115,7 @@ export function DeviceBlock(props: { t: (key: string) => string }) {
           },
           // The remembered remote is offered as a selectable-but-disabled entry so the
           // list does not silently claim the first connected one is what is in use.
-          state.chosen === null || chosenHere
+          state.chosen === null || choice.chosenHere
             ? null
             : h(
                 'option',
@@ -157,7 +131,7 @@ export function DeviceBlock(props: { t: (key: string) => string }) {
           ),
         ),
 
-    single && !needsChoice
+    single && !choice.showSelector
       ? h('p', { style: STYLE.hint }, `${state.available[0].name} · ${state.available[0].address}`)
       : null,
   )

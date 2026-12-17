@@ -15,14 +15,14 @@ let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-
 var _g9n9n_remote_build_default = {
 	"official": "0.3.0-rc.2",
 	"officialHash": "0804ca324504d7a0de6a76cb402ef517f6ddfab58d745657c0b7a5b3f28c6aae",
-	"builtAt": "2026-12-14T20:05:17.614Z",
+	"builtAt": "2026-12-17T03:45:28.895Z",
 	"engines": null,
 	"plugin": "0.3.0-rc.2.0.1",
 	"basis": {
 		"version": "0.3.0-rc.2",
 		"commit": "5cbf6b8d61"
 	},
-	"srcHash": "3bcf1217aa23693b"
+	"srcHash": "b0929ece98836402"
 };
 //#endregion
 //#region src/input/controls.ts
@@ -1241,36 +1241,36 @@ function voiceGuidance(catalog, connected) {
 //#region \0g9n9n-remote-css:/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
 var VoiceInput_module_default = {
 	"preparationActions": "UOoSYW_preparationActions",
-	"deviceRow": "UOoSYW_deviceRow",
-	"activityMessage": "UOoSYW_activityMessage",
-	"downloadFailure": "UOoSYW_downloadFailure",
-	"metric": "UOoSYW_metric",
-	"billing": "UOoSYW_billing",
-	"triggerAnchor": "UOoSYW_triggerAnchor",
-	"sourceChoice": "UOoSYW_sourceChoice",
-	"roundButton": "UOoSYW_roundButton",
-	"setupEstimate": "UOoSYW_setupEstimate",
 	"deviceError": "UOoSYW_deviceError",
-	"waveform": "UOoSYW_waveform",
-	"settingsCard": "UOoSYW_settingsCard",
-	"stepBody": "UOoSYW_stepBody",
-	"deviceMeter": "UOoSYW_deviceMeter",
-	"stepProgress": "UOoSYW_stepProgress",
 	"link": "UOoSYW_link",
-	"summaryRow": "UOoSYW_summaryRow",
-	"deviceField": "UOoSYW_deviceField",
-	"selectionHint": "UOoSYW_selectionHint",
+	"metric": "UOoSYW_metric",
 	"trigger": "UOoSYW_trigger",
-	"preparationError": "UOoSYW_preparationError",
-	"preferences": "UOoSYW_preferences",
-	"progress": "UOoSYW_progress",
-	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
-	"steps": "UOoSYW_steps",
-	"inlineAction": "UOoSYW_inlineAction",
 	"preparation": "UOoSYW_preparation",
-	"captureRow": "UOoSYW_captureRow",
 	"summaryTitle": "UOoSYW_summaryTitle",
-	"inputLevel": "UOoSYW_inputLevel"
+	"stepBody": "UOoSYW_stepBody",
+	"setupEstimate": "UOoSYW_setupEstimate",
+	"progress": "UOoSYW_progress",
+	"settingsCard": "UOoSYW_settingsCard",
+	"roundButton": "UOoSYW_roundButton",
+	"preparationError": "UOoSYW_preparationError",
+	"selectionHint": "UOoSYW_selectionHint",
+	"captureRow": "UOoSYW_captureRow",
+	"steps": "UOoSYW_steps",
+	"stepProgress": "UOoSYW_stepProgress",
+	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
+	"inputLevel": "UOoSYW_inputLevel",
+	"deviceMeter": "UOoSYW_deviceMeter",
+	"summaryRow": "UOoSYW_summaryRow",
+	"deviceRow": "UOoSYW_deviceRow",
+	"deviceField": "UOoSYW_deviceField",
+	"downloadFailure": "UOoSYW_downloadFailure",
+	"sourceChoice": "UOoSYW_sourceChoice",
+	"triggerAnchor": "UOoSYW_triggerAnchor",
+	"waveform": "UOoSYW_waveform",
+	"inlineAction": "UOoSYW_inlineAction",
+	"activityMessage": "UOoSYW_activityMessage",
+	"billing": "UOoSYW_billing",
+	"preferences": "UOoSYW_preferences"
 };
 //#endregion
 //#region src/vendor/voice-input/Waveform.tsx
@@ -6027,6 +6027,24 @@ function AccessBlock(props) {
 	}, t("settings.accessRecheck"))));
 }
 //#endregion
+//#region src/settings/device-choice.ts
+/**
+* Decide whether a selector is needed and which sentence introduces it.
+* @param reply - the host's devices reply.
+* @returns the hint key, whether to show a selector, and whether the choice is present.
+*/
+function deviceChoice(reply) {
+	const none = reply.available.length === 0;
+	const single = reply.available.length === 1;
+	const chosenHere = reply.chosen !== null && reply.available.some((found) => found.address === reply.chosen);
+	const showSelector = !none && (!single || !chosenHere);
+	return {
+		hint: none ? "settings.deviceNone" : showSelector ? single ? "settings.deviceStale" : "settings.deviceMany" : "settings.deviceOnly",
+		showSelector,
+		chosenHere
+	};
+}
+//#endregion
 //#region src/settings/device-block.ts
 /**
 * Which remote this profile uses.
@@ -6089,11 +6107,9 @@ function DeviceBlock(props) {
 			setBusy(false);
 		});
 	};
-	const none = state.available.length === 0;
 	const single = state.available.length === 1;
-	const chosenHere = state.chosen !== null && state.available.some((found) => found.address === state.chosen);
-	const needsChoice = !none && !chosenHere;
-	return (0, react.createElement)("section", { style: STYLE.list }, (0, react.createElement)("div", { style: STYLE.row }, (0, react.createElement)("strong", null, t("settings.device")), (0, react.createElement)("span", { style: STYLE.hint }, none ? t("settings.deviceNone") : needsChoice ? single ? t("settings.deviceStale") : t("settings.deviceMany") : single ? t("settings.deviceOnly") : t("settings.deviceMany"))), !needsChoice ? null : (0, react.createElement)("select", {
+	const choice = deviceChoice(state);
+	return (0, react.createElement)("section", { style: STYLE.list }, (0, react.createElement)("div", { style: STYLE.row }, (0, react.createElement)("strong", null, t("settings.device")), (0, react.createElement)("span", { style: STYLE.hint }, t(choice.hint))), !choice.showSelector ? null : (0, react.createElement)("select", {
 		value: state.chosen ?? "",
 		disabled: busy,
 		onChange: (event) => {
@@ -6107,14 +6123,14 @@ function DeviceBlock(props) {
 			color: "inherit",
 			border: "1px solid rgba(128,128,128,0.4)"
 		}
-	}, state.chosen === null || chosenHere ? null : (0, react.createElement)("option", {
+	}, state.chosen === null || choice.chosenHere ? null : (0, react.createElement)("option", {
 		key: state.chosen,
 		value: state.chosen,
 		disabled: true
 	}, `${state.chosen} · ${t("settings.deviceGone")}`), ...state.available.map((found) => (0, react.createElement)("option", {
 		key: found.address,
 		value: found.address
-	}, `${found.name} · ${found.address}`))), single && !needsChoice ? (0, react.createElement)("p", { style: STYLE.hint }, `${state.available[0].name} · ${state.available[0].address}`) : null);
+	}, `${found.name} · ${found.address}`))), single && !choice.showSelector ? (0, react.createElement)("p", { style: STYLE.hint }, `${state.available[0].name} · ${state.available[0].address}`) : null);
 }
 //#endregion
 //#region src/settings/media-key-block.ts

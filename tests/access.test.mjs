@@ -48,11 +48,12 @@ assert.ok(['ready', 'needs'].includes(measured.state), 'Linux answers ready or n
 if (measured.state === 'needs') {
   assert.equal(typeof measured.detail, 'string', 'the reason is stated')
   const nodeMissing = measured.detail.includes('not connected')
-  if (nodeMissing) {
+  const ambiguous = measured.detail.includes('more than one remote')
+  if (nodeMissing || ambiguous) {
     assert.equal(
       measured.steps?.[0].command,
       undefined,
-      'a missing device needs a Bluetooth action, not a rule',
+      'a missing or ambiguous device needs a Bluetooth/selector action, not a rule',
     )
   } else {
     assert.equal(measured.steps?.[0].command, KEYS_COMMAND, 'an unreadable device needs the rule')

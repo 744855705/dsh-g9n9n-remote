@@ -10,7 +10,7 @@
  * Everything protocol-shaped stays in `host/devices/atvv.ts`: the helper forwards
  * bytes and knows nothing about frame sizes, codecs or opcodes.
  */
-import type { VoiceTransport } from '../backend.ts'
+import type { RemoteFrameSource, VoiceTransport } from '../backend.ts'
 import { createEndSignal } from '../../core/link/end-signal.ts'
 import { createFrameDedupe } from '../../core/link/frame-dedupe.ts'
 import { startHelper } from './helper-process.ts'
@@ -28,7 +28,7 @@ export async function openAtvv(
   address: string,
   name: string,
   handlers: {
-    onFrame: (data: Uint8Array) => void
+    onFrame: (data: Uint8Array, source?: RemoteFrameSource) => void
     /** The remote dropped the link, so the session must reconnect. */
     onEnd?: () => void
   },
@@ -45,7 +45,10 @@ export async function openAtvv(
     message => {
       if (message.event !== 'frame' || typeof message.data !== 'string') return
       if (!dedupe.accept(message.channel ?? '', message.data)) return
-      handlers.onFrame(new Uint8Array(Buffer.from(message.data, 'hex')))
+      handlers.onFrame(
+        new Uint8Array(Buffer.from(message.data, 'hex')),
+        message.channel === undefined ? { address } : { address, channel: message.channel },
+      )
       // A sleep is reported as an end of the conversation, not of the process. The
       // helper reconnects on its own and announces `ready` again, so nothing here
       // may start a second link: doing so would race the recovering one and leave

@@ -39,7 +39,7 @@ export async function openKeys(address, handlers, deps = {}) {
             sawReport = true;
             handlers.onPath?.(path);
         }
-        handlers.onReport(data);
+        handlers.onReport(data, { address, channel: path });
     };
     /**
      * Open the log path beside the native one, or come back when the profile appears.

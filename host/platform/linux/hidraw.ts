@@ -20,7 +20,7 @@
  * holds nothing outside this file.
  */
 import { closeSync, constants, openSync, readSync } from 'node:fs'
-import type { KeyTransport } from '../backend.ts'
+import type { KeyTransport, RemoteFrameSource } from '../backend.ts'
 import { createEndSignal } from '../../core/link/end-signal.ts'
 import { unrefInterval } from '../../core/timers.ts'
 import { deviceAt, discover, HID_ID } from './devices.ts'
@@ -141,7 +141,7 @@ export function watchDevice(path: string, onReport: (data: Uint8Array) => void):
  */
 export async function openReports(
   address: string,
-  handlers: { onReport: (data: Uint8Array) => void },
+  handlers: { onReport: (data: Uint8Array, source?: RemoteFrameSource) => void },
 ): Promise<KeyTransport> {
   const device = deviceAt(address)
   if (device === null) {
@@ -155,5 +155,7 @@ export async function openReports(
         : `the remote ${address} has no hidraw node; connected: ${seen.join(', ')}`,
     )
   }
-  return watchDevice(device.path, handlers.onReport)
+  return watchDevice(device.path, data =>
+    handlers.onReport(data, { address, channel: device.path }),
+  )
 }

@@ -136,5 +136,5 @@ export async function openReports(address, handlers) {
             ? `the remote ${address} has no hidraw node: no device with HID_ID ${HID_ID} is present`
             : `the remote ${address} has no hidraw node; connected: ${seen.join(', ')}`);
     }
-    return watchDevice(device.path, handlers.onReport);
+    return watchDevice(device.path, data => handlers.onReport(data, { address, channel: device.path }));
 }

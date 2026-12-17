@@ -107,6 +107,21 @@ export interface Remote {
 }
 
 /**
+ * Which remote actually delivered one frame or report.
+ *
+ * Transports supply this provenance so the shared session can enforce device
+ * assignment on every platform: data attributed to a remote other than the
+ * session's selected address is ignored before it reaches a voice episode or
+ * key edge. A transport that cannot attribute data (a test double) omits it.
+ */
+export interface RemoteFrameSource {
+  /** Bluetooth address of the device that produced this data. */
+  readonly address: string
+  /** Platform-local handle (BlueZ characteristic path, GATT UUID, HID node). */
+  readonly channel?: string
+}
+
+/**
  * One open ATVV conversation.
  *
  * `ended` is here for the same reason it is on {@link KeyTransport}, and its
@@ -155,7 +170,7 @@ export interface VoiceLinkFactory {
    */
   openVoice(
     address: string,
-    handlers: { onFrame: (data: Uint8Array) => void },
+    handlers: { onFrame: (data: Uint8Array, source?: RemoteFrameSource) => void },
   ): Promise<VoiceTransport>
 }
 
@@ -170,7 +185,7 @@ export interface KeyLinkFactory {
   openKeys(
     address: string,
     handlers: {
-      onReport: (data: Uint8Array) => void
+      onReport: (data: Uint8Array, source?: RemoteFrameSource) => void
       /** Which path is carrying the keys, once one of them starts to. */
       onPath?: (path: KeyPath) => void
       /** No path can produce a key on this machine, and why. */

@@ -372,6 +372,8 @@ export function apply(ctx) {
         },
         activeProfile,
         micMode,
+        activeProfile.keepAliveMs,
+        address,
       )
       voiceSession = session
       session.start()

@@ -22,7 +22,7 @@ var _g9n9n_remote_build_default = {
 		"version": "0.3.0-rc.3",
 		"commit": "d87fa15ef2"
 	},
-	"srcHash": "bec15a126086e978"
+	"srcHash": "57a68b1dcd71cf6d"
 };
 //#endregion
 //#region src/input/controls.ts

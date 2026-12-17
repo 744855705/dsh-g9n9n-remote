@@ -20,7 +20,7 @@
  * report arriving twice costs nothing: `KeySource` folds level snapshots, so an
  * unchanged snapshot produces no edge. The caller sees one stream either way.
  */
-import type { KeyTransport } from '../backend.ts'
+import type { KeyTransport, RemoteFrameSource } from '../backend.ts'
 import { createEndSignal } from '../../core/link/end-signal.ts'
 import { startHelper } from './helper-process.ts'
 import { openLogKeys } from './log-keys.ts'
@@ -61,7 +61,7 @@ export interface KeyDeps {
 export async function openKeys(
   address: string,
   handlers: {
-    onReport: (data: Uint8Array) => void
+    onReport: (data: Uint8Array, source?: RemoteFrameSource) => void
     /** Which path ended up carrying the keys, for the settings page. */
     onPath?: (path: 'hid' | 'log') => void
     /** No path can produce a key on this machine, and why. */
@@ -87,7 +87,7 @@ export async function openKeys(
       sawReport = true
       handlers.onPath?.(path)
     }
-    handlers.onReport(data)
+    handlers.onReport(data, { address, channel: path })
   }
 
   /**

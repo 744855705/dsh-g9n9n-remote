@@ -26,6 +26,8 @@ export interface HelperMessage {
    * helper has no business dropping frames on its own.
    */
   readonly channel?: string
+  /** Bluetooth address of the remote that actually produced a frame, when known. */
+  readonly address?: string
   /** Why the helper failed, or why the link ended. */
   readonly reason?: string
   /** Input Monitoring, as the system answers it. */

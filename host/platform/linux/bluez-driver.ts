@@ -50,25 +50,49 @@ tx = dbus.Interface(bus.get_object('org.bluez', chars[TX]), 'org.bluez.GattChara
 audio = dbus.Interface(bus.get_object('org.bluez', chars[AUDIO]), 'org.bluez.GattCharacteristic1')
 ctl = dbus.Interface(bus.get_object('org.bluez', chars[CTL]), 'org.bluez.GattCharacteristic1')
 
-def emit(kind, data, channel=None):
+def address_from_path(path):
+    for part in (path or '').split('/'):
+        if not part.upper().startswith('DEV_'):
+            continue
+        octets = part[4:].upper().split('_')
+        if len(octets) == 6 and all(len(octet) == 2 and all(c in '0123456789ABCDEF' for c in octet) for octet in octets):
+            return ':'.join(octets)
+    return None
+
+def emit(kind, data, channel=None, address=None):
     message = {'event': kind, 'data': ''.join('%02x' % b for b in data)}
     if channel is not None:
         message['channel'] = channel
+    if address is not None:
+        message['address'] = address
     print(json.dumps(message), flush=True)
 
-# Every notification is forwarded untouched, with the handle it arrived on.
-# Audio and control arrive on the same object and audio payloads start with
-# arbitrary bytes, so classification belongs where it can be tested: the
-# JavaScript side decides by frame size. The same is true of dropping a
-# notification a stack delivered twice — that rule is per handle and lives
-# where it can be tested.
+notify_paths = set()
+for path, obj in objects.items():
+    if 'org.bluez.GattCharacteristic1' not in obj:
+        continue
+    uuid = str(obj['org.bluez.GattCharacteristic1'].get('UUID', '')).lower()
+    if uuid in (AUDIO, CTL):
+        notify_paths.add(path)
+
+# Every notification is forwarded untouched with the handle and actual device
+# address it arrived on. Audio and control arrive on the same object and audio
+# payloads start with arbitrary bytes, so classification belongs where it can be
+# tested; the host's shared device-assignment rule drops frames from another
+# remote. The same is true of dropping a notification a stack delivered twice —
+# that rule is per handle and lives where it can be tested.
 def on_props(_iface, changed, _invalid, path=None):
+    if path not in notify_paths:
+        return
     if 'Value' not in changed:
         return
     data = bytes(changed['Value'])
     if not data:
         return
-    emit('frame', data, path or '')
+    address = address_from_path(path)
+    if address is None:
+        return
+    emit('frame', data, path, address)
 
 # Notifications arrive as PropertiesChanged on the characteristic object.
 # Deduplication is keyed on that path rather than on the payload alone: the
@@ -78,6 +102,7 @@ def on_props(_iface, changed, _invalid, path=None):
 # frame that happened to carry the same bytes.
 bus.add_signal_receiver(on_props, dbus_interface='org.freedesktop.DBus.Properties',
                         signal_name='PropertiesChanged',
+                        path_keyword='path',
                         arg0='org.bluez.GattCharacteristic1')
 # Both characteristics must be subscribed: the capability reply arrives on
 # control, and without it no frame size is ever known, so every audio frame

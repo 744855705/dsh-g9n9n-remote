@@ -23,6 +23,8 @@ import { classifyFrame } from '../devices/frame-classifier.ts'
 import { VoiceEpisodes, type FinishedEpisode } from './voice-episodes.ts'
 import { REFERENCE_FIRMWARE, type FirmwareProfile } from './voice-firmware.ts'
 import { unrefInterval, unrefTimeout } from './timers.ts'
+import { frameBelongsTo } from './device-assignment.ts'
+import type { RemoteFrameSource } from '../platform/backend.ts'
 
 /** One finished utterance. */
 export type FinishedCapture = FinishedEpisode
@@ -77,7 +79,9 @@ export interface SessionHooks {
 }
 
 /** Opens a transport; a platform backend supplies this. */
-export type TransportOpener = (handlers: { onFrame: (data: Uint8Array) => void }) => Promise<{
+export type TransportOpener = (handlers: {
+  onFrame: (data: Uint8Array, source?: RemoteFrameSource) => void
+}) => Promise<{
   write(data: Uint8Array): boolean
   /**
    * Resolves when the conversation is over, for any reason.
@@ -98,6 +102,7 @@ export class VoiceSession {
   private readonly open: TransportOpener
   private readonly hooks: SessionHooks
   private readonly profile: FirmwareProfile
+  private readonly selectedAddress: string | undefined
   private readonly episodes: VoiceEpisodes
   private transport: { write(data: Uint8Array): boolean; close(): void } | null = null
   private stopped = false
@@ -125,6 +130,8 @@ export class VoiceSession {
    * @param mode - which microphone a press drives; defaults to the remote's own.
    * @param keepAliveMs - how often a streaming press is re-armed; defaults to the
    * firmware's own interval, and 0 disables it.
+   * @param selectedAddress - the remote this session is bound to; frames attributed
+   * to another address are ignored by the shared device-assignment rule.
    */
   constructor(
     open: TransportOpener,
@@ -132,10 +139,12 @@ export class VoiceSession {
     profile: FirmwareProfile = REFERENCE_FIRMWARE,
     mode: MicMode = 'remote',
     keepAliveMs = profile.keepAliveMs,
+    selectedAddress?: string,
   ) {
     this.open = open
     this.hooks = hooks
     this.profile = profile
+    this.selectedAddress = selectedAddress
     this.mode = mode
     this.keepAliveMs = keepAliveMs
     this.episodes = new VoiceEpisodes({
@@ -224,7 +233,9 @@ export class VoiceSession {
     this.resetPress()
     try {
       const transport = await this.open({
-        onFrame: data => {
+        onFrame: (data, source) => {
+          if (this.selectedAddress !== undefined && !frameBelongsTo(this.selectedAddress, source))
+            return
           this.onFrame(data)
         },
       })

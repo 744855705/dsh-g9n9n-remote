@@ -37,7 +37,13 @@ export async function openAtvv(address, { onFrame }) {
                 return;
             if (!dedupe.accept(message.channel ?? '', message.data))
                 return;
-            onFrame(new Uint8Array(Buffer.from(message.data, 'hex')));
+            const source = typeof message.address === 'string' && message.address.length > 0
+                ? {
+                    address: message.address,
+                    ...(message.channel === undefined ? {} : { channel: message.channel }),
+                }
+                : undefined;
+            onFrame(new Uint8Array(Buffer.from(message.data, 'hex')), source);
         },
     });
     return {

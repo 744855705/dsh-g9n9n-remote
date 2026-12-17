@@ -9,7 +9,7 @@
  * Nothing here knows what an ATVV frame means: notifications are forwarded
  * untouched, and classification happens where it can be tested.
  */
-import type { VoiceTransport } from '../backend.ts'
+import type { RemoteFrameSource, VoiceTransport } from '../backend.ts'
 import { startChildTransport } from '../../core/link/child-transport.ts'
 import { createFrameDedupe } from '../../core/link/frame-dedupe.ts'
 import { ATVV } from '../../devices/atvv.ts'
@@ -31,7 +31,7 @@ const READY_TIMEOUT_MS = 15_000
  */
 export async function openAtvv(
   address: string,
-  { onFrame }: { onFrame: (data: Uint8Array) => void },
+  { onFrame }: { onFrame: (data: Uint8Array, source?: RemoteFrameSource) => void },
 ): Promise<VoiceTransport> {
   // The identifiers are substituted in rather than written into the driver, so
   // the protocol has one definition in this repository instead of a copy inside
@@ -53,7 +53,14 @@ export async function openAtvv(
     onMessage: message => {
       if (message.event !== 'frame' || typeof message.data !== 'string') return
       if (!dedupe.accept(message.channel ?? '', message.data)) return
-      onFrame(new Uint8Array(Buffer.from(message.data, 'hex')))
+      const source: RemoteFrameSource | undefined =
+        typeof message.address === 'string' && message.address.length > 0
+          ? {
+              address: message.address,
+              ...(message.channel === undefined ? {} : { channel: message.channel }),
+            }
+          : undefined
+      onFrame(new Uint8Array(Buffer.from(message.data, 'hex')), source)
     },
   })
 

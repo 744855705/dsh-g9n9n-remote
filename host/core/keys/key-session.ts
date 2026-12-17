@@ -12,6 +12,7 @@
  */
 import type { KeyLinkFactory, KeyPath } from '../../platform/backend.ts'
 import { KeySource } from '../key-source.ts'
+import { frameBelongsTo } from '../device-assignment.ts'
 import { unrefTimeout } from '../timers.ts'
 
 /** Wait before reopening a key device that went away. */
@@ -88,8 +89,9 @@ export function watchKeys(
       try {
         // Every report goes through the same folding, whatever carried it.
         session = await backend.openKeys(address, {
-          onReport: report => {
+          onReport: (report, origin) => {
             if (stopped || isStopped()) return
+            if (!frameBelongsTo(address, origin)) return
             for (const event of source.accept(report)) publish(event)
           },
           // Which path is carrying the keys, published once per link. Some macOS

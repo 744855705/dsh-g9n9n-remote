@@ -1,4 +1,5 @@
 import { KeySource } from "../key-source.js";
+import { frameBelongsTo } from "../device-assignment.js";
 import { unrefTimeout } from "../timers.js";
 /** Wait before reopening a key device that went away. */
 const KEY_RETRY_MS = 3_000;
@@ -48,8 +49,10 @@ export function watchKeys(backend, address, hooks) {
             try {
                 // Every report goes through the same folding, whatever carried it.
                 session = await backend.openKeys(address, {
-                    onReport: report => {
+                    onReport: (report, origin) => {
                         if (stopped || isStopped())
+                            return;
+                        if (!frameBelongsTo(address, origin))
                             return;
                         for (const event of source.accept(report))
                             publish(event);

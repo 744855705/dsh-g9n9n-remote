@@ -18,6 +18,7 @@ import { classifyFrame } from "../devices/frame-classifier.js";
 import { VoiceEpisodes } from "./voice-episodes.js";
 import { REFERENCE_FIRMWARE } from "./voice-firmware.js";
 import { unrefInterval, unrefTimeout } from "./timers.js";
+import { frameBelongsTo } from "./device-assignment.js";
 /** Wait between reconnect attempts. */
 const RETRY_MS = 2_000;
 /**
@@ -39,6 +40,7 @@ export class VoiceSession {
     open;
     hooks;
     profile;
+    selectedAddress;
     episodes;
     transport = null;
     stopped = false;
@@ -65,11 +67,14 @@ export class VoiceSession {
      * @param mode - which microphone a press drives; defaults to the remote's own.
      * @param keepAliveMs - how often a streaming press is re-armed; defaults to the
      * firmware's own interval, and 0 disables it.
+     * @param selectedAddress - the remote this session is bound to; frames attributed
+     * to another address are ignored by the shared device-assignment rule.
      */
-    constructor(open, hooks, profile = REFERENCE_FIRMWARE, mode = 'remote', keepAliveMs = profile.keepAliveMs) {
+    constructor(open, hooks, profile = REFERENCE_FIRMWARE, mode = 'remote', keepAliveMs = profile.keepAliveMs, selectedAddress) {
         this.open = open;
         this.hooks = hooks;
         this.profile = profile;
+        this.selectedAddress = selectedAddress;
         this.mode = mode;
         this.keepAliveMs = keepAliveMs;
         this.episodes = new VoiceEpisodes({
@@ -156,7 +161,9 @@ export class VoiceSession {
         this.resetPress();
         try {
             const transport = await this.open({
-                onFrame: data => {
+                onFrame: (data, source) => {
+                    if (this.selectedAddress !== undefined && !frameBelongsTo(this.selectedAddress, source))
+                        return;
                     this.onFrame(data);
                 },
             });

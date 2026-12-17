@@ -21,7 +21,7 @@ export async function openAtvv(address, name, handlers) {
             return;
         if (!dedupe.accept(message.channel ?? '', message.data))
             return;
-        handlers.onFrame(new Uint8Array(Buffer.from(message.data, 'hex')));
+        handlers.onFrame(new Uint8Array(Buffer.from(message.data, 'hex')), message.channel === undefined ? { address } : { address, channel: message.channel });
         // A sleep is reported as an end of the conversation, not of the process. The
         // helper reconnects on its own and announces `ready` again, so nothing here
         // may start a second link: doing so would race the recovering one and leave

@@ -2,6 +2,7 @@
 
 | 插件版本 | 构建基准 DSH | 说明 |
 | --- | --- | --- |
+| `0.3.0-rc.4.0.1` | `0.3.0-rc.4` | DSH 0.3.0-rc.4 适配；官方语音 UI 0.3.0-rc.4 文件与 rc.3 逐字节相同（仅 tsconfig 与预览 SVG 文档变化）；升级指南新增 exec-host-allowed-hosts、exec-host-policy-rename、exec-host-workspaces、session-history-events、workflow-ralph-removal 五项，不涉及本插件 |
 | `0.3.0-rc.3.0.1` | `0.3.0-rc.3` | DSH 0.3.0-rc.3 适配；官方语音 UI 0.3.0-rc.3 文件与 rc.2 逐字节相同；升级指南新增 chat-tools、computer-use-skill、cua-default-enabled 三项，不涉及本插件 |
 | `0.3.0-rc.2.0.1` | `0.3.0-rc.2` | DSH 0.3.0-rc.2 适配；官方语音 UI 0.3.0-rc.2 文件与 rc.1 逐字节相同；升级指南仅 Computer use 内置化（停用 cua bundle），不涉及本插件 |
 | `0.3.0-rc.1.0.1` | `0.3.0-rc.1` | DSH 0.3.0-rc.1 适配；官方语音 UI 0.3.0-rc.1 文件与 alpha.1 逐字节相同；升级指南仅移除 rewind，不涉及本插件 |

@@ -9,6 +9,7 @@
 |---|---|---|
 | 地址规范化 | 共享 | `host/core/address.ts` |
 | 去重保序、选设备 | 共享 | `host/core/discovery.ts` |
+| 选中地址隔离帧/报告 | 共享 | `host/core/device-assignment.ts` |
 | 行协议分帧（JSON lines、超长行上限） | 共享 | `host/core/link/line-protocol.ts` |
 | 结束信号 `ended` | 共享 | `host/core/link/end-signal.ts` |
 | 语音段状态机、固件画像 | 共享 | `host/core/voice-{episodes,firmware}.ts` |
@@ -19,6 +20,7 @@
 | 按编号交付文字、串行转写 | 共享 | `host/text-bucket.ts`、`host/core/transcriber.ts` |
 | 页面领取文字、焦点上报 | 共享 | `src/remote/remote-text.ts`、`src/remote/remote-page.ts` |
 | CoreBluetooth / IOHID 访问 | darwin 私有 | `host/platform/darwin/helper/main.swift` |
+| 地址↔CoreBluetooth UUID 解析与来源过滤 | darwin 私有 | `host/platform/darwin/{helper-process,voice,keys,log-keys}.ts` |
 | 蓝牙日志恢复、mobileconfig、TCC 判据 | darwin 私有 | `host/platform/darwin/{log-*,profile,access}.ts` |
 | `system_profiler` 解析 | darwin 私有 | `host/platform/darwin/devices.ts` |
 | BlueZ D-Bus 驱动 | linux 私有 | `host/platform/linux/bluez-driver.ts` |

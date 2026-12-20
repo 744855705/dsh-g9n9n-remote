@@ -70,13 +70,21 @@ function invocation(args: readonly string[]): { command: string; argv: string[] 
  * The returned session reports its own end: the stream is a child process, so it
  * can stop for reasons that have nothing to do with the remote.
  * @param address - the Bluetooth address the profile chose, for the diagnostics.
+ * @param peripheralId - the CoreBluetooth UUID of the selected remote.
  * @param handlers - receives each recovered report.
  * @returns the open session.
  */
 export async function openLogKeys(
   address: string,
+  peripheralId: string,
   handlers: { onReport: (data: Uint8Array) => void },
 ): Promise<KeyTransport> {
+  const wantedPeripheral = peripheralId.trim().toUpperCase()
+  if (wantedPeripheral === '') {
+    throw new Error(
+      `cannot read keys from the log for ${address}: no CoreBluetooth peripheral identity`,
+    )
+  }
   const run = invocation([
     'stream',
     '--style',
@@ -130,8 +138,15 @@ export async function openLogKeys(
       const parsed = parseLogLine(line)
       if (parsed === null) continue
       const attributed = attributor.accept(parsed)
-      // A report of another shape belongs to another device in the same window.
-      if (attributed === null || !isRemoteKeyReport(attributed.reportId, attributed.bytes)) continue
+      // Only the selected remote's notifications may become key reports: the
+      // log carries every connected remote's traffic, and a report attributed
+      // to another peripheral (or with no unambiguous owner) must be dropped.
+      if (
+        attributed === null ||
+        attributed.peripheral.toUpperCase() !== wantedPeripheral ||
+        !isRemoteKeyReport(attributed.reportId, attributed.bytes)
+      )
+        continue
       // The id is prepended so the bytes look like every other transport's: hidraw
       // hands over the raw report including its id, and the decoder relies on that to
       // tell the two encodings apart. A two-byte body alone is ambiguous — report 1

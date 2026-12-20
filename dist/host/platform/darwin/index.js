@@ -3,6 +3,7 @@ import { discover, firmwareAt, resolveAddress } from "./devices.js";
 import { openKeys } from "./keys.js";
 import { describe as describeMediaKeys } from "./media-keys.js";
 import { openAtvv } from "./voice.js";
+import { resolveRemotePeripheral } from "./helper-process.js";
 /**
  * Build the backend.
  * @param platform - the platform name, echoed back for diagnostics.
@@ -12,11 +13,11 @@ export async function create(platform) {
     return {
         platform,
         openVoice: async (address, handlers) => {
-            // CoreBluetooth identifies a peripheral by a per-host UUID, so the helper
-            // needs the name the system reports as well as the address the profile
-            // kept. Both come from discovery, which is the module that reads them.
-            const found = (await discover()).find(remote => remote.address === address);
-            return openAtvv(address, found?.name ?? '', handlers);
+            // CoreBluetooth identifies a peripheral by a per-host UUID. Resolve the
+            // selected address through the IOHID device before opening the link, and
+            // make the helper bind that exact peripheral rather than another candidate.
+            const peripheral = await resolveRemotePeripheral(address);
+            return openAtvv(address, peripheral, handlers);
         },
         openKeys: (address, handlers) => openKeys(address, handlers),
         access: (address, options) => probeAccess(address, options),

@@ -1,5 +1,6 @@
 import { createEndSignal } from "../../core/link/end-signal.js";
-import { startHelper } from "./helper-process.js";
+import { normalizeAddress } from "../../core/address.js";
+import { resolveRemotePeripheral, startHelper } from "./helper-process.js";
 import { openLogKeys } from "./log-keys.js";
 import { isProfileInstalled } from "./profile.js";
 /**
@@ -25,7 +26,19 @@ export async function openKeys(address, handlers, deps = {}) {
     const startNative = deps.startNative ?? startHelper;
     const openLog = deps.openLog ?? openLogKeys;
     const profileInstalled = deps.profileInstalled ?? isProfileInstalled;
+    const peripheralOf = deps.peripheralOf ?? resolveRemotePeripheral;
     const recheckMs = deps.recheckMs ?? PROFILE_RECHECK_MS;
+    const wantedAddress = normalizeAddress(address) ?? address.trim().toUpperCase();
+    let expectedPeripheral;
+    try {
+        expectedPeripheral = (await peripheralOf(address)).trim().toUpperCase();
+    }
+    catch (error) {
+        throw new Error(`cannot resolve the selected remote's CoreBluetooth identity for ${address}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    if (expectedPeripheral === '') {
+        throw new Error(`cannot resolve the selected remote's CoreBluetooth identity for ${address}`);
+    }
     const signal = createEndSignal();
     let closed = false;
     let sawReport = false;
@@ -64,7 +77,7 @@ export async function openKeys(address, handlers, deps = {}) {
             return;
         }
         try {
-            const transport = await openLog(address, {
+            const transport = await openLog(address, expectedPeripheral, {
                 onReport: data => {
                     deliver(data, 'log');
                 },
@@ -88,7 +101,16 @@ export async function openKeys(address, handlers, deps = {}) {
         }
     };
     const native = await startNative('keys', [address], message => {
-        if (message.event === 'report' && typeof message.data === 'string') {
+        if (message.event !== 'report' || typeof message.data !== 'string')
+            return;
+        const reportedAddress = normalizeAddress(message.address);
+        if (reportedAddress === null || reportedAddress !== wantedAddress)
+            return;
+        if (typeof message.peripheral !== 'string')
+            return;
+        if (message.peripheral.trim().toUpperCase() !== expectedPeripheral)
+            return;
+        if (message.data !== '') {
             deliver(new Uint8Array(Buffer.from(message.data, 'hex')), 'hid');
         }
     }, () => {

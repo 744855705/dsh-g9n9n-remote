@@ -311,8 +311,8 @@ assert.equal(
 )
 assert.equal(
   await resolveAddress('aa:bb:cc:dd:ee:ff', one),
-  '30:A1:81:E1:4D:4E',
-  'a stale choice falls back to the only remote',
+  null,
+  'a remembered choice that is absent is not replaced by another remote',
 )
 assert.equal(
   await resolveAddress(null, two),
@@ -325,9 +325,14 @@ assert.equal(
   'an explicit choice among two is honoured',
 )
 assert.equal(
-  await resolveAddress('AA-BB-CC-DD-EE-FF', one),
+  await resolveAddress('30-A1-81-E1-4D-4E', one),
   '30:A1:81:E1:4D:4E',
-  'separators do not make an address stale',
+  'separators do not make a connected address stale',
+)
+assert.equal(
+  await resolveAddress('AA-BB-CC-DD-EE-FF', one),
+  null,
+  'a remembered address that is absent is not replaced by another remote',
 )
 ok('the choice resolves to a connected remote, or to none')
 
@@ -658,6 +663,20 @@ const { keysOf, INDEXED_USAGE, USAGE } = await import('../dist/host/devices/g9n9
     assert.ok(
       ['granted', 'denied', 'undecided'].includes(access.inputMonitoring),
       'and its answer is one of the three the system can give',
+    )
+
+    // An address with no connected HID device has no identity to resolve.
+    let missingIdentity = null
+    try {
+      run(['identity', '00:00:00:00:00:00'])
+    } catch (error) {
+      missingIdentity = error
+    }
+    assert.notEqual(missingIdentity, null, 'an unknown address has no identity')
+    assert.equal(missingIdentity.status, 2, 'with the failure exit code')
+    assert.ok(
+      String(missingIdentity.stdout).includes('"event":"error"'),
+      'and reports the error as a protocol line',
     )
 
     // An unknown mode must refuse rather than fall through to a voice link with

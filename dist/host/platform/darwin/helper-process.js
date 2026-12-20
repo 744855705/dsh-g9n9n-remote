@@ -153,6 +153,87 @@ export async function readInputMonitoring() {
     return answer;
 }
 /**
+ * Resolve the CoreBluetooth peripheral UUID for one Bluetooth address.
+ *
+ * CoreBluetooth identifies a peripheral by a per-host UUID rather than its
+ * Bluetooth address. The helper reads both from the same IOHID device, where
+ * `DeviceAddress` and `PhysicalDeviceUniqueID` name the same remote, so a
+ * missing or ambiguous answer is an error rather than a reason to guess.
+ * @param address - canonical Bluetooth address of the selected remote.
+ * @returns the upper-case CoreBluetooth peripheral UUID.
+ */
+export async function resolveRemotePeripheral(address) {
+    const missing = helperProblem();
+    if (missing !== null)
+        throw new Error(missing);
+    const probe = invocation(['identity', address]);
+    const child = spawn(probe.command, probe.argv, {
+        stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    return await new Promise((resolve, reject) => {
+        let done = false;
+        let buffer = '';
+        let lastStderr = '';
+        const finish = (error, value) => {
+            if (done)
+                return;
+            done = true;
+            clearTimeout(timer);
+            try {
+                child.kill();
+            }
+            catch {
+                /* already gone */
+            }
+            if (error !== null)
+                reject(error);
+            else
+                resolve(value ?? '');
+        };
+        const timer = setTimeout(() => {
+            finish(new Error('the macOS helper did not answer the identity query in time'));
+        }, PROBE_TIMEOUT_MS);
+        child.stdout?.setEncoding('utf8');
+        child.stdout?.on('data', (chunk) => {
+            const parsed = parseChunk(buffer + chunk);
+            buffer = parsed.rest;
+            for (const message of parsed.messages) {
+                if (message.event === 'identity') {
+                    const peripheral = typeof message.peripheral === 'string' ? message.peripheral.trim() : '';
+                    if (peripheral === '') {
+                        finish(new Error('the macOS helper returned no CoreBluetooth identity'));
+                        return;
+                    }
+                    finish(null, peripheral.toUpperCase());
+                    return;
+                }
+                if (message.event === 'error') {
+                    finish(new Error(message.reason ?? 'the macOS helper could not resolve the remote identity'));
+                    return;
+                }
+            }
+        });
+        child.stderr?.setEncoding('utf8');
+        child.stderr?.on('data', (text) => {
+            const lines = text
+                .trim()
+                .split('\n')
+                .filter(line => line !== '');
+            const line = lines[lines.length - 1];
+            if (line !== undefined)
+                lastStderr = line;
+        });
+        child.on('error', error => {
+            finish(new Error(`the macOS helper could not start: ${error instanceof Error ? error.message : String(error)}`));
+        });
+        child.on('exit', code => {
+            finish(new Error(lastStderr === ''
+                ? `the macOS helper exited while resolving the remote identity${code === null ? '' : ` (code ${code})`}`
+                : lastStderr));
+        });
+    });
+}
+/**
  * Start the helper and wait until it says it is ready.
  *
  * The lifecycle itself lives in `core/link/child-transport.ts`: both platforms run
@@ -160,7 +241,7 @@ export async function readInputMonitoring() {
  * and the exit guard are not macOS-specific. What stays here is which binary to
  * run and what the modes mean.
  * @param mode - which link to own: `voice` or `keys`.
- * @param args - address and, for voice, the name the system reports.
+ * @param args - address and, for voice, the CoreBluetooth peripheral UUID.
  * @param onMessage - receives every line after `ready`.
  * @param onEnd - called once if the helper disappears after becoming ready.
  * @returns the running helper.

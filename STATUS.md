@@ -84,10 +84,15 @@ macOS 已有骨架（契约齐备、传输层抛「未实现」）；Windows 仍
 ## macOS 侧结构
 
 `host/platform/darwin/helper/main.swift` 编译成 `build/darwin/g9n9n-helper`
-（`npm run build:helper`），四种模式：`voice` / `keys` / `list` / `access`。
+（`npm run build:helper`），四种模式：`voice` / `keys` / `identity` / `access`。
 Node 侧 `helper-process.ts` 只负责行协议，`voice.ts` 与 `keys.ts` 各自适配成
 `VoiceTransport` / `KeyTransport`。ATVV 帧、ADPCM、consumer usage 仍在
 `host/devices/`，两个平台逐字节共用。
+
+多遥控器隔离：`identity` 模式从 IOHID 设备的 `DeviceAddress` 与 `PhysicalDeviceUniqueID`
+解析选中地址对应的 CoreBluetooth UUID；语音只绑定该 UUID，原生按键按 `DeviceAddress` 过滤，
+日志按键按该 UUID 过滤，宿主再逐帧/逐报告核对来源。解析失败 fail closed，选中地址离线不回退到
+另一只遥控器；同型号两只可分别供本插件与遥控器语音识别输入法使用。
 ## 结构重构（2026-12-12）
 
 动作与验收：只动结构、不改行为。`prettier` + `format:check` 进了 `verify`，

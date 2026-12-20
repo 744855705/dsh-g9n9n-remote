@@ -83,7 +83,7 @@ async function load(command, tag) {
   )
   const { openLogKeys } = await load(command, 'report')
   const reports = []
-  const transport = await openLogKeys('30:A1:81:E1:4D:4E', {
+  const transport = await openLogKeys('30:A1:81:E1:4D:4E', 'AAAAAAAA-0000-0000-0000-000000000001', {
     onReport: data => {
       reports.push([...data])
     },
@@ -108,7 +108,7 @@ async function load(command, tag) {
   )
   const { openLogKeys } = await load(command, 'split')
   const reports = []
-  const transport = await openLogKeys('30:A1:81:E1:4D:4E', {
+  const transport = await openLogKeys('30:A1:81:E1:4D:4E', 'AAAAAAAA-0000-0000-0000-000000000001', {
     onReport: data => {
       reports.push([...data])
     },
@@ -131,7 +131,9 @@ async function load(command, tag) {
   `,
   )
   const { openLogKeys } = await load(command, 'dies')
-  const transport = await openLogKeys('30:A1:81:E1:4D:4E', { onReport: () => {} })
+  const transport = await openLogKeys('30:A1:81:E1:4D:4E', 'AAAAAAAA-0000-0000-0000-000000000001', {
+    onReport: () => {},
+  })
   const started = Date.now()
   await transport.ended
   assert.ok(Date.now() - started < 3000, 'the end is reported promptly')
@@ -150,7 +152,9 @@ async function load(command, tag) {
   `,
   )
   const { openLogKeys } = await load(command, 'close')
-  const transport = await openLogKeys('30:A1:81:E1:4D:4E', { onReport: () => {} })
+  const transport = await openLogKeys('30:A1:81:E1:4D:4E', 'AAAAAAAA-0000-0000-0000-000000000001', {
+    onReport: () => {},
+  })
   await sleep(250)
   transport.close()
   await transport.ended
@@ -178,7 +182,9 @@ async function load(command, tag) {
   )
   const before = process.listenerCount('exit')
   const { openLogKeys } = await load(command, 'guard')
-  const transport = await openLogKeys('30:A1:81:E1:4D:4E', { onReport: () => {} })
+  const transport = await openLogKeys('30:A1:81:E1:4D:4E', 'AAAAAAAA-0000-0000-0000-000000000001', {
+    onReport: () => {},
+  })
   await sleep(200)
   assert.equal(
     process.listenerCount('exit'),
@@ -202,7 +208,9 @@ async function load(command, tag) {
   )
   const before = process.listenerCount('exit')
   const { openLogKeys } = await load(command, 'guard-dies')
-  const transport = await openLogKeys('30:A1:81:E1:4D:4E', { onReport: () => {} })
+  const transport = await openLogKeys('30:A1:81:E1:4D:4E', 'AAAAAAAA-0000-0000-0000-000000000001', {
+    onReport: () => {},
+  })
   await transport.ended
   assert.equal(process.listenerCount('exit'), before, 'the guard does not outlive the stream')
   ok('a stream that ends by itself leaves no listener behind')
@@ -224,7 +232,7 @@ async function load(command, tag) {
   )
   const { openLogKeys } = await load(command, 'late')
   const reports = []
-  const transport = await openLogKeys('30:A1:81:E1:4D:4E', {
+  const transport = await openLogKeys('30:A1:81:E1:4D:4E', 'AAAAAAAA-0000-0000-0000-000000000001', {
     onReport: data => {
       reports.push([...data])
     },
@@ -255,7 +263,7 @@ async function load(command, tag) {
   )
   const { openLogKeys } = await load(command, 'flood')
   const reports = []
-  const transport = await openLogKeys('30:A1:81:E1:4D:4E', {
+  const transport = await openLogKeys('30:A1:81:E1:4D:4E', 'AAAAAAAA-0000-0000-0000-000000000001', {
     onReport: data => {
       reports.push([...data])
     },
@@ -286,6 +294,47 @@ async function load(command, tag) {
     '{"event":"frame","data":"aa"}',
   ])
   ok('a line past the limit is dropped and the next one is still read')
+}
+
+// 10. A report attributed to another peripheral is dropped, and an empty identity
+//     argument is refused instead of listening to everything.
+{
+  const out = [
+    {
+      subsystem: 'com.apple.bluetooth',
+      eventMessage:
+        'Dispatching GATT indication for device "AAAAAAAA-0000-0000-0000-000000000001" to session "x" for BTLEServer',
+      timestamp: new Date(1000).toISOString(),
+    },
+    {
+      subsystem: 'com.apple.bluetooth',
+      eventMessage: 'Updated input report for ID #2: {length = 2, bytes = 0x4200}',
+      timestamp: new Date(1030).toISOString(),
+    },
+  ]
+  const command = stream(
+    'foreign.mjs',
+    `
+    const lines = ${JSON.stringify(out)}
+    for (const line of lines) process.stdout.write(JSON.stringify(line) + '\\n')
+    setInterval(() => {}, 1000)
+  `,
+  )
+  const { openLogKeys } = await load(command, 'foreign')
+  await assert.rejects(
+    () => openLogKeys('30:A1:81:E1:4D:4E', '', { onReport: () => {} }),
+    /peripheral identity/u,
+  )
+  const reports = []
+  const transport = await openLogKeys('30:A1:81:E1:4D:4E', 'BBBBBBBB-0000-0000-0000-000000000002', {
+    onReport: data => {
+      reports.push([...data])
+    },
+  })
+  await sleep(400)
+  assert.deepEqual(reports, [], 'a report owned by another peripheral is ignored')
+  transport.close()
+  ok('only reports attributed to the selected peripheral reach the handler')
 }
 
 console.log(`\n${passed} assertions passed`)

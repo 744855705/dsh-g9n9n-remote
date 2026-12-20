@@ -115,8 +115,8 @@ ok('a backend carries its own permission probe, a missing one does not')
     )
     assert.equal(
       resolveAddress('00:00:00:00:00:00'),
-      found[0].address,
-      'a stale choice falls back to the only remote',
+      null,
+      'a stale choice is not replaced by another remote',
     )
   }
   console.log('ok 8 - the choice resolves to a connected remote, or to none')

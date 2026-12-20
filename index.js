@@ -224,14 +224,19 @@ export function apply(ctx) {
   const DISCOVERY_RETRY_MS = 5_000
   /** Pending re-discovery, so a stop or a new choice cancels it. */
   let discoveryRetry = null
+  /** Which connection attempt is current; older async work must not start links. */
+  let connectGeneration = 0
 
   const connectRemote = () => {
     stopRemote()
     if (disposed) return
+    const generation = ++connectGeneration
     const isDisposed = () => disposed
+    let selectedAddress = address
     let session = null
     let cancelled = false
     let keys = null
+    const stale = () => cancelled || disposed || generation !== connectGeneration
     // A re-discovery scheduled by the previous attempt would run against this
     // one's guards, so it is cancelled here rather than left to fire.
     if (discoveryRetry !== null) {
@@ -252,7 +257,7 @@ export function apply(ctx) {
     }
     void (async () => {
       const backend = await loadBackend()
-      if (cancelled) return
+      if (stale()) return
       if (backend === null) {
         // No transport exists here, so the page says so rather than offering a
         // permission step for a platform that has nothing to permit.
@@ -266,9 +271,13 @@ export function apply(ctx) {
       // question only the settings page may ask, none means none. This has to
       // happen before the probe — a probe without an address can only report
       // "pick one", which is the answer after the choice, not instead of it.
-      if (address === null) address = normalizeAddress(await backend.choose(null))
-      if (cancelled) return
-      if (address === null) {
+      if (selectedAddress === null) {
+        selectedAddress = normalizeAddress(await backend.choose(null))
+        if (stale()) return
+        if (selectedAddress !== null) address = selectedAddress
+      }
+      if (stale()) return
+      if (selectedAddress === null) {
         // Nothing is openable yet. Which of the two reasons it is decides
         // whether waiting can help:
         //
@@ -279,8 +288,8 @@ export function apply(ctx) {
         // - several connected, none chosen: only the settings page can answer,
         //   and polling would never change it. Reported once, then left alone.
         const why = await backend.access(null).catch(() => null)
+        if (stale()) return
         hub.publish({ kind: 'status', connected: false, reason: why?.detail })
-        if (cancelled || disposed) return
         // Asking discovery again is the structural answer to "why is there no
         // address": nothing found means it may yet appear, more than one found
         // means the page has to be asked. Reading that off the detail sentence
@@ -296,10 +305,10 @@ export function apply(ctx) {
         } catch {
           seen = []
         }
-        if (cancelled || disposed || seen.length > 0) return
+        if (stale() || seen.length > 0) return
         discoveryRetry = setTimeout(() => {
           discoveryRetry = null
-          if (!disposed) connectRemote()
+          if (!disposed && generation === connectGeneration) connectRemote()
         }, DISCOVERY_RETRY_MS)
         // A pending retry is a live timer; the process should not be held open
         // by it, and neither should a test that is only checking the wiring.
@@ -311,8 +320,8 @@ export function apply(ctx) {
       // session anyway would make the page report an unplugged remote forever —
       // the difference between "pair it" and "this build cannot do it" is exactly
       // what the settings page is there to state.
-      const access = await backend.access(address).catch(() => null)
-      if (cancelled) return
+      const access = await backend.access(selectedAddress).catch(() => null)
+      if (stale()) return
       if (access !== null && access.state === 'unsupported') {
         console.warn(`[g9n9n-remote] ${access.detail ?? access.state}`)
         hub.publish({ kind: 'status', connected: false, keys: false, reason: access.detail })
@@ -323,21 +332,25 @@ export function apply(ctx) {
       // that cannot report the firmware leaves the reference profile in place.
       const reportedFirmware =
         typeof backend.firmware === 'function'
-          ? await backend.firmware(address).catch(() => null)
+          ? await backend.firmware(selectedAddress).catch(() => null)
           : null
+      if (stale()) return
       const activeProfile = profileOverride
         ? firmware.profile
         : profileForFirmware(reportedFirmware)
       console.log(
         `[g9n9n-remote] voice profile ${activeProfile.id} (firmware ${reportedFirmware ?? 'unknown'})`,
       )
+      if (stale()) return
       session = new VoiceSession(
-        handlers => backend.openVoice(address, handlers),
+        handlers => backend.openVoice(selectedAddress, handlers),
         {
           onStart: episode => {
+            if (stale()) return
             delivery.send(episode, { kind: 'voice', episode })
           },
           onCapture: capture => {
+            if (stale()) return
             // A click is not a word: it is ended here rather than sent on, so a
             // run of clicks costs the recognizer nothing and the page still
             // gets the one event that clears its badge.
@@ -356,39 +369,52 @@ export function apply(ctx) {
             transcriber.enqueue(capture, phase === 'waking')
           },
           onEmpty: episode => {
+            if (stale()) return
             // A tap ends that press and nothing else: the page is told which
             // one, so a newer recording keeps its badge.
             delivery.send(episode, { kind: 'voiceEmpty', episode })
             delivery.forget(episode)
           },
           onLink: connected => {
+            if (stale()) return
             hub.publish({ kind: 'status', connected })
           },
           // In system-microphone mode the key is the page's shortcut, not a
           // recording: the page toggles exactly as it does for its own key.
           onVoiceKey: () => {
+            if (stale()) return
             delivery.front({ kind: 'voiceKey' })
           },
         },
         activeProfile,
         micMode,
         activeProfile.keepAliveMs,
-        address,
+        selectedAddress,
       )
+      if (stale()) {
+        session.stop()
+        return
+      }
       voiceSession = session
       session.start()
       // The key loop belongs to this remote, so it is stopped by the same call that
       // stops the voice session. Leaving it to the process-wide flag would keep the
       // old remote's edges flowing into the stream after another one was chosen.
-      keys = watchKeys(backend, address, {
+      keys = watchKeys(backend, selectedAddress, {
         publish: event => {
+          if (stale()) return
           hub.publish(event)
         },
         onPath: path => {
+          if (stale()) return
           keyPath = path
         },
-        isStopped: () => cancelled || disposed,
+        isStopped: () => stale(),
       })
+      if (stale()) {
+        keys.stop()
+        return
+      }
       await keys.done
     })().catch(error => {
       console.warn(

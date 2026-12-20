@@ -127,10 +127,12 @@ ATVV 三个特征（与平台无关）：
    `retrieveConnectedPeripherals(withServices: [ATVV])` 拿到它。
 2. **CoreBluetooth 用每台主机自己的 UUID 标识外设**，不是蓝牙地址。
    配置文件里存的是那串地址形式的外设标识，CoreBluetooth 给的是
-   `C51DC4C1-…` 这样的 UUID。两者唯一的共同字段是设备名，所以多只遥控器时按名字区分。
-   这个标识是**每台主机**分配的：同一只遥控器换一台 Mac、或在同一台 Mac 上重新配对后
-   会不会变，尚未在真机上验证。不变则记住的地址一直有效；变了则它匹配不上,
-   `pickRemote()` 会退回“只有一只在线就用那只”并写回新值，用户不需要手动处理。
+   `C51DC4C1-…` 这样的 UUID。配置文件里仍然只存蓝牙地址，不在 profile 里保存 UUID；
+   每次打开连接时，macOS 后端通过 IOHID 设备的 `DeviceAddress` 与
+   `PhysicalDeviceUniqueID`（后者与 `CBPeripheral.identifier` 一致）实时解析出选中地址的 UUID。
+   例如本机实测 `70:4F:08:22:16:E5` ↔ `28A00522-8B30-166F-C28A-9AED58F0D043`。
+   helper 只连接这个 UUID 的外设；找不到或映射不唯一就直接报错退出（fail closed），
+   绝不按设备名、型号或“只剩一个候选”连接。
 
 先订阅 audio + control 再发 GET_CAPS，否则能力回包收不到，帧长未知，所有音频帧都会被丢弃。
 实测回包 `0b0100020300f70100`，与 Linux 逐字节一致；音频帧 120 字节 ADPCM。
@@ -176,7 +178,8 @@ IOHIDDeviceGetReport 对所有 report id 只返回 1 字节：01 / 02 / 03 / 05 
    - `bluetoothd`：`Dispatching GATT indication for device "<UUID>" ...`
    - `BTLEServer`：`Updated input report for ID #<n>: {length = <n>, bytes = 0x<hex>}`
 3. 报告句子本身不带设备身份，所以按 **100 ms 窗口**把 dispatch 与 report 配对；
-   窗口内出现两只遥控器就是歧义，直接丢弃，不猜。
+   窗口内出现两只遥控器就是歧义，直接丢弃，不猜；而且只接受 dispatch 的 peripheral UUID
+   等于选中地址解析出的 UUID 的报告，其他 UUID 的报告不收。身份解析失败时日志通道不开启。
 4. 只接受两种形状：report 1 的 1–2 字节，report 2 的 2 字节小端 usage。
 
 **两种编码不能混用，这是解码层的硬约束。** report 2（本机批次）的字节是
@@ -214,6 +217,23 @@ payload，而 2 字节的 report 1 索引对和 2 字节的 report 2 用法在�
 [zfdang/remote-buddy](https://github.com/zfdang/remote-buddy)（GPL-3.0-only）。
 本项目只取协议事实（报文格式、日志字段、100 ms 关联窗口），**未复制其代码**
 （本仓库为 Apache-2.0）。
+
+### 多遥控器隔离与输入法共存契约
+
+- 唯一身份是规范化的**蓝牙地址**；设备名、型号、VID/PID 与“唯一在线候选”都不能用来代替它。
+  同型号两只遥控器可以分别分配给插件和遥控器语音识别输入法，由各自的设置项选择地址。
+- macOS 地址到 CoreBluetooth 身份的解析每次都从当前 IOHID 设备读取（`DeviceAddress` ↔
+  `PhysicalDeviceUniqueID` ↔ `CBPeripheral.identifier`），不写回 profile；重新配对后 UUID 变化也能跟随。
+  解析不到、存在歧义或目标不在线时明确报错，不退回其他候选。
+- 语音 helper 只连接并订阅选中 UUID 的 `CBPeripheral`，`bound`/`ready` 与每一帧都带实际地址与
+  peripheral UUID；宿主逐帧校验选中地址与 UUID，不匹配的帧丢弃。
+- 原生按键 helper 通过发送方 `IOHIDDevice` 的 `DeviceAddress` 过滤，只转发选中地址的报告；
+  报告带实际地址与 peripheral UUID，宿主再次校验。日志恢复按选中 peripheral UUID 过滤 dispatch 归属。
+- 宿主已经明确选择过 `remote` 后，该地址离线就保持离线并提示，不会自动改绑到另一只在线遥控器，
+  也不会改写配置；只有从未选择过且仅一只在线时才自动采用。切换或重连时旧连接的迟到帧/事件按
+  连接代际丢弃，避免旧遥控器的音频进入新会话。
+- 后续写遥控器语音识别输入法时复用同一映射与过滤规则：每个应用只连接/接受自己选中地址对应的外设 UUID，
+  两边同时说话时 ATVV 语音流在 CoreBluetooth 外设层就是独立连接，不会混到对方会话。
 
 ### 媒体键：只在实测档案上提供开关
 

@@ -31,13 +31,18 @@ export function dedupeByAddress(found) {
  * question with one answer. Two or more is a real choice, and guessing would
  * silently drive the wrong device. A remembered choice is compared in canonical
  * form, so a differently spelled address is not treated as a different remote.
+ * A remembered choice that is not connected is never replaced by another
+ * remote: returning null leaves the decision to the settings page instead of
+ * silently taking over a unit that may belong to another consumer (an input
+ * method, for example).
  * @param chosen - the address last selected, if any.
  * @param available - the remotes on hand.
  * @returns the address to use, or null when a choice is needed.
  */
 export function pickRemote(chosen, available) {
     const wanted = normalizeAddress(chosen);
-    if (wanted !== null && available.some(remote => remote.address === wanted))
-        return wanted;
+    if (wanted !== null) {
+        return available.some(remote => remote.address === wanted) ? wanted : null;
+    }
     return available.length === 1 ? (available[0]?.address ?? null) : null;
 }

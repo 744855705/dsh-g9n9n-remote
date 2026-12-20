@@ -207,7 +207,8 @@ export interface Discovery {
   /**
    * Which remote to use, given the last choice.
    * @param chosen - the address last selected, if any.
-   * @returns the address to use, or null when a choice is needed.
+   * @returns the address to use, or null when a choice is needed. A remembered
+   *   address that is not connected returns null rather than another remote.
    */
   choose(chosen: string | null | undefined): string | null | Promise<string | null>
 }

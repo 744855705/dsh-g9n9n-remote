@@ -3,7 +3,7 @@ window.__ModuleLoader__.load({
   factory(require) {
     var module = { exports: {} };
     var exports = module.exports;
-    const G9N9N_REMOTE_CSS = ".DIPF5q_trigger {\n  flex: none;\n  width: 28px;\n  padding: 0;\n}\n\n.DIPF5q_triggerAnchor {\n  flex: none;\n  display: inline-flex;\n}\n\n.DIPF5q_captureRow {\n  align-items: center;\n  gap: 12px;\n  width: 100%;\n  min-width: 0;\n  min-height: 34px;\n  display: flex;\n}\n\n.DIPF5q_roundButton {\n  corner-shape: round;\n  background: var(--dsw-specific-selector);\n  border-radius: 50%;\n  flex: none;\n  width: 32px;\n  height: 32px;\n  padding: 0;\n}\n\n@media (hover: hover) {\n  .DIPF5q_roundButton:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover-solid);\n  }\n}\n\n.DIPF5q_waveform {\n  width: 0;\n  min-width: 24px;\n  height: 24px;\n  color: var(--dsw-alias-label-secondary);\n  flex: 1;\n  display: block;\n}\n\n.DIPF5q_activityMessage {\n  min-width: 0;\n  color: var(--dsw-alias-label-secondary);\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  flex: 1;\n  align-items: center;\n  gap: 8px;\n  font-size: 12px;\n  display: flex;\n  overflow: hidden;\n}\n\n.DIPF5q_inlineAction {\n  flex: none;\n}\n\n.DIPF5q_preparation {\n  border: .5px solid var(--dsw-alias-border-l1);\n  border-radius: 10px;\n  flex-direction: column;\n  gap: 10px;\n  margin: 12px 0;\n  padding: 14px;\n  font-size: 13px;\n  display: flex;\n}\n\n.DIPF5q_preparation p {\n  margin: 0;\n}\n\n.DIPF5q_preparationActions {\n  gap: 8px;\n  display: flex;\n}\n\n.DIPF5q_preparationActions:empty {\n  display: none;\n}\n\n.DIPF5q_preparationError {\n  color: var(--dsw-alias-state-error-primary);\n  overflow-wrap: anywhere;\n  font-size: 12px;\n}\n\n.DIPF5q_downloadFailure {\n  overflow-wrap: anywhere;\n  gap: 6px;\n  display: grid;\n}\n\n.DIPF5q_summaryRow {\n  flex-wrap: wrap;\n  gap: 4px;\n  height: auto;\n  min-height: 28px;\n}\n\n.DIPF5q_summaryTitle {\n  flex: 1;\n  min-width: 0;\n}\n\n.DIPF5q_metric {\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 12px;\n}\n\n.DIPF5q_selectionHint {\n  color: var(--dsw-alias-label-secondary);\n  flex-wrap: wrap;\n  gap: 4px 8px;\n  margin: 0;\n  font-size: 12px;\n  display: flex;\n}\n\n.DIPF5q_billing {\n  color: var(--dsw-alias-label-tertiary);\n  gap: 4px;\n  font-size: 12px;\n  display: grid;\n}\n\n.DIPF5q_link {\n  color: var(--dsw-alias-link);\n  justify-self: start;\n  text-decoration: none;\n}\n\n@media (hover: hover) {\n  .DIPF5q_link:hover {\n    text-decoration: underline;\n  }\n}\n\n.DIPF5q_progress {\n  width: 100%;\n  height: 6px;\n  accent-color: var(--dsw-alias-state-business-primary);\n}\n\n.DIPF5q_steps {\n  flex-direction: column;\n  gap: 14px;\n  margin: 0;\n  padding: 16px 0 2px;\n  list-style: none;\n  display: flex;\n}\n\n.DIPF5q_steps li {\n  align-items: flex-start;\n  gap: 10px;\n  line-height: 18px;\n  display: flex;\n}\n\n.DIPF5q_steps li > :first-child {\n  margin-top: 1px;\n}\n\n.DIPF5q_steps li[data-step-state=\"pending\"] {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.DIPF5q_stepBody {\n  flex: 1;\n  min-width: 0;\n}\n\n.DIPF5q_stepProgress {\n  flex-direction: column;\n  gap: 6px;\n  margin-top: 6px;\n  display: flex;\n}\n\n.DIPF5q_stepProgress small {\n  color: var(--dsw-alias-label-tertiary);\n  overflow-wrap: anywhere;\n  font-size: 11px;\n}\n\n.DIPF5q_preferences {\n  gap: 12px;\n  margin: 18px 0;\n  font-size: 13px;\n  display: grid;\n}\n\n.DIPF5q_deviceRow, .DIPF5q_preferences label, .DIPF5q_sourceChoice label {\n  grid-template-columns: 100px minmax(120px, 280px);\n  align-items: center;\n  gap: 12px;\n  display: grid;\n}\n\n.DIPF5q_preferences select, .DIPF5q_sourceChoice select {\n  border: .5px solid var(--dsw-alias-border-l1);\n  color: inherit;\n  font: inherit;\n  background: none;\n  border-radius: 6px;\n  padding: 6px 10px;\n}\n\n.DIPF5q_preferences select:disabled {\n  opacity: .5;\n  cursor: default;\n}\n\n.DIPF5q_sourceChoice {\n  gap: 6px;\n  display: grid;\n}\n\n.DIPF5q_preferences p {\n  margin: 0;\n}\n\n.DIPF5q_settingsCard {\n  border: .5px solid var(--dsw-alias-border-l1);\n  border-radius: 10px;\n  padding: 16px;\n  list-style: none;\n}\n\n.DIPF5q_settingsCard > p {\n  color: var(--dsw-alias-label-secondary);\n  margin: 8px 0 0;\n  font-size: 13px;\n}\n\n.DIPF5q_setupEstimate {\n  background: var(--dsw-alias-interactive-bg-hover);\n  color: var(--dsw-alias-label-secondary);\n  border-radius: 8px;\n  gap: 10px;\n  padding: 12px;\n  line-height: 1.6;\n  display: grid;\n}\n\n.DIPF5q_setupEstimate dl {\n  gap: 6px;\n  margin: 0;\n  display: grid;\n}\n\n.DIPF5q_setupEstimate dl > div {\n  grid-template-columns: 72px minmax(0, 1fr);\n  gap: 10px;\n  display: grid;\n}\n\n.DIPF5q_setupEstimate dt {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.DIPF5q_setupEstimate dd {\n  margin: 0;\n}\n\n.DIPF5q_setupEstimate small {\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 12px;\n}\n\n.DIPF5q_deviceField {\n  min-width: 0;\n  display: block;\n  position: relative;\n}\n\n.DIPF5q_deviceField select {\n  width: 100%;\n}\n\n.DIPF5q_deviceField select.DIPF5q_deviceSelectMeter {\n  padding-right: 72px;\n}\n\n.DIPF5q_deviceMeter {\n  pointer-events: none;\n  display: inline-flex;\n  position: absolute;\n  top: 50%;\n  right: 24px;\n  transform: translateY(-50%);\n}\n\n.DIPF5q_deviceError {\n  min-width: 0;\n  color: var(--dsw-alias-state-error-primary);\n  overflow-wrap: anywhere;\n  grid-column: 2;\n  font-size: 12px;\n}\n\n.DIPF5q_inputLevel {\n  flex: none;\n  align-items: center;\n  gap: 3px;\n  display: inline-flex;\n}\n\n.DIPF5q_inputLevel > span {\n  background: var(--dsw-alias-border-l1);\n  border-radius: 1px;\n  width: 3px;\n  height: 12px;\n}\n\n.DIPF5q_inputLevel > span[data-active=\"true\"] {\n  background: var(--dsw-alias-state-success-primary);\n}\n\n@media (width <= 480px) {\n  .DIPF5q_deviceRow, .DIPF5q_preferences label, .DIPF5q_sourceChoice label {\n    grid-template-columns: minmax(0, 1fr);\n    gap: 6px;\n  }\n\n  .DIPF5q_deviceError {\n    grid-column: 1;\n  }\n}\n";
+    const G9N9N_REMOTE_CSS = ".UOoSYW_trigger {\n  flex: none;\n  width: 28px;\n  padding: 0;\n}\n\n.UOoSYW_triggerAnchor {\n  flex: none;\n  display: inline-flex;\n}\n\n.UOoSYW_captureRow {\n  align-items: center;\n  gap: 12px;\n  width: 100%;\n  min-width: 0;\n  min-height: 34px;\n  display: flex;\n}\n\n.UOoSYW_roundButton {\n  corner-shape: round;\n  background: var(--dsw-specific-selector);\n  border-radius: 50%;\n  flex: none;\n  width: 32px;\n  height: 32px;\n  padding: 0;\n}\n\n@media (hover: hover) {\n  .UOoSYW_roundButton:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover-solid);\n  }\n}\n\n.UOoSYW_waveform {\n  width: 0;\n  min-width: 24px;\n  height: 24px;\n  color: var(--dsw-alias-label-secondary);\n  flex: 1;\n  display: block;\n}\n\n.UOoSYW_activityMessage {\n  min-width: 0;\n  color: var(--dsw-alias-label-secondary);\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  flex: 1;\n  align-items: center;\n  gap: 8px;\n  font-size: 12px;\n  display: flex;\n  overflow: hidden;\n}\n\n.UOoSYW_inlineAction {\n  flex: none;\n}\n\n.UOoSYW_preparation {\n  border: .5px solid var(--dsw-alias-border-l1);\n  border-radius: 10px;\n  flex-direction: column;\n  gap: 10px;\n  margin: 12px 0;\n  padding: 14px;\n  font-size: 13px;\n  display: flex;\n}\n\n.UOoSYW_preparation p {\n  margin: 0;\n}\n\n.UOoSYW_preparationActions {\n  gap: 8px;\n  display: flex;\n}\n\n.UOoSYW_preparationActions:empty {\n  display: none;\n}\n\n.UOoSYW_preparationError {\n  color: var(--dsw-alias-state-error-primary);\n  overflow-wrap: anywhere;\n  font-size: 12px;\n}\n\n.UOoSYW_downloadFailure {\n  overflow-wrap: anywhere;\n  gap: 6px;\n  display: grid;\n}\n\n.UOoSYW_summaryRow {\n  flex-wrap: wrap;\n  gap: 4px;\n  height: auto;\n  min-height: 28px;\n}\n\n.UOoSYW_summaryTitle {\n  flex: 1;\n  min-width: 0;\n}\n\n.UOoSYW_metric {\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 12px;\n}\n\n.UOoSYW_selectionHint {\n  color: var(--dsw-alias-label-secondary);\n  flex-wrap: wrap;\n  gap: 4px 8px;\n  margin: 0;\n  font-size: 12px;\n  display: flex;\n}\n\n.UOoSYW_billing {\n  color: var(--dsw-alias-label-tertiary);\n  gap: 4px;\n  font-size: 12px;\n  display: grid;\n}\n\n.UOoSYW_link {\n  color: var(--dsw-alias-link);\n  justify-self: start;\n  text-decoration: none;\n}\n\n@media (hover: hover) {\n  .UOoSYW_link:hover {\n    text-decoration: underline;\n  }\n}\n\n.UOoSYW_progress {\n  width: 100%;\n  height: 6px;\n  accent-color: var(--dsw-alias-state-business-primary);\n}\n\n.UOoSYW_steps {\n  flex-direction: column;\n  gap: 14px;\n  margin: 0;\n  padding: 16px 0 2px;\n  list-style: none;\n  display: flex;\n}\n\n.UOoSYW_steps li {\n  align-items: flex-start;\n  gap: 10px;\n  line-height: 18px;\n  display: flex;\n}\n\n.UOoSYW_steps li > :first-child {\n  margin-top: 1px;\n}\n\n.UOoSYW_steps li[data-step-state=\"pending\"] {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.UOoSYW_stepBody {\n  flex: 1;\n  min-width: 0;\n}\n\n.UOoSYW_stepProgress {\n  flex-direction: column;\n  gap: 6px;\n  margin-top: 6px;\n  display: flex;\n}\n\n.UOoSYW_stepProgress small {\n  color: var(--dsw-alias-label-tertiary);\n  overflow-wrap: anywhere;\n  font-size: 11px;\n}\n\n.UOoSYW_preferences {\n  gap: 12px;\n  margin: 18px 0;\n  font-size: 13px;\n  display: grid;\n}\n\n.UOoSYW_deviceRow, .UOoSYW_preferences label, .UOoSYW_sourceChoice label {\n  grid-template-columns: 100px minmax(120px, 280px);\n  align-items: center;\n  gap: 12px;\n  display: grid;\n}\n\n.UOoSYW_preferences select, .UOoSYW_sourceChoice select {\n  border: .5px solid var(--dsw-alias-border-l1);\n  color: inherit;\n  font: inherit;\n  background: none;\n  border-radius: 6px;\n  padding: 6px 10px;\n}\n\n.UOoSYW_preferences select:disabled {\n  opacity: .5;\n  cursor: default;\n}\n\n.UOoSYW_sourceChoice {\n  gap: 6px;\n  display: grid;\n}\n\n.UOoSYW_preferences p {\n  margin: 0;\n}\n\n.UOoSYW_settingsCard {\n  border: .5px solid var(--dsw-alias-border-l1);\n  border-radius: 10px;\n  padding: 16px;\n  list-style: none;\n}\n\n.UOoSYW_settingsCard > p {\n  color: var(--dsw-alias-label-secondary);\n  margin: 8px 0 0;\n  font-size: 13px;\n}\n\n.UOoSYW_setupEstimate {\n  background: var(--dsw-alias-interactive-bg-hover);\n  color: var(--dsw-alias-label-secondary);\n  border-radius: 8px;\n  gap: 10px;\n  padding: 12px;\n  line-height: 1.6;\n  display: grid;\n}\n\n.UOoSYW_setupEstimate dl {\n  gap: 6px;\n  margin: 0;\n  display: grid;\n}\n\n.UOoSYW_setupEstimate dl > div {\n  grid-template-columns: 72px minmax(0, 1fr);\n  gap: 10px;\n  display: grid;\n}\n\n.UOoSYW_setupEstimate dt {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.UOoSYW_setupEstimate dd {\n  margin: 0;\n}\n\n.UOoSYW_setupEstimate small {\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 12px;\n}\n\n.UOoSYW_deviceField {\n  min-width: 0;\n  display: block;\n  position: relative;\n}\n\n.UOoSYW_deviceField select {\n  width: 100%;\n}\n\n.UOoSYW_deviceField select.UOoSYW_deviceSelectMeter {\n  padding-right: 72px;\n}\n\n.UOoSYW_deviceMeter {\n  pointer-events: none;\n  display: inline-flex;\n  position: absolute;\n  top: 50%;\n  right: 24px;\n  transform: translateY(-50%);\n}\n\n.UOoSYW_deviceError {\n  min-width: 0;\n  color: var(--dsw-alias-state-error-primary);\n  overflow-wrap: anywhere;\n  grid-column: 2;\n  font-size: 12px;\n}\n\n.UOoSYW_inputLevel {\n  flex: none;\n  align-items: center;\n  gap: 3px;\n  display: inline-flex;\n}\n\n.UOoSYW_inputLevel > span {\n  background: var(--dsw-alias-border-l1);\n  border-radius: 1px;\n  width: 3px;\n  height: 12px;\n}\n\n.UOoSYW_inputLevel > span[data-active=\"true\"] {\n  background: var(--dsw-alias-state-success-primary);\n}\n\n@media (width <= 480px) {\n  .UOoSYW_deviceRow, .UOoSYW_preferences label, .UOoSYW_sourceChoice label {\n    grid-template-columns: minmax(0, 1fr);\n    gap: 6px;\n  }\n\n  .UOoSYW_deviceError {\n    grid-column: 1;\n  }\n}\n";
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 let react = require("react");
 let _deepseek_ai_dsh_client_store = require("@deepseek-ai/dsh-client-store");
@@ -13,16 +13,16 @@ let _deepseek_ai_dsh_client_ui_primitives_client = require("@deepseek-ai/dsh-cli
 let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-primitives");
 //#region \0g9n9n-remote:build
 var _g9n9n_remote_build_default = {
-	"official": "0.3.0-rc.4",
+	"official": "0.4.0-alpha.1",
 	"officialHash": "0804ca324504d7a0de6a76cb402ef517f6ddfab58d745657c0b7a5b3f28c6aae",
-	"builtAt": "2026-12-20T00:46:12.503Z",
+	"builtAt": "2026-12-23T12:28:08.880Z",
 	"engines": null,
-	"plugin": "0.3.0-rc.4.0.1",
+	"plugin": "0.4.0-alpha.1.0.1",
 	"basis": {
-		"version": "0.3.0-rc.4",
-		"commit": "9e7a095561"
+		"version": "0.4.0-alpha.1",
+		"commit": "c6539ebc89"
 	},
-	"srcHash": "0f81fc60741ce81d"
+	"srcHash": "0aa753809cda6f13"
 };
 //#endregion
 //#region src/input/controls.ts
@@ -1240,39 +1240,39 @@ function voiceGuidance(catalog, connected) {
 	return catalog.selection.mode === "auto" && catalog.providers.some((row) => row.location === "cloud" && needsSignIn(row)) ? "install-or-sign-in" : "install";
 }
 //#endregion
-//#region \0g9n9n-remote-css:/Users/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
+//#region \0g9n9n-remote-css:/home/yanhongbin/dsh-plugin/dsh-g9n9n-remote/src/vendor/voice-input/VoiceInput.module.css?va-module
 var VoiceInput_module_default = {
-	"triggerAnchor": "DIPF5q_triggerAnchor",
-	"preferences": "DIPF5q_preferences",
-	"setupEstimate": "DIPF5q_setupEstimate",
-	"deviceMeter": "DIPF5q_deviceMeter",
-	"roundButton": "DIPF5q_roundButton",
-	"link": "DIPF5q_link",
-	"preparationError": "DIPF5q_preparationError",
-	"summaryTitle": "DIPF5q_summaryTitle",
-	"preparation": "DIPF5q_preparation",
-	"preparationActions": "DIPF5q_preparationActions",
-	"selectionHint": "DIPF5q_selectionHint",
-	"downloadFailure": "DIPF5q_downloadFailure",
-	"deviceRow": "DIPF5q_deviceRow",
-	"trigger": "DIPF5q_trigger",
-	"stepProgress": "DIPF5q_stepProgress",
-	"deviceField": "DIPF5q_deviceField",
-	"waveform": "DIPF5q_waveform",
-	"stepBody": "DIPF5q_stepBody",
-	"summaryRow": "DIPF5q_summaryRow",
-	"inputLevel": "DIPF5q_inputLevel",
-	"steps": "DIPF5q_steps",
-	"metric": "DIPF5q_metric",
-	"deviceError": "DIPF5q_deviceError",
-	"deviceSelectMeter": "DIPF5q_deviceSelectMeter",
-	"activityMessage": "DIPF5q_activityMessage",
-	"billing": "DIPF5q_billing",
-	"captureRow": "DIPF5q_captureRow",
-	"settingsCard": "DIPF5q_settingsCard",
-	"sourceChoice": "DIPF5q_sourceChoice",
-	"inlineAction": "DIPF5q_inlineAction",
-	"progress": "DIPF5q_progress"
+	"captureRow": "UOoSYW_captureRow",
+	"deviceError": "UOoSYW_deviceError",
+	"setupEstimate": "UOoSYW_setupEstimate",
+	"preparationError": "UOoSYW_preparationError",
+	"sourceChoice": "UOoSYW_sourceChoice",
+	"settingsCard": "UOoSYW_settingsCard",
+	"stepBody": "UOoSYW_stepBody",
+	"deviceSelectMeter": "UOoSYW_deviceSelectMeter",
+	"waveform": "UOoSYW_waveform",
+	"billing": "UOoSYW_billing",
+	"preparationActions": "UOoSYW_preparationActions",
+	"metric": "UOoSYW_metric",
+	"preparation": "UOoSYW_preparation",
+	"summaryTitle": "UOoSYW_summaryTitle",
+	"triggerAnchor": "UOoSYW_triggerAnchor",
+	"activityMessage": "UOoSYW_activityMessage",
+	"downloadFailure": "UOoSYW_downloadFailure",
+	"summaryRow": "UOoSYW_summaryRow",
+	"trigger": "UOoSYW_trigger",
+	"progress": "UOoSYW_progress",
+	"stepProgress": "UOoSYW_stepProgress",
+	"link": "UOoSYW_link",
+	"roundButton": "UOoSYW_roundButton",
+	"deviceRow": "UOoSYW_deviceRow",
+	"deviceMeter": "UOoSYW_deviceMeter",
+	"inputLevel": "UOoSYW_inputLevel",
+	"inlineAction": "UOoSYW_inlineAction",
+	"selectionHint": "UOoSYW_selectionHint",
+	"deviceField": "UOoSYW_deviceField",
+	"steps": "UOoSYW_steps",
+	"preferences": "UOoSYW_preferences"
 };
 //#endregion
 //#region src/vendor/voice-input/Waveform.tsx
@@ -6977,7 +6977,7 @@ function SettingsSection(props) {
 /** How often the catalog is re-read when the live stream is unavailable. */
 const POLL_MS = 2e4;
 /** The namespace the official voice plugin mounts at startup. */
-const SPEECH_SERVICE = "remote.speech";
+const SPEECH_SERVICE = "remote:speech";
 /**
 * Pick the catalog out of either shape the namespace uses: a `RemoteResult`
 * envelope from `catalog()`, or the catalog itself as `follow()` yields it.
@@ -7013,7 +7013,7 @@ function createSpeech(ctx) {
 	});
 	const service = () => {
 		try {
-			return ctx.get("remote.speech") ?? null;
+			return ctx.get("remote:speech") ?? null;
 		} catch {
 			return null;
 		}

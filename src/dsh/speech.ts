@@ -14,7 +14,7 @@ import { note } from '../core/diagnostics.ts'
 const POLL_MS = 20_000
 
 /** The namespace the official voice plugin mounts at startup. */
-export const SPEECH_SERVICE = 'remote.speech'
+export const SPEECH_SERVICE = 'remote:speech'
 
 export interface SpeechReadiness {
   readonly catalog: unknown

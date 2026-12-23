@@ -1,6 +1,6 @@
 {
   "name": "dsh-g9n9n-remote",
-  "version": "0.3.0-rc.4.0.1",
+  "version": "0.4.0-alpha.1.0.1",
   "private": true,
   "type": "module",
   "description": "Google Chromecast G9N9N remote as a DSH input device: the remote microphone for dictation in any field, plus 14 mapped keys. Absorbs the former dsh-voice-anywhere.",
@@ -39,8 +39,8 @@
       "platform": "web"
     },
     "builtAgainst": {
-      "version": "0.3.0-rc.4",
-      "commit": "9e7a095561"
+      "version": "0.4.0-alpha.1",
+      "commit": "c6539ebc89"
     }
   },
   "devDependencies": {

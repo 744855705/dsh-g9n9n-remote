@@ -1,15 +1,15 @@
 {
   "package": "@deepseek-ai/dsh-experimental-client-ui-voice-input",
-  "version": "0.4.0-alpha.1",
+  "version": "0.4.0-rc.1",
   "license": "MIT",
-  "hash": "0804ca324504d7a0de6a76cb402ef517f6ddfab58d745657c0b7a5b3f28c6aae",
+  "hash": "9a79ef952614bf8381d44e6c9b6df120c5629a8b8770b6e235f18d8fb6a7274c",
   "files": {
     "audio.ts": "890d7cf703ad664fc9aeb763ff6cd8d9baafc90e9ebae08d354c3f9458bf1b27",
     "failure-text.ts": "c082c699cba928a3851f550fb72fd6e93e6c092486b463827418a1537381a524",
     "guidance.ts": "b3a180222b63d5a8966bcd2d737aa654226c67a6a6d2cd14bf9187751554bf30",
     "microphone-device.ts": "a8c9db72f4e259e00da74eed152c5a25f2701d9e65a38845e15906e94ca5e935",
     "readiness.ts": "d48196cd76e59e5e739aaa839458ec6a697c2b8499cb5d87a855571d3f9450ac",
-    "locales.ts": "b5a87ecab483bff24f44076b69ea0d7bbb56ee015ae606cea1c6fea785b5d674",
+    "locales.ts": "f94d034fafcafa49cb8f5e7ccab45c7527eeca2def798d1190b889775d6a9aef",
     "MicrophonePicker.tsx": "7a2529fc1a4759555bf8a633409f3588c0867d733016f3ed1c353207328b2474",
     "PreparationCard.tsx": "66a06989ace819b830f21b0b077466a1b5c7515d946d2cd4bd98bedcd09158dc",
     "VoiceInput.module.css": "c4e297dcd6c7a9bece4c860393fc73ae3262eb2e71e64334e3ccb5c652f8f621",
@@ -18,5 +18,5 @@
     "VoiceSetupPrompt.tsx": "7b25310f910264d4a83b748a4cd34944053c3cfd5bc1eb05202e27d032b61843",
     "Waveform.tsx": "c4c6adfa8b60dd5193de92a325d2ba07d670e5021cd7607e3501f843e3b767d3"
   },
-  "vendoredAt": "2026-12-23T12:28:08.765Z"
+  "vendoredAt": "2026-12-27T05:01:55.820Z"
 }
